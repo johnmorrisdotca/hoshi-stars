@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Two walls of the Purple Forbidden Enclosure** (MODULES-1738). 紫微右垣 and 紫微左垣 are rows of the Chinese sky, from Wikidata (CC0) through the dump of 25 Nov 2026, read 2026-11-28. A member star is an item Wikidata says is part of the wall and that carries a Bright Star Catalogue code. The other 22 enclosure asterisms in that extract have no such star, so they were not added, and 五諸侯 stays unassigned. The Chinese sky is 240 figures (28 mansions and 212 asterisms).
+
 - **Play runs a dated sky** (MODULES-755). Tonight and My sky have the family's replay bar beside the moment: Play moves the sky on from that date, Pause holds it, and Back returns to the date that was chosen. `play=on` and `speed` stay in the address. A paused sky is not drawn again, and reduced motion does not start Play on its own.
 
 ## [0.62.0] - 2026-11-28

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rewrite the "part of" and Japanese-name columns of src/data/culture-chinese.ts from the committed file data-sources/chinese-constellations-wikidata.jsonl, offline.
 
-The star lists, the lines and the names of the 238 asterisms come from scripts/make-culture-data.py (Wikidata's SPARQL, which needs the network and is not run here). This script
+The star lists, the lines and the names of the 240 asterisms come from scripts/make-culture-data.py (Wikidata's SPARQL, which needs the network and is not run here). This script
 adds, from a file already in the repository, what that script read from the same Wikidata items: which enclosure or mansion an asterism is part of (P361) and its Japanese label.
 
 Source: Wikidata (https://www.wikidata.org), CC0 1.0, through the dump https://dumps.wikimedia.org/wikidatawiki/entities/latest-all.json.bz2 (Last-Modified Tue, 17 Nov 2026 18:42:29 GMT,

@@ -32,8 +32,8 @@ test("every Chinese figure and every traditional Japanese one has a picture in b
   }
 });
 
-test("the Chinese sky has 238 figures with pictures, the Japanese sky the 18 that are not one of the 88, and the Western sky none", () => {
-  assert.equal(ownPictureFigures(chinese).length, 238);
+test("the Chinese sky has 240 figures with pictures, the Japanese sky the 18 that are not one of the 88, and the Western sky none", () => {
+  assert.equal(ownPictureFigures(chinese).length, 240);
   assert.equal(ownPictureFigures(japanese).length, 18);
   assert.equal(ownPictureFigures(western).length, 0);
   assert.equal(figures(japanese).length, 106);
@@ -49,7 +49,7 @@ test("the files are PNGs at 160 and 480 in both looks, named by the figure's id,
   const dir = mkdtempSync(join(tmpdir(), "hoshi-culture-thumbs-"));
   try {
     const made = writeCultureThumbnails(dir, chinese) + writeCultureThumbnails(dir, japanese);
-    assert.equal(made, (238 + 18) * 2 * CULTURE_SIZES.length);
+    assert.equal(made, (240 + 18) * 2 * CULTURE_SIZES.length);
     let total = 0;
     for (const culture of [chinese, japanese]) {
       for (const theme of THEMES) {
@@ -77,10 +77,10 @@ test("the files are PNGs at 160 and 480 in both looks, named by the figure's id,
   assert.ok(!/writeCultureThumbnails/.test(shipped));
 });
 
-test("each culture's cards: the 88 for the Western sky, 106 for the Japanese, 238 for the Chinese, each with a picture, a name and an id that opens its figure", () => {
+test("each culture's cards: the 88 for the Western sky, 106 for the Japanese, 240 for the Chinese, each with a picture, a name and an id that opens its figure", () => {
   assert.equal(cardsOf("western").length, 88);
   assert.equal(cardsOf("japanese").length, 106);
-  assert.equal(cardsOf("chinese").length, 238);
+  assert.equal(cardsOf("chinese").length, 240);
   for (const id of ["western", "japanese", "chinese"] as const) {
     const culture = { western, japanese, chinese }[id];
     const ids = new Set(figures(culture).map((f) => f.asterism.id));
@@ -111,7 +111,7 @@ test("the names on a card are copied from the package's data: the characters, th
   assert.deepEqual([subaru.name, subaru.reading, subaru.english], ["昴", "すばる", "the Pleiades"]);
   const orion = faceOf(cardsOf("japanese").find((card) => card.id === "Ori")!, "en");
   assert.deepEqual([orion.name, orion.reading, orion.english], ["オリオン座", "おりおんざ", "Orion"]);
-  assert.deepEqual(mixOf("chinese"), [28, 210]);
+  assert.deepEqual(mixOf("chinese"), [28, 212]);
   assert.deepEqual(mixOf("japanese"), [88, 18]);
   assert.equal(mixOf("western"), undefined);
 });
@@ -131,5 +131,5 @@ test("a card is found by Chinese in either writing, pinyin with or without tone 
   assert.ok(find("japanese", "おおぐま").includes("UMa"));
   assert.ok(find("japanese", "Ursa Major").includes("UMa"));
   assert.equal(find("chinese", "zzzz").length, 0);
-  assert.equal(find("chinese", "").length, 238);
+  assert.equal(find("chinese", "").length, 240);
 });

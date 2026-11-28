@@ -41,9 +41,9 @@ test("the file names its dump: the address, when it was last modified, its ETag,
   assert.equal(items.length, 342, "the items that are an instance of Chinese constellation");
 });
 
-test("the rows that match an item of the file: 217 of 238, by labels only; the 21 that do not are these", () => {
-  assert.equal(asterisms.length, 238);
-  assert.equal(matched.size, 217);
+test("the rows that match an item of the file: 219 of 240, by labels only; the 21 that do not are these", () => {
+  assert.equal(asterisms.length, 240);
+  assert.equal(matched.size, 219);
   const none = asterisms.filter((a) => !matched.has(a.id)).map((a) => a.id).sort();
   assert.deepEqual(none, [
     "bei3-dou3", "chu3", "chu3-2", "dai4", "dou3", "jin4-fu4-bai2", "qin2", "san1-tai2", "tai4-wei1-you4-yuan2", "tian1-ce4", "tian1-shi4-you4-yuan2", "tian1-tian2", "tian1-tian2-2", "tian1-you4", "wu3-zhu1-hou2",
@@ -80,9 +80,9 @@ test("partOf is what the file says for the asterisms it matches: an enclosure, o
   assert.ok(gai.p361!.includes("Q1145852"));
   // the file names the three enclosures with labels: nothing is missing, so none had to be left out
   for (const [q, name] of Object.entries({ Q1145852: "紫微垣", Q1145944: "太微垣", Q1145862: "天市垣" })) assert.equal(all.find((item) => item.id === q)?.labels["zh-hant"], name);
-  // the counts of the rows: the enclosures as the file gives them are the 22, 3 and 15 the data had
+  // the counts of the rows: Purple Forbidden 24 (the two walls added), Supreme Palace 3, Heavenly Market 15
   const count = (part: string): number => asterisms.filter((a) => a.partOf === part).length;
-  assert.deepEqual([count("purple-forbidden"), count("supreme-palace"), count("heavenly-market")], [22, 3, 15]);
+  assert.deepEqual([count("purple-forbidden"), count("supreme-palace"), count("heavenly-market")], [24, 3, 15]);
 });
 
 test("the Japanese labels: Wikidata's, where it has one, as it gives it", () => {

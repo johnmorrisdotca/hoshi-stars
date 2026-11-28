@@ -13,7 +13,7 @@ A constellation is a way people joined the stars, and not every people joined th
 |---|---|
 | `@johnmorrisdotca/hoshi-stars/cultures/western` | The 88 constellations with their names in Latin, English, Japanese and Chinese (Simplified and Traditional, with pinyin), and 17 asterisms: the Big Dipper, the Summer Triangle, the Great Square of Pegasus and more. |
 | `@johnmorrisdotca/hoshi-stars/cultures/japanese` | The 88 constellations under their Japanese names, and 18 traditional Japanese names and figures: 昴 (Subaru), 北斗七星 (Hokuto Shichisei), 鼓星 (Tsuzumi-boshi), 織姫 (Orihime) and 彦星 (Hikoboshi), each with its reading. |
-| `@johnmorrisdotca/hoshi-stars/cultures/chinese` | The traditional Chinese sky, 三垣二十八宿 (the Three Enclosures and the Twenty-Eight Mansions): 238 asterisms, with their names in Traditional and Simplified characters and in pinyin. |
+| `@johnmorrisdotca/hoshi-stars/cultures/chinese` | The traditional Chinese sky, 三垣二十八宿 (the Three Enclosures and the Twenty-Eight Mansions): 240 asterisms, with their names in Traditional and Simplified characters and in pinyin. |
 | `@johnmorrisdotca/hoshi-stars/culture` | The types, and `defineCulture` to make a culture of your own. |
 
 A culture goes in as an extra argument to the functions you already use: `constellations(culture)`, `constellation(text, culture)`, `starsIn(text, culture)`, `figures(culture)` and `figureOf(text, culture)`. Leave it out and you get the 88 of the IAU, as before.
@@ -75,7 +75,7 @@ console.log(guard.stars.length, guard.asterism.missing);
 // 7 32
 ```
 
-The Palace Guard has about forty-five stars in the traditional lists; the catalogue holds 7 of them. The lines are our own: the stars of an asterism joined by the shortest set of lines that reaches them all, not the traditional drawing. 195 of the 238 asterisms have two stars or more to join; the rest are one star.
+The Palace Guard has about forty-five stars in the traditional lists; the catalogue holds 7 of them. The lines are our own: the stars of an asterism joined by the shortest set of lines that reaches them all, not the traditional drawing. 197 of the 240 asterisms have two stars or more to join; the rest are one star.
 
 Two names are used by more than one asterism in the old lists (柱, 天田, 杵 and 五諸侯). Each is split into the groups of stars that lie together, with ids such as `tian1-tian2` and `tian1-tian2-2`, and a lookup by the bare name finds neither: use the id.
 
@@ -148,7 +148,7 @@ Each culture is also a set of picture cards in the demo, and the three skies mak
 | Japanese | 106: the 18 traditional figures first (昴, 北斗七星, 鼓星, 織姫, 彦星 and the rest), then the 88 under their Japanese names. |
 | Chinese | 238: the 28 mansions first, then the 210 other asterisms of the Three Enclosures and the Mansions. |
 
-A tap on a card opens that figure on the map in its culture (`?culture=chinese&pick=C:bei3-dou3`). Search finds a figure by its Chinese name in either writing, pinyin with or without tone marks and spaces, Japanese, kana (katakana against hiragana), romaji or English. The gallery's title and count say which sky it shows (`The Chinese sky: 238 figures`, `28 mansions and 210 asterisms`).
+A tap on a card opens that figure on the map in its culture (`?culture=chinese&pick=C:bei3-dou3`). Search finds a figure by its Chinese name in either writing, pinyin with or without tone marks and spaces, Japanese, kana (katakana against hiragana), romaji or English. The gallery's title and count say which sky it shows (`The Chinese sky: 240 figures`, `28 mansions and 212 asterisms`).
 
 The pictures are drawn by the same renderer as the 88's, from this package's own stars and our own joins of them, so a Chinese or Japanese figure looks like a Western card: a square with the same room round the figure, the neighbouring constellations' boundaries and the faint stars behind it, the same line weight and star sizes, and the figure's stars in full with our own joins between them. A figure of two stars or more stands in a soft dashed outline with a faint wash, the Western card's boundary style. Only the 88 constellations have official boundaries: this outline is the stars' hull with a margin, a drawing aid and not a border. A picture is at least 5 degrees wide, and is widened (to 24 degrees at most) until a neighbouring boundary line crosses it, so every picture has its faint lines. A figure of one star (源氏星 is Rigel, 天狼 is Sirius) is drawn inside its own constellation's picture with the star ringed in the accent colour, never as a lone dot. `figureThumbnail` draws one, and `paddedOutline` is the soft outline:
 

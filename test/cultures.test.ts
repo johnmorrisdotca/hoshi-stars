@@ -29,7 +29,7 @@ test("each culture has the figures it should", () => {
   assert.equal(japanese.asterisms().length, 88 + JAPANESE_ROWS.split("\n").length);
   assert.equal(japanese.asterisms().filter((a) => a.kind === "constellation").length, 88);
   assert.equal(chinese.asterisms().length, CHINESE_ROWS.split("\n").length);
-  assert.equal(chinese.asterisms().length, 238);
+  assert.equal(chinese.asterisms().length, 240);
   assert.equal(chinese.asterisms().filter((a) => a.kind === "mansion").length, 28);
   for (const group of ["azure-dragon", "black-tortoise", "white-tiger", "vermilion-bird"]) assert.equal(chinese.asterisms().filter((a) => a.group === group).length, 7, group);
   assert.equal(figures(western).length, western.asterisms().length);

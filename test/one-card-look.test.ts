@@ -45,7 +45,7 @@ const shape = (svg: string): string =>
 const wash = (svg: string): RegExpMatchArray | null => svg.match(/<path d="[^"]+" fill="#[0-9a-f]{6}" fill-opacity="[\d.]+" stroke="#[0-9a-f]{6}" stroke-width="1\.6" stroke-linejoin="round" stroke-dasharray="5 3"\/>/);
 
 test("every picture of the Japanese and Chinese skies has a filled, dashed area, the boundary lines round it and the star field, as a Western card has", () => {
-  assert.equal(own.length, 256);
+  assert.equal(own.length, 258);
   for (const theme of THEMES) {
     for (const c of constellations()) {
       const western = constellationThumbnail(c.abbreviation, { theme });

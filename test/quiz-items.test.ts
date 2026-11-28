@@ -44,7 +44,7 @@ test("the Chinese sky's mansions come first, in the data's order: the 21 with at
 
 test("the Chinese sky also asks the star officials: every figure has three stars and two lines, and no two have one name", () => {
   const all = itemsFor("chinese");
-  assert.equal(all.length, 146, "21 mansions, 118 star officials and the 7 small mansions, last");
+  assert.equal(all.length, 147, "21 mansions, 119 star officials and the 7 small mansions, last");
   assert.deepEqual(all.slice(-7).map((item) => item.ask), Array(7).fill("star"));
   const lines = new Map(figures(chinese).map((f) => [f.asterism.id, f.segments.length] as const));
   for (const item of all.filter((one) => one.ask === "figure")) {
@@ -57,11 +57,11 @@ test("the Chinese sky also asks the star officials: every figure has three stars
   assert.equal(itemNamed("chinese", "五諸侯"), undefined, "two asterisms of one name are neither asked");
 });
 
-test("the levels of star officials: the Purple Forbidden 14 and the Heavenly Market 8 where Wikidata says so, the rest in tranches of about 30, brightest first, and no figure in two levels", () => {
+test("the levels of star officials: the Purple Forbidden 15 and the Heavenly Market 8 where Wikidata says so, the rest in tranches of about 30, brightest first, and no figure in two levels", () => {
   const all = itemsFor("chinese");
   const levels = chineseFigureLevels();
   const by = (id: string) => levels.find((level) => level.id === id)!;
-  assert.equal(by("purple-forbidden").ids.length, 14);
+  assert.equal(by("purple-forbidden").ids.length, 15);
   assert.equal(by("heavenly-market").ids.length, 8);
   assert.ok(by("purple-forbidden").ids.every((id) => all.find((item) => item.id === id)!.part === "purple-forbidden"));
   assert.ok(by("heavenly-market").ids.every((id) => all.find((item) => item.id === id)!.part === "heavenly-market"));
@@ -79,7 +79,7 @@ test("the levels of star officials: the Purple Forbidden 14 and the Heavenly Mar
   const placed = levels.flatMap((level) => level.ids);
   assert.equal(new Set(placed).size, placed.length, "no figure in two levels");
   assert.deepEqual([...placed].filter((id) => !by("small-mansions").ids.includes(id)).sort(), all.filter((item) => !mansionIdsOf().has(item.id)).map((item) => item.id).sort(), "the levels cover all of the star officials, and the small mansions, and nothing else");
-  assert.equal(placed.length, 118 + 7);
+  assert.equal(placed.length, 119 + 7);
   // the wrong names of a question are of its own level, the nearest first
   const ties = nearestTies(all, 4);
   for (const level of levels) for (const id of level.ids) {
