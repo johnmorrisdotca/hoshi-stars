@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-11-28
+
 - **Faint stars of UCAC4 types 5, 8 and 9 stay** (MODULES-798). Type 5 keeps the CCD epoch position. Types 8 and 9 keep UCAC4's own high-proper-motion position. A 2MASS position, magnitude or designation is left empty where there is no clean match, and a clean match does not replace what UCAC4 measured.
 
 - **Enclosure asterisms of the Chinese sky** (MODULES-1738). The two walls of the Purple Forbidden Enclosure (紫微右垣, 紫微左垣) and six more asterisms are rows, from Wikidata (CC0). The walls' member stars are items the dump of 25 Nov 2026 says are part of the wall and that carry a Bright Star Catalogue code. The six (太尊, 太陽守, 天乙, 五帝內座, 五帝座, 謁者) are stars whose own Chinese name is the asterism, or that name plus a Chinese number; a name with 增 before the number is an added star and is left out. Sixteen enclosure asterisms still have no such star, so they were not added, and 五諸侯 stays unassigned. The Chinese sky is 246 figures (28 mansions and 218 asterisms).
