@@ -987,7 +987,7 @@ export const WORDS = {
     pk_all_figures: "{n}の図のギャラリー",
     cultureNoteWestern: "88星座 (このパッケージの線) と、北斗七星などの有名な星の並び (点線)。",
     cultureNoteJapanese: "88星座 (日本語の名前) と、昴 (すばる) など日本で昔から使われた星の名前と図 (点線)。昔からの図の線は、私たちが手元の星をつないだものです。",
-    cultureNoteChinese: "中国の伝統の空: 三垣二十八宿、約240の星官。線は私たちが手元の星をつないだもので、昔の絵そのままではありません。",
+    cultureNoteChinese: "中国の伝統の空: 三垣二十八宿、約246の星官。線は私たちが手元の星をつないだもので、昔の絵そのままではありません。",
     asterismKind: "星の並び",
     mansionKind: "宿 (しゅく)",
     "azure-dragon": "青龍 (せいりゅう・東)",
