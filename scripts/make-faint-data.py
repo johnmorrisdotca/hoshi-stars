@@ -14,6 +14,7 @@ NOT from Hipparcos, Tycho-2 or Gaia (ESA's, CC BY-NC 3.0 IGO). UCAC4 copies some
 - where the record's FK6-Hipparcos-Tycho source flag (`tf`) is not 0 and the APASS error (`ver`, `ber`) is 0, the V (or B) in the record is Tycho's Vt (or Bt), not APASS's (the catalogue's own words:
   "apasm(2) < 20000 and apase(2) = 0"), so it is not used: the star is then measured by UCAC's own model magnitude and has no colour.
 A record whose `tf` is not 0 but whose position and magnitude are UCAC's own (a Tycho-2 cross-reference only) stays, and the count of these is in the report.
+Object types 5, 8 and 9 stay too (MODULES-798). Type 5 is a poor proper-motion solution and the position kept is the CCD epoch position. Type 8 is a high-proper-motion solution UCAC4 could not match to PPMXL, and type 9 is one that disagrees with PPMXL. A missing 2MASS match does not drop them. A designation taken from 2MASS is written only for a clean match (the ghost rule below) and is left empty otherwise; it never replaces the position or the magnitude.
 
 Also dropped: the stars the 5,080 bright stars (src/data/stars.ts) already hold, matched by position (within 20 arc-seconds) and magnitude (within 1.5).
 
@@ -129,6 +130,9 @@ LIMIT = 12.0
 BRIGHT_MATCH_ARCSEC = 20.0
 BRIGHT_MATCH_MAG = 1.5
 DROP_TYPES = {4: "external high-proper-motion data", 6: "substituted from FK6, Hipparcos or Tycho-2", 7: "supplement star from FK6, Hipparcos or Tycho-2"}
+# Kept on purpose (MODULES-798). UCAC4's own words, from its readme: 5 reports only the CCD epoch position, 8 was not matched to PPMXL, 9 disagrees with PPMXL.
+# A sample of each is confirmed by 2MASS less often than an ordinary star. That does not drop them, and it does not fill a 2MASS value.
+KEPT_TYPES = {5: "poor proper motion, CCD epoch position only", 8: "high proper motion, not matched to PPMXL", 9: "high proper motion, discrepant with PPMXL"}
 # The tile levels: (faintest magnitude in the level, height of a band in degrees). A star goes in the first level whose faintest magnitude it does not pass and past the faintest of the one before.
 LEVELS = [(10.0, 10), (11.0, 6), (12.0, 5)]
 MAG_STEP = 20
@@ -345,6 +349,8 @@ def read_stars(raw: Path, report, by_type, bright_examples=None):
             colour = bmag - vmag
             if not -0.6 <= colour < 2.58:
                 colour = None
+        if ojt in KEPT_TYPES:
+            report[f"kept: object type {ojt}, {KEPT_TYPES[ojt]}, before the ghost rule"] += 1
         stars.append([ra, dec, mag, colour, uid, 0, 0, 0, ojt])
     return stars
 
@@ -390,6 +396,21 @@ def download_ghost(raw: Path, out: Path):
     print(f"saved {out / 'ghost-2mass.csv'}: {len(lines)} rows")
 
 
+def twomass_designation(star_ra, star_dec, star_mag, source, separation_to_bright, bright_v):
+    """The 2MASS designation when the source is a clean match, else None. A position or a magnitude is never taken from 2MASS (MODULES-798)."""
+    j_text, designation = source.get("j_m", ""), source.get("designation", "")
+    if j_text == "" or designation == "" or any(c in source.get("cc_flg", "") for c in GHOST_ARTIFACT_FLAGS):
+        return None
+    if G.separation_arcsec(star_ra, star_dec, float(source["ra"]), float(source["dec"])) > GHOST_CONFIRM_ARCSEC:
+        return None
+    j = float(j_text)
+    if separation_to_bright <= GHOST_OWN_ARCSEC and j <= bright_v + GHOST_OWN_MAG:
+        return None
+    if GHOST_VJ[0] <= star_mag - j <= GHOST_VJ[1]:
+        return designation
+    return None
+
+
 def load_confirmations(ghost_dir: Path, candidates):
     """The candidates that 2MASS confirms, as {UCAC4 id: the designation of the 2MASS source}. The candidate list on file must be the one the build has (else `download-ghost` is run again)."""
     on_file = {}
@@ -403,16 +424,11 @@ def load_confirmations(ghost_dir: Path, candidates):
     confirmed = {}
     with (ghost_dir / "ghost-2mass.csv").open() as f:
         for row in csv.DictReader(f):
-            if row["j_m"] == "" or any(c in row["cc_flg"] for c in GHOST_ARTIFACT_FLAGS):
-                continue
             ra, dec, mag = ours[row["ucac4_id"]]
-            if G.separation_arcsec(ra, dec, float(row["ra"]), float(row["dec"])) > GHOST_CONFIRM_ARCSEC:
-                continue
             sep, parent_v = parent[row["ucac4_id"]]
-            if sep <= GHOST_OWN_ARCSEC and float(row["j_m"]) <= parent_v + GHOST_OWN_MAG:
-                continue
-            if GHOST_VJ[0] <= mag - float(row["j_m"]) <= GHOST_VJ[1]:
-                confirmed.setdefault(row["ucac4_id"], row["designation"])
+            name = twomass_designation(ra, dec, mag, row, sep, parent_v)
+            if name is not None:
+                confirmed.setdefault(row["ucac4_id"], name)
     return confirmed
 
 

@@ -100,7 +100,7 @@ def is_bright_duplicate(index, ra, dec, mag):
 
 def ucac4_kept_index(raw_dir, faintest=11.0):
     """UCAC4's own stars to magnitude `faintest` as scripts/make-faint-data.py keeps them (same drops, same magnitude rule), from the raw band files in `raw_dir`. Items: (ra, dec, magnitude)."""
-    drop_types = {4, 6, 7}
+    drop_types = {4, 6, 7}  # types 5, 8 and 9 stay (MODULES-798); the same set as DROP_TYPES in make-faint-data.py
     index = SkyIndex()
     count = 0
     for path in sorted(Path(raw_dir).glob("ucac4-dec*.csv")):

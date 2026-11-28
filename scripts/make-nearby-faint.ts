@@ -41,6 +41,7 @@ const ADOPT_SIGMAS = 2;
 const ADOPT_CHANCE = 0.05;
 const DENSITY_RADIUS_DEG = 0.25;
 const UCAC4_RADIUS_ARCSEC = 1.5;
+/** Types 4, 6 and 7 are another catalogue's stars. Types 5, 8 and 9 stay (MODULES-798): the position taken is UCAC4's, and no 2MASS position is filled in when the match is not clean. */
 const UCAC4_DROP_TYPES = new Set([4, 6, 7]);
 const RADIANS = Math.PI / 180;
 

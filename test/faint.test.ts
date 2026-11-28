@@ -2,6 +2,7 @@
 // no duplicate of a bright star, no ghost in the halo of a bright star that 2MASS does not confirm (MODULES-769), three stars that carry APASS DR10's magnitude (MODULES-786) and the counts of both against the build report,
 // the tile grid, the selection of a patch of sky with a cap, and the loader with a fetch that reads the tiles from disk.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { decodeFaintTile, FAINT_LEVELS, faintGrid, faintSky, faintStarsIn, faintTileBounds, faintTilePath, faintTilesFor, type FaintTile, type FaintTileId } from "../src/faint.ts";
@@ -128,6 +129,54 @@ test("UCAC4's copies of Hipparcos and Tycho-2 stars are not in the tiles", () =>
   if (index.gapFill.stars === 0) for (const [name, ra, dec] of copies) assert.equal(near(ra, dec, 2).length, 0, name);
   for (const dropped of ["dropped: object type 4, external high-proper-motion data", "dropped: object type 6, substituted from FK6, Hipparcos or Tycho-2", "dropped: object type 7, supplement star from FK6, Hipparcos or Tycho-2"]) assert.ok((index.report[dropped] ?? 0) > 0, dropped);
   assert.equal(Object.keys(index.report).filter((k) => /^kept.*object type [467]/.test(k)).length, 0);
+});
+
+test("UCAC4 object types 5, 8 and 9 stay, and a 2MASS value is empty without a clean match", () => {
+  // Read from the local UCAC4 band files (the same rows the tiles were built from, 2026-11-09). The magnitude is the one the build stores, to 0.05.
+  const kept: Array<[string, number, number, number]> = [
+    ["457-006324, type 5", 66.3462764, 1.2992783, 11.457],
+    ["457-004830, type 8", 53.4525286, 1.3125597, 11.208],
+    ["458-005109, type 9", 54.585655, 1.5873667, 11.978],
+  ];
+  for (const [name, ra, dec, magnitude] of kept) {
+    const found = near(ra, dec, 1.5);
+    assert.equal(found.length, 1, `${name}: ${found.length} stars within 1.5 arc-seconds`);
+    const star = found[0]!;
+    assert.ok(Math.abs(star.magnitude - magnitude) <= 0.026, `${name}: ${star.magnitude} against ${magnitude}`);
+  }
+  for (const dropped of [5, 8, 9]) assert.equal(index.report[`dropped: object type ${dropped}`], undefined, `type ${dropped} is not dropped`);
+  const script = readFileSync(new URL("../scripts/make-faint-data.py", import.meta.url), "utf8");
+  assert.match(script, /KEPT_TYPES = \{5:/);
+  assert.doesNotMatch(script, /DROP_TYPES = \{[^}]*\b[589]:/);
+  const nearby = readFileSync(new URL("../scripts/make-nearby-faint.ts", import.meta.url), "utf8");
+  assert.match(nearby, /UCAC4_DROP_TYPES = new Set\(\[4, 6, 7\]\)/);
+  const guide = readFileSync(new URL("../docs/guides/faint-stars.md", import.meta.url), "utf8");
+  assert.match(guide, /Object types 5, 8 and 9 are kept/);
+  assert.doesNotMatch(guide, /a ticket is open/);
+  const program = `
+import importlib.util
+spec = importlib.util.spec_from_file_location("faint", "scripts/make-faint-data.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+assert set(mod.KEPT_TYPES) == {5, 8, 9}
+assert not ({5, 8, 9} & set(mod.DROP_TYPES))
+dirty = {"j_m": "10", "designation": "123", "cc_flg": "p", "ra": "1", "dec": "1"}
+assert mod.twomass_designation(1, 1, 11, dirty, 30, 5) is None
+far = {"j_m": "10", "designation": "123", "cc_flg": "0", "ra": "1.01", "dec": "1"}
+assert mod.twomass_designation(1, 1, 11, far, 30, 5) is None
+colour = {"j_m": "5", "designation": "123", "cc_flg": "0", "ra": "1", "dec": "1"}
+assert mod.twomass_designation(1, 1, 11, colour, 30, 5) is None
+blank = {"j_m": "", "designation": "123", "cc_flg": "0", "ra": "1", "dec": "1"}
+assert mod.twomass_designation(1, 1, 11, blank, 30, 5) is None
+own = {"j_m": "4", "designation": "bright", "cc_flg": "0", "ra": "1", "dec": "1"}
+assert mod.twomass_designation(1, 1, 5, own, 2, 4) is None
+clean = {"j_m": "10", "designation": "12345678+0000000", "cc_flg": "0", "ra": "1", "dec": "1"}
+assert mod.twomass_designation(1, 1, 11, clean, 30, 5) == "12345678+0000000"
+print("ok")
+`;
+  const run = spawnSync("python3", ["-I", "-c", program], { encoding: "utf8", timeout: 30_000 });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /ok/);
 });
 
 test("none of the 5,080 bright stars is in the tiles a second time", () => {
