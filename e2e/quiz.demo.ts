@@ -519,11 +519,11 @@ test("the Chinese star officials: the enclosure and tranche levels ask a figure 
   // an old address: level=88 of the Chinese sky is the 21 mansions, "All 21", with the new levels beside it
   await page.goto(`${PAGE}?culture=chinese&level=88`);
   await expect(pressed).toHaveText("All 21");
-  await expect(levels.locator("button:visible")).toHaveText(["Bright 12", "All 21", "Small mansions (7)", "Purple Forbidden (15)", "Heavenly Market (8)", "Star officials 1 (24)", "Star officials 2 (24)", "Star officials 3 (24)", "Star officials 4 (24)"]);
+  await expect(levels.locator("button:visible")).toHaveText(["Bright 12", "All 21", "Small mansions (7)", "Purple Forbidden (16)", "Heavenly Market (8)", "Star officials 1 (24)", "Star officials 2 (24)", "Star officials 3 (24)", "Star officials 4 (24)"]);
   for (const one of await abbreviationsOf(page)) expect(mansionIdsOf().has(one), `${one} is a mansion`).toBe(true);
   await page.goto(`${PAGE}?culture=chinese&level=12`);
   await expect(pressed).toHaveText("Bright 12");
-  for (const [label, level] of [["Purple Forbidden (15)", "purple-forbidden"], ["Heavenly Market (8)", "heavenly-market"], ["Star officials 2 (24)", "officials-2"]] as const) {
+  for (const [label, level] of [["Purple Forbidden (16)", "purple-forbidden"], ["Heavenly Market (8)", "heavenly-market"], ["Star officials 2 (24)", "officials-2"]] as const) {
     await levels.getByRole("button", { name: label }).click();
     await expect.poll(() => param(page, "level")).toBe(level);
     await expect(pressed).toHaveText(label);
@@ -613,7 +613,7 @@ test("Wikidata's Japanese labels show on the Japanese page where there are any, 
 test("the Chinese star officials in Japanese: the level titles in Japanese and the names in characters alone", async ({ page }) => {
   await page.goto(`${PAGE}?culture=chinese&level=purple-forbidden&lang=ja`);
   const pressed = page.getByTestId("qz-levels").locator('button[aria-pressed="true"]');
-  await expect(pressed).toHaveText("紫微垣 (15)");
+  await expect(pressed).toHaveText("紫微垣 (16)");
   await expect(page.getByTestId("qz-levels").getByRole("button", { name: "天市垣 (8)" })).toBeVisible();
   await expect(page.getByTestId("qz-levels").getByRole("button", { name: "星官 1 (24)" })).toBeVisible();
   for (const name of await choices(page).allTextContents()) expect(name).toMatch(/^[\u4e00-\u9fff]+$/);

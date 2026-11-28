@@ -21,12 +21,12 @@ test("a culture writes the address without the address timer", async ({ page }) 
   await expect.poll(() => param(page, "culture")).toBe("chinese");
 });
 
-test("choosing a culture changes the strip: 88 Western, 106 Japanese (the traditional figures first), 240 Chinese (the mansions first), and the culture is in the address", async ({ page }) => {
+test("choosing a culture changes the strip: 88 Western, 106 Japanese (the traditional figures first), 246 Chinese (the mansions first), and the culture is in the address", async ({ page }) => {
   await open(page);
   await expect(strip(page)).toHaveCount(88);
   await cultureButton(page, "Chinese").click();
   await expect.poll(() => param(page, "culture")).toBe("chinese");
-  await expect(strip(page)).toHaveCount(240);
+  await expect(strip(page)).toHaveCount(246);
   const first = strip(page).first();
   await expect(first).toHaveAttribute("data-abbr", "jiao3-xiu4");
   await expect(first.locator("span").first()).toHaveText("角宿");
@@ -34,7 +34,7 @@ test("choosing a culture changes the strip: 88 Western, 106 Japanese (the tradit
   await expect(first.locator("img")).toHaveAttribute("src", /thumbnails\/chinese\/png\/160\/(light|dark)\/jiao3-xiu4\.png$/);
   await expect.poll(() => loaded(first.locator("img"))).toBe(160);
   await expect(page.getByTestId("picker-search")).toHaveAttribute("placeholder", /北斗/);
-  await expect(page.locator("[data-pick-all]")).toHaveText("All 240 as a gallery");
+  await expect(page.locator("[data-pick-all]")).toHaveText("All 246 as a gallery");
   await expect(page.locator("[data-pick-all]")).toHaveAttribute("href", "constellations.html?culture=chinese");
   await cultureButton(page, "Japanese").click();
   await expect.poll(() => param(page, "culture")).toBe("japanese");
@@ -70,7 +70,7 @@ test("a sample of the cards of the Chinese and Japanese strips (the first, the l
   for (const culture of ["japanese", "chinese"]) {
     await open(page, `?culture=${culture}`);
     const ids = await page.getByTestId("picker-strip").locator("button").evaluateAll((cards) => cards.map((card) => (card as HTMLElement).dataset.abbr!));
-    expect(ids.length).toBe(culture === "chinese" ? 240 : 106);
+    expect(ids.length).toBe(culture === "chinese" ? 246 : 106);
     for (const id of ids.filter((_, at) => at === 0 || at === ids.length - 1 || at % 25 === 0)) {
       await page.getByTestId("picker-strip").locator(`button[data-abbr='${id}']`).dispatchEvent("click");
       await expect.poll(() => param(page, "pick"), { message: `${culture} ${id}`, timeout: 10_000 }).toBe(`C:${id}`);
@@ -144,10 +144,10 @@ test("the gallery: three culture buttons kept in the address, a title that says 
   await expect(page.getByTestId("gallery-mix")).toBeHidden();
   await cultureButton(page, "Chinese").click();
   await expect.poll(() => param(page, "culture")).toBe("chinese");
-  await expect(page.getByTestId("gallery-heading")).toHaveText("The Chinese sky: 240 figures");
+  await expect(page.getByTestId("gallery-heading")).toHaveText("The Chinese sky: 246 figures");
   await expect(page).toHaveTitle(/Chinese sky/);
-  await expect(page.getByTestId("gallery-count")).toHaveText("240 of 240");
-  await expect(page.getByTestId("gallery-mix")).toHaveText("28 mansions and 212 asterisms");
+  await expect(page.getByTestId("gallery-count")).toHaveText("246 of 246");
+  await expect(page.getByTestId("gallery-mix")).toHaveText("28 mansions and 218 asterisms");
   const tiles = page.getByTestId("gallery-grid").locator("a");
   await expect(tiles).toHaveCount(24);
   await expect(tiles.first()).toHaveAttribute("data-abbr", "jiao3-xiu4");
@@ -158,7 +158,7 @@ test("the gallery: three culture buttons kept in the address, a title that says 
   await expect(page.getByTestId("gallery-pager").locator("button")).toHaveCount(12);
   await page.getByTestId("gallery-search").fill("beidou");
   await expect(tiles).toHaveCount(1);
-  await expect(page.getByTestId("gallery-count")).toHaveText("1 of 240");
+  await expect(page.getByTestId("gallery-count")).toHaveText("1 of 246");
   await expect.poll(() => param(page, "q")).toBe("beidou");
   await tiles.first().click();
   await expect.poll(() => param(page, "pick")).toBe("C:bei3-dou3");
@@ -189,8 +189,8 @@ test("the gallery of the Japanese sky holds 106 figures, finds them by kana and 
   await expect.poll(() => param(page, "culture")).toBeNull();
   await expect(tiles.first()).toHaveAttribute("href", /constellation\.html\?c=/);
   await page.goto(`${HOME}constellations.html?lang=ja&culture=chinese`);
-  await expect(page.getByTestId("gallery-heading")).toHaveText("中国の空: 240の図");
-  await expect(page.getByTestId("gallery-mix")).toHaveText("宿28と星官212");
+  await expect(page.getByTestId("gallery-heading")).toHaveText("中国の空: 246の図");
+  await expect(page.getByTestId("gallery-mix")).toHaveText("宿28と星官218");
 });
 
 test("a gallery tile's pick is in the address without waiting for the address timer", async ({ page }) => {
@@ -210,10 +210,10 @@ test("the list: three culture buttons, a table of the culture's figures with a s
   await cultureButton(page, "Chinese").click();
   await expect.poll(() => param(page, "culture")).toBe("chinese");
   await expect(page.getByTestId("list-heading")).toHaveText("The Chinese sky: a table of its figures");
-  await expect(page.getByTestId("list-mix")).toHaveText("28 mansions and 212 asterisms");
+  await expect(page.getByTestId("list-mix")).toHaveText("28 mansions and 218 asterisms");
   const rows = page.getByTestId("list-table").locator("tbody tr");
-  await expect(rows).toHaveCount(240);
-  await expect(page.getByTestId("list-count")).toHaveText("240 of 240 shown");
+  await expect(rows).toHaveCount(246);
+  await expect(page.getByTestId("list-count")).toHaveText("246 of 246 shown");
   await expect(rows.first()).toContainText("角宿");
   await expect(rows.first()).toContainText("jiǎo xiù");
   await expect(rows.first()).toContainText("Mansion");
@@ -222,7 +222,7 @@ test("the list: three culture buttons, a table of the culture's figures with a s
   await expect(rows).toHaveCount(1);
   await expect.poll(() => param(page, "q")).toBe("beidou");
   await page.getByTestId("list-clear").click();
-  await expect(rows).toHaveCount(240);
+  await expect(rows).toHaveCount(246);
   await page.goto(`${HOME}constellation-list.html?culture=japanese`);
   await expect(rows).toHaveCount(106);
   await expect(page.getByTestId("list-heading")).toHaveText("The Japanese sky: a table of its figures");

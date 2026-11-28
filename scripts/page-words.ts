@@ -423,7 +423,7 @@ export const WORDS = {
     pk_all_figures: "All {n} as a gallery",
     cultureNoteWestern: "The 88 IAU constellations (our own figures) and well-known asterisms such as the Big Dipper, drawn dashed.",
     cultureNoteJapanese: "The 88 constellations under their Japanese names, and old Japanese names and figures such as 昴 (Subaru), drawn dashed. The lines of the old figures are our own joins of the stars we have.",
-    cultureNoteChinese: "The traditional Chinese sky: the Three Enclosures and the Twenty-Eight Mansions, about 240 asterisms. The lines are our own joins of the stars we have, not the traditional drawing.",
+    cultureNoteChinese: "The traditional Chinese sky: the Three Enclosures and the Twenty-Eight Mansions, about 246 asterisms. The lines are our own joins of the stars we have, not the traditional drawing.",
     asterismKind: "Asterism",
     mansionKind: "Mansion (宿)",
     "azure-dragon": "Azure Dragon (east)",

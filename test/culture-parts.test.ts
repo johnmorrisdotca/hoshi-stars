@@ -41,9 +41,9 @@ test("the file names its dump: the address, when it was last modified, its ETag,
   assert.equal(items.length, 342, "the items that are an instance of Chinese constellation");
 });
 
-test("the rows that match an item of the file: 219 of 240, by labels only; the 21 that do not are these", () => {
-  assert.equal(asterisms.length, 240);
-  assert.equal(matched.size, 219);
+test("the rows that match an item of the file: 225 of 246, by labels only; the 21 that do not are these", () => {
+  assert.equal(asterisms.length, 246);
+  assert.equal(matched.size, 225);
   const none = asterisms.filter((a) => !matched.has(a.id)).map((a) => a.id).sort();
   assert.deepEqual(none, [
     "bei3-dou3", "chu3", "chu3-2", "dai4", "dou3", "jin4-fu4-bai2", "qin2", "san1-tai2", "tai4-wei1-you4-yuan2", "tian1-ce4", "tian1-shi4-you4-yuan2", "tian1-tian2", "tian1-tian2-2", "tian1-you4", "wu3-zhu1-hou2",
@@ -80,9 +80,9 @@ test("partOf is what the file says for the asterisms it matches: an enclosure, o
   assert.ok(gai.p361!.includes("Q1145852"));
   // the file names the three enclosures with labels: nothing is missing, so none had to be left out
   for (const [q, name] of Object.entries({ Q1145852: "紫微垣", Q1145944: "太微垣", Q1145862: "天市垣" })) assert.equal(all.find((item) => item.id === q)?.labels["zh-hant"], name);
-  // the counts of the rows: Purple Forbidden 24 (the two walls added), Supreme Palace 3, Heavenly Market 15
+  // the counts of the rows: Purple Forbidden 28 (the two walls and four asterisms added), Supreme Palace 5, Heavenly Market 15
   const count = (part: string): number => asterisms.filter((a) => a.partOf === part).length;
-  assert.deepEqual([count("purple-forbidden"), count("supreme-palace"), count("heavenly-market")], [24, 3, 15]);
+  assert.deepEqual([count("purple-forbidden"), count("supreme-palace"), count("heavenly-market")], [28, 5, 15]);
 });
 
 test("the Japanese labels: Wikidata's, where it has one, as it gives it", () => {
@@ -106,7 +106,7 @@ test("the Japanese labels: Wikidata's, where it has one, as it gives it", () => 
   assert.equal(matched.get("bei3-ji2")?.labels["ja"], "北極 (星座)");
   assert.equal(chinese.find("北極")?.names.ja, undefined);
   assert.ok(withJa.every((a) => !/[()（）]/.test(a.names.ja!)));
-  assert.equal(asterisms.filter((a) => a.names.ja !== undefined).length, 60, "38 of Wikidata and 22 in Japanese forms");
+  assert.equal(asterisms.filter((a) => a.names.ja !== undefined).length, 61, "38 of Wikidata and 23 in Japanese forms");
 });
 
 test("two Japanese labels are corrected after a review, and the map of corrections in the script names rows that exist with the dump's label", () => {
@@ -166,10 +166,10 @@ test("every asterism's name on the Japanese page has no character the table woul
   assert.ok(asterisms.filter((a) => a.kind === "mansion").every((a) => japanesePage(a).endsWith("宿")));
 });
 
-test("the 22 names the table and the one name form convert, Traditional then Japanese", () => {
+test("the 23 names the table and the one name form convert, Traditional then Japanese", () => {
   const wikidata = (a: (typeof asterisms)[number]): boolean => matched.get(a.id)?.labels["ja"] !== undefined;
   assert.deepEqual(
     asterisms.filter((a) => a.names.ja !== undefined && !wikidata(a)).map((a) => `${a.name}>${a.names.ja}`).sort(),
-    ["三臺>三台", "司祿>司禄", "外廚>外厨", "天壘城>天塁城", "天廚>天厨", "傳舍>伝舎", "內平>内平", "內廚>内厨", "內階>内階", "參旗>参旗", "市樓>市楼", "從官>従官", "漸臺>漸台", "左攝提>左摂提", "龜>亀", "天廄>天厩", "狗國>狗国", "陰德>陰徳", "廁>厠", "天廁>天厠", "鱉>鼈", "螣蛇>騰蛇"].sort(),
+    ["三臺>三台", "司祿>司禄", "外廚>外厨", "天壘城>天塁城", "天廚>天厨", "傳舍>伝舎", "內平>内平", "內廚>内厨", "內階>内階", "五帝內座>五帝内座", "參旗>参旗", "市樓>市楼", "從官>従官", "漸臺>漸台", "左攝提>左摂提", "龜>亀", "天廄>天厩", "狗國>狗国", "陰德>陰徳", "廁>厠", "天廁>天厠", "鱉>鼈", "螣蛇>騰蛇"].sort(),
   );
 });

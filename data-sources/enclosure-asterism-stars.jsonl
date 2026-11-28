@@ -1,4 +1,4 @@
-{"dump": "https://dumps.wikimedia.org/wikidatawiki/entities/latest-all.json.bz2", "lastModified": "Wed, 25 Nov 2026 08:00:25 GMT", "etag": "6b069599-183c9fb725", "contentLength": 104096315173, "licence": "CC0", "read": "2026-11-28", "kept": 40}
+{"dump": "https://dumps.wikimedia.org/wikidatawiki/entities/latest-all.json.bz2", "lastModified": "Wed, 25 Nov 2026 08:00:25 GMT", "etag": "6b069599-183c9fb725", "contentLength": 104096315173, "licence": "CC0", "read": "2026-11-28", "kept": 40, "namedQuery": "https://query.wikidata.org/sparql", "namedRead": "2026-11-28", "namedKept": 8, "namedNote": "A star with no part-of statement is a member when a Chinese label or alias is the asterism's name, or that name plus a Chinese number. A name with 增 before the number is an added star and is left out."}
 {"id": "Q611329", "name": null, "labels": ["左樞", "左樞"], "aliases": ["天龍座ι", "天龙座ι", "天龍座ι"], "hr": ["HR 5744"], "partOf": ["Q7213904"], "p31": ["Q523", "Q67206691", "Q13890", "Q6243", "Q67206785", "Q71798788"]}
 {"id": "Q5174554", "name": null, "labels": ["上宰"], "aliases": [], "hr": ["HR 5986"], "partOf": ["Q7213904"], "p31": ["Q523", "Q1993624", "Q67206691", "Q2154519", "Q2247863", "Q67206785", "Q71798788"]}
 {"id": "Q3141224", "name": null, "labels": ["候 (星官)"], "aliases": [], "hr": [], "partOf": [], "p31": ["Q1074076"]}
@@ -39,3 +39,11 @@
 {"id": "Q11109296", "name": "柱史", "labels": ["柱史"], "aliases": ["柱史 (星官)"], "hr": [], "partOf": [], "p31": ["Q1074076"]}
 {"id": "Q134892267", "name": null, "labels": ["少卫"], "aliases": [], "hr": [], "partOf": ["Q11000041"], "p31": ["Q523"]}
 {"id": "Q134892268", "name": null, "labels": ["上丞"], "aliases": [], "hr": [], "partOf": ["Q11000041"], "p31": ["Q523"]}
+{"id": "Q1204985", "name": null, "labels": ["太尊"], "aliases": ["大熊座ψ", "HD 96833"], "hr": ["HR 4335"], "partOf": [], "p31": ["Q67206691", "Q2247863", "Q67206785", "Q71798788", "Q523"], "via": "name"}
+{"id": "Q1071577", "name": null, "labels": ["太陽守"], "aliases": ["HD 102224", "大熊座χ"], "hr": ["HR 4518"], "partOf": [], "p31": ["Q6243", "Q67206691", "Q2247863", "Q67206785", "Q71798788"], "via": "name"}
+{"id": "Q9546786", "name": null, "labels": ["謁者"], "aliases": ["HD 107328"], "hr": ["HR 4695"], "partOf": [], "p31": ["Q13890", "Q6243", "Q67206691", "Q2247863", "Q66619666", "Q67206785", "Q523", "Q66521853"], "via": "name"}
+{"id": "Q135511", "name": null, "labels": ["天乙 (恆星)"], "aliases": ["天龍座10", "HD 121130", "天乙"], "hr": ["HR 5226"], "partOf": [], "p31": ["Q3037794", "Q6243", "Q67206691", "Q13890", "Q67206785", "Q523"], "via": "name"}
+{"id": "Q13015", "name": null, "labels": ["五帝座一"], "aliases": ["獅子座β"], "hr": ["HR 4534"], "partOf": [], "p31": ["Q13890", "Q6243", "Q836976", "Q67206691", "Q2247863", "Q1547772", "Q67206785", "Q71798788", "Q353834", "Q523", "Q471805", "Q66521853"], "via": "name"}
+{"id": "Q10881761", "name": null, "labels": ["五帝內座一"], "aliases": [], "hr": ["HR 881"], "partOf": [], "p31": ["Q523", "Q50053", "Q67206691", "Q13890", "Q67206785"], "via": "name"}
+{"id": "Q5652444", "name": null, "labels": ["五帝內座二"], "aliases": ["HD 12230", "仙后座47", "五帝內座增一"], "hr": ["HR 581"], "partOf": [], "p31": ["Q67206691", "Q2154519", "Q50053", "Q2247863", "Q13890", "Q67206785", "Q71798788"], "via": "name"}
+{"id": "Q6855480", "name": null, "labels": ["五帝內座四"], "aliases": [], "hr": ["HR 961"], "partOf": [], "p31": ["Q1142192", "Q67206691", "Q50053", "Q66521853", "Q2247863"], "via": "name"}

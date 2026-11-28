@@ -29,7 +29,7 @@ test("each culture has the figures it should", () => {
   assert.equal(japanese.asterisms().length, 88 + JAPANESE_ROWS.split("\n").length);
   assert.equal(japanese.asterisms().filter((a) => a.kind === "constellation").length, 88);
   assert.equal(chinese.asterisms().length, CHINESE_ROWS.split("\n").length);
-  assert.equal(chinese.asterisms().length, 240);
+  assert.equal(chinese.asterisms().length, 246);
   assert.equal(chinese.asterisms().filter((a) => a.kind === "mansion").length, 28);
   for (const group of ["azure-dragon", "black-tortoise", "white-tiger", "vermilion-bird"]) assert.equal(chinese.asterisms().filter((a) => a.group === group).length, 7, group);
   assert.equal(figures(western).length, western.asterisms().length);
@@ -219,7 +219,7 @@ test("every asterism name is in its own writing: Traditional and Simplified char
 
 test("the main tiers do not carry the culture data, and a culture's data stays small", () => {
   for (const file of ["src/constellations.ts", "src/lines.ts", "src/stars.ts", "src/index.ts"]) assert.doesNotMatch(readFileSync(file, "utf8"), /^import .*(cultures\/|data\/culture|constellation-names-zh)/m, file);
-  assert.ok(gzipSync(CHINESE_ROWS).length < 9_000, `Chinese rows are ${gzipSync(CHINESE_ROWS).length} bytes gzipped`);
+  assert.ok(gzipSync(CHINESE_ROWS).length < 9_500, `Chinese rows are ${gzipSync(CHINESE_ROWS).length} bytes gzipped`);
   assert.ok(gzipSync(JAPANESE_ROWS + WESTERN_ASTERISM_ROWS + CONSTELLATION_NAMES_ZH).length < 4_000);
 });
 

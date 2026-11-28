@@ -5,6 +5,9 @@ Source: Wikidata (https://www.wikidata.org), CC0 1.0, through the dump named on 
 data-sources/enclosure-asterism-stars.jsonl. Each following line is one item that is part of one of
 these asterisms, or the asterism itself: its id, its Chinese labels, its Bright Star Catalogue code
 (P528 qualified by the Bright Star Catalogue, Q499138) and which of these asterisms it is part of (P361).
+A star that does not state part of is still a member when a Chinese label or alias is the asterism's
+name, or that name plus a Chinese number (a bracketed note such as `(恆星)` taken off). A name with 增
+before the number is an added star and is left out, the same rule as scripts/make-culture-data.py.
 
 The lines are our own minimum spanning tree, the same rule as scripts/make-culture-data.py. A name
 already in the sky (五諸侯, 御女, 斗) is not added again. 五諸侯 stays unassigned. Ursa Major is a
@@ -33,6 +36,7 @@ LINK_DEGREES = 30
 SPREAD_DEGREES = 64
 STAR = "Q523"
 NUMERAL = "[一二三四五六七八九十廿卅]"
+NOTE = re.compile(r"\s*[(（][^)）]*[)）]\s*$")
 DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
 # Traditional, Simplified, pinyin, English (Wikidata's label), the enclosure Wikidata gives.
@@ -182,10 +186,28 @@ def star_number(names, traditional):
     pattern = re.compile("^" + re.escape(traditional) + "(增?)(" + NUMERAL + "+)$")
     best = 0
     for name in names:
-        match = pattern.match(name)
+        match = pattern.match(NOTE.sub("", name).strip())
         if match and not match.group(1):
             best = max(best, number(match.group(2)))
     return best
+
+
+def named_asterisms(name):
+    """The asterisms this Chinese name belongs to: the name itself, or the name plus a number, never 增."""
+    cleaned = NOTE.sub("", str(name)).strip()
+    found = []
+    if not cleaned:
+        return found
+    for qid, (traditional, simplified, *_) in ASTERISMS.items():
+        for form in (traditional, simplified):
+            if cleaned == form:
+                found.append(qid)
+                break
+            match = re.match("^" + re.escape(form) + "(增?)(" + NUMERAL + "+)$", cleaned)
+            if match and not match.group(1):
+                found.append(qid)
+                break
+    return found
 
 
 def load_members():
@@ -200,9 +222,16 @@ def build():
     where = positions()
     by_asterism = defaultdict(list)
     for row in rows_in:
-        for qid in row.get("partOf") or []:
-            if qid in ASTERISMS:
-                by_asterism[qid].append(row)
+        qids = [qid for qid in row.get("partOf") or [] if qid in ASTERISMS]
+        if not qids:
+            seen = set()
+            for name in (row.get("labels") or []) + (row.get("aliases") or []):
+                for qid in named_asterisms(name):
+                    if qid not in seen:
+                        seen.add(qid)
+                        qids.append(qid)
+        for qid in qids:
+            by_asterism[qid].append(row)
     text = DATA.read_text(encoding="utf-8")
     body = re.search(r"CHINESE_ROWS = `(.*?)`;", text, re.S).group(1)
     existing = body.split("\n")
