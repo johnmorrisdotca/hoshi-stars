@@ -2,6 +2,8 @@
 // gestures and bar zoom and move it; names never overlap; the strip and search choose; the map prints as a page or a poster. Nothing is drawn at rest.
 import { expect, test, type Page } from "@playwright/test";
 import { checkGestures } from "@johnmorrisdotca/kazoku-ui/testing";
+import { constellations } from "../src/constellations.ts";
+import { chinese } from "../src/cultures/chinese.ts";
 import { holdAddressTimer } from "./address-warnings.ts";
 
 const PAGE = "/hoshi-stars/whole-sky.html";
@@ -115,13 +117,13 @@ test("the orientation, the map and the sky culture change the drawing and the ad
   await expect.poll(() => param(page, "map")).toBe("hammer");
   await page.getByTestId("ws-culture").getByRole("button", { name: "Chinese" }).click();
   await expect.poll(() => param(page, "culture")).toBe("chinese");
-  await expect(page.locator("#ws-sky path.fg")).toHaveCount(238);
+  await expect(page.locator("#ws-sky path.fg")).toHaveCount(constellations(chinese).length);
   await expect(page.locator("#ws-labels text", { hasText: "參宿" })).toHaveCount(1);
   await page.getByTestId("ws-layers").getByRole("button", { name: "Milky Way" }).click();
   await expect(page.locator("#ws-sky image[data-layer='milky']")).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId("ws-frame").getByRole("button", { name: "Equatorial" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#ws-sky path.fg")).toHaveCount(238);
+  await expect(page.locator("#ws-sky path.fg")).toHaveCount(constellations(chinese).length);
 });
 
 test("in Japanese the names are Japanese and the words follow", async ({ page }) => {

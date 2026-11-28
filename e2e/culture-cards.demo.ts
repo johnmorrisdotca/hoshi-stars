@@ -1,6 +1,8 @@
 // The picture cards follow the sky culture: the picker's strip above the map, the gallery and the list show the Western 88, the Japanese sky or the Chinese sky, with the culture kept in the address; a card opens its figure on the map; search finds
 // a figure by its Chinese, pinyin, Japanese, kana or English name; nothing is fetched at rest but the pictures in view; and nothing overflows at 390.
 import { expect, test, type Page } from "@playwright/test";
+import { constellations } from "../src/constellations.ts";
+import { chinese } from "../src/cultures/chinese.ts";
 import { holdAddressTimer } from "./address-warnings.ts";
 
 const HOME = "/hoshi-stars/";
@@ -155,10 +157,10 @@ test("the gallery: three culture buttons kept in the address, a title that says 
   await expect.poll(() => loaded(tiles.first().locator("img"))).toBe(480);
   await expect(tiles.first()).toContainText("角宿");
   await expect(tiles.first()).toContainText("jiǎo xiù · Horn");
-  await expect(page.getByTestId("gallery-pager").locator("button")).toHaveCount(12);
+  await expect(page.getByTestId("gallery-pager").locator("button")).toHaveCount(Math.ceil(constellations(chinese).length / 24) + 2);
   await page.getByTestId("gallery-search").fill("beidou");
   await expect(tiles).toHaveCount(1);
-  await expect(page.getByTestId("gallery-count")).toHaveText("1 of 246");
+  await expect(page.getByTestId("gallery-count")).toHaveText(`1 of ${constellations(chinese).length}`);
   await expect.poll(() => param(page, "q")).toBe("beidou");
   await tiles.first().click();
   await expect.poll(() => param(page, "pick")).toBe("C:bei3-dou3");
