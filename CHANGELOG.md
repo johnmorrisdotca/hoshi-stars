@@ -2,9 +2,9 @@
 
 ## [Unreleased]
 
-- **Pause holds Tonight's moment** (MODULES-1913). A frame already asked for cannot move the sky after Pause. The Play test reads the moment Pause left and waits until that value holds, instead of sleeping and comparing it with the moment from before the click.
-
 ## [0.63.0] - 2026-11-28
+
+- **Pause holds Tonight's moment** (MODULES-1913). A frame already asked for cannot move the sky after Pause. The Play test reads the moment Pause left and waits until that value holds, instead of sleeping and comparing it with the moment from before the click.
 
 - **Faint stars of UCAC4 types 5, 8 and 9 stay** (MODULES-798). Type 5 keeps the CCD epoch position. Types 8 and 9 keep UCAC4's own high-proper-motion position. A 2MASS position, magnitude or designation is left empty where there is no clean match, and a clean match does not replace what UCAC4 measured.
 
