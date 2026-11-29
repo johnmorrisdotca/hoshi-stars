@@ -86,12 +86,18 @@ test("Play moves the moment, Pause holds it, and Back returns to the chosen time
   await expect.poll(() => param(page, "play")).toBe("on");
   expect(param(page, "speed")).toBeNull();
   await expect.poll(async () => moment.inputValue()).not.toBe(start);
-  const moved = await moment.inputValue();
   await page.getByRole("button", { name: "Pause" }).click();
   await expect.poll(() => param(page, "play")).toBeNull();
   await expect.poll(() => param(page, "t")).not.toBe("2026-11-08T10:00Z");
-  await page.waitForTimeout(700);
-  await expect(moment).toHaveValue(moved);
+  // the held moment is the one Pause left, not the one read before the click: on a slow runner Play moves during the click
+  const held = await moment.inputValue();
+  let same = 0;
+  await expect.poll(async () => {
+    const value = await moment.inputValue();
+    const playing = await param(page, "play");
+    same = playing === null && value === held ? same + 1 : 0;
+    return same;
+  }, { timeout: 5_000 }).toBeGreaterThanOrEqual(3);
   await page.getByRole("button", { name: "Back" }).click();
   await expect(moment).toHaveValue(start);
   await expect.poll(() => param(page, "t")).toBe("2026-11-08T10:00Z");

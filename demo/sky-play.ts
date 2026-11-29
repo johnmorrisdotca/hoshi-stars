@@ -33,23 +33,28 @@ export function attachSkyPlay(opts: {
   let runAt = 0;
   let frame = 0;
   let drawnAt = 0;
+  /** Bumped when Play stops, so a frame already asked for cannot move the moment after Pause. */
+  let epoch = 0;
 
   const writeSpeed = (): void => {
     opts.address.set("play", bar.playing ? "on" : null);
     opts.address.set("speed", speed === DEFAULT_SPEED ? null : String(speed));
   };
   const cancel = (): void => {
+    epoch += 1;
     if (frame !== 0) cancelAnimationFrame(frame);
     frame = 0;
   };
-  const tick = (now: number): void => {
+  const tick = (now: number, mine: number): void => {
     frame = 0;
-    if (!bar.playing) return;
+    if (!bar.playing || mine !== epoch) return;
     if (now - drawnAt >= DRAW_MS && document.activeElement?.id !== "moment") {
       drawnAt = now;
       opts.show(skyMoment(runMs, now - runAt, speed));
     }
-    frame = requestAnimationFrame(tick);
+    if (!bar.playing || mine !== epoch) return;
+    const scheduled = epoch;
+    frame = requestAnimationFrame((next) => tick(next, scheduled));
   };
   const arm = (): void => {
     const current = opts.time() ?? Date.now();
@@ -61,7 +66,8 @@ export function attachSkyPlay(opts: {
     runAt = performance.now();
     drawnAt = 0;
     cancel();
-    frame = requestAnimationFrame(tick);
+    const scheduled = epoch;
+    frame = requestAnimationFrame((now) => tick(now, scheduled));
   };
 
   bar.setAttribute("speed", String(speed));
