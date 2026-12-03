@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
+This is the first stable version. From here the package follows semantic versioning: a patch fixes without changing any drawing, a minor adds stars, constellations and objects, redraws pictures (a redrawn constellation is always listed here and in `revisions.json`) and adds options, and a major removes an id or an export or breaks the API. An id is never removed. To keep a picture looking exactly as it does, pin an exact version: old versions stay on npm and on the CDN.
+
 - **A revision for each constellation.** Every constellation's record now has `revision` (1, 2, 3 and on) and `revisedIn`, the package version where its current pictures first shipped. `pnpm revisions` counts them from a fingerprint of the constellation's light and dark pictures, kept in `scripts/revisions.json`: redrawn pictures take the next revision, and nothing else changes one. All 88 start at revision 1, and `revisedIn` is the release where today's pictures first shipped, read from the release tags (all 0.10.0, where the pictures began). The star portraits and the sky cultures' pictures are not part of a revision.
 - **`revisions.json`.** The package ships `@johnmorrisdotca/hoshi-stars/revisions.json`: for every constellation its current revision, the version that revision first shipped in, and its history. `ConstellationRevision` and `RevisionsFile` in `/constellations` type it.
 - **Ids that never go.** An id is never removed or renamed so that it stops working. A renamed constellation keeps its old abbreviation: `constellation()`, `starsIn()` and `constellationThumbnail()` find it, the picture files are written under both, and `RENAMED_IDS` in `/constellations` lists them. No constellation is renamed yet, so the list is empty. `pnpm revisions` stops if a released id is neither a constellation nor renamed.
