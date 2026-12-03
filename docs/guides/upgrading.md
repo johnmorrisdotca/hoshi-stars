@@ -7,7 +7,24 @@ description: What changes between versions, and how a script written for the sta
 
 [日本語](ja/upgrading.md)
 
-The package follows semantic versioning. Until 1.0 a minor version may change a name, and `CHANGELOG.md` lists it under **Changed**; a patch version never does.
+The package follows semantic versioning:
+
+- Patch (1.0.1): fixes that do not change any drawing.
+- Minor (1.1.0): new stars, constellations and objects, pictures redrawn, and new options.
+- Major (2.0.0): removing an id or an export, or a breaking change to the API.
+
+An id is a promise: from 1.0.0 no id is removed, and none is renamed so that it stops working. If a constellation is renamed, its old abbreviation still finds the same constellation, and `RENAMED_IDS` in `/constellations` lists it.
+
+A constellation's pictures change only in a minor version, and the changelog names it. Each time they do, the constellation's `revision` goes up by one and `revisedIn` says the version. Every revision is listed in `@johnmorrisdotca/hoshi-stars/revisions.json`.
+
+```ts
+import { constellation } from "@johnmorrisdotca/hoshi-stars/constellations";
+
+const orion = constellation("Ori");
+console.log(orion?.revision, orion?.revisedIn);
+```
+
+To keep a picture looking exactly as it does now, pin one exact version of the package. Old versions stay on npm and on the CDN, and the package does not carry old drawings. Before 1.0.0 a minor version could change a name, and `CHANGELOG.md` listed it under **Changed**.
 
 ## 0.1 and what comes next
 
@@ -19,4 +36,4 @@ The stars were first part of [wakusei-planets](https://github.com/johnmorrisdotc
 
 ## What a patch may change
 
-The data. A corrected position, a name added to the list of 136, a figure changed to look better: none changes a name or a type, and a test holds every count. If a chart of yours depends on a figure's exact lines, copy the lines you want into your code.
+The data. A corrected position or a name added to the list of 136 changes no name or type, and a test holds every count. A figure changed to look better redraws a constellation's picture, so it comes in a minor version. If a chart of yours depends on a figure's exact lines, copy the lines you want into your code.

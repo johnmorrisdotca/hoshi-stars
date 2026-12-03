@@ -72,7 +72,7 @@ Each part is its own file, so this page loads the bright stars, the figures and 
 </html>
 ```
 
-Import `dist/index.js` alone and the other parts never reach the page. The bright-star table is the one big file, about 100 kB gzipped. Pin a version in the address (`.../hoshi-stars@0.1.0/dist/index.js`) when you do not want a later release to change a page.
+Import `dist/index.js` alone and the other parts never reach the page. The bright-star table is the one big file, about 100 kB gzipped. Pin a version in the address (`.../hoshi-stars@1.0.0/dist/index.js`) when you do not want a later release to change a page.
 
 ## Other parts
 

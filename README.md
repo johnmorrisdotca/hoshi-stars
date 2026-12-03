@@ -816,6 +816,29 @@ console.log(`${sky.stars(orion, 12).stars.length} stars with the source off`);
 
 Every release attaches the data as CSV and Parquet files with a schema, checksums and a note on which credit each table needs, so Python, R or Rust can load it without this package: [data files](docs/guides/data-files.md). To answer queries from your own server, see [serve it yourself](docs/guides/serve-it-yourself.md); we host nothing.
 
+## Versions
+
+From 1.0.0 the package follows [semantic versioning](https://semver.org/):
+
+| Version | What changes in it |
+| --- | --- |
+| Patch (1.0.**1**) | Fixes that do not change any drawing. |
+| Minor (1.**1**.0) | New stars, constellations and objects, pictures redrawn, and new options. A redrawn constellation is always named in the [changelog](./CHANGELOG.md), and its `revision` goes up in `revisions.json`. |
+| Major (**2**.0.0) | Removing an id or an export, or a breaking change to the API. |
+
+An id is a promise: a constellation's IAU abbreviation, a star's catalogue number and a deep-sky object's name are never removed, and never renamed so that they stop working. If a constellation is renamed, the old abbreviation still finds the same constellation, and `RENAMED_IDS` (in `/constellations`) lists it.
+
+Each constellation has a `revision` (1, 2, 3 and on) and `revisedIn`, the version where its current pictures first shipped. Both are on the constellation's record, and `@johnmorrisdotca/hoshi-stars/revisions.json` holds the whole history. A revision follows the constellation's two pictures, the light and the dark one, as `thumbnails/svg/<look>/<abbreviation>.svg` has them. The star portraits and the sky culture pictures are not counted.
+
+```ts
+import { constellation } from "@johnmorrisdotca/hoshi-stars/constellations";
+
+const orion = constellation("Ori");
+console.log(orion?.revision, orion?.revisedIn); // 1 0.10.0
+```
+
+If your pages need a picture to look exactly as it does today, pin an exact version (`"@johnmorrisdotca/hoshi-stars": "1.0.0"`, or `hoshi-stars@1.0.0` in a CDN address) rather than a range or `@1`. Old versions stay on npm and on the CDN. The package does not keep old drawings inside itself.
+
 ## Limits
 
 Hoshi Stars is made for learning, teaching, comparing and drawing charts. It is not made for pointing a telescope, for navigation or for any work that needs positions better than an arc-minute, and it says where each number stops:

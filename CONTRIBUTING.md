@@ -18,6 +18,8 @@ pnpm check      # lint, types, tests, the build and the packed package
 pnpm dev        # build the demo and serve it at http://127.0.0.1:8250/hoshi-stars/
 pnpm test:readme # run every example of the README and the guides against the built package
 pnpm images     # retake the thumbnail, dark thumbnail and icon (docs/images)
+pnpm revisions  # counts each constellation's revision from its pictures, and keeps scripts/revisions.json and src/data/revisions.ts
+pnpm revisions --release  # at a release only: as pnpm revisions, and stamps the revisions marked next with package.json's new version
 pnpm test:demo  # play the demo in Chromium and WebKit at a phone's width and a desk's
 ```
 
@@ -26,3 +28,17 @@ Add a line to `CHANGELOG.md` under **Unreleased** for every change.
 ## Releasing
 
 Make a release commit (bump `package.json`, move the changelog's Unreleased block under the version) and push it. The Release workflow (Actions, Release, Run workflow, from `main`) checks the tag, runs `pnpm check` and publishes by npm trusted publishing, which names `release.yml`. Nobody publishes from a laptop.
+
+## Versions, revisions and ids
+
+From 1.0.0 the package follows [semantic versioning](https://semver.org/):
+
+- **Patch**: fixes that do not change any drawing.
+- **Minor**: new stars, constellations and objects, pictures redrawn (always listed in `CHANGELOG.md` and in `revisions.json`), and new options.
+- **Major**: removing an id or an export, or a breaking change to the API.
+
+Anyone who needs a frozen look pins an exact version. Old versions stay on npm and on the CDN, and old drawings are not kept inside the package.
+
+- **An id is permanent.** Never remove one or rename one away. To rename a constellation, change its id and add the old id and the new one to `RENAMED_IDS` in `src/revisions.ts`. `constellation()`, `starsIn()` and `constellationThumbnail()` then find the new constellation by the old id, the picture files are written under both, and `pnpm revisions` moves its ledger entry to the new id and refuses a released id that is neither a constellation nor in that map.
+- **Revisions are counted, not typed.** `scripts/revisions.json` is the ledger: for each constellation, a list of `{ revision, version, hash }`, where the hash is a fingerprint of its light and dark pictures at 480 units. `pnpm revisions` adds a revision when the hash changes, marked `next`, and pictures changed again before the release are still the one revision. Commit the ledger and `src/data/revisions.ts` with the redraw, never edit them by hand, and list the redrawn constellation in the changelog. A change that leaves the pictures as they were (a doc, a word, a star portrait) changes no revision.
+- **At a release**, after the version is bumped and *Unreleased* is moved in `CHANGELOG.md`, run `pnpm revisions --release`: it stamps each revision marked `next` with the new version, and a test fails until it is done. `pnpm build` writes the ledger into the package as `revisions.json`, with each constellation's current revision, the version it first shipped in, and its history.

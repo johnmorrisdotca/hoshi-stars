@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- **A revision for each constellation.** Every constellation's record now has `revision` (1, 2, 3 and on) and `revisedIn`, the package version where its current pictures first shipped. `pnpm revisions` counts them from a fingerprint of the constellation's light and dark pictures, kept in `scripts/revisions.json`: redrawn pictures take the next revision, and nothing else changes one. All 88 start at revision 1, and `revisedIn` is the release where today's pictures first shipped, read from the release tags (all 0.10.0, where the pictures began). The star portraits and the sky cultures' pictures are not part of a revision.
+- **`revisions.json`.** The package ships `@johnmorrisdotca/hoshi-stars/revisions.json`: for every constellation its current revision, the version that revision first shipped in, and its history. `ConstellationRevision` and `RevisionsFile` in `/constellations` type it.
+- **Ids that never go.** An id is never removed or renamed so that it stops working. A renamed constellation keeps its old abbreviation: `constellation()`, `starsIn()` and `constellationThumbnail()` find it, the picture files are written under both, and `RENAMED_IDS` in `/constellations` lists them. No constellation is renamed yet, so the list is empty. `pnpm revisions` stops if a released id is neither a constellation nor renamed.
+- **Versions.** The package now follows semantic versioning, as set out in the README's *Versions*, in `CONTRIBUTING.md` and in the upgrading guide (English and Japanese). The pinned-address example in the CDN guide names 1.0.0.
+
 ## [0.63.0] - 2026-11-28
 
 - **Pause holds Tonight's moment** (MODULES-1913). A frame already asked for cannot move the sky after Pause. The Play test reads the moment Pause left and waits until that value holds, instead of sleeping and comparing it with the moment from before the click.
