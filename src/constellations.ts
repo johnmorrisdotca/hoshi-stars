@@ -1,6 +1,8 @@
 // The 88 constellations the IAU recognises, with their names in Latin, English and Japanese.
 // The constellations tier (`@johnmorrisdotca/hoshi-stars/constellations`): a table of about 2 kB gzipped. Only `starsIn` reaches the bright-star table. Pure: no DOM, no state beyond the parsed table.
 import { CONSTELLATION_ROWS } from "./data/constellations.ts";
+import { REVISION_ROWS } from "./data/revisions.ts";
+import { RENAMED_IDS } from "./revisions.ts";
 import { starByHr, stars, type Star } from "./stars.ts";
 import type { Asterism, Culture } from "./culture.ts";
 
@@ -28,6 +30,10 @@ export interface Constellation {
   japanese: string;
   /** The Japanese name written wholly in hiragana, 座 read as ざ (`おおいぬざ`, `おりおんざ`). The long-vowel mark ー stays. */
   reading: string;
+  /** Which drawing of its pictures this is: 1 for the first, and one more each time a release redraws them. Counted by `pnpm revisions`, never typed. `revisions.json` lists every revision. */
+  revision: number;
+  /** The package version this revision first shipped in. A constellation not yet released says "next". */
+  revisedIn: string;
 }
 
 const KATAKANA_FIRST = 0x30a1;
@@ -53,6 +59,7 @@ const ambiguous = new Set<string>();
 
 function load(): void {
   if (stored.length > 0) return;
+  const revisions = new Map(REVISION_ROWS.split("\n").map((row) => row.split("|") as [string, string, string]).map(([abbreviation, revision, revisedIn]) => [abbreviation, { revision: Number(revision), revisedIn }]));
   for (const row of CONSTELLATION_ROWS.split("\n")) {
     const [abbreviation, name, genitive, english, stem] = row.split("|") as [string, string, string, string, string];
     const item: Constellation = Object.freeze({
@@ -62,6 +69,7 @@ function load(): void {
       english,
       japanese: `${stem}座`,
       reading: `${hiragana(stem)}ざ`,
+      ...revisions.get(abbreviation)!,
     });
     stored.push(item);
     for (const text of [abbreviation, name, genitive, english, item.japanese, stem, item.reading]) {
@@ -72,6 +80,7 @@ function load(): void {
     }
   }
   for (const k of ambiguous) byText.delete(k);
+  for (const [old, now] of Object.entries(RENAMED_IDS)) byText.set(key(old), stored.find((item) => item.abbreviation === now)!);
 }
 
 /**
@@ -166,3 +175,5 @@ export function starsIn(text: string, culture?: Culture): Star[] {
   if (found === undefined) throw new RangeError(`"${text}" is not one of the 88 constellations (use the IAU abbreviation such as "Ori")`);
   return stars().filter((star) => star.constellation === found.abbreviation);
 }
+
+export { RENAMED_IDS, type ConstellationRevision, type RevisionsFile } from "./revisions.ts";

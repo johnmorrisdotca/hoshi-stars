@@ -67,7 +67,7 @@ test("known answers agree across every kind of name", () => {
   ];
   for (const [abbreviation, name, genitive, english, japanese, reading] of known) {
     const c = constellation(abbreviation)!;
-    assert.deepEqual({ ...c }, { abbreviation, name, genitive, english, japanese, reading });
+    assert.deepEqual({ ...c, revision: undefined, revisedIn: undefined }, { abbreviation, name, genitive, english, japanese, reading, revision: undefined, revisedIn: undefined });
     for (const text of [abbreviation, name, genitive, english, japanese, reading]) assert.equal(constellation(text), c, text);
   }
 });

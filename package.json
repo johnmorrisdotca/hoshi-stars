@@ -381,6 +381,7 @@
       "import": "./dist/provenance-ngc-ic.js",
       "default": "./dist/provenance-ngc-ic.js"
     },
+    "./revisions.json": "./dist/revisions.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -399,8 +400,9 @@
   },
   "packageManager": "pnpm@10.11.0",
   "scripts": {
+    "revisions": "node scripts/build-revisions.ts",
     "export:data": "node scripts/export-data.ts",
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && node scripts/write-revisions.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.tools.json && tsc -p tsconfig.demo.json",
     "test": "node --test test/*.test.ts",

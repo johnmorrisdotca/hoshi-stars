@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
-import { constellations } from "../src/constellations.ts";
+import { constellations, RENAMED_IDS } from "../src/constellations.ts";
 import type { Culture } from "../src/culture.ts";
 import { figures, type CultureFigure } from "../src/lines.ts";
 import { constellationThumbnail, figureThumbnail, type ThumbnailTheme } from "../src/thumbnails.ts";
@@ -25,11 +25,17 @@ export function writeThumbnails(dir: string, sizes: readonly number[] = SIZES): 
     for (const size of sizes) mkdirSync(join(dir, "png", String(size), theme), { recursive: true });
     for (const c of constellations()) {
       const svg = constellationThumbnail(c.abbreviation, { theme, size: SVG_SIZE });
-      writeFileSync(join(dir, "svg", theme, `${c.abbreviation}.svg`), svg);
-      count += 1;
-      for (const size of sizes) {
-        writeFileSync(join(dir, "png", String(size), theme, `${c.abbreviation}.png`), new Resvg(svg, { fitTo: { mode: "width", value: size }, font: { loadSystemFonts: false } }).render().asPng());
+      const names = [c.abbreviation, ...Object.entries(RENAMED_IDS).filter(([, now]) => now === c.abbreviation).map(([old]) => old)];
+      for (const name of names) {
+        writeFileSync(join(dir, "svg", theme, `${name}.svg`), svg);
         count += 1;
+      }
+      for (const size of sizes) {
+        const png = new Resvg(svg, { fitTo: { mode: "width", value: size }, font: { loadSystemFonts: false } }).render().asPng();
+        for (const name of names) {
+          writeFileSync(join(dir, "png", String(size), theme, `${name}.png`), png);
+          count += 1;
+        }
       }
     }
   }
