@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **Docs for 1.0.0.** Updated the citation, upgrade guide and bilingual reference entries for the chart and My sky. / **1.0.0 の文書。** 引用例、アップグレードガイド、星図と「空を見上げる」の日英リファレンスを更新しました。
+- **Packed examples can be checked without a browser.** `pnpm test:usage --no-browser` runs the builds and Node examples and reports the browser checks it skips. / **ブラウザーなしで使用例を検査。** ビルドと Node の例を実行し、省略したブラウザー検査を表示します。
+- **Revision history is preserved on rename.** The revision command refuses a rename if the destination id already has a history. / **改名時に改訂履歴を保護。** 変更先の ID に履歴がある場合は、改訂コマンドが改名を拒否します。
+
 ## [1.0.0] - 2026-12-03
 
 This is the first stable version. From here the package follows semantic versioning: a patch fixes without changing any drawing, a minor adds stars, constellations and objects, redraws pictures (a redrawn constellation is always listed here and in `revisions.json`) and adds options, and a major removes an id or an export or breaks the API. An id is never removed. To keep a picture looking exactly as it does, pin an exact version: old versions stay on npm and on the CDN.

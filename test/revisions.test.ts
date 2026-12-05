@@ -55,6 +55,10 @@ describe("the revision ledger, as it is updated", () => {
     assert.deepEqual(updateLedger(released, { Ori: "aaaa", Lyn: "cccc" }, { renamed: { Leo: "Lyn" } }).Lyn, released.Leo);
   });
 
+  test("refuses a rename that would discard either constellation's history", () => {
+    assert.throws(() => updateLedger(released, { Ori: "aaaa" }, { renamed: { Leo: "Ori" } }), /Leo to Ori.*already has a revision history/);
+  });
+
   test("ships each id's current revision, the version it first shipped in, and its history", () => {
     const file = JSON.parse(shippedText(released, "1.2.0")) as RevisionsFile;
     assert.equal(file.version, "1.2.0");

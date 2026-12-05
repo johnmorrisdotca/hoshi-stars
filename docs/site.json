@@ -270,10 +270,35 @@
       "ja": "メシエ・NGC・IC 天体 11,898 個を誰がいつ見つけたか (Wikidata による。別のかたまり)",
       "platform": "neutral"
     },
+    "./chart": {
+      "en": "Draw a sky chart as an SVG string",
+      "ja": "星図をSVG文字列として描く",
+      "platform": "neutral"
+    },
+    "./chart/element": {
+      "en": "Interactive sky chart custom element",
+      "ja": "操作できる星図のカスタム要素",
+      "platform": "browser"
+    },
+    "./chart/define": {
+      "en": "Register the sky chart custom element",
+      "ja": "星図のカスタム要素を登録",
+      "platform": "browser"
+    },
     "./my-sky": {
       "en": "My sky: the sky as someone standing outside sees it, with the Moon's phase, rise and set, the planets and the camera, as pure maths (the element is /my-sky/element)",
       "ja": "空を見上げる (外に立った人に見える空。月の満ち欠け、月の出と月の入り、惑星、カメラを純粋な計算で。要素は /my-sky/element)",
       "platform": "neutral"
+    },
+    "./my-sky/element": {
+      "en": "Interactive view of the sky from your location",
+      "ja": "今いる場所からの空を表示するカスタム要素",
+      "platform": "browser"
+    },
+    "./my-sky/define": {
+      "en": "Register the My sky custom element",
+      "ja": "「空を見上げる」のカスタム要素を登録",
+      "platform": "browser"
     }
   }
 }

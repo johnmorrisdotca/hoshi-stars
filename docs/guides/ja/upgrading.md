@@ -26,9 +26,9 @@ console.log(orion?.revision, orion?.revisedIn);
 
 絵を今のまま変えたくないときは、パッケージのバージョンを固定してください（バージョンを一つに決めて入れます）。古いバージョンはnpmとCDNに残ります。パッケージの中に古い絵は入れません。1.0.0より前は、マイナーバージョンで名前が変わることがあり、`CHANGELOG.md`の**Changed**に書いていました。
 
-## 0.1と、これから
+## 星図と天の川のインポート
 
-0.1が最初のバージョンです。エントリーポイントはそれぞれ別のimportです。`.`（星）、`/constellations`、`/lines`、`/boundaries`、`/deep-sky`、`/deep-sky/ngc-ic`、`/projection`、`/sky`です。あとのバージョンで天の川と星図の関数が、それぞれ別のエントリーポイントとして加わります。すでにあるものの結果は変えません。
+SVGの星図を描くには `@johnmorrisdotca/hoshi-stars/chart` から `chartSvg` を、天の川の帯だけを使うには `@johnmorrisdotca/hoshi-stars/milky-way` から `milkyWayBands` をインポートします。どちらの例も[星図](sky-charts.md)にあります。
 
 ## wakusei-planetsの`/stars`から
 
@@ -36,4 +36,4 @@ console.log(orion?.revision, orion?.revisedIn);
 
 ## パッチで変わりうるもの
 
-データです。位置の訂正や、136個の名前の一覧に名前を足すだけなら、名前も型も変わらず、テストが数をすべて固定しています。見やすくするための線の変更は、星座の絵が変わるので、マイナーバージョンになります。線の形に頼る星図は、必要な線を自分のコードにコピーしてください。
+絵が変わらないデータや文書の訂正は、パッチで公開できます。星座の線を変更して絵を描き直す場合は、マイナーバージョンで公開します。

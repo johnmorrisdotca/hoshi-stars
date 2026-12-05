@@ -466,7 +466,7 @@ console.log("subaru.svg", svg.length > 10000, svg.includes('aria-label="星図"'
 // subaru.svg true true
 ```
 
-`@johnmorrisdotca/hoshi-stars/chart` (`chartSvg`) is 224.2 kB minified and gzipped, and `/chart/element` and `/chart/define` 245.4 kB: the bright catalogue (146.7 kB) with the boundaries, the figures, the Milky Way and the black holes, and none of the NGC and IC, nearby or faint stars. The element's zoom and drag are the family's view controls, `@johnmorrisdotca/kazoku-ui`, this package's one dependency, which only `/chart/element` and `/chart/define` load. The attributes, the events and the frameworks are in [A sky chart in your page](docs/guides/sky-chart.md).
+`@johnmorrisdotca/hoshi-stars/chart` (`chartSvg`) is 224.2 kB minified and gzipped, and `/chart/element` and `/chart/define` 245.4 kB: the bright catalogue (146.7 kB) with the boundaries, the figures, the Milky Way and the black holes, and none of the NGC and IC, nearby or faint stars. The custom elements for the chart, My sky and flight use the family's view controls, `@johnmorrisdotca/kazoku-ui`, this package's one dependency. The attributes, the events and the frameworks are in [A sky chart in your page](docs/guides/sky-chart.md).
 
 Your own dated points go on it too (an observing log, a comet's track), with a time range, a track joining a group and a click that says which: see [Your own points on the chart](docs/guides/sky-chart-markers.md) and the [markers page](https://johnmorrisdotca.github.io/hoshi-stars/markers.html) of the demo.
 
@@ -851,17 +851,13 @@ Hoshi Stars is made for learning, teaching, comparing and drawing charts. It is 
 
 ## How to cite
 
-> Morris, J. (2026). *Hoshi Stars* (version 0.42.0) [Computer software]. https://github.com/johnmorrisdotca/hoshi-stars
+> Morris, J. (2026). *Hoshi Stars* (version 1.0.0) [Computer software]. https://github.com/johnmorrisdotca/hoshi-stars
 
 GitHub's "Cite this repository" button reads [CITATION.cff](CITATION.cff) and gives BibTeX and APA. Cite the version you used (`npm ls @johnmorrisdotca/hoshi-stars`), and credit the catalogues behind the numbers: [NOTICE.md](NOTICE.md) says who made each one and under what terms.
 
 ## Where the data comes from
 
 The Yale Bright Star Catalogue (Hoffleit and Warren 1991), credited in [NOTICE.md](NOTICE.md). The nearby stars are the Yale General Catalogue of Trigonometric Stellar Parallaxes (van Altena, Lee and Hoffleit 1995; no licence stated, used with credit and removed on request) with 2MASS positions (IPAC acknowledgement in NOTICE.md). The larger catalogues (Hipparcos, Tycho, Gaia) are ESA's, licensed for non-commercial use only, so an MIT package cannot pass them on. The faint stars, 2,461,864 of them to magnitude 12 in the `/faint` tiles, are the US Naval Observatory's UCAC4 with APASS magnitudes (free of charge, cited; NOTICE.md has the sentences), read through NASA/IPAC's IRSA. The deep-sky objects are Wikidata's (CC0), with NASA HEASARC's Messier table and NED as checks. The Yale parallaxes (CDS I/238A), the constellation boundaries (Roman 1987, VI/42) and the galaxy shapes from RC3 (de Vaucouleurs et al. 1991, VII/155) were read through the CDS VizieR service, as the CDS asks credited with the original authors: this package makes use of data from the VizieR catalogue access tool, CDS, Strasbourg, France (https://doi.org/10.26093/cds/vizier); the original description of the VizieR service was published in F. Ochsenbein, P. Bauer and J. Marcout (2000), "The VizieR database of astronomical catalogues", Astronomy and Astrophysics Supplement Series 143, 23. The Milky Way's brightness comes from SAO star counts (NASA HEASARC; no licence stated, used with credit and removed on request) and NASA's IRAS and COBE dust maps.
-
-## Coming
-
-A star-chart function as its own import. This package is the sky behind [wakusei-planets](https://github.com/johnmorrisdotca/wakusei-planets); it does not depend on it.
 
 ## The family
 

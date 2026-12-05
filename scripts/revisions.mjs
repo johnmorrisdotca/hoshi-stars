@@ -29,7 +29,9 @@ export function updateLedger(ledger, hashes, { renamed = {}, release = false, ve
   const next = {};
   for (const [id, entries] of Object.entries(ledger)) next[id] = entries.map((entry) => ({ ...entry }));
   for (const [old, now] of Object.entries(renamed)) {
-    if (next[old] !== undefined && next[now] === undefined) next[now] = next[old];
+    if (next[old] === undefined) continue;
+    if (next[now] !== undefined) throw new Error(`cannot rename ${old} to ${now}: ${now} already has a revision history`);
+    next[now] = next[old];
     delete next[old];
   }
   const gone = Object.keys(next).filter((id) => hashes[id] === undefined);

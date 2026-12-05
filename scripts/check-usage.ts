@@ -1,7 +1,7 @@
 // Every way of using the package that the guides show, run against the package as npm packs it: the files in examples/ are copied beside a copy of the packed package
 // (.usage/node_modules/@johnmorrisdotca/hoshi-stars) and each one is built, type-checked or run, and the ones with a page are opened in a browser, which must show a
 // sky chart. The guides must hold these files' text, word for word, so what a reader copies is what was tested.
-// `pnpm test:usage` (builds the package and the site first). One browser, one page at a time.
+// `pnpm test:usage` (builds the package and the site first). One browser, one page at a time. Pass --no-browser to run the builds and Node checks alone.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -28,15 +28,24 @@ const sh = (program: string, args: string[], cwd: string): string => {
   }
 };
 
-const only = process.argv.slice(2);
+const args = process.argv.slice(2);
+const noBrowser = args.includes("--no-browser");
+const only = new Set(args.filter((arg) => arg !== "--no-browser"));
+const everything = only.size === 0;
 const results: string[] = [];
 const failures: string[] = [];
+let skippedBrowsers = 0;
 const step = async (name: string, run: () => Promise<void> | void): Promise<void> => {
-  if (only.length > 0 && !only.includes(name)) return;
+  if (!everything && !only.delete(name)) return;
   const started = Date.now();
+  const skippedBefore = skippedBrowsers;
   try {
     await run();
-    results.push(`ok   ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+    if (skippedBrowsers === skippedBefore) results.push(`ok   ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+    else {
+      console.log(`skip ${name} (browser)`);
+      return;
+    }
   } catch (error) {
     failures.push(`${name}: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
     results.push(`FAIL ${name}`);
@@ -66,7 +75,20 @@ const serve = async (page: Page, origin: string, folder: string, prefix = ""): P
   });
 };
 
-const opened = async (browser: Browser, run: (page: Page, errors: string[]) => Promise<void>): Promise<void> => {
+// Start Chromium only on the first page check, with WebGL drawn in software.
+let lock: Awaited<ReturnType<typeof acquireBrowserLock>> | undefined;
+let launching: Promise<Browser> | undefined;
+let browser: Browser | undefined;
+const opened = async (run: (page: Page, errors: string[]) => Promise<void>): Promise<void> => {
+  if (noBrowser) {
+    skippedBrowsers++;
+    return;
+  }
+  launching ??= acquireBrowserLock().then((held) => {
+    lock = held;
+    return chromium.launch({ args: [...SOFTWARE_GL_ARGS] });
+  });
+  browser = await launching;
   const context = await browser.newContext({ viewport: { width: 800, height: 700 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   const errors: string[] = [];
@@ -115,10 +137,6 @@ const showPage = async (page: Page, file: string): Promise<void> => {
   await page.goto("https://page.test/");
 };
 
-// One browser at a time on this machine, and WebGL (the 3D embed) drawn in software, never on the graphics card.
-const lock = await acquireBrowserLock();
-const browser = await chromium.launch({ args: [...SOFTWARE_GL_ARGS] });
-
 await step("node", () => {
   const out = execFileSync(process.execPath, [join(examples("node"), "server.mjs")], { cwd: usage, encoding: "utf8" }).trim();
   if (out !== "hoshi-sky.svg 9 lines in the Great Bear") throw new Error(`unexpected output: ${out}`);
@@ -139,7 +157,7 @@ await step("typescript", () => {
 });
 
 await step("cdn-jsdelivr", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await cdn(page, "https://cdn.jsdelivr.net", "/npm/@johnmorrisdotca/hoshi-stars/");
     await showPage(page, "cdn-jsdelivr.html");
     await seesSky(page, "#sky svg");
@@ -147,7 +165,7 @@ await step("cdn-jsdelivr", async () => {
 });
 
 await step("cdn-unpkg", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await cdn(page, "https://unpkg.com", "/@johnmorrisdotca/hoshi-stars/");
     await showPage(page, "cdn-unpkg.html");
     await page.waitForFunction(() => /Sirius: magnitude -1\.46, 8\.5 light-years, colour #[0-9a-f]{6}/.test(document.querySelector("#facts")?.textContent ?? ""), undefined, { timeout: 20_000 });
@@ -156,7 +174,7 @@ await step("cdn-unpkg", async () => {
 
 await step("iframe", async () => {
   if (!existsSync(at("site", "embed.html"))) throw new Error("site/ is not built: `pnpm test:usage` builds it");
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/hoshi-stars");
     await showPage(page, "iframe.html");
     const frame = page.frameLocator("iframe");
@@ -174,7 +192,7 @@ await step("sky-labels-node", () => {
 
 await step("sky-labels-iframe", async () => {
   if (!existsSync(at("site", "embed.html"))) throw new Error("site/ is not built: `pnpm test:usage` builds it");
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/hoshi-stars");
     await showPage(page, "sky-labels/iframe.html");
     const frame = page.frameLocator("iframe");
@@ -193,7 +211,7 @@ await step("distance-node", () => {
 
 await step("distance-iframe", async () => {
   if (!existsSync(at("site", "embed.html"))) throw new Error("site/ is not built: `pnpm test:usage` builds it");
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/hoshi-stars");
     await showPage(page, "distance/iframe.html");
     const flat = page.frameLocator("iframe").first();
@@ -212,7 +230,7 @@ await step("constellation-3d-node", () => {
 });
 
 await step("constellation-3d-side-view", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await cdn(page, "https://cdn.jsdelivr.net", "/npm/@johnmorrisdotca/hoshi-stars/");
     await showPage(page, "constellation-3d/side-view.html");
     const svg = page.locator("#space svg");
@@ -224,7 +242,7 @@ await step("constellation-3d-side-view", async () => {
 
 await step("constellation-3d-iframe", async () => {
   if (!existsSync(at("site", "embed-3d.html"))) throw new Error("site/ is not built: `pnpm test:usage` builds it");
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/hoshi-stars");
     await showPage(page, "constellation-3d/iframe.html");
     const frame = page.frameLocator("iframe");
@@ -242,7 +260,7 @@ const viteApp = async (name: string, plugins: unknown[] = []): Promise<void> => 
   const dir = examples(name);
   const out = join(usage, "out", name);
   await viteBuild({ root: dir, plugins: plugins as never[], logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesSky(page);
@@ -280,7 +298,7 @@ await step("portrait-node", () => {
 });
 
 await step("portrait-cdn", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await cdn(page, "https://cdn.jsdelivr.net", "/npm/@johnmorrisdotca/hoshi-stars/");
     await page.route("https://page.test/**", (route) => route.fulfill({ body: pageOf(join(examples("portrait"), "cdn.html")), contentType: "text/html" }));
     await page.goto("https://page.test/");
@@ -290,7 +308,7 @@ await step("portrait-cdn", async () => {
 
 await step("portrait-iframe", async () => {
   if (!existsSync(at("site", "star.html"))) throw new Error("site/ is not built: `pnpm test:usage` builds it");
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/hoshi-stars");
     await page.route("https://page.test/**", (route) => route.fulfill({ body: pageOf(join(examples("portrait"), "iframe.html")), contentType: "text/html" }));
     await page.goto("https://page.test/");
@@ -301,7 +319,7 @@ await step("portrait-iframe", async () => {
 });
 
 await step("star-3d-iframe", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/hoshi-stars");
     await page.route("https://page.test/**", (route) => route.fulfill({ body: pageOf(join(examples("portrait"), "iframe-3d.html")), contentType: "text/html" }));
     await page.goto("https://page.test/");
@@ -332,7 +350,7 @@ const portraitApp = async (name: string, plugins: unknown[] = []): Promise<void>
   const dir = examples(join("portrait", name));
   const out = join(usage, "out", `portrait-${name}`);
   await viteBuild({ root: dir, plugins: plugins as never[], logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesSirius(page);
@@ -347,7 +365,7 @@ await step("portrait-angular", async () => {
   await esbuild({ entryPoints: [join(dir, "main.ts")], outdir: out, bundle: true, splitting: true, format: "esm", tsconfig: join(dir, "tsconfig.json"), absWorkingDir: root, logLevel: "silent", minify: true });
   writeFileSync(join(out, "index.html"), readFileSync(join(dir, "index.html")));
   rmSync(join(dir, "tsconfig.json"), { force: true });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesSirius(page);
@@ -364,7 +382,7 @@ await step("webpack", async () => {
   if (stats.hasErrors()) throw new Error(stats.toString({ colors: false, errors: true }));
   const out = join(usage, "out", "webpack");
   writeFileSync(join(out, "index.html"), `<!doctype html><html><body><script src="main.js"></script></body></html>`);
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesSky(page, "#sky svg");
@@ -377,7 +395,7 @@ await step("angular", async () => {
   writeFileSync(join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ES2022", module: "esnext", experimentalDecorators: true, useDefineForClassFields: false } }));
   await esbuild({ entryPoints: [join(dir, "main.ts")], outdir: out, bundle: true, splitting: true, format: "esm", tsconfig: join(dir, "tsconfig.json"), absWorkingDir: root, logLevel: "silent", minify: true });
   writeFileSync(join(out, "index.html"), readFileSync(join(dir, "index.html")));
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesSky(page);
@@ -408,7 +426,7 @@ await step("chart-node", () => {
 });
 
 await step("chart-cdn", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname !== "/npm/@johnmorrisdotca/hoshi-stars/chart/define/+esm") return route.fulfill({ status: 404, body: "" });
@@ -431,7 +449,7 @@ await step("chart-filter-node", () => {
 });
 
 await step("chart-uncertainty-cdn", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname !== "/npm/@johnmorrisdotca/hoshi-stars/chart/define/+esm") return route.fulfill({ status: 404, body: "" });
@@ -453,7 +471,7 @@ await step("markers-node", () => {
 });
 
 await step("markers-cdn", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname !== "/npm/@johnmorrisdotca/hoshi-stars/chart/define/+esm") return route.fulfill({ status: 404, body: "" });
@@ -488,7 +506,7 @@ await step("bodies-node", () => {
 });
 
 await step("bodies-cdn", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname !== "/npm/@johnmorrisdotca/hoshi-stars/chart/define/+esm") return route.fulfill({ status: 404, body: "" });
@@ -515,7 +533,7 @@ const chartApp = async (name: string, plugins: unknown[] = []): Promise<void> =>
   const dir = examples(join("chart", name));
   const out = join(usage, "out", `chart-${name}`);
   await viteBuild({ root: dir, plugins: plugins as never[], logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesChart(page);
@@ -531,7 +549,7 @@ await step("chart-angular", async () => {
   writeFileSync(join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ES2022", module: "esnext", experimentalDecorators: true, useDefineForClassFields: false } }));
   await esbuild({ entryPoints: [join(dir, "main.ts")], outdir: out, bundle: true, splitting: true, format: "esm", tsconfig: join(dir, "tsconfig.json"), absWorkingDir: root, logLevel: "silent", minify: true });
   writeFileSync(join(out, "index.html"), readFileSync(join(dir, "index.html")));
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesChart(page);
@@ -555,7 +573,7 @@ const fliesToVega = async (page: Page, said: string): Promise<void> => {
 };
 
 await step("flight-cdn", async () => {
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await page.route("https://cdn.jsdelivr.net/**", async (route) => {
       const { pathname } = new URL(route.request().url());
       if (pathname !== "/npm/@johnmorrisdotca/hoshi-stars/flight/define/+esm") return route.fulfill({ status: 404, body: "" });
@@ -576,7 +594,7 @@ await step("flight-cdn", async () => {
 
 await step("flight-iframe", async () => {
   if (!existsSync(at("site", "embed-flight.html"))) throw new Error("site/ is not built: `pnpm test:usage` builds it");
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/hoshi-stars");
     await showPage(page, "flight/iframe.html");
     await page.frameLocator("iframe").locator("hoshi-flight").waitFor({ state: "attached", timeout: 20_000 });
@@ -592,7 +610,7 @@ const flightApp = async (name: string, plugins: unknown[] = []): Promise<void> =
   const dir = examples(join("flight", name));
   const out = join(usage, "out", `flight-${name}`);
   await viteBuild({ root: dir, plugins: plugins as never[], logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesFlight(page);
@@ -609,7 +627,7 @@ await step("flight-angular", async () => {
   writeFileSync(join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions: { target: "ES2022", module: "esnext", experimentalDecorators: true, useDefineForClassFields: false } }));
   await esbuild({ entryPoints: [join(dir, "main.ts")], outdir: out, bundle: true, splitting: true, format: "esm", tsconfig: join(dir, "tsconfig.json"), absWorkingDir: root, logLevel: "silent", minify: true });
   writeFileSync(join(out, "index.html"), readFileSync(join(dir, "index.html")));
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesFlight(page);
@@ -629,7 +647,7 @@ await step("chart-installed", async () => {
   writeFileSync(join(app, "main.js"), `import "@johnmorrisdotca/hoshi-stars/chart/define";\n`);
   const out = join(usage, "out", "chart-installed");
   await viteBuild({ root: app, logLevel: "warn", build: { outDir: out, emptyOutDir: true }, base: "./", configFile: false });
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await serve(page, "https://app.test", out);
     await page.goto("https://app.test/");
     await seesChart(page);
@@ -660,7 +678,7 @@ await step("deep-sky-node", () => {
 
 await step("deep-sky-picture", async () => {
   if (!existsSync(at("site", "pictures", "M31.webp"))) throw new Error("site/ is not built: `pnpm test:usage` builds it");
-  await opened(browser, async (page) => {
+  await opened(async (page) => {
     await cdn(page, "https://cdn.jsdelivr.net", "/npm/@johnmorrisdotca/hoshi-stars/");
     // the pictures are not in the npm package: the page asks the demo site for them, which here is the built site
     await serve(page, "https://johnmorrisdotca.github.io", at("site"), "/hoshi-stars");
@@ -732,11 +750,14 @@ await step("provenance", () => {
   if (out !== expected) throw new Error(`unexpected output: ${out}`);
 });
 
-await browser.close();
-lock.release();
+try {
+  await browser?.close();
+} finally {
+  lock?.release();
+}
 
 // 3. The guides hold what was tested, word for word.
-const everything = only.length === 0;
+for (const name of only) failures.push(`unknown usage check: ${name}`);
 const FILES: Record<string, string[]> = {
   "cdn-jsdelivr.html": ["docs/guides/html-and-cdn.md", "docs/guides/ja/html-and-cdn.md"],
   "cdn-unpkg.html": ["docs/guides/html-and-cdn.md", "docs/guides/ja/html-and-cdn.md"],
@@ -814,5 +835,6 @@ const unlisted = (folder: string): string[] => readdirSync(at("examples", folder
 const known = new Set([...Object.keys(FILES), "angular/index.html", "angular/main.ts", "react/index.html", "react/main.tsx", "svelte/index.html", "svelte/main.ts", "vue/index.html", "portrait/vue/index.html", "portrait/vue/main.ts", "portrait/svelte/index.html", "portrait/svelte/main.ts", "portrait/angular/index.html", "portrait/angular/main.ts", "chart/vite/index.html", "chart/react/index.html", "chart/react/main.tsx", "chart/vue/index.html", "chart/vue/main.ts", "chart/svelte/index.html", "chart/svelte/main.ts", "chart/angular/index.html", "chart/angular/main.ts", "flight/vite/index.html", "flight/react/index.html", "flight/react/main.tsx", "flight/vue/index.html", "flight/vue/main.ts", "flight/svelte/index.html", "flight/svelte/main.ts", "flight/angular/index.html", "flight/angular/main.ts"]);
 for (const file of everything ? unlisted("") : []) if (!known.has(file)) failures.push(`examples/${file} is not listed in scripts/check-usage.ts: say where the guides show it`);
 
-console.log(failures.length === 0 ? `\nusage ok: ${results.length} ways to use ${NAME}` : `\n${failures.length} failure${failures.length === 1 ? "" : "s"}:\n- ${failures.join("\n- ")}`);
+const skipped = skippedBrowsers > 0 ? ` (${skippedBrowsers} browser portions skipped)` : "";
+console.log(failures.length === 0 ? `\nusage ok: ${results.length} complete checks for ${NAME}${skipped}` : `\n${failures.length} failure${failures.length === 1 ? "" : "s"}:\n- ${failures.join("\n- ")}`);
 if (failures.length > 0) process.exit(1);

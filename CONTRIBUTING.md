@@ -17,6 +17,7 @@ Thank you for helping. Bug reports and ideas go in the [issues](https://github.c
 pnpm check      # lint, types, tests, the build and the packed package
 pnpm dev        # build the demo and serve it at http://127.0.0.1:8250/hoshi-stars/
 pnpm test:readme # run every example of the README and the guides against the built package
+pnpm test:usage --no-browser # check the packed examples without opening a browser
 pnpm images     # retake the thumbnail, dark thumbnail and icon (docs/images)
 pnpm revisions  # counts each constellation's revision from its pictures, and keeps scripts/revisions.json and src/data/revisions.ts
 pnpm revisions --release  # at a release only: as pnpm revisions, and stamps the revisions marked next with package.json's new version
@@ -24,6 +25,8 @@ pnpm test:demo  # play the demo in Chromium and WebKit at a phone's width and a 
 ```
 
 Add a line to `CHANGELOG.md` under **Unreleased** for every change.
+
+`pnpm test:usage --no-browser` は、ブラウザーを開かずにパッケージの使用例を検査します。
 
 ## Releasing
 

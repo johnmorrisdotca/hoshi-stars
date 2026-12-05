@@ -107,8 +107,11 @@ console.log(mine.find("Messier 31").id, mine.rows(["star"]).length); // m31 0
 
 The rows are made when first asked for from the tables the package already ships, so the code adds a few kilobytes: `/names` measures 135.7 kB gzipped (the star table with the Messier table) and `/names/ngc-ic` 226.4 kB (the large deep-sky table, and nothing from the stars). Both are over 60 kB, so they are chunks, with the 22.7 kB `/names/named` in front of them, and a page that only wants stars and Messier objects never loads the NGC and IC table. Written out as JSON the rows are larger than the tables they come from, because every spelling of a name is spelt: of the 5,190 rows of `/names` about 300 kB gzipped (5,080 stars about 296 kB), and the 11,788 of `/names/ngc-ic` about 332 kB (the galaxies are most of it). A site that sends its own copy should send the fields it searches and shows, not whole rows.
 
+## Search by HD number
+
+`HD 39801` finds Betelgeuse: each bright star carries the Henry Draper number the Bright Star Catalogue gives it (`star.hd`, and `HD 39801` among the row's `designations`), so a search by it works in the small `/names/named` chunk and in the full index alike. A star the catalogue gives no HD number has none to find.
+
 ## Known gaps
 
-- **HD numbers.** `HD 39801` finds Betelgeuse: each bright star carries the Henry Draper number the Bright Star Catalogue gives it (`star.hd`, and `HD 39801` among the row's `designations`), so a search by it works in the small `/names/named` chunk and in the full index alike. A star the catalogue gives no HD number has none to find.
 - **Flamsteed numbers of a star that also has a Bayer letter** (58 Ori for Betelgeuse) are not in the data the package exposes, so they are not typed names; a star with only a Flamsteed number has one.
 - **The 5,593 nearby stars are not rows yet.**

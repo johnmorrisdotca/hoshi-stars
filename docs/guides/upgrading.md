@@ -26,9 +26,9 @@ console.log(orion?.revision, orion?.revisedIn);
 
 To keep a picture looking exactly as it does now, pin one exact version of the package. Old versions stay on npm and on the CDN, and the package does not carry old drawings. Before 1.0.0 a minor version could change a name, and `CHANGELOG.md` listed it under **Changed**.
 
-## 0.1 and what comes next
+## Chart and Milky Way imports
 
-0.1 is the first version. Each entry point is its own import: `.` (stars), `/constellations`, `/lines`, `/boundaries`, `/deep-sky`, `/deep-sky/ngc-ic`, `/projection` and `/sky`. Later versions add a Milky Way and a star-chart function, each as its own entry point; none will change what an existing one gives.
+Import `chartSvg` from `@johnmorrisdotca/hoshi-stars/chart` for an SVG chart. Import `milkyWayBands` from `@johnmorrisdotca/hoshi-stars/milky-way` for the band alone. See [Sky charts](sky-charts.md) for both examples.
 
 ## From wakusei-planets' `/stars`
 
@@ -36,4 +36,4 @@ The stars were first part of [wakusei-planets](https://github.com/johnmorrisdotc
 
 ## What a patch may change
 
-The data. A corrected position or a name added to the list of 136 changes no name or type, and a test holds every count. A figure changed to look better redraws a constellation's picture, so it comes in a minor version. If a chart of yours depends on a figure's exact lines, copy the lines you want into your code.
+A data or documentation correction can ship in a patch when it leaves the drawings unchanged. A change to a constellation's lines that redraws its picture ships in a minor version.
