@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **All 28 Chinese mansion meridians.** The chart uses five published determinative-star identifications for 氐宿, 斗宿, 牛宿, 觜宿 and 參宿. The bilingual guides also report the current figure counts and the README gives the current faint-tile count. / **二十八宿すべての時圏。** 文献に基づく氐宿・斗宿・牛宿・觜宿・參宿の距星を使います。日英ガイドの星官数と README の暗い星の件数も更新しました。
 - **Docs for 1.0.0.** Updated the citation, upgrade guide and bilingual reference entries for the chart and My sky. / **1.0.0 の文書。** 引用例、アップグレードガイド、星図と「空を見上げる」の日英リファレンスを更新しました。
 - **Packed examples can be checked without a browser.** `pnpm test:usage --no-browser` runs the builds and Node examples and reports the browser checks it skips. / **ブラウザーなしで使用例を検査。** ビルドと Node の例を実行し、省略したブラウザー検査を表示します。
 - **Revision history is preserved on rename.** The revision command refuses a rename if the destination id already has a history. / **改名時に改訂履歴を保護。** 変更先の ID に履歴がある場合は、改訂コマンドが改名を拒否します。

@@ -3,6 +3,15 @@
 import { defineCulture, type Asterism } from "../culture.ts";
 import { CHINESE_ROWS } from "../data/culture-chinese.ts";
 
+// The five missing or ambiguous determinative stars, matched to the Bright Star Catalogue from Chiu's table 5 (see NOTICE.md).
+const DETERMINATIVE_HR: Readonly<Record<string, number | undefined>> = {
+  "di1-xiu4": 5531,   // 氐宿, α² Lib
+  "dou3-xiu4": 7039,  // 斗宿, φ Sgr
+  "niu2-xiu4": 7776,  // 牛宿, β Cap
+  "zi1-xiu4": 1879,   // 觜宿, λ Ori
+  "shen1-xiu4": 1948, // 參宿, 50 Ori
+};
+
 /** Each star's number, from the row's numbers in the order the stars first come in its chains (0 for a star with none). */
 function numbersOf(chains: string, numbered: string): Record<number, number> {
   const order = [...new Set(chains.split(/[;-]/).map(Number))];
@@ -32,6 +41,7 @@ function numbersOf(chains: string, numbered: string): Record<number, number> {
 export const chinese = defineCulture("chinese", { en: "Traditional Chinese (Three Enclosures, Twenty-Eight Mansions)", ja: "中国の伝統 (三垣二十八宿)" }, (): Asterism[] =>
   CHINESE_ROWS.split("\n").map((row): Asterism => {
     const [id, hant, hans, pinyin, english, group, part, missing, chains, numbered, ja] = row.split("|") as [string, string, string, string, string, string, string, string, string, string, string | undefined];
+    const determinativeHr = DETERMINATIVE_HR[id];
     return {
       id,
       name: hant,
@@ -45,6 +55,7 @@ export const chinese = defineCulture("chinese", { en: "Traditional Chinese (Thre
       missing: Number(missing),
       chains: chains.split(";").map((chain) => chain.split("-").map(Number)),
       numbers: numbersOf(chains, numbered),
+      ...(determinativeHr === undefined ? {} : { determinativeHr }),
     };
   }),
 );

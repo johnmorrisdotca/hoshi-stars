@@ -53,24 +53,18 @@ export const growOf = (zoom: number): number => Math.round(Math.min(1.8, 0.8 + z
 /** Constellation boundaries are dashed on every map of the demo (this one and the whole-sky page): dash and gap in pixels. */
 export const BOUNDARY_DASH = [5, 4] as const;
 
-/**
- * Where the Twenty-Eight Mansions of a culture divide the sky: the hour circle (right ascension, J2000) through each mansion's determinative star (距星), its star numbered 1, for every mansion where
- * exactly one held star has that number. A mansion whose star 1 is not in our data (氐, 牛, 觜 and 參 in Wikidata) or is given twice (斗宿) has none: no circle is guessed. Empty for a culture
- * without mansions.
- *
- * @example
- * import { chinese } from "@johnmorrisdotca/hoshi-stars/cultures/chinese";
- * import { mansionMeridians } from "@johnmorrisdotca/hoshi-stars/chart";
- * const jiao = mansionMeridians(chinese).find((m) => m.id === "jiao3-xiu4");
- * console.log(jiao?.hr, jiao?.rightAscension); // 5056 (Spica), its right ascension in degrees
- */
+/** Right ascension (J2000) of each mansion's stated determinative star (距星), or of its star 1 when exactly one is numbered that way. */
 export function mansionMeridians(culture: Culture): Array<{ id: string; hr: number; rightAscension: number }> {
   const out: Array<{ id: string; hr: number; rightAscension: number }> = [];
   for (const asterism of culture.asterisms()) {
     if (asterism.kind !== "mansion") continue;
-    const first = Object.entries(asterism.numbers ?? {}).filter(([, n]) => n === 1);
-    if (first.length !== 1) continue;
-    const star = starByHr(Number(first[0]![0]));
+    let hr = asterism.determinativeHr;
+    if (hr === undefined) {
+      const first = Object.entries(asterism.numbers ?? {}).filter(([, n]) => n === 1);
+      if (first.length !== 1) continue;
+      hr = Number(first[0]![0]);
+    }
+    const star = starByHr(hr);
     if (star !== undefined) out.push({ id: asterism.id, hr: star.hr, rightAscension: star.rightAscension });
   }
   return out;

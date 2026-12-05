@@ -46,7 +46,7 @@ console.log(horn.asterism.names.en, horn.asterism.group, horn.asterism.readings.
 
 Spica is 角宿一, the first star of 角宿. The names of the stars are the first part of the work: a Chinese star name is its asterism and its number in it.
 
-42 of the other asterisms also have an English name, and 41 have `partOf`: the enclosure they belong to (`purple-forbidden`, `supreme-palace` or `heavenly-market`) or the id of a mansion. Both come from Wikidata, only where it states them; the others have neither, and none is made up:
+50 of the other asterisms also have an English name, and 49 have `partOf`: the enclosure they belong to (`purple-forbidden`, `supreme-palace` or `heavenly-market`) or the id of a mansion. Both come from Wikidata, only where it states them; the others have neither, and none is made up:
 
 ```js
 import { chinese } from "@johnmorrisdotca/hoshi-stars/cultures/chinese";
@@ -62,9 +62,9 @@ console.log(chinese.asterisms().filter((a) => a.partOf === "heavenly-market").ma
 
 Most Chinese asterisms have stars fainter than magnitude 6.0, which the Bright Star Catalogue does not hold, and some have stars our source does not name with a catalogue number. A figure draws only the stars we have, and `missing` says at least how many it lacks: the largest star number found in the asterism, less the stars held. We cannot always tell which of the two a missing star is, so the demo says "not in our data".
 
-Each star of a Chinese asterism also has its number in it, as its name has it: `numbers` maps a star's HR number to it (`{ 5056: 1, 5107: 2 }` for 角宿, Spica being 角宿一). A mansion's star 1 is its determinative star (距星), which our source names for 24 of the 28. The numbers are the source's, repeats and all: 斗宿 has two stars numbered 1 and 天園 two numbered 4, and 三台's pairs share theirs by design. The stars known by a proper name (the Northern Dipper's, 天狼) are numbered by their place in the package's list. The Western and Japanese skies have no `numbers`.
+Each star of a Chinese asterism also has its number in it, as its name has it: `numbers` maps a star's HR number to it (`{ 5056: 1, 5107: 2 }` for 角宿, Spica being 角宿一). Wikidata gives at least one star numbered 1 for 24 of the 28 mansions. The numbers are the source's, repeats and all: 斗宿 has two stars numbered 1 and 天園 two numbered 4, and 三台's pairs share theirs by design. The stars known by a proper name (the Northern Dipper's, 天狼) are numbered by their place in the package's list. The Western and Japanese skies have no `numbers`.
 
-The demo's sky map has a **Mansions** switch in the Chinese sky (`layers=mansions` in the address): the Twenty-Eight Mansions divide the sky by hour circles, and the map draws, dashed like the IAU boundaries in a warm colour, the hour circle (right ascension, J2000) through each mansion's determinative star, its star 1. It draws one only where exactly one star we hold is numbered 1, so 23 of the 28 for now: 氐, 牛, 觜 and 參 have no star 1 in our source, and 斗宿 has two, so they have no circle until a published list gives them. Nothing is guessed. The walls of the Three Enclosures are not drawn yet.
+The demo's **Mansions** switch (`layers=mansions`) draws 28 dashed hour circles through the determinative stars (距星), at their J2000 right ascensions. The chart uses the only star numbered 1 for 23 mansions. For 氐宿, 斗宿, 牛宿, 觜宿 and 參宿 it uses `determinativeHr`, the Bright Star Catalogue number matched to [Chiu's published list](https://photino.cwa.gov.tw/rdcweb/lib/cd/cd07mb/MB/PDF/37/No.3/04.pdf#page=10). Some identifications vary by historical period. The switch draws mansion meridians. The two Purple Forbidden Enclosure walls are figures on the Lines layer.
 
 ```js
 import { figureOf } from "@johnmorrisdotca/hoshi-stars/lines";
