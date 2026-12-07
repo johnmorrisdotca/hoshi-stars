@@ -142,7 +142,9 @@ console.log(outline.length, outline[0]);
 
 The demo's `birthday.html` puts `constellationAt` to work for one question: which constellation was the Sun really in on a day, such as a birthday? It shows the answer, the days the Sun went in and comes out, a chart of the stars around the Sun with the ecliptic, and the 13 constellations its path crosses that year, Ophiuchus among them. It is real astronomy only: those days are not the traditional signs' dates, and the page says so. It opens moving from today, a day at a time. [The Sun on your birthday](docs/guides/sun-on-a-birthday.md) has the details and how it is tested.
 
-The demo's `quiz.html` is a constellation quiz: a chart centred on one constellation, never named, six names to choose from, in three styles (plain, stars and lines, annotated with the neighbours' names) and three levels (the bright 12, the bright 30, all 88). The style, the level and the question are kept in the address. See [the quiz guide](docs/guides/constellation-quiz.md).
+Try the constellation quiz in `quiz.html`. Pick from six names in the Western, Japanese or Chinese sky, and use **Annotated** to see neighbouring figures. Enter your latitude to practise the evening sky for your current month. See [the quiz guide](docs/guides/constellation-quiz.md).
+
+`quiz.html` の星座クイズでは、西洋・日本・中国の空から6択で星座を当てます。**ヒントつき**では、近くの図の名前が表示されます。緯度を入力すると、今月の夕方に見える空で練習できます。[クイズのガイド](docs/guides/ja/constellation-quiz.md)を参照してください。
 
 ## Constellation lines
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **The constellation quiz covers all three Chinese enclosures** (MODULES-1219). The Supreme Palace asks its two eligible figures. The Japanese and Chinese charts offer neighbour hints, Japanese kid mode adds kana to mansion names, and entering a latitude starts with the current local month. / **星座クイズに三垣すべてのレベルがそろいました。** 太微垣では条件を満たす2つの図を出題します。日本と中国の空にヒントつきの図を追加し、日本語のキッズモードでは宿の名前にふりがながつきます。緯度を入力すると、端末の現在の月から始まります。
+
 ## [1.2.0] - 2026-12-09
 
 A minor version: names show furigana, and `<hoshi-chart>` draws a caption with the reading of a selected Japanese figure. Nothing is removed. `<hoshi-chart>` now imports `@johnmorrisdotca/kazoku-ui/ruby`, so a page that loads it without a bundler adds that path to its import map.

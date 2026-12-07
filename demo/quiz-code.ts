@@ -9,7 +9,7 @@ const SITE = "https://johnmorrisdotca.github.io/hoshi-stars/";
 const cdn = (): string => `https://cdn.jsdelivr.net/npm/${PACKAGE}@${typeof __HOSHI_VERSION__ === "string" ? __HOSHI_VERSION__ : "latest"}`;
 
 /** Whether text is a level of some sky: the bright 12, 30 or all, or (Chinese) an enclosure or a tranche of star officials. Whether the sky has it is for the page to say; a level it lacks becomes all. */
-const isLevel = (text: string | null): text is string => text !== null && /^(12|30|88|purple-forbidden|heavenly-market|officials-[1-9][0-9]?)$/.test(text);
+const isLevel = (text: string | null): text is string => text !== null && /^(12|30|88|small-mansions|purple-forbidden|supreme-palace|heavenly-market|officials-[1-9][0-9]?)$/.test(text);
 
 /** What the quiz is as a handful of choices: how it looks, how many constellations, kid mode, which sky, and the language. */
 export interface QuizChoice {

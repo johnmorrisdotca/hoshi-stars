@@ -5,6 +5,7 @@ import { distractors, nearestTies } from "../demo/quiz-pick.ts";
 import { chineseFigureLevels, figureLevelOf, itemNamed, itemsFor, levelIdsFor, mansionIdsOf, otherMansions, TRANCHE_SIZE } from "../demo/quiz-items.ts";
 import { FIELD_RADIUS, marksSvg, middleOf } from "../demo/quiz-star.ts";
 import { quizChoiceOf } from "../demo/quiz-code.ts";
+import { READINGS } from "../demo/readings.ts";
 import { chinese } from "../src/cultures/chinese.ts";
 import { figures } from "../src/lines.ts";
 
@@ -57,11 +58,12 @@ test("the Chinese sky also asks the star officials: every figure has three stars
   assert.equal(itemNamed("chinese", "五諸侯"), undefined, "two asterisms of one name are neither asked");
 });
 
-test("the levels of star officials: the Purple Forbidden 16 and the Heavenly Market 8 where Wikidata says so, the rest in tranches of about 30, brightest first, and no figure in two levels", () => {
+test("the three enclosure levels use recorded membership and the earlier star official tranches keep their figures", () => {
   const all = itemsFor("chinese");
   const levels = chineseFigureLevels();
   const by = (id: string) => levels.find((level) => level.id === id)!;
   assert.equal(by("purple-forbidden").ids.length, 16);
+  assert.deepEqual([...by("supreme-palace").ids].sort(), ["chang2-chen2", "lang2-wei4"]);
   assert.equal(by("heavenly-market").ids.length, 8);
   assert.ok(by("purple-forbidden").ids.every((id) => all.find((item) => item.id === id)!.part === "purple-forbidden"));
   assert.ok(by("heavenly-market").ids.every((id) => all.find((item) => item.id === id)!.part === "heavenly-market"));
@@ -69,20 +71,21 @@ test("the levels of star officials: the Purple Forbidden 16 and the Heavenly Mar
   assert.deepEqual(tranches.map((level) => level.id), ["officials-1", "officials-2", "officials-3", "officials-4"]);
   assert.deepEqual(tranches.map((level) => level.ids.length), [24, 24, 24, 24]);
   assert.ok(tranches.every((level) => level.ids.length <= TRANCHE_SIZE));
-  // the Supreme Palace's two (too few for a level) and the one that is part of a mansion are with the officials
+  // The two Supreme Palace figures still appear in their original tranches.
   const rest = new Set(tranches.flatMap((level) => level.ids));
   for (const id of ["chang2-chen2", "lang2-wei4", "jiu3-you2"]) assert.ok(rest.has(id), id);
   // each tranche is dimmer than the one before
   const light = (id: string) => all.find((item) => item.id === id)!.light;
   for (let i = 1; i < tranches.length; i += 1) assert.ok(Math.min(...tranches[i - 1]!.ids.map(light)) >= Math.max(...tranches[i]!.ids.map(light)), `tranche ${i} is brighter than ${i + 1}`);
-  // every star official is in one level, none in two, and none is a mansion
-  const placed = levels.flatMap((level) => level.ids);
+  // The original levels still cover all the figures without overlap.
+  const original = levels.filter((level) => level.kind !== "supreme-palace");
+  const placed = original.flatMap((level) => level.ids);
   assert.equal(new Set(placed).size, placed.length, "no figure in two levels");
   assert.deepEqual([...placed].filter((id) => !by("small-mansions").ids.includes(id)).sort(), all.filter((item) => !mansionIdsOf().has(item.id)).map((item) => item.id).sort(), "the levels cover all of the star officials, and the small mansions, and nothing else");
   assert.equal(placed.length, 120 + 7);
   // the wrong names of a question are of its own level, the nearest first
   const ties = nearestTies(all, 4);
-  for (const level of levels) for (const id of level.ids) {
+  for (const level of original) for (const id of level.ids) {
     const got = distractors(id, level.ids, 5, Math.random, ties);
     assert.equal(got.length, 5, `${level.id}: ${id}`);
     assert.ok(got.every((one) => level.ids.includes(one) && one !== id));
@@ -92,13 +95,19 @@ test("the levels of star officials: the Purple Forbidden 16 and the Heavenly Mar
 test("the level ids: the old ones still resolve, and the Chinese sky adds the new", () => {
   assert.deepEqual(levelIdsFor("western"), ["12", "30", "88"]);
   assert.deepEqual(levelIdsFor("japanese"), ["12", "30", "88"]);
-  assert.deepEqual(levelIdsFor("chinese"), ["12", "88", "small-mansions", "purple-forbidden", "heavenly-market", "officials-1", "officials-2", "officials-3", "officials-4"]);
+  assert.deepEqual(levelIdsFor("chinese"), ["12", "88", "small-mansions", "purple-forbidden", "supreme-palace", "heavenly-market", "officials-1", "officials-2", "officials-3", "officials-4"]);
   // `level=88` of an old Chinese address is the mansions ("All 21"): not a set of star officials
   assert.equal(figureLevelOf("chinese", "88"), undefined);
   assert.equal(figureLevelOf("chinese", "12"), undefined);
   assert.equal(figureLevelOf("japanese", "purple-forbidden"), undefined);
-  for (const level of ["12", "30", "88", "purple-forbidden", "heavenly-market", "officials-2"]) assert.equal(quizChoiceOf(new URLSearchParams(`culture=chinese&level=${level}`)).level, level);
+  for (const level of ["12", "30", "88", "small-mansions", "purple-forbidden", "supreme-palace", "heavenly-market", "officials-2"]) assert.equal(quizChoiceOf(new URLSearchParams(`culture=chinese&level=${level}`)).level, level);
   assert.equal(quizChoiceOf(new URLSearchParams("level=officials-x")).level, "12", "a level that is not one is the default");
+});
+
+test("every Chinese mansion's Japanese quiz name has a kana reading", () => {
+  const readings = new Map(READINGS);
+  const mansions = mansionIdsOf();
+  for (const item of itemsFor("chinese").filter((one) => mansions.has(one.id))) assert.match(readings.get(item.label("ja")) ?? "", /^\p{Script=Hiragana}+$/u, item.id);
 });
 
 test("a hand-written name finds its item, in its own sky only", () => {

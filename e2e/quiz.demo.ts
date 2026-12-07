@@ -288,6 +288,7 @@ test("by latitude (here the old hemisphere addresses, 40 and -40) and month: onl
 });
 
 test("the latitude and the month are kept in the address, the month waits for a latitude, and the note says how it is worked out", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 0, 20, 12));
   await page.goto(`${PAGE}?level=88`);
   await expect(page.getByTestId("qz-hemis").locator('button[aria-pressed="true"]')).toHaveText("Whole sky");
   await expect(page.getByTestId("qz-month")).toBeDisabled();
@@ -296,6 +297,8 @@ test("the latitude and the month are kept in the address, the month waits for a 
   await expect.poll(() => param(page, "lat")).toBe("-40");
   expect(param(page, "hemisphere")).toBeNull();
   await expect(page.getByTestId("qz-month")).toBeEnabled();
+  await expect(page.getByTestId("qz-month")).toHaveValue("1");
+  expect(param(page, "month")).toBe("1");
   await expect(page.getByTestId("qz-skynote")).toContainText("40 degrees south");
   await page.getByTestId("qz-month").selectOption("5");
   await expect.poll(() => param(page, "month")).toBe("5");
@@ -336,6 +339,22 @@ test("the latitude and the month are kept in the address, the month waits for a 
   await expect(page.getByTestId("qz-lat")).toHaveValue("-20");
   await page.goto(`${PAGE}?level=88&hemisphere=south`);
   await expect(page.getByTestId("qz-lat")).toHaveValue("-40");
+});
+
+test("a fresh latitude uses the browser's local month and a saved question keeps its month and choices", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 4, 20, 12));
+  await page.goto(`${PAGE}?lat=-35&level=88`);
+  await expect(page.getByTestId("qz-month")).toHaveValue("5");
+  expect(param(page, "month")).toBe("5");
+  const options = await abbreviationsOf(page);
+  await page.clock.setFixedTime(new Date(2026, 10, 20, 12));
+  await page.reload();
+  await expect(page.getByTestId("qz-month")).toHaveValue("5");
+  expect(await abbreviationsOf(page)).toEqual(options);
+  await page.getByTestId("qz-month").selectOption("0");
+  await expect.poll(() => param(page, "month")).toBe("0");
+  await page.reload();
+  await expect(page.getByTestId("qz-month")).toHaveValue("0");
 });
 
 test("My location asks only on a press, fills the latitude rounded to a whole degree, and the position is not in the address, the code or storage", async ({ page, context }) => {
@@ -476,7 +495,7 @@ test("the Japanese sky: its figures, named in Japanese with the reading and in E
   await expect(choices(page)).toHaveCount(6);
   await expect(page.getByTestId("qz-cultures").locator('button[aria-pressed="true"]')).toHaveText("Japanese");
   await expect(page.getByTestId("qz-levels").getByRole("button", { name: /^All \d+$/ })).toBeVisible();
-  await expect(page.getByTestId("qz-styles").getByRole("button", { name: "Annotated" })).toBeHidden();
+  await expect(page.getByTestId("qz-styles").getByRole("button", { name: "Annotated" })).toBeVisible();
   await expect(page.getByTestId("qz-culturenote")).toContainText("Japanese sky");
   await expect(page.getByTestId("qz-choices").locator('button[data-abbr="subaru"]')).toHaveText("Subaru");
   expect(await page.getByTestId("qz-sky").locator("circle").count()).toBeGreaterThan(3);
@@ -491,6 +510,41 @@ test("the Japanese sky: its figures, named in Japanese with the reading and in E
   await page.goto(`${PAGE}?culture=japanese&level=88&lang=ja&q=${placeIn("japanese", "subaru")}`);
   await expect(page.getByTestId("qz-choices").locator('button[data-abbr="subaru"]')).toHaveText(subaru.label("ja"));
   expect(subaru.label("ja")).toBe("昴 (すばる)");
+});
+
+test("Annotated uses neighbours of the chosen culture and leaves out the answer", async ({ page }) => {
+  for (const [culture, id, level] of [["japanese", "subaru", "88"], ["chinese", "kui2-xiu4", "88"], ["chinese", "xu1-xiu4", "small-mansions"]] as const) {
+    await page.goto(`${PAGE}?culture=${culture}&level=${level}&q=${placeIn(culture, id)}&style=annotated`);
+    await expect(page.getByTestId("qz-styles").locator('button[aria-pressed="true"]')).toHaveText("Annotated");
+    const sky = page.getByTestId("qz-sky");
+    const hints = sky.locator("text[data-neighbour]");
+    await expect(hints.first()).toBeVisible();
+    const labels = await hints.evaluateAll((all) => all.map((el) => ({ id: el.getAttribute("data-neighbour"), text: el.textContent })));
+    const items = itemsFor(culture);
+    for (const label of labels) {
+      expect(label.id).not.toBe(id);
+      expect(label.text).toBe(items.find((item) => item.id === label.id)?.label("en"));
+      if (level === "small-mansions") expect(mansionIdsOf().has(label.id!)).toBe(true);
+    }
+    await page.getByTestId("qz-styles").getByRole("button", { name: "Stars and lines" }).click();
+    await expect(hints).toHaveCount(0);
+  }
+});
+
+test("only Japanese kid mode adds kana to all six mansion names and the revealed answer", async ({ page }) => {
+  const query = `culture=chinese&level=small-mansions&q=${placeIn("chinese", "xu1-xiu4")}`;
+  await page.goto(`${PAGE}?${query}&kid=1&lang=ja`);
+  const answer = choices(page).locator('[data-abbr="xu1-xiu4"]');
+  await expect(page.getByTestId("qz-choices").locator("rt")).toHaveCount(6);
+  await expect(answer.locator("rt")).toHaveText("きょしゅく");
+  await expect(page.getByTestId("qz-result").locator("rt")).toHaveCount(0);
+  await answer.click();
+  await expect(page.getByTestId("qz-result").locator("rt")).toHaveText("きょしゅく");
+  await page.getByRole("button", { name: "キッズモード" }).click();
+  await expect(answer).toHaveText("虚宿");
+  await expect(page.getByTestId("qz-result").locator("rt")).toHaveCount(0);
+  await page.goto(`${PAGE}?${query}&kid=1`);
+  await expect(page.getByTestId("qz-choices").locator("rt")).toHaveCount(0);
 });
 
 test("the Chinese mansions: characters with the English name or the pinyin, characters alone in Japanese, never given away, misses with their pictures", async ({ page }) => {
@@ -519,7 +573,7 @@ test("the Chinese star officials: the enclosure and tranche levels ask a figure 
   // an old address: level=88 of the Chinese sky is the 21 mansions, "All 21", with the new levels beside it
   await page.goto(`${PAGE}?culture=chinese&level=88`);
   await expect(pressed).toHaveText("All 21");
-  await expect(levels.locator("button:visible")).toHaveText(["Bright 12", "All 21", "Small mansions (7)", "Purple Forbidden (16)", "Heavenly Market (8)", "Star officials 1 (24)", "Star officials 2 (24)", "Star officials 3 (24)", "Star officials 4 (24)"]);
+  await expect(levels.locator("button:visible")).toHaveText(["Bright 12", "All 21", "Small mansions (7)", "Purple Forbidden (16)", "Supreme Palace (2)", "Heavenly Market (8)", "Star officials 1 (24)", "Star officials 2 (24)", "Star officials 3 (24)", "Star officials 4 (24)"]);
   for (const one of await abbreviationsOf(page)) expect(mansionIdsOf().has(one), `${one} is a mansion`).toBe(true);
   await page.goto(`${PAGE}?culture=chinese&level=12`);
   await expect(pressed).toHaveText("Bright 12");
@@ -547,6 +601,33 @@ test("the Chinese star officials: the enclosure and tranche levels ask a figure 
   await expect(levels.getByRole("button", { name: /Purple Forbidden/ })).toBeHidden();
   await expect(pressed).toHaveText(/^All \d+$/);
   await expect(choices(page)).toHaveCount(6);
+});
+
+test("the Supreme Palace asks its two figures and fills the six choices from officials", async ({ page }) => {
+  const palace = chineseFigureLevels().find((one) => one.kind === "supreme-palace")!;
+  await page.goto(`${PAGE}?culture=chinese&level=supreme-palace&q=${placeIn("chinese", palace.ids[0]!)}`);
+  await expect(page.getByTestId("qz-levels").locator('button[aria-pressed="true"]')).toHaveText("Supreme Palace (2)");
+  for (const id of palace.ids) {
+    await expect.poll(() => Number(param(page, "q"))).toBe(placeIn("chinese", id));
+    const options = await abbreviationsOf(page);
+    expect(new Set(options).size).toBe(6);
+    expect(options).toContain(id);
+    expect(options.every((one) => !mansionIdsOf().has(one))).toBe(true);
+    await choices(page).locator(`[data-abbr="${id}"]`).click();
+    await page.getByTestId("qz-next").click();
+  }
+});
+
+test("a sparse monthly Chinese sky still offers six choices and can repeat its sole visible mansion", async ({ page }) => {
+  await page.goto(`${PAGE}?culture=chinese&level=88&lat=54&month=7`);
+  await expect(page.getByTestId("qz-levels").locator('button[aria-pressed="true"]')).toHaveText("All 1");
+  await expect(choices(page)).toHaveCount(6);
+  expect((await abbreviationsOf(page)).every((id) => mansionIdsOf().has(id))).toBe(true);
+  const question = param(page, "q");
+  await choices(page).first().click();
+  await page.getByTestId("qz-next").click();
+  await expect(choices(page).first()).toBeEnabled();
+  expect(param(page, "q")).toBe(question);
 });
 
 const SMALL_MANSIONS = ["jiao3-xiu4", "di1-xiu4", "xu1-xiu4", "shi4-xiu4", "bi4-xiu4", "lou2-xiu4", "zi1-xiu4"];
