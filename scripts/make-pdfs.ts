@@ -1,5 +1,5 @@
 // The ready-made PDFs of the printable sheets, printed from the built demo (site/kids.html) by Chromium's page.pdf into site/pdf/, with a list page for each language:
-//   pnpm site && node scripts/make-pdfs.mjs
+//   pnpm site && node scripts/make-pdfs.ts
 // A4 and US Letter, English and Japanese: connect-the-dots for twelve famous constellations at every level, the star wheel for each band of latitude (big and round type, and normal), and the constellations for your sky and the sky map for
 // January, April, July and October in four bands. The server is this package's picture-script port, 8252; one headless browser under the browser lock, closed when the last PDF is written.
 import { createServer } from "node:http";
@@ -10,14 +10,14 @@ import { SOFTWARE_GL_ARGS, withBrowserLock } from "@johnmorrisdotca/kazoku-ui/te
 
 const PORT = Number(process.env.PDF_PORT ?? 8252);
 const site = new URL("../site/", import.meta.url).pathname;
-const PAPERS = ["a4", "letter"];
-const LANGS = ["en", "ja"];
+const PAPERS = ["a4", "letter"] as const;
+const LANGS = ["en", "ja"] as const;
 const FAMOUS = { UMa: ["Ursa Major", "おおぐま座"], UMi: ["Ursa Minor", "こぐま座"], Cas: ["Cassiopeia", "カシオペヤ座"], Ori: ["Orion", "オリオン座"], Cru: ["Crux", "みなみじゅうじ座"], Leo: ["Leo", "しし座"], Sco: ["Scorpius", "さそり座"], Cyg: ["Cygnus", "はくちょう座"], Lyr: ["Lyra", "こと座"], Aql: ["Aquila", "わし座"], Gem: ["Gemini", "ふたご座"], Tau: ["Taurus", "おうし座"] };
-const LEVELS = ["easy", "medium", "hard"];
-const BANDS = [[25, "20 to 30 N", "きた 20〜30ど"], [35, "30 to 40 N", "きた 30〜40ど"], [45, "40 to 50 N", "きた 40〜50ど"], [55, "50 to 60 N", "きた 50〜60ど"], [65, "60 to 70 N", "きた 60〜70ど"], [-25, "20 to 30 S", "みなみ 20〜30ど"], [-35, "30 to 40 S", "みなみ 30〜40ど"], [-45, "40 to 50 S", "みなみ 40〜50ど"], [-55, "50 to 60 S", "みなみ 50〜60ど"], [-65, "60 to 70 S", "みなみ 60〜70ど"]];
+const LEVELS = ["easy", "medium", "hard"] as const;
+const BANDS = [[25, "20 to 30 N", "きた 20〜30ど"], [35, "30 to 40 N", "きた 30〜40ど"], [45, "40 to 50 N", "きた 40〜50ど"], [55, "50 to 60 N", "きた 50〜60ど"], [65, "60 to 70 N", "きた 60〜70ど"], [-25, "20 to 30 S", "みなみ 20〜30ど"], [-35, "30 to 40 S", "みなみ 30〜40ど"], [-45, "40 to 50 S", "みなみ 40〜50ど"], [-55, "50 to 60 S", "みなみ 50〜60ど"], [-65, "60 to 70 S", "みなみ 60〜70ど"]] as const;
 const SKY_BANDS = BANDS.filter(([lat]) => [35, 45, 55, -35].includes(lat));
-const MONTHS = [[1, "January", "1がつ"], [4, "April", "4がつ"], [7, "July", "7がつ"], [10, "October", "10がつ"]];
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
+const MONTHS = [[1, "January", "1がつ"], [4, "April", "4がつ"], [7, "July", "7がつ"], [10, "October", "10がつ"]] as const;
+const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".json": "application/json" };
 
 const server = createServer((req, res) => {
   void (async () => {
@@ -34,11 +34,12 @@ const server = createServer((req, res) => {
   })();
 }).listen(PORT);
 
+type Section = "dots" | "wheel" | "guide" | "map";
 /** Every PDF: its file name, the page's address and the words that list it. */
-const jobs = [];
+const jobs: { lang: typeof LANGS[number]; paper: typeof PAPERS[number]; section: Section; file: string; query: string; label: string }[] = [];
 for (const lang of LANGS) {
   for (const paper of PAPERS) {
-    const add = (section, file, query, en, ja) => jobs.push({ lang, paper, section, file: `hoshi-stars-${file}-${paper}-${lang}.pdf`, query: `${query}&paper=${paper}&lang=${lang}`, label: lang === "ja" ? ja : en });
+    const add = (section: Section, file: string, query: string, en: string, ja: string) => jobs.push({ lang, paper, section, file: `hoshi-stars-${file}-${paper}-${lang}.pdf`, query: `${query}&paper=${paper}&lang=${lang}`, label: lang === "ja" ? ja : en });
     for (const [code, [en, ja]] of Object.entries(FAMOUS)) for (const level of LEVELS) add("dots", `dots-${code}-${level}`, `kind=dots&c=${code}&level=${level}`, `${en}, ${level}`, `${ja}, ${{ easy: "かんたん", medium: "ふつう", hard: "むずかしい" }[level]}`);
     for (const [lat, en, ja] of BANDS) for (const type of ["kid", "normal"]) add("wheel", `wheel-${lat}-${type}`, `kind=wheel&lat=${lat}&type=${type}`, `${en}, ${type === "kid" ? "big and round" : "normal"}`, `${ja}, ${type === "kid" ? "おおきくて まるい" : "ふつう"}`);
     for (const [lat, en, ja] of SKY_BANDS) for (const [month, mEn, mJa] of MONTHS) {
@@ -51,7 +52,7 @@ for (const lang of LANGS) {
 await mkdir(join(site, "pdf"), { recursive: true });
 let written = 0;
 await withBrowserLock(async () => {
-  const browser = await chromium.launch({ args: SOFTWARE_GL_ARGS });
+  const browser = await chromium.launch({ args: [...SOFTWARE_GL_ARGS] });
   try {
     for (const lang of LANGS) {
       for (const paper of PAPERS) {
@@ -83,10 +84,10 @@ const SAY = {
 };
 for (const lang of LANGS) {
   const say = SAY[lang];
-  const sections = Object.keys(say.sections).map((section) => {
+  const sections = Object.entries(say.sections).map(([section, title]) => {
     const labels = [...new Set(jobs.filter((job) => job.lang === lang && job.section === section).map((job) => job.label))];
-    const rows = labels.map((label) => `<tr><th scope="row">${label}</th>${PAPERS.map((paper) => `<td><a href="${jobs.find((job) => job.lang === lang && job.section === section && job.label === label && job.paper === paper).file}">${say.paper[paper]}</a></td>`).join("")}</tr>`).join("\n");
-    return `<h2>${say.sections[section]}</h2>\n<table><tbody>\n${rows}\n</tbody></table>`;
+    const rows = labels.map((label) => `<tr><th scope="row">${label}</th>${PAPERS.map((paper) => `<td><a href="${jobs.find((job) => job.lang === lang && job.section === section && job.label === label && job.paper === paper)!.file}">${say.paper[paper]}</a></td>`).join("")}</tr>`).join("\n");
+    return `<h2>${title}</h2>\n<table><tbody>\n${rows}\n</tbody></table>`;
   });
   const html = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${say.title} · Hoshi Stars</title>
