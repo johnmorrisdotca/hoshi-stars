@@ -20,6 +20,7 @@
 .quiz[data-kid="true"] .qz-choices { gap: 12px; }
 .quiz[data-kid="true"] .fam-seg button, .quiz[data-kid="true"] .fam-button:not(.qz-choice) { min-height: 60px; min-width: 60px; font-size: 1.15rem; }
 .quiz[data-kid="true"] .qz-result { font-size: 1.7rem; }
+.quiz[data-kid="true"] rt { font-size: max(10px, .5em); }
 .quiz[data-kid="true"] .qz-score { font-size: 1.2rem; }
 .quiz[data-kid="true"] .lead { font-size: 1.2rem; }
 #qz-month, #qz-lat { min-height: 44px; }

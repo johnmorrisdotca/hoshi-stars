@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **The constellation quiz covers all three Chinese enclosures** (MODULES-1219). The Supreme Palace asks its two eligible figures. The Japanese and Chinese charts offer neighbour hints, Japanese kid mode adds kana to mansion names, and entering a latitude starts with the current local month. / **星座クイズに三垣すべてのレベルがそろいました。** 太微垣では条件を満たす2つの図を出題します。日本と中国の空にヒントつきの図を追加し、日本語のキッズモードでは宿の名前にふりがながつきます。緯度を入力すると、端末の現在の月から始まります。
+
 ## [1.1.0] - 2026-12-06
 
 A minor version: the mansions layer draws five more hour circles and `Asterism` has a new optional field, `determinativeHr`. No id or export is removed and no constellation picture changes.

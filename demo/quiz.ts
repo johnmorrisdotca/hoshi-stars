@@ -2,14 +2,17 @@
 // the address (style, level, kid, lat, month), and so is the question (q, the constellation's place in the list of the 88, never its name; a hand-written c=Ori is read too), so a reload or a shared link asks the same one. The chart is the package's own SVG drawn once for each question and nothing moves by itself: nothing is drawn at rest.
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
 import { centreOfConstellation, chart, toScreen, type View } from "../src/chart/chart.ts";
+import { placeLabels, textSize } from "../src/chart/labels.ts";
+import { escapeXml } from "../src/chart/view-math.ts";
 import { neighbouringConstellations } from "../src/nearest.ts";
 import { frameCredit } from "./frame-credit.ts";
 import { figureThumbSrc, langNow, lookNow, nameIn, thumbSrc } from "./thumbs.ts";
 import { ALL_WORDS } from "../scripts/gallery-words.ts";
 import { CULTURE_IDS, cultureFor, figureLevelOf, itemNamed, itemsFor, levelIdsFor, mansionIdsOf, otherMansions, type CultureId, type QuizItem } from "./quiz-items.ts";
-import { FIELD_FILL, FIELD_RADIUS, marksSvg } from "./quiz-star.ts";
+import { FIELD_FILL, FIELD_RADIUS, marksSvg, RING_RADIUS } from "./quiz-star.ts";
 import { distractors, nearestTies, seededRandom, shuffled, westernTies, type Ties } from "./quiz-pick.ts";
 import { MAX_LATITUDE, MIN_ALTITUDE, askedLatitude, isSeenIn, latitudeOf } from "./quiz-sky.ts";
+import { writeReadings } from "./readings.ts";
 import { monthName, say } from "./words.ts";
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -43,23 +46,31 @@ const rankedOf = (): QuizItem[] => [...items()].sort((a, b) => b.light - a.light
 let where: number | null = askedLatitude(address.get("lat"), address.get("hemisphere"));
 /** Whether the latitude came from "My location": then it is kept in memory only, never in the address (and so not in the embed code), the same as the Tonight and My sky pages. */
 let fromPlace = false;
-/** What a level asks of the sky: the items a reader in the hemisphere can see (in the month, or in any month), the brightest first, as many as the level says (`88` is all of them, whatever the sky has). */
+/** The visible figures in a level at the chosen latitude and month, brightest first. */
 const pools = new Map<string, string[]>();
 function poolOf(level: Level): string[] {
   const key = `${cultureId}|${where}|${month}|${level}`;
   let found = pools.get(key);
   if (found === undefined) {
     const set = figureLevelOf(cultureId, level);
-    const seen = rankedOf().filter((item) => (set === undefined || set.ids.includes(item.id)) && (cultureId !== "chinese" || set !== undefined || (mansionIdsOf().has(item.id) && item.ask === "figure")) && (where === null || isSeenIn(item.stars, where, month)));
+    const mansions = cultureId === "chinese" && set === undefined ? mansionIdsOf() : undefined;
+    const seen = rankedOf().filter((item) => (set === undefined || set.ids.includes(item.id)) && (mansions === undefined || (mansions.has(item.id) && item.ask === "figure")) && (where === null || isSeenIn(item.stars, where, month)));
     found = (set !== undefined || level === "88" ? seen : seen.slice(0, Number(level))).map((item) => item.id);
     pools.set(key, found);
   }
   return found;
 }
-/** Where the six names of a question come from: the level's own figures, but for the small mansions all 28 mansions that the sky chosen shows (the question is which mansion, and any of them could hold the star). */
+/** The answer choices come from the level where possible. Small mansions use all visible mansions, and the two Supreme Palace figures borrow choices from other visible officials. */
 function choicePoolOf(level: Level): string[] {
-  if (figureLevelOf(cultureId, level)?.kind !== "small-mansions") return poolOf(level);
-  return rankedOf().filter((item) => mansionIdsOf().has(item.id) && (where === null || isSeenIn(item.stars, where, month))).map((item) => item.id);
+  const pool = poolOf(level);
+  if (cultureId !== "chinese") return pool;
+  const kind = figureLevelOf(cultureId, level)?.kind;
+  const mansions = mansionIdsOf();
+  if (kind === "small-mansions" || kind === "supreme-palace") {
+    return rankedOf().filter((item) => mansions.has(item.id) === (kind === "small-mansions") && (where === null || isSeenIn(item.stars, where, month))).map((item) => item.id);
+  }
+  // A month can leave just one full mansion. Keep the answer in that month's sky and fill the choices with other full mansions.
+  return pool.length >= MIN_FIGURES ? pool : rankedOf().filter((item) => mansions.has(item.id) && item.ask === "figure").map((item) => item.id);
 }
 /** How many the whole of the sky asked has, for the label of the last level. */
 const totalOf = (): number => poolSize("88");
@@ -69,9 +80,21 @@ const tiesOf = (): Ties => (cultureId === "western" ? westernTies : figureLevelO
 
 let style: Style = pick(address.get("style"), STYLES, "plain");
 let level: Level = address.get("level") ?? "12";
-let month = where === null ? 0 : Math.max(0, Math.min(12, Math.round(Number(address.get("month")) || 0)));
-/** A level is offered while its sky has it: the 30 only where the sky asked has more than 30 (the Chinese mansions are 21: the level is then all of them), and a level of star officials only while the sky chosen (the hemisphere and month) leaves it six figures. */
-const levelOk = (value: Level): boolean => levelIdsFor(cultureId).includes(value) && (figureLevelOf(cultureId, value) === undefined ? value !== "30" || totalOf() > 30 : figureLevelOf(cultureId, value)!.kind === "small-mansions" ? poolSize(value) >= MIN_STAR_QUESTIONS && choicePoolOf(value).length >= MIN_FIGURES : poolSize(value) >= MIN_FIGURES);
+const localMonth = (): number => new Date().getMonth() + 1;
+const monthInAddress = address.get("month");
+// Old question links, embeds and hemisphere links without a month already mean any month.
+const defaultMonth = !embedded && address.get("q") === null && address.get("c") === null && address.get("hemisphere") === null;
+let month = where === null ? 0 : monthInAddress === null && defaultMonth ? localMonth() : Math.max(0, Math.min(12, Math.round(Number(monthInAddress) || 0)));
+if (where !== null && monthInAddress === null && defaultMonth) address.set("month", String(month));
+/** A level needs enough visible questions and six choices. */
+function levelOk(value: Level): boolean {
+  if (!levelIdsFor(cultureId).includes(value)) return false;
+  const set = figureLevelOf(cultureId, value);
+  if (set === undefined) return value !== "30" || totalOf() > 30;
+  if (set.kind === "small-mansions") return poolSize(value) >= MIN_STAR_QUESTIONS && choicePoolOf(value).length >= MIN_FIGURES;
+  if (set.kind === "supreme-palace") return poolSize(value) > 0 && choicePoolOf(value).length >= MIN_FIGURES;
+  return poolSize(value) >= MIN_FIGURES;
+}
 if (!levelOk(level)) level = "88";
 /** Kid mode: big buttons and simpler words, kept in the address (kid=1). */
 let kid = address.get("kid") === "1";
@@ -95,6 +118,7 @@ const questionInAddress = (): string | undefined => {
 const w = (name: string, values: Record<string, string | number> = {}): string => say(kid && `qz_k_${name}` in ALL_WORDS.en ? `qz_k_${name}` : `qz_${name}`, values);
 /** The name of an item in the page's language. */
 const labelOf = (id: string): string => itemOf(id).label(langNow());
+const readMansion = (id: string): boolean => kid && cultureId === "chinese" && langNow() === "ja" && mansionIdsOf().has(id);
 /** The question's six names: the answer and five others of the level that are easy to mix up with it (its neighbours, then ones of the same origin: `distractors`). The order comes from the question, so a reload of the same address asks the same six. */
 function choicesFor(answer: string): string[] {
   const seed = `${cultureId}|${level}|${answer}`;
@@ -109,7 +133,7 @@ function ask(abbreviation?: string): void {
   }
   const held = abbreviation === undefined ? undefined : itemNamed(cultureId, abbreviation);
   const pool = poolOf(level);
-  const fresh = pool.filter((one) => one !== current);
+  const fresh = pool.length > 1 ? pool.filter((one) => one !== current) : pool;
   current = held !== undefined && pool.includes(held) ? held : fresh[Math.floor(Math.random() * fresh.length)]!;
   options = choicesFor(current);
   answered = false;
@@ -120,13 +144,12 @@ function ask(abbreviation?: string): void {
   render();
 }
 
-/** The chart centred on the constellation, as large as its figure allows; no names, ever. */
+/** The chart fits the figure and keeps its name off the drawing. */
 let drawnKey = "";
 function drawSky(): void {
   const box = $("qz-box");
   const width = Math.max(280, Math.round(box.clientWidth));
-  const look = cultureId !== "western" && style === "annotated" ? "lines" : style;
-  const key = `${cultureId}|${current}|${look}|${langNow()}|${width}`;
+  const key = `${cultureId}|${current}|${style}|${langNow()}|${width}`;
   if (key === drawnKey) return;
   drawnKey = key;
   const height = Math.round(width < 600 ? width : Math.min(480, width * 0.6));
@@ -144,24 +167,43 @@ function drawSky(): void {
     const at = toScreen(view, width, height, { rightAscension: star.rightAscension, declination: star.declination })!;
     reach = Math.max(reach, Math.hypot(at[0] - width / 2, at[1] - height / 2));
   }
-  view.zoom = item.ask === "star" ? (FIELD_FILL * Math.min(width, height)) / reach : Math.max(0.5, Math.min(8, ((look === "annotated" ? 0.27 : 0.42) * Math.min(width, height)) / reach));
-  const layers = new Set<"lines" | "boundaries">(item.ask === "star" || look === "plain" ? [] : look === "lines" ? ["lines"] : ["lines", "boundaries"]);
+  view.zoom = item.ask === "star" ? (FIELD_FILL * Math.min(width, height)) / reach : Math.max(0.5, Math.min(8, ((style === "annotated" ? 0.27 : 0.42) * Math.min(width, height)) / reach));
+  const layers = new Set<"lines" | "boundaries">(item.ask === "star" || style === "plain" ? [] : cultureId === "western" && style === "annotated" ? ["lines", "boundaries"] : ["lines"]);
   const drawn = chart({ ...view, width, height, magnitude: 5.5, layers, lang: langNow(), culture: cultureFor(cultureId) });
   const svg = $("qz-sky");
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
-  // annotated: the neighbours are named (never the constellation asked)
+  // Annotated charts name neighbours of the chosen culture. The Western sky alone has IAU boundaries.
   let labels = "";
-  if (look === "annotated") {
-    for (const near of neighbouringConstellations(current)) {
-      const at = centreOfConstellation(near.abbreviation);
-      const spot = at === undefined ? undefined : toScreen(view, width, height, at);
-      if (spot === undefined || spot[0] < 24 || spot[0] > width - 24 || spot[1] < 16 || spot[1] > height - 12) continue;
-      labels += `<text x="${spot[0].toFixed(1)}" y="${spot[1].toFixed(1)}" text-anchor="middle" font-size="13" fill="#ffe49a" stroke="#0b1020" stroke-width="3" paint-order="stroke" font-family="system-ui, sans-serif" data-neighbour="${near.abbreviation}">${nameIn(near, langNow()).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</text>`;
+  if (style === "annotated") {
+    const mansions = item.ask === "star" ? mansionIdsOf() : undefined;
+    const neighbours = cultureId === "western"
+      ? neighbouringConstellations(current).map((near) => ({ id: near.abbreviation, name: nameIn(near, langNow()), centre: centreOfConstellation(near.abbreviation) }))
+      : items().filter((near) => near.id !== current && (mansions === undefined || mansions.has(near.id))).map((near) => ({ id: near.id, name: near.label(langNow()), centre: near.centre }));
+    const margin = 6;
+    const shown = neighbours.flatMap(({ id, name, centre }) => {
+      const spot = centre === undefined ? undefined : toScreen(view, width, height, centre);
+      if (spot === undefined) return [];
+      const [x, y] = spot;
+      const { w, above, below } = textSize(name, 13);
+      const box = { x0: x - w / 2 - 3, y0: y - above - 3, x1: x + w / 2 + 3, y1: y + below + 3 };
+      return box.x0 >= margin && box.x1 <= width - margin && box.y0 >= margin && box.y1 <= height - margin ? [{ id, name, x, y, box }] : [];
+    });
+    const obstacles = item.drawStars.flatMap((star) => {
+      const spot = toScreen(view, width, height, star);
+      if (spot === undefined) return [];
+      const [x, y] = spot;
+      const r = item.ask === "star" ? RING_RADIUS + 2 : 5;
+      return [{ x0: x - r, y0: y - r, x1: x + r, y1: y + r }];
+    });
+    const placed = placeLabels(shown.map(({ box }) => [box]), obstacles);
+    for (const [i, { id, name, x, y }] of shown.entries()) {
+      if (placed[i] === undefined) continue;
+      labels += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="13" fill="#ffe49a" stroke="#0b1020" stroke-width="3" paint-order="stroke" font-family="system-ui, sans-serif" data-neighbour="${escapeXml(id)}">${escapeXml(name)}</text>`;
     }
   }
-  const marks = item.ask === "star" ? marksSvg(item.stars, otherMansions(current), (point) => toScreen(view, width, height, point), width, height, look !== "plain") : "";
+  const marks = item.ask === "star" ? marksSvg(item.stars, otherMansions(current), (point) => toScreen(view, width, height, point), width, height, style !== "plain") : "";
   svg.innerHTML = drawn.svg + labels + marks;
   svg.setAttribute("aria-label", w(item.ask === "star" ? "star_sky" : "sky"));
 }
@@ -207,6 +249,7 @@ function render(): void {
     hemis.append(valueButton("all"));
     /** Takes a latitude: typed (kept in the address) or from the device (kept in memory only). */
     const setLatitude = (latitude: number | null, place: boolean): void => {
+      if (where === null && latitude !== null) month = localMonth();
       where = latitude;
       fromPlace = place && latitude !== null;
       if (where === null) month = 0;
@@ -258,14 +301,13 @@ function render(): void {
     });
     $("qz-month").addEventListener("change", (event) => {
       month = Number((event.target as HTMLSelectElement).value);
-      address.set("month", month === 0 ? null : String(month));
+      address.set("month", String(month));
       ask();
     });
     $("qz-kid").addEventListener("click", () => {
       kid = !kid;
       address.set("kid", kid ? "1" : null);
       render();
-      if (answered) $("qz-result").textContent = w($("qz-result").dataset["correct"] === "true" ? "right" : "wrong", { name: labelOf(current) });
     });
     styles.addEventListener("click", (event) => {
       const value = (event.target as HTMLElement).closest("button")?.dataset["value"] as Style | undefined;
@@ -309,8 +351,7 @@ function render(): void {
   kidButton.setAttribute("aria-pressed", String(kid));
   for (const button of Array.from(styles.querySelectorAll("button"))) {
     button.textContent = w(STYLE_WORDS[button.dataset["value"] as Style]);
-    button.hidden = cultureId !== "western" && button.dataset["value"] === "annotated";
-    button.setAttribute("aria-pressed", String(button.dataset["value"] === (cultureId !== "western" && style === "annotated" ? "lines" : style)));
+    button.setAttribute("aria-pressed", String(button.dataset["value"] === style));
   }
   // the buttons are the sky's own levels: made again when the culture changes
   const wanted = levelIdsFor(cultureId);
@@ -330,7 +371,8 @@ function render(): void {
   const list = $("qz-choices");
   list.replaceChildren(
     ...options.map((abbreviation) => {
-      const button = Object.assign(document.createElement("button"), { type: "button", className: "fam-button qz-choice", textContent: labelOf(abbreviation) });
+      const button = Object.assign(document.createElement("button"), { type: "button", className: "fam-button qz-choice" });
+      writeReadings(button, labelOf(abbreviation), readMansion(abbreviation));
       button.dataset["abbr"] = abbreviation;
       button.disabled = answered;
       if (answered) button.dataset["state"] = abbreviation === current ? "right" : "plain";
@@ -343,7 +385,7 @@ function render(): void {
   open.hidden = !answered;
   if (answered) {
     open.href = figureHref(current);
-    open.textContent = w("open", { name: labelOf(current) });
+    writeReadings(open, w("open", { name: labelOf(current) }), readMansion(current));
   } else {
     open.removeAttribute("href");
     open.textContent = "";
@@ -351,7 +393,9 @@ function render(): void {
   $<HTMLButtonElement>("qz-next").disabled = !answered;
   $("qz-score").textContent = w("score", { right, asked }) + (best >= 2 ? ` ${w("streak", { streak, best })}` : "");
   drawMissed();
-  if (!answered) $("qz-result").textContent = "";
+  const result = $("qz-result");
+  if (answered) writeReadings(result, w(result.dataset["correct"] === "true" ? "right" : "wrong", { name: labelOf(current) }), readMansion(current));
+  else result.textContent = "";
   // the page's "Put it in your page" code follows what is chosen (there is none to tell in the embed page)
   document.dispatchEvent(new CustomEvent("qz-change", { detail: { style, level, kid, latitude: fromPlace ? null : where, month, culture: cultureId, lang: langNow() } }));
 }
@@ -367,7 +411,9 @@ function drawMissed(): void {
     ...shown.map((abbreviation) => {
       const link = Object.assign(document.createElement("a"), { className: "qz-miss", href: figureHref(abbreviation) });
       const picture = Object.assign(document.createElement("img"), { src: cultureId === "western" ? thumbSrc(abbreviation, 160, lookNow()) : figureThumbSrc(cultureId, abbreviation, 160, lookNow()), width: 80, height: 80, alt: "" });
-      link.append(picture, Object.assign(document.createElement("span"), { textContent: labelOf(abbreviation) }));
+      const name = document.createElement("span");
+      writeReadings(name, labelOf(abbreviation), readMansion(abbreviation));
+      link.append(picture, name);
       return link;
     }),
   );
@@ -377,7 +423,6 @@ function answer(abbreviation: string): void {
   if (answered) return;
   answered = true;
   asked += 1;
-  const name = labelOf(current);
   if (abbreviation === current) {
     right += 1;
     streak += 1;
@@ -386,9 +431,8 @@ function answer(abbreviation: string): void {
     streak = 0;
     if (!missed.includes(current)) missed.push(current);
   }
-  render();
-  $("qz-result").textContent = w(abbreviation === current ? "right" : "wrong", { name });
   $("qz-result").dataset["correct"] = String(abbreviation === current);
+  render();
   for (const button of Array.from($("qz-choices").querySelectorAll<HTMLButtonElement>("button"))) {
     if (button.dataset["abbr"] === abbreviation && abbreviation !== current) button.dataset["state"] = "wrong";
   }
@@ -422,10 +466,7 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   answer(choice);
 });
-document.addEventListener("hoshi-language", () => {
-  render();
-  if (answered) $("qz-result").textContent = w($("qz-result").dataset["correct"] === "true" ? "right" : "wrong", { name: labelOf(current) });
-});
+document.addEventListener("hoshi-language", render);
 let lastWidth = 0;
 new ResizeObserver(() => {
   const width = Math.round($("qz-box").clientWidth);
