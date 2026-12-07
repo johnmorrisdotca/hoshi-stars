@@ -6,14 +6,15 @@ import { once } from "node:events";
 import { test } from "node:test";
 
 test("the self-hosted example answers requests and rejects bad inputs", async () => {
+  const port = Number(process.env.SERVE_TEST_PORT ?? 8262);
   const probe = createServer();
-  await new Promise<void>((resolve, reject) => { probe.once("error", reject); probe.listen(8262, "127.0.0.1", resolve); });
+  await new Promise<void>((resolve, reject) => { probe.once("error", reject); probe.listen(port, "127.0.0.1", resolve); });
   await new Promise<void>((resolve, reject) => probe.close((error) => error ? reject(error) : resolve()));
   if (!existsSync("dist/index.js")) execFileSync("pnpm", ["build"], { stdio: "pipe" });
-  const server = spawn(process.execPath, ["examples/serve/server.mjs"], { env: { ...process.env, PORT: "8262" }, stdio: ["ignore", "pipe", "pipe"] });
+  const server = spawn(process.execPath, ["examples/serve/server.mjs"], { env: { ...process.env, PORT: String(port) }, stdio: ["ignore", "pipe", "pipe"] });
   try {
     await Promise.race([once(server.stdout, "data"), once(server, "exit").then(([code]) => { throw new Error(`server exited: ${String(code)}`); })]);
-    const get = (path: string) => fetch(`http://127.0.0.1:8262${path}`);
+    const get = (path: string) => fetch(`http://127.0.0.1:${port}${path}`);
     const star = await get("/star?name=Sirius");
     assert.equal(star.status, 200);
     assert.equal((await star.json() as { hr: number }).hr, 2491);

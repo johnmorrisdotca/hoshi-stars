@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { constellations, RENAMED_IDS } from "../src/constellations.ts";
 import { constellationThumbnail } from "../src/thumbnails.ts";
 import { SVG_SIZE } from "./thumbnail-files.ts";
-import { currentOf, hashOf, readLedger, updateLedger, writeLedger } from "./revisions.mjs";
+import { currentOf, hashOf, readLedger, updateLedger, writeLedger } from "./revisions.ts";
 
 const release = process.argv.includes("--release");
 const version = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;

@@ -5,7 +5,7 @@ import { describe, test } from "node:test";
 import { constellation, constellations, RENAMED_IDS, type RevisionsFile } from "../src/constellations.ts";
 import { constellationThumbnail } from "../src/thumbnails.ts";
 import { SVG_SIZE } from "../scripts/thumbnail-files.ts";
-import { LEDGER, NEXT, currentOf, hashOf, readLedger, shippedText, updateLedger } from "../scripts/revisions.mjs";
+import { LEDGER, NEXT, currentOf, hashOf, readLedger, shippedText, updateLedger } from "../scripts/revisions.ts";
 
 const entry = (revision: number, version: string, hash: string) => ({ revision, version, hash });
 const drawn = (id: string): string => hashOf(`${constellationThumbnail(id, { theme: "light", size: SVG_SIZE })}\n${constellationThumbnail(id, { theme: "dark", size: SVG_SIZE })}`);
@@ -93,7 +93,7 @@ describe("the revision ledger, as it stands", () => {
   });
 
   test("numbers each constellation's revisions 1, 2, 3 in order, with only the latest marked next", () => {
-    for (const [id, entries] of Object.entries(ledger) as [string, { revision: number; version: string }[]][]) {
+    for (const [id, entries] of Object.entries(ledger)) {
       assert.deepEqual(entries.map((one) => one.revision), entries.map((_, at) => at + 1), id);
       for (const one of entries.slice(0, -1)) assert.notEqual(one.version, NEXT, `${id}: only the latest revision can be marked ${NEXT}`);
     }
@@ -106,7 +106,7 @@ describe("the revision ledger, as it stands", () => {
   test("has no revision marked next once the changelog's Unreleased is empty (a release: run pnpm revisions --release)", () => {
     const log = readFileSync("CHANGELOG.md", "utf8").replace(/\r\n/g, "\n");
     const unreleased = log.split(/^## \[Unreleased\]\n/m)[1]?.split(/^## \[/m)[0]?.trim() ?? "";
-    const waiting = Object.entries(ledger).filter(([, entries]) => (entries as { version: string }[]).some((one) => one.version === NEXT)).map(([id]) => id);
+    const waiting = Object.entries(ledger).filter(([, entries]) => entries.some((one) => one.version === NEXT)).map(([id]) => id);
     if (unreleased === "") assert.deepEqual(waiting, [], "a release has revisions not yet stamped with its version: run pnpm revisions --release");
   });
 });
