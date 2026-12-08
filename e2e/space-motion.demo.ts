@@ -1,4 +1,4 @@
-// The constellation in 3D opens turning, on its page and in its embed (John's rule, MODULES-817): with nothing touched the picture changes within two seconds of its first frame. A reader
+// The constellation in 3D opens turning, on its page and in its embed (rule of MODULES-817): with nothing touched the picture changes within two seconds of its first frame. A reader
 // who prefers reduced motion gets it still with Play ready, a link with spin=off holds it, and on the page a reader's Pause is kept in the address.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 

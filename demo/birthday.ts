@@ -1,5 +1,5 @@
 // The sky on your birthday: pick a day and see which constellation the Sun was really in, on a chart of the stars around it, with the days it went in and came out, and the Sun's whole
-// path that year. Real astronomy only. It opens moving (John's rule, MODULES-817): from today the Sun steps on a day at a time, four days a second, with the date running with it. A date
+// path that year. Real astronomy only. It opens moving (rule of MODULES-817): from today the Sun steps on a day at a time, four days a second, with the date running with it. A date
 // in the address (date=2026-03-12) holds it there, and a reader's Pause or pick writes one. A reader who prefers reduced motion gets it still, with Play ready. All days are the reader's own.
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
 import type { Constellation } from "../src/constellations.ts";
