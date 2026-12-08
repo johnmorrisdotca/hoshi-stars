@@ -19,7 +19,7 @@ async function chartPage(page: Page, body: string): Promise<string[]> {
   await page.route("https://chart.test/**", (route) => {
     const { pathname } = new URL(route.request().url());
     if (pathname === "/") {
-      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><script type="importmap">{"imports":{"@johnmorrisdotca/kazoku-ui/view-controls":"/kazoku/view-controls/index.js","@johnmorrisdotca/kazoku-ui/":"/kazoku/"}}</script><script type="module" src="/hoshi/chart/define.js"></script></head><body style="margin:0">${body}</body></html>`;
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><script type="importmap">{"imports":{"@johnmorrisdotca/kazoku-ui/view-controls":"/kazoku/view-controls/index.js","@johnmorrisdotca/kazoku-ui/ruby":"/kazoku/ruby/index.js","@johnmorrisdotca/kazoku-ui/":"/kazoku/"}}</script><script type="module" src="/hoshi/chart/define.js"></script></head><body style="margin:0">${body}</body></html>`;
       return route.fulfill({ body: html, contentType: "text/html" });
     }
     const [base, rest] = pathname.startsWith("/hoshi/") ? [join(root, "dist"), pathname.slice(7)] : pathname.startsWith("/kazoku/") ? [KAZOKU, pathname.slice(8)] : ["", ""];
