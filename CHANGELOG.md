@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
+A minor version: names show furigana, and `<hoshi-chart>` draws a caption with the reading of a selected Japanese figure. Nothing is removed. `<hoshi-chart>` now imports `@johnmorrisdotca/kazoku-ui/ruby`, so a page that loads it without a bundler adds that path to its import map.
+
 - **星の名前にふりがな。** 星図、星座の詳細・一覧、選択欄、印刷用シートに、資料にある日本語の読みを表示します。中国星空のふりがな表示は引き続き切り替えられます。 / **Furigana for sky names.** The chart, constellation details and lists, pickers and printable sheets show documented Japanese readings. The Chinese sky keeps its optional readings switch.
 
 ## [1.1.0] - 2026-12-06
