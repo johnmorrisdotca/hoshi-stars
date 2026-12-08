@@ -44,7 +44,7 @@ cpSync(join(root, "pictures"), join(site, "pictures"), { recursive: true });
 writeFileSync(join(site, "family-boot.js"), familyBoot());
 // Michroma, the family's font for a name on a body (kazoku-ui's body-label, SIL Open Font License 1.1 beside it): copied from kazoku-ui's build so the embed page can load it from its own site, only when its names are on.
 cpSync(join(root, "node_modules", "@johnmorrisdotca", "kazoku-ui", "dist", "body-label", "fonts"), join(site, "fonts"), { recursive: true });
-for (const file of ["demo.css", "family.css", "gallery.css", "quiz.css", "whole-sky.css", "space.css"]) cpSync(join(root, "demo", file), join(site, file));
+for (const file of ["demo.css", "gallery.css", "quiz.css", "whole-sky.css", "space.css"]) cpSync(join(root, "demo", file), join(site, file));
 for (const file of ["embed.html", "embed-3d.html", "embed-quiz.html"]) writeFileSync(join(site, file), frameFile(file, true));
 for (const file of ["embed-layers.html", "embed-flight.html", "markers.html", "star.html", "flight.html"]) writeFileSync(join(site, file), frameFile(file));
 await build({

@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/hoshi-stars",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Hoshi 星: stars you can see without a telescope, as data and as sky charts. 5,080 stars with names, distance and colour, the 88 constellations with lines and boundaries, the Messier objects and seven map projections. Typed; the data and the SVG chart need no other package.",
   "keywords": [
     "stars",
@@ -409,23 +409,23 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm thumbnails && node scripts/check-package.ts",
     "test:package": "pnpm build && pnpm thumbnails && node scripts/check-package.ts",
     "prepublishOnly": "pnpm check",
-    "site": "pnpm build && node scripts/site.ts",
+    "site": "pnpm build && node scripts/site.ts && kazoku-family-css site",
     "dev": "pnpm site && node scripts/dev.ts",
-    "test:demo": "pnpm site && node scripts/docs-site.mjs build && playwright test",
+    "test:demo": "pnpm site && kazoku-docs-site build && playwright test",
     "images": "node scripts/images.ts",
     "test:readme": "pnpm build && node scripts/check-readme-examples.ts",
-    "family:readme": "node scripts/family-readme.mjs",
-    "test:demo:one": "pnpm site && node scripts/docs-site.mjs build && playwright test",
+    "family:readme": "kazoku-family-readme",
+    "test:demo:one": "pnpm site && kazoku-docs-site build && playwright test",
     "test:freeze": "pnpm site && playwright test e2e/freeze.demo.ts --project=chromium-desk",
     "test:usage": "pnpm site && node scripts/check-usage.ts",
-    "docs:site": "pnpm build && node scripts/docs-site.mjs build",
-    "docs:check": "pnpm build && node scripts/docs-site.mjs check",
-    "size": "node scripts/docs-site.mjs size",
+    "docs:site": "pnpm build && kazoku-docs-site build",
+    "docs:check": "pnpm build && kazoku-docs-site check",
+    "size": "kazoku-docs-site size",
     "check:standard": "node scripts/check-standard.mjs",
     "thumbnails": "node scripts/make-thumbnails.ts"
   },
   "dependencies": {
-    "@johnmorrisdotca/kazoku-ui": "^0.54.5"
+    "@johnmorrisdotca/kazoku-ui": "^1.3.0"
   },
   "peerDependencies": {
     "three": ">=0.160.0"

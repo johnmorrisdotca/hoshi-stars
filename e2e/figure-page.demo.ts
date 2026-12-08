@@ -12,11 +12,12 @@ const loaded = (page: Page, selector: string) => expect.poll(() => page.locator(
 
 test("a Japanese figure opens with its name in kanji and kana, its story and the Western stars it uses", async ({ page }) => {
   await open(page, "c=hokuto-shichisei&culture=japanese");
-  await expect(page.getByTestId("cp-name")).toHaveText("北斗七星");
+  await expect(page.getByTestId("cp-name")).toHaveAccessibleName("北斗七星");
+  await expect(page.getByTestId("cp-name").locator("rt")).toHaveText("ほくとしちせい");
   await expect(page.getByTestId("cp-sub")).toContainText("ほくとしちせい");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   const facts = page.getByTestId("cp-facts");
-  await expect(facts).toContainText("北斗七星 (ほくとしちせい)");
+  await expect(facts.locator("dd rt").first()).toHaveText("ほくとしちせい");
   await expect(facts).toContainText("Hokuto Shichisei");
   await expect(facts).toContainText("the Big Dipper");
   await expect(facts).toContainText("七つ星");
@@ -31,7 +32,7 @@ test("a Japanese figure opens with its name in kanji and kana, its story and the
   await expect(page.getByTestId("cp-map")).toHaveAttribute("href", "./?culture=japanese&go=hokuto-shichisei");
   await expect(page.getByTestId("cp-space")).toBeHidden();
   await open(page, "c=hokuto-shichisei&culture=japanese&lang=ja");
-  await expect(page.getByTestId("cp-name")).toHaveText("北斗七星");
+  await expect(page.getByTestId("cp-name")).toHaveAccessibleName("北斗七星");
   await expect(page.getByTestId("cp-facts")).toContainText("おおぐま座の北斗七星");
   await expect(page.getByTestId("cp-facts")).toContainText("ほかの呼び名");
   await expect(page.locator("#cp-stars-title")).toHaveText("使っている西洋の星");
@@ -88,7 +89,7 @@ test("a Western constellation opens as it always has, with no culture in its add
 
 test("the Japanese sky holds the constellations under their Japanese names, with the Chinese name beside them", async ({ page }) => {
   await open(page, "c=Ori&culture=japanese");
-  await expect(page.getByTestId("cp-name")).toHaveText("オリオン座");
+  await expect(page.getByTestId("cp-name")).toHaveAccessibleName("オリオン座");
   await expect(page.getByTestId("cp-facts")).toContainText("Orion (Orionis)");
   await expect(page.getByTestId("cp-facts")).toContainText("獵戶");
   await expect(page.getByTestId("cp-space")).toBeVisible();
@@ -108,7 +109,8 @@ test("the same sky in the other two cultures is side by side, each card a link t
   await expect(japanese.first()).toHaveAttribute("href", "constellation.html?c=hokuto-shichisei&culture=japanese");
   await expect(japanese.first()).toHaveAttribute("title", /7 of the same stars/);
   await expect(japanese.nth(1)).toHaveAttribute("href", "constellation.html?c=UMa&culture=japanese");
-  await expect(japanese.first().locator("span").first()).toHaveText("北斗七星");
+  await expect(japanese.first()).toHaveAccessibleName(/^北斗七星/);
+  await expect(japanese.first().locator("rt")).toHaveText("ほくとしちせい");
   await japanese.first().scrollIntoViewIfNeeded();
   await loaded(page, "#cp-compare .cp-column:nth-child(2) img");
   // a desk puts the two columns beside each other, a phone one under the other
@@ -120,7 +122,7 @@ test("the same sky in the other two cultures is side by side, each card a link t
   }
   await japanese.first().click();
   await expect(page).toHaveURL(/constellation\.html\?c=hokuto-shichisei&culture=japanese$/);
-  await expect(page.getByTestId("cp-name")).toHaveText("北斗七星");
+  await expect(page.getByTestId("cp-name")).toHaveAccessibleName("北斗七星");
   // and back: the Chinese column of the Japanese figure leads to the Chinese Dipper
   await page.getByTestId("cp-compare").locator("a.pick-tile[href*='culture=chinese']").first().click();
   await expect(page).toHaveURL(/constellation\.html\?c=bei3-dou3&culture=chinese$/);
@@ -135,7 +137,7 @@ test("the sky is chosen on the page and kept in the address, through a reload an
   await choice.getByRole("link", { name: "Japanese" }).click();
   await expect.poll(() => param(page, "culture")).toBe("japanese");
   await expect.poll(() => param(page, "c")).toBe("Ori");
-  await expect(page.getByTestId("cp-name")).toHaveText("オリオン座");
+  await expect(page.getByTestId("cp-name")).toHaveAccessibleName("オリオン座");
   await expect(choice.locator("a[aria-current='page']")).toHaveText("Japanese");
   await choice.getByRole("link", { name: "Chinese" }).click();
   await expect.poll(() => param(page, "culture")).toBe("chinese");
@@ -163,7 +165,7 @@ test("an address that names the wrong sky for a figure is made right and keeps t
   await expect.poll(() => param(page, "culture")).toBe("chinese");
   await expect.poll(() => param(page, "lang")).toBe("ja");
   await open(page, "c=subaru");
-  await expect(page.getByTestId("cp-name")).toHaveText("昴");
+  await expect(page.getByTestId("cp-name")).toHaveAccessibleName("昴");
   await expect.poll(() => param(page, "culture")).toBe("japanese");
   await page.goto(`${SITE}constellation.html?c=Zzz&culture=chinese`);
   await expect(page.locator("#cp-missing")).toBeVisible();
@@ -185,7 +187,9 @@ test("the neighbours are the cards of the figure's own sky, in its own writing, 
   await expect(page).toHaveURL(new RegExp(`${first!.replace("?", "\\?")}$`));
   await open(page, "c=subaru&culture=japanese");
   await expect(page.getByTestId("cp-neighbours").locator("a.pick-tile").first()).toHaveAttribute("href", "constellation.html?c=Tau&culture=japanese");
-  await expect(page.getByTestId("cp-neighbours").locator("a.pick-tile").first().locator("span").first()).toHaveText("おうし座");
+  const neighbour = page.getByTestId("cp-neighbours").locator("a.pick-tile").first();
+  await expect(neighbour).toHaveAccessibleName(/^おうし座/);
+  await expect(neighbour.locator("rt")).toHaveText("ざ");
 });
 
 test("the limits that apply are said: our own joins, the faint stars missing, and Wikidata for the Chinese names", async ({ page }) => {

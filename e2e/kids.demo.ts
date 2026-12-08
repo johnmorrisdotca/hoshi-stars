@@ -140,7 +140,9 @@ test("the sheet speaks Japanese in plain words", async ({ page }) => {
   await expect(sheet.locator("svg [data-say]").first()).toContainText("きりとります");
   await expect(page.locator("#print")).toHaveText("いんさつ / PDFで ほぞん");
   await page.locator("#kinds [data-value=dots]").click();
-  await expect(sheet.locator(".kazoku-title").first()).toHaveText("オリオン座");
+  const title = sheet.locator(".kazoku-title").first();
+  await expect(title).toHaveAccessibleName("オリオン座");
+  await expect(title.locator("rt")).toHaveText("ざ");
 });
 
 test("the buttons are a finger wide and the page fits the screen", async ({ page }) => {

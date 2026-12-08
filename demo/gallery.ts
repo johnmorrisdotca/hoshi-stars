@@ -1,7 +1,7 @@
 // The gallery: a grid of the pictures of a sky culture's figures with a search box and pages: the 88 constellations (the Western sky), the Japanese sky or the Chinese sky. A Western tile opens that constellation's own page (constellation.html);
 // a figure of the Japanese or Chinese sky opens on the sky map in its culture. The culture, the search and the page are kept in the address.
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
-import { cardAnswers, cardsOf, faceOf, mixOf, pictureOf, type FigureCard } from "./culture-cards.ts";
+import { cardAnswers, cardsOf, faceOf, mixOf, pictureOf, writeFaceName, writeFaceSubtitle, type FigureCard } from "./culture-cards.ts";
 import { cultureIn, mountCultureButtons } from "./culture-buttons.ts";
 import { mountReadings, writeReadings } from "./readings.ts";
 import { langNow, lookNow, onLook } from "./thumbs.ts";
@@ -28,8 +28,9 @@ function tile(card: FigureCard, lang: "en" | "ja", look: "light" | "dark", ruby:
   image.loading = "lazy";
   image.alt = "";
   const name = Object.assign(document.createElement("span"), { className: "gl-name" });
-  writeReadings(name, face.name, ruby);
-  const sub = Object.assign(document.createElement("span"), { className: "gl-sub", textContent: face.sub });
+  writeFaceName(name, face, ruby);
+  const sub = Object.assign(document.createElement("span"), { className: "gl-sub" });
+  writeFaceSubtitle(sub, face);
   link.append(image, name, sub);
   link.setAttribute("aria-label", face.label);
   link.title = face.label;

@@ -2,7 +2,7 @@
 // and the dev server serves the same files, so the tests play the page that is published.
 import { readFileSync } from "node:fs";
 import { pageCreditsHtml, pageHeaderHtml, type PageTexts } from "@johnmorrisdotca/kazoku-ui/page-frame";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "./family-template.mjs";
+import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { ALL_WORDS } from "./gallery-words.ts";
 import { WORDS } from "./page-words.ts";
 

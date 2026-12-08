@@ -305,12 +305,12 @@ test("this package never imports wakusei-planets: no source mentions it and no d
   assert.equal(pkg.optionalDependencies, undefined);
 });
 
-test("only the elements' hands and the flight load kazoku-ui: no other source imports it", () => {
+test("only the interactive elements' controls, chart captions and flight load kazoku-ui", () => {
   const dir = new URL("../src/", import.meta.url);
   const importing = readdirSync(dir, { recursive: true, encoding: "utf8" })
     .filter((f) => f.endsWith(".ts") && /from "@johnmorrisdotca\/kazoku-ui/.test(readFileSync(new URL(f, dir), "utf8")))
     .sort();
-  assert.deepEqual(importing, [join("chart", "hands.ts"), "flight-element.ts", "flight-scene.ts", join("my-sky", "hands.ts")]);
+  assert.deepEqual(importing, [join("chart", "hands.ts"), join("chart", "name-ruby.ts"), "flight-element.ts", "flight-scene.ts", join("my-sky", "hands.ts")]);
 });
 
 test("bad input throws, naming the argument and the value", () => {
