@@ -2,6 +2,7 @@
 // for a child or anyone still learning kanji on the Japanese page. Off by default. On with the Readings switch, which only the Japanese page of the Chinese sky shows and whose choice is
 // kept on this device and written to the address, or for one visit with `readings=on` in the address.
 import type { AddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
+import { ruby } from "@johnmorrisdotca/kazoku-ui/ruby";
 
 const STORE = "hoshi-stars.readings";
 
@@ -49,7 +50,7 @@ export function writeReadings(host: Element, text: string, on: boolean): void {
     host.textContent = text;
     return;
   }
-  const parts: Array<string | Node> = [];
+  const parts: string[] = [];
   let plain = "";
   let at = 0;
   while (at < text.length) {
@@ -59,17 +60,14 @@ export function writeReadings(host: Element, text: string, on: boolean): void {
       at += 1;
       continue;
     }
-    if (plain !== "") parts.push(plain);
+    if (plain !== "") parts.push(ruby(plain));
     plain = "";
-    const ruby = document.createElement("ruby");
-    // the brackets show only where a browser cannot set the reading above the word
-    const bracket = (text: string): HTMLElement => Object.assign(document.createElement("rp"), { textContent: text });
-    ruby.append(found[0], bracket("("), Object.assign(document.createElement("rt"), { textContent: found[1] }), bracket(")"));
-    parts.push(ruby);
+    // Keep the switch's parentheses for browsers without ruby layout.
+    parts.push(ruby(found[0], found[1]).replace("<rt>", "<rp>(</rp><rt>").replace("</rt>", "</rt><rp>)</rp>"));
     at += found[0].length;
   }
-  if (plain !== "") parts.push(plain);
-  host.replaceChildren(...parts);
+  if (plain !== "") parts.push(ruby(plain));
+  host.innerHTML = parts.join("");
 }
 
 /**
