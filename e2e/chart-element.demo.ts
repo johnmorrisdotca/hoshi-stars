@@ -74,6 +74,8 @@ test("it draws the bright stars with the layers asked for, names itself in the p
   await expect.poll(() => hands(page)).toBe(true);
   const svg = chart(page).locator("svg");
   await expect(svg).toHaveAttribute("aria-label", "Star chart");
+  const caption = chart(page).locator("[part=caption]");
+  await expect(caption).toBeHidden();
   await expect(svg).toHaveAttribute("viewBox", "0 0 640 400");
   // the lines, the boundaries and the Milky Way are drawn (each layer a few paths)
   expect(await chart(page).evaluate((el) => el.shadowRoot!.querySelectorAll("svg line, svg path").length)).toBeGreaterThanOrEqual(8);
@@ -84,8 +86,10 @@ test("it draws the bright stars with the layers asked for, names itself in the p
   // the page's language changes above it, and nothing else: the chart follows
   await page.evaluate(() => document.documentElement.setAttribute("lang", "ja"));
   await expect(svg).toHaveAttribute("aria-label", "星図");
+  await expect(caption.locator("rt")).toHaveText("ざ");
   await page.evaluate(() => document.documentElement.setAttribute("lang", "en-CA"));
   await expect(svg).toHaveAttribute("aria-label", "Star chart");
+  await expect(caption).toBeHidden();
   // its own lang wins over the page's
   await chart(page).evaluate((el) => el.setAttribute("lang", "ja"));
   await expect(svg).toHaveAttribute("aria-label", "星図");

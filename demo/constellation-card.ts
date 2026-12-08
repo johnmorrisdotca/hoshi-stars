@@ -1,8 +1,7 @@
 // The picture card, built in one place: the picker's strip above the map (the Western, Japanese or Chinese sky), the Neighbours of a constellation's own page and the Nearby panel's neighbouring constellations all show this card, a thumbnail with the name under it.
 // Every card is one block, a name and one small line, whichever sky it is from; the stars a figure is missing are in its title.
 import type { Constellation } from "../src/constellations.ts";
-import { faceOf, pictureOf, westernFace, type FigureCard } from "./culture-cards.ts";
-import { writeReadings } from "./readings.ts";
+import { faceOf, pictureOf, westernFace, writeFaceName, writeFaceSubtitle, type FigureCard } from "./culture-cards.ts";
 import { thumbSrc, type Lang, type Look } from "./thumbs.ts";
 
 export type Card = HTMLButtonElement | HTMLAnchorElement;
@@ -30,8 +29,8 @@ export function paintCard(card: Card, subject: Constellation | FigureCard, lang:
   const image = card.querySelector("img")!;
   const western = "abbreviation" in subject;
   const face = western ? westernFace(subject, lang) : faceOf(subject, lang);
-  writeReadings(name!, face.name, ruby);
-  sub!.textContent = face.sub;
+  writeFaceName(name!, face, ruby);
+  writeFaceSubtitle(sub!, face);
   card.setAttribute("aria-label", face.label);
   card.title = face.label;
   const src = western ? thumbSrc(subject.abbreviation, 160, look) : pictureOf(subject, 160, look);

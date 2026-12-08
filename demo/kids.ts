@@ -9,6 +9,7 @@ import { countries, countryName } from "@johnmorrisdotca/kuni";
 import { facts } from "@johnmorrisdotca/kuni/facts";
 import { WORDS } from "../scripts/page-words.ts";
 import { constellations } from "../src/constellations.ts";
+import { writeJapaneseName } from "./readings.ts";
 import { figureOf } from "../src/lines.ts";
 import { DOT_LEVELS, dotsSvg, latitudeBand, monthName, regionGuideSvg, skyForLatitude, skyMapSvg, starWheelDisc, starWheelPlate, starWheelPoster, WHEEL_LATITUDES, type DotLevel } from "../src/sheets/index.ts";
 import { kidsFrameAddress, type KidsFrame } from "./kids-address.ts";
@@ -176,6 +177,13 @@ function build(): HTMLElement | undefined {
     return div;
   });
   const built = buildSheet({ ...base, info: made.info, pages: holders });
+  if (lang() === "ja" && state.kind === "dots" && state.which !== "pack") {
+    const c = constellations().find((one) => one.abbreviation === state.which);
+    if (c !== undefined) built.querySelectorAll(".kazoku-title").forEach((title) => {
+      writeJapaneseName(title, c.japanese, c.reading);
+      title.setAttribute("aria-label", c.japanese);
+    });
+  }
   const style = document.createElement("style");
   style.textContent = printCss(layout);
   const host = document.createElement("div");

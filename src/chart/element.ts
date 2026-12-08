@@ -4,7 +4,7 @@
 import type { Culture } from "../culture.ts";
 import type { Projection } from "../projection.ts";
 import { western } from "../cultures/western.ts";
-import { chart, constellationUnder, defaultZoom, figureById, figureUnder, type Hit, type NearbyMark, type View } from "./chart.ts";
+import { chart, constellationUnder, defaultZoom, figureById, figureUnder, labelOf, type Hit, type NearbyMark, type View } from "./chart.ts";
 import { pickAccuracy } from "./uncertainty.ts";
 import { starByHr } from "../index.ts";
 import { attachHands, type Hands } from "./hands.ts";
@@ -14,6 +14,7 @@ import { normaliseBodies, type SkyBody } from "./bodies.ts";
 import { CHART_LAYERS, chartInput, DEFAULT_CHART_LAYERS, DEFAULT_CHART_MAGNITUDE, type ChartLayer } from "./svg.ts";
 import { CHART_ZOOM_LIMIT, CHART_ZOOM_MAX, CHART_ZOOM_MIN, constellationOf, CULTURES, number, PROJECTIONS, TAB_STOPS } from "./element-config.ts";
 import { STYLE } from "./element-style.ts";
+import { nameRuby } from "./name-ruby.ts";
 import { brightCount } from "../star-filter-bright.ts";
 import { filterOf, FILTER_BAR_STYLE, mountFilterBar, setFilterOf, type FilterBar, type StarFilterDetail } from "../star-filter-bar.ts";
 import { STAR_FILTER_ATTRIBUTES } from "../star-filter.ts";
@@ -47,6 +48,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * (`western`, `japanese` or `chinese`), `picked`, `lang` (its own, else the nearest above it, watched), `theme` (`light` or `dark`, for the focus ring: the sky is night in both) and `controls="none"`
  * (no hands, a still picture). A drag moves the sky, two fingers or Ctrl and the wheel zoom, the arrows look round, + and - zoom. It sends `hoshi-view` as the view changes and `hoshi-pick` when a tap
  * lands on something (or on nothing); `picked` and `constellation` set after a tap win again.
+ * A selected figure shown by its Japanese name has a caption with its catalogue reading.
  *
  * Star filters: `distance-min` and `distance-max` (light-years; a star with no known distance is hidden while either is set) and `magnitude-limit` (hide stars fainter than it, however far you zoom in) keep only the star dots and star names
  * that fit; the lines and names of the figures stay. `filter-bar` shows two bars for them (distance range, brightness) over the chart, with real range inputs in English and Japanese. A bar writes the attributes and sends
@@ -91,7 +93,7 @@ export class HoshiChartElement extends Base {
   connectedCallback(): void {
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
     if (this.#svg === undefined) {
-      root.innerHTML = `<style>${STYLE}${FILTER_BAR_STYLE}</style><svg xmlns="http://www.w3.org/2000/svg" part="chart" role="img"></svg>`;
+      root.innerHTML = `<style>${STYLE}${FILTER_BAR_STYLE}</style><svg xmlns="http://www.w3.org/2000/svg" part="chart" role="img"></svg><span class="caption" part="caption" lang="ja" hidden></span>`;
       this.#svg = root.querySelector("svg")!;
     }
     if (!this.hasAttribute("tabindex") && this.getAttribute("controls") !== "none") this.tabIndex = 0;
@@ -427,6 +429,13 @@ export class HoshiChartElement extends Base {
     svg.setAttribute("aria-label", this.getAttribute("aria-label") ?? (lang === "ja" ? "星図" : "Star chart"));
     svg.innerHTML = out.svg;
     this.#decorateMarkers(svg, focused);
+    const caption = this.shadowRoot!.querySelector<HTMLElement>(".caption")!;
+    const figure = input.highlight === undefined ? undefined : figureById(input.highlight, this.#culture);
+    const name = figure === undefined ? "" : labelOf(figure, this.#culture, lang);
+    const japanese = this.#culture.id !== "chinese" && figure?.asterism.names.ja === name ? figure.asterism.readings.ja : undefined;
+    const label = japanese && /\p{Script=Han}/u.test(name) ? nameRuby(name, japanese) : "";
+    if (caption.innerHTML !== label) caption.innerHTML = label;
+    caption.hidden = label === "";
     this.#draws += 1;
   }
 

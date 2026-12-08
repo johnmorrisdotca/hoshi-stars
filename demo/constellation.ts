@@ -6,9 +6,10 @@ import { constellationFacts } from "../src/constellation-facts.ts";
 import { messier } from "../src/deep-sky.ts";
 import { starDistanceLightYears, type Star } from "../src/stars.ts";
 import { makeCard, paintCard } from "./constellation-card.ts";
-import { cardsOf, faceOf, pictureOf, type FigureCard } from "./culture-cards.ts";
+import { cardsOf, faceOf, figureReading, pictureOf, writeFaceName, type FigureCard } from "./culture-cards.ts";
 import { CULTURE_IDS, DEFAULT_CULTURE, cultureOf, type CultureId } from "./cultures.ts";
 import { counterpart, figureFor, figureHref, neighboursOf, sameSky, starsOfFigure } from "./figure-sky.ts";
+import { writeJapaneseName } from "./readings.ts";
 import { langNow, lookNow, nameIn, onLook, thumbSrc, type Lang, type Look } from "./thumbs.ts";
 import { monthName, say } from "./words.ts";
 
@@ -54,11 +55,18 @@ function chineseName(a: NonNullable<FigureCard["asterism"]>): string {
 }
 
 /** The facts of a figure, as a word's key and its value: the 88 constellations as they have always been, the other figures by what their sky records of them. */
-function factsOf(card: FigureCard, lang: Lang): Array<[string, string]> {
+function factsOf(card: FigureCard, lang: Lang): Array<[string, string | Node]> {
+  const japaneseName = (name: string, reading = figureReading(name)): HTMLElement => {
+    const host = element("span");
+    writeJapaneseName(host, name, reading);
+    return host;
+  };
+  const names = (values: readonly string[], separator: string): HTMLElement =>
+    element("span", {}, ...values.flatMap((name, i) => i === 0 ? [japaneseName(name)] : [separator, japaneseName(name)]));
   const c = card.constellation;
   if (c !== undefined) {
     const facts = constellationFacts(c.abbreviation);
-    const rows: Array<[string, string]> = [["cp_abbreviation", c.abbreviation], ["cp_latin", `${c.name} (${c.genitive})`], ["cp_english", c.english], ["cp_japanese", `${c.japanese} (${c.reading})`]];
+    const rows: Array<[string, string | Node]> = [["cp_abbreviation", c.abbreviation], ["cp_latin", `${c.name} (${c.genitive})`], ["cp_english", c.english], ["cp_japanese", japaneseName(c.japanese, c.reading)]];
     if (card.asterism?.names["zh-Hant"] !== undefined) rows.push(["fieldChinese", chineseName(card.asterism)]);
     rows.push(
       ["cp_meaning", facts.meaning[lang]],
@@ -66,18 +74,18 @@ function factsOf(card: FigureCard, lang: Lang): Array<[string, string]> {
       ["cp_best", monthName(facts.bestMonth)],
       ["cp_origin", `${facts.designer[lang]}, ${facts.year === 150 ? say("cp_about", { year: facts.year }) : facts.year}. ${say(`origin_${facts.origin}`)}`],
       ["cp_easy", `${say(`diff_${facts.difficulty}`)}. ${say("cp_easyNote")}`],
-      ["cp_asterisms", facts.asterisms.length === 0 ? say("cp_none") : facts.asterisms.map((a) => a[lang]).join(", ")],
+      ["cp_asterisms", facts.asterisms.length === 0 ? say("cp_none") : lang === "ja" ? names(facts.asterisms.map((a) => a.ja), ", ") : facts.asterisms.map((a) => a.en).join(", ")],
       ["cp_showers", facts.meteorShowers.length === 0 ? say("cp_none") : facts.meteorShowers.map((s) => `${s.name[lang]} (${say("cp_peak")} ${Number(s.peak.slice(0, 2))}/${Number(s.peak.slice(3))})`).join(", ")],
     );
     return rows;
   }
   const a = card.asterism!;
   const stars = starsOfFigure(card.culture, card.id);
-  const rows: Array<[string, string]> = [["fieldType", say(a.kind === "mansion" ? "mansionKind" : "asterismKind")]];
+  const rows: Array<[string, string | Node]> = [["fieldType", say(a.kind === "mansion" ? "mansionKind" : "asterismKind")]];
   if (card.culture === "japanese") {
-    rows.push(["cp_japanese", a.readings.ja === undefined || a.readings.ja === a.name ? a.name : `${a.name} (${a.readings.ja})`]);
+    rows.push(["cp_japanese", japaneseName(a.name, a.readings.ja)]);
     if (a.names.en !== undefined) rows.push(["cp_romaji", a.names.en]);
-    if (a.aka.length > 0) rows.push(["cp_aka", a.aka.join("、")]);
+    if (a.aka.length > 0) rows.push(["cp_aka", names(a.aka, "、")]);
     if (a.about !== "") rows.push(["fieldAbout", lang === "ja" ? say(`story_${a.id.replaceAll("-", "_")}`) : a.about]);
   } else {
     rows.push(["fieldChinese", chineseName(a)], ["fieldEnglish", a.names.en ?? say("cp_noEnglish")]);
@@ -89,7 +97,7 @@ function factsOf(card: FigureCard, lang: Lang): Array<[string, string]> {
     }
   }
   const lies = liesIn(stars);
-  if (lies.length > 0) rows.push(["fieldLiesIn", lies.map((one) => nameIn(one, lang)).join(", ")]);
+  if (lies.length > 0) rows.push(["fieldLiesIn", lang === "ja" ? names(lies.map((one) => one.japanese), ", ") : lies.map((one) => nameIn(one, lang)).join(", ")]);
   rows.push(["cp_held", `${stars.length}${a.missing > 0 ? ` (+${a.missing})` : ""}`]);
   return rows;
 }
@@ -160,10 +168,16 @@ function render(card: FigureCard): void {
   const title = western ? nameIn(c!, lang) : face.name;
   document.title = western ? `${title} - Hoshi Stars` : `${say("cp_title_figure", { name: title, sky: skyWord(culture) })} - Hoshi Stars`;
   const heading = $("cp-heading");
-  heading.textContent = title;
+  writeFaceName(heading, face);
+  heading.setAttribute("aria-label", title);
   heading.lang = western ? "" : culture === "chinese" ? "zh-Hant" : "ja";
   const kind = say(card.kind === "mansion" ? "mansionKind" : card.kind === "asterism" ? "asterismKind" : "constellationKind");
-  $("cp-sub").textContent = western ? `${lang === "ja" ? c!.name : c!.japanese} · ${c!.abbreviation} · ${constellationFacts(c!.abbreviation).meaning[lang]}` : [face.reading, face.english, kind].filter((part) => part !== "").join(" · ");
+  const sub = $("cp-sub");
+  if (western) {
+    const caption = element("span");
+    writeJapaneseName(caption, lang === "ja" ? c!.name : c!.japanese, lang === "en" ? c!.reading : undefined);
+    sub.replaceChildren(caption, ` · ${c!.abbreviation} · ${constellationFacts(c!.abbreviation).meaning[lang]}`);
+  } else sub.textContent = [face.reading, face.english, kind].filter((part) => part !== "").join(" · ");
   const back = $<HTMLAnchorElement>("cp-back");
   back.href = `constellations.html${western ? "" : `?culture=${culture}`}`;
   back.textContent = say(western ? "cp_back" : `cp_back_${culture}`);
@@ -190,7 +204,7 @@ function render(card: FigureCard): void {
 
   const list = $("cp-facts");
   list.replaceChildren();
-  for (const [key, value] of factsOf(card, lang)) list.append(element("dt", { textContent: say(key) }), element("dd", { textContent: value }));
+  for (const [key, value] of factsOf(card, lang)) list.append(element("dt", { textContent: say(key) }), element("dd", {}, value));
 
   const speakers = $("cp-say");
   speakers.replaceChildren();
@@ -244,10 +258,18 @@ function render(card: FigureCard): void {
   const next = all[(at + 1) % all.length]!;
   const prev = $<HTMLAnchorElement>("cp-prev");
   prev.href = figureHref(culture, previous.id);
-  prev.textContent = `‹ ${say("cp_prev")}: ${faceOf(previous, lang).name}`;
+  const previousFace = faceOf(previous, lang);
+  const previousName = element("span");
+  writeFaceName(previousName, previousFace);
+  prev.replaceChildren(`‹ ${say("cp_prev")}: `, previousName);
+  prev.setAttribute("aria-label", `‹ ${say("cp_prev")}: ${previousFace.name}`);
   const following = $<HTMLAnchorElement>("cp-next");
   following.href = figureHref(culture, next.id);
-  following.textContent = `${say("cp_next")}: ${faceOf(next, lang).name} ›`;
+  const nextFace = faceOf(next, lang);
+  const nextName = element("span");
+  writeFaceName(nextName, nextFace);
+  following.replaceChildren(`${say("cp_next")}: `, nextName, " ›");
+  following.setAttribute("aria-label", `${say("cp_next")}: ${nextFace.name} ›`);
 }
 
 if (found === undefined) {

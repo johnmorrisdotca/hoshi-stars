@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **星の名前にふりがな。** 星図、星座の詳細・一覧、選択欄、印刷用シートに、資料にある日本語の読みを表示します。中国星空のふりがな表示は引き続き切り替えられます。 / **Furigana for sky names.** The chart, constellation details and lists, pickers and printable sheets show documented Japanese readings. The Chinese sky keeps its optional readings switch.
+
 ## [1.1.0] - 2026-12-06
 
 A minor version: the mansions layer draws five more hour circles and `Asterism` has a new optional field, `determinativeHr`. No id or export is removed and no constellation picture changes.

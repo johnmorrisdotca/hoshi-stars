@@ -3,6 +3,7 @@
 // kept on this device and written to the address, or for one visit with `readings=on` in the address.
 import type { AddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
 import { ruby } from "@johnmorrisdotca/kazoku-ui/ruby";
+import { nameRuby } from "../src/chart/name-ruby.ts";
 
 const STORE = "hoshi-stars.readings";
 
@@ -43,6 +44,15 @@ export const READINGS: ReadonlyArray<readonly [string, string]> = (
     ["宿", "しゅく"],
   ] as const
 ).toSorted((a, b) => b[0].length - a[0].length);
+
+/** Writes a Japanese name with the catalogue reading for that spelling. */
+export function writeJapaneseName(host: Element, name: string, reading?: string): void {
+  if (reading === undefined || reading === "") host.textContent = name;
+  else {
+    host.setAttribute("lang", "ja");
+    host.innerHTML = nameRuby(name, reading);
+  }
+}
 
 /** Writes `text` into `host`, with each word of READINGS in a `<ruby>` with its reading when `on`, else as plain text. */
 export function writeReadings(host: Element, text: string, on: boolean): void {

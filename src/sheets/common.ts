@@ -63,6 +63,14 @@ export function wrap(text: string, maxMm: number, sizeMm: number): string[] {
 
 export const text = (x: number, y: number, size: number, body: string, extra = ""): string => `<text x="${n(x)}" y="${n(y)}" font-size="${n(size)}" font-weight="700" fill="#000"${extra}>${esc(body)}</text>`;
 
+/** A Japanese figure caption in SVG, with its reading above the name. Both lines fit the available width. */
+export function caption(x: number, y: number, size: number, width: number, name: string, reading: string): string {
+  const writtenSize = Math.min(size, width / textWidth(name, 1));
+  const readingSize = Math.min(writtenSize * 0.55, width / textWidth(reading, 1));
+  return text(x, y - writtenSize, readingSize, reading, ' text-anchor="middle" data-reading=""')
+    + text(x, y, writtenSize, name, ' text-anchor="middle" data-constellation=""');
+}
+
 /** Lines of words one under the other, left aligned at `x`, the first baseline at `y`; the height they take is `lines * 1.3 * size`. */
 export function paragraph(words: string, x: number, y: number, widthMm: number, sizeMm: number, extra = ""): { markup: string; height: number } {
   const lines = wrap(words, widthMm, sizeMm);

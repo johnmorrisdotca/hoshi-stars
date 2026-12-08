@@ -37,8 +37,9 @@ import type { Box } from "../src/chart/labels.ts";
 import { embedCode, frameAddress, frameCode, heightFor } from "./embed-code.ts";
 import { distanceText, foundKey, kindKey, massText, papersOf, placeText } from "./holes.ts";
 import { makeCard, paintCard } from "./constellation-card.ts";
+import { figureReading } from "./culture-cards.ts";
 import { mountPicker } from "./picker.ts";
-import { mountReadings, writeReadings } from "./readings.ts";
+import { mountReadings, writeJapaneseName, writeReadings } from "./readings.ts";
 import { lookNow, onLook } from "./thumbs.ts";
 import { faintFor } from "./faint.ts";
 import { nearbyFor } from "./nearby-layer.ts";
@@ -826,7 +827,9 @@ function showResults(list: Found[], asked: string): void {
           button.type = "button";
           button.className = "fam-button";
           button.dataset.key = item.key;
-          button.append(item.label, Object.assign(document.createElement("span"), { className: "kind", textContent: item.kind }));
+          const label = figureName(item.label, item.key.startsWith("C:") ? figureById(item.key.slice(2), culture) : undefined);
+          button.append(label, Object.assign(document.createElement("span"), { className: "kind", textContent: item.kind }));
+          button.setAttribute("aria-label", `${item.label} ${item.kind}`);
           button.addEventListener("click", () => goTo(item.key));
           return button;
         })),
@@ -846,7 +849,8 @@ $("find").addEventListener("submit", (event) => {
 
 // ----- the picker over the map -----
 const readings = mountReadings($("readings-row"), $<HTMLButtonElement>("readings"), address, () => lang() === "ja" && culture.id === "chinese", () => {
-  picker.refresh();
+  details();
+  showResults(search(field.value), field.value);
   pressed();
 });
 const picker = mountPicker({ strip: $("picker-strip"), search: $<HTMLInputElement>("picker-search"), culture: () => culture.id as CultureId, go: (id) => goTo(`C:${id}`), current: pickedConstellation, readings: readings.on, say });
@@ -875,7 +879,7 @@ function deepCard(object: DeepSkyObject, title: HTMLElement, list: HTMLElement, 
   const away = object.type === "galaxy" ? distanceOfObject(object) : null;
   if (object.type === "galaxy") fact(list, "fieldDistance", away === null ? say("distanceNone") : `${fill(say("distanceLy"), { n: compact(away.lightYears, lang()) })} (${parsecsText(away.parsecs)})`);
   const c = object.constellation === undefined ? undefined : constellation(object.constellation);
-  if (c !== undefined) fact(list, "fieldIn", linkTo(nameOf(c), `C:${c.abbreviation}`));
+  if (c !== undefined) fact(list, "fieldIn", constellationLink(c));
   if (away !== null) {
     const line = (testid: string, text: string): void => {
       const p = Object.assign(document.createElement("p"), { className: "fam-fine", textContent: text });
@@ -933,15 +937,36 @@ function profileOf(host: HTMLElement, title: HTMLElement, list: HTMLElement, inp
   list.prepend(...Array.from(figures.children));
   for (const note of profileNotes(profile, context)) host.append(Object.assign(document.createElement("p"), { className: "fam-fine profile-note", textContent: note }));
 }
-function linkTo(text: string, key: string): HTMLButtonElement {
+function linkTo(text: string, key: string, label?: Node): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "fam-chip";
-  button.textContent = text;
+  button.append(label ?? text);
+  if (label !== undefined) button.setAttribute("aria-label", text);
   button.addEventListener("click", () => goTo(key));
   return button;
 }
 const nameOf = (c: Constellation): string => (lang() === "ja" ? c.japanese : c.name);
+
+function japaneseName(text: string, reading?: string): HTMLElement {
+  const name = document.createElement("span");
+  writeJapaneseName(name, text, reading);
+  return name;
+}
+
+function figureName(text: string, figure?: CultureFigure): HTMLElement {
+  const a = figure?.asterism;
+  if (a !== undefined && culture.id === "chinese") {
+    const name = document.createElement("span");
+    writeReadings(name, text, readings.on());
+    return name;
+  }
+  return japaneseName(text, a?.names.ja === text ? a.readings.ja : undefined);
+}
+
+function constellationLink(c: Constellation): HTMLButtonElement {
+  return linkTo(nameOf(c), `C:${c.abbreviation}`, lang() === "ja" ? japaneseName(c.japanese, c.reading) : undefined);
+}
 
 function details(): void {
   picker.refresh();
@@ -997,13 +1022,16 @@ function details(): void {
     }
     if (star.constellation !== undefined) {
       const c = constellation(star.constellation);
-      if (c !== undefined) fact(list, "fieldIn", figureById(c.abbreviation, culture) === undefined ? nameOf(c) : linkTo(nameOf(c), `C:${c.abbreviation}`));
+      if (c !== undefined) fact(list, "fieldIn", figureById(c.abbreviation, culture) === undefined ? japaneseName(nameOf(c), lang() === "ja" ? c.reading : undefined) : constellationLink(c));
     }
     const parts = figuresOf(culture).filter((f) => f.asterism.kind !== "constellation" && f.stars.includes(star)).slice(0, 4);
     if (parts.length > 0) {
       const holder = document.createElement("span");
       holder.className = "chips";
-      for (const part of parts) holder.append(linkTo(labelOf(part, culture, lang()), `C:${part.asterism.id}`));
+      for (const part of parts) {
+        const text = labelOf(part, culture, lang());
+        holder.append(linkTo(text, `C:${part.asterism.id}`, figureName(text, part)));
+      }
       fact(list, "fieldPartOf", holder);
     }
     profileOf(host, title, list, star, starName(star));
@@ -1022,7 +1050,7 @@ function details(): void {
     fact(list, "fieldFound", say(foundKey(hole)));
     if (hole.year !== undefined) fact(list, "fieldYear", String(hole.year));
     const c = constellation(hole.constellation);
-    if (c !== undefined) fact(list, "fieldIn", linkTo(nameOf(c), `C:${c.abbreviation}`));
+    if (c !== undefined) fact(list, "fieldIn", constellationLink(c));
     if (hole.otherNames.length > 0) fact(list, "fieldNgc", hole.otherNames.slice(0, 4).join(", "));
     host.append(Object.assign(document.createElement("h4"), { textContent: say("fieldMeasured") }), Object.assign(document.createElement("p"), { className: "fam-fine", textContent: say(`how-${hole.foundBy}`) }));
     if (hole.note !== undefined) host.append(Object.assign(document.createElement("p"), { className: "fam-fine", textContent: lang() === "en" ? hole.note : hole.status === "candidate" && hole.note.startsWith("Not dynamically") ? say("holeNoteProbable") : say(`holeNote_${hole.id}`) }));
@@ -1045,26 +1073,42 @@ function details(): void {
     const figure = figureById(id, culture);
     if (figure === undefined) return;
     const a = figure.asterism;
-    title.textContent = labelOf(figure, culture, lang());
+    const label = labelOf(figure, culture, lang());
+    title.append(figureName(label, figure));
+    title.setAttribute("aria-label", label);
     if (culture.id === "chinese") title.lang = "zh-Hant";
     const c = a.kind === "constellation" ? constellation(a.id) : undefined;
     if (c !== undefined) {
       fact(list, "constellationKind", c.abbreviation);
       fact(list, "fieldLatin", `${c.name} (${c.genitive})`);
       fact(list, "fieldEnglish", c.english);
-      fact(list, "fieldJapanese", `${c.japanese} (${c.reading})`);
+      fact(list, "fieldJapanese", japaneseName(c.japanese, c.reading));
     } else {
       fact(list, "fieldType", say(a.kind === "mansion" ? "mansionKind" : "asterismKind"));
-      if (a.names.en !== undefined && a.names.en !== title.textContent) fact(list, "fieldEnglish", a.names.en);
-      if (a.names.ja !== undefined && culture.id !== "chinese") fact(list, "fieldJapanese", a.readings.ja === undefined || a.readings.ja === a.names.ja ? a.names.ja : `${a.names.ja} (${a.readings.ja})`);
+      if (a.names.en !== undefined && a.names.en !== label) fact(list, "fieldEnglish", a.names.en);
+      if (a.names.ja !== undefined && culture.id !== "chinese") fact(list, "fieldJapanese", japaneseName(a.names.ja, a.readings.ja));
       if (a.about !== "") fact(list, "fieldAbout", a.about);
       if (a.group !== undefined) fact(list, "fieldQuarter", say(a.group));
       if (a.partOf !== undefined) fact(list, "fieldEnclosure", culture.find(a.partOf)?.name ?? say(a.partOf));
       const lies = [...new Set(figure.stars.map((star) => constellation(star.constellation)).filter((one): one is Constellation => one !== undefined))];
-      if (lies.length > 0) fact(list, "fieldLiesIn", lies.map(nameOf).join(", "));
+      if (lies.length > 0) {
+        const names = document.createElement("span");
+        lies.forEach((one, i) => {
+          if (i > 0) names.append(", ");
+          names.append(japaneseName(nameOf(one), lang() === "ja" ? one.reading : undefined));
+        });
+        fact(list, "fieldLiesIn", names);
+      }
     }
     if (a.names["zh-Hant"] !== undefined) fact(list, "fieldChinese", `${a.names["zh-Hant"]}${a.names["zh-Hans"] !== a.names["zh-Hant"] ? ` / ${a.names["zh-Hans"]}` : ""}${a.readings.zh === undefined ? "" : ` (${a.readings.zh})`}`);
-    if (a.aka.length > 0 && culture.id === "japanese" && a.kind === "asterism") fact(list, "fieldReading", a.aka.join("、"));
+    if (a.aka.length > 0 && culture.id === "japanese" && a.kind === "asterism") {
+      const aliases = document.createElement("span");
+      a.aka.forEach((name, i) => {
+        if (i > 0) aliases.append("、");
+        aliases.append(japaneseName(name, figureReading(name)));
+      });
+      fact(list, "fieldReading", aliases);
+    }
     const chips = document.createElement("div");
     chips.className = "chips";
     const members = c === undefined ? figure.stars : starsIn(c.abbreviation);

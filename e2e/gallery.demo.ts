@@ -69,7 +69,8 @@ test("an unknown constellation says so; the Japanese page is in Japanese; next a
   await page.goto(`${SITE}constellation.html?c=Zzz`);
   await expect(page.locator("#cp-missing")).toBeVisible();
   await page.goto(`${SITE}constellation.html?c=Ori&lang=ja`);
-  await expect(page.getByTestId("cp-name")).toHaveText("オリオン座");
+  await expect(page.getByTestId("cp-name")).toHaveAccessibleName("オリオン座");
+  await expect(page.getByTestId("cp-name").locator("rt")).toHaveText("ざ");
   await expect(page.getByTestId("cp-facts")).toContainText("狩人");
   await page.locator("#cp-next").click();
   await expect(page).toHaveURL(/c=Pav$/);
