@@ -1,4 +1,4 @@
-// The days of the markers page's time slider, in the reader's own calendar (rule: every shown date and time is the reader's, MODULES-851). Pure: a moment is always an argument.
+// The days of the markers page's time slider, in the reader's own calendar (John's rule: every shown date and time is the reader's, MODULES-851). Pure: a moment is always an argument.
 import type { MarkerRange } from "../src/chart/markers.ts";
 
 /** Midnight at the start of the reader's day that holds `ms`. */

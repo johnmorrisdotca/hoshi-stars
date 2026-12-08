@@ -1,4 +1,4 @@
-// Every time hoshi shows is the reader's own (rule of MODULES-851). The sheets page is where a date shows: the month it opens on and the date in a sheet's footer. Here the
+// Every time hoshi shows is the reader's own (John's rule, MODULES-851). The sheets page is where a date shows: the month it opens on and the date in a sheet's footer. Here the
 // browser is in Kiritimati (UTC+14) at 20:00 UTC on 31 December 2026, which is already 1 January 2027 there: a page reading UTC would say December and 2026-12-31.
 import { expect, test } from "@playwright/test";
 
