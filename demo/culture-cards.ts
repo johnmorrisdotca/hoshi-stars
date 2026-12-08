@@ -4,6 +4,7 @@ import { constellations, type Constellation } from "../src/constellations.ts";
 import type { AsterismKind, Asterism } from "../src/culture.ts";
 import { figures } from "../src/lines.ts";
 import { CULTURE_IDS, cultureOf, type CultureId } from "./cultures.ts";
+import { writeJapaneseName, writeReadings } from "./readings.ts";
 import { fold, inOrder, nameIn, thumbSrc, figureThumbSrc, type Lang, type Look } from "./thumbs.ts";
 
 export interface FigureCard {
@@ -26,8 +27,12 @@ export interface Face {
   name: string;
   /** The one small line under the name; the same for a card in the strip, the gallery and the list. Never more than one line: the missing stars go in `label`, the card's title. */
   sub: string;
+  /** The Japanese name in the subtitle of an English Western-sky card. */
+  subJapanese?: Constellation;
   /** The reading (pinyin, hiragana), or the English name of a Western constellation's other name; empty for a Western card. */
   reading: string;
+  /** Kana for this exact name when it is Japanese. */
+  readingJa?: string;
   english: string;
   /** At least how many of its stars are not in our data (fainter than magnitude 6.0, or not named in the source) and so not drawn. */
   missing: number;
@@ -87,7 +92,7 @@ export function cardAnswers(card: FigureCard, text: string): boolean {
 export function westernFace(c: Constellation, lang: Lang): Face {
   const name = nameIn(c, lang);
   const sub = `${c.abbreviation} · ${lang === "ja" ? c.name : c.japanese}`;
-  return { name, sub, reading: "", english: "", missing: 0, missingText: "", label: name };
+  return { name, sub, subJapanese: lang === "en" ? c : undefined, reading: "", readingJa: lang === "ja" ? c.reading : undefined, english: "", missing: 0, missingText: "", label: name };
 }
 
 /** What a card says in the page's language. */
@@ -102,8 +107,40 @@ export function faceOf(card: FigureCard, lang: Lang): Face {
   const missingText = missing > 0 ? MISSING_WORD[lang](missing) : "";
   // a figure we hold one star of, of several, says so on its one line (its English name is still in the title)
   const lone = card.held < 2 && missing > 0 ? LONE_WORD[lang] : "";
-  return { name, sub: [reading, lone === "" ? english : lone].filter((part) => part !== "").join(" · "), reading, english, missing, missingText, label: [name, reading, english, lone, missingText].filter((part) => part !== "").join(lang === "ja" ? "、" : ", ") };
+  const readingJa = card.culture === "japanese" ? a.readings.ja : undefined;
+  return { name, sub: [reading, lone === "" ? english : lone].filter((part) => part !== "").join(" · "), reading, ...(readingJa === undefined ? {} : { readingJa }), english, missing, missingText, label: [name, reading, english, lone, missingText].filter((part) => part !== "").join(lang === "ja" ? "、" : ", ") };
 }
+
+/** Writes a card name, with Japanese readings or the Chinese sky's optional Japanese glossary. */
+export function writeFaceName(host: Element, face: Face, glossary = false): void {
+  host.removeAttribute("lang");
+  if (glossary) writeReadings(host, face.name, true);
+  else writeJapaneseName(host, face.name, face.readingJa);
+}
+
+/** Writes the card's subtitle, including the Japanese constellation name on English cards. */
+export function writeFaceSubtitle(host: Element, face: Face): void {
+  const c = face.subJapanese;
+  if (c === undefined) host.textContent = face.sub;
+  else {
+    const name = host.ownerDocument.createElement("bdi");
+    writeJapaneseName(name, c.japanese, c.reading);
+    host.replaceChildren(`${c.abbreviation} · `, name);
+  }
+}
+
+/** Uses an exact Japanese spelling from the figure catalogues for the names in the facts. */
+export function figureReading(name: string): string | undefined {
+  return cultureOf("western")!.asterisms().find((a) => a.names.ja === name)?.readings.ja
+    ?? cultureOf("japanese")!.asterisms().find((a) => a.names.ja === name)?.readings.ja
+    ?? ALIAS_READINGS.get(name);
+}
+
+// The written aliases paired with kana in the traditional Japanese figure rows.
+const ALIAS_READINGS = new Map([
+  ["六連星", "むつらぼし"], ["七つ星", "ななつぼし"], ["四三の星", "しそうのほし"], ["織女", "しょくじょ"], ["織女星", "しょくじょせい"],
+  ["牽牛星", "けんぎゅうせい"], ["錨星", "いかりぼし"], ["四隅星", "よつまぼし"], ["青星", "あおぼし"], ["大星", "おおぼし"],
+]);
 
 /** The picture of a card: a constellation's own, else the figure's (Pages only). */
 export const pictureOf = (card: FigureCard, size: 160 | 480, look: Look): string =>

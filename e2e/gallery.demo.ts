@@ -69,7 +69,8 @@ test("an unknown constellation says so; the Japanese page is in Japanese; next a
   await page.goto(`${SITE}constellation.html?c=Zzz`);
   await expect(page.locator("#cp-missing")).toBeVisible();
   await page.goto(`${SITE}constellation.html?c=Ori&lang=ja`);
-  await expect(page.getByTestId("cp-name")).toHaveText("オリオン座");
+  await expect(page.getByTestId("cp-name")).toHaveAccessibleName("オリオン座");
+  await expect(page.getByTestId("cp-name").locator("rt")).toHaveText("ざ");
   await expect(page.getByTestId("cp-facts")).toContainText("狩人");
   await page.locator("#cp-next").click();
   await expect(page).toHaveURL(/c=Pav$/);
@@ -81,7 +82,7 @@ test("the Neighbours of Andromeda are six picture cards that open the right cons
   await page.goto(`${SITE}constellation.html?c=And`);
   const cards = page.getByTestId("cp-neighbours").locator("a.pick-tile");
   await expect(cards.locator("span:first-of-type")).toHaveText(["Cassiopeia", "Lacerta", "Pegasus", "Perseus", "Pisces", "Triangulum"]);
-  await expect(cards.locator(".pick-sub")).toHaveText(["Cas · カシオペヤ座", "Lac · とかげ座", "Peg · ペガスス座", "Per · ペルセウス座", "Psc · うお座", "Tri · さんかく座"]);
+  await expect(cards.locator(".pick-sub")).toHaveText(["Cas · カシオペヤ座ざ", "Lac · とかげ座ざ", "Peg · ペガスス座ざ", "Per · ペルセウス座ざ", "Psc · うお座ざ", "Tri · さんかく座ざ"]);
   for (const abbreviation of ["Cas", "Lac", "Peg", "Per", "Psc", "Tri"]) {
     const image = page.getByTestId("cp-neighbours").locator(`a[data-abbr='${abbreviation}'] img`);
     await expect(image).toHaveAttribute("src", new RegExp(`thumbnails/png/160/(light|dark)/${abbreviation}\\.png$`));

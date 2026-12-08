@@ -208,6 +208,9 @@ test("the guide lists what is always up, what is best this month and what is nev
   assert.ok(sydney.includes("Ursa Minor"), "the never list names Ursa Minor");
   const equator = regionGuideSvg(0, 3, { widthMm: 184.6, heightMm: 150, lang: "ja" });
   assert.ok(equator.includes("ここでは どの ほしざも のぼって しずみます"));
+  const japanese = regionGuideSvg(43.7, 4, { widthMm: 184.6, heightMm: 150, lang: "ja" });
+  assert.match(japanese, /data-thumb="UMi"[^]*?data-reading="">こぐまざ<\/text><text[^>]*data-constellation="">こぐま座<\/text>/);
+  assert.ok(!sydney.includes("data-reading"));
 });
 
 test("a sentence wraps and never runs past the width", () => {

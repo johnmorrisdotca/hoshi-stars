@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { nameRuby } from "../src/chart/name-ruby.ts";
 import { chinese } from "../src/cultures/chinese.ts";
 import { japanese } from "../src/cultures/japanese.ts";
 import { western } from "../src/cultures/western.ts";
@@ -109,8 +110,10 @@ test("the names on a card are copied from the package's data: the characters, th
   assert.equal(dipper.english, "", "no English name is made up where the data has none");
   const subaru = faceOf(cardsOf("japanese")[0]!, "en");
   assert.deepEqual([subaru.name, subaru.reading, subaru.english], ["昴", "すばる", "the Pleiades"]);
+  assert.equal(nameRuby(subaru.name, subaru.reading), "<ruby>昴<rt>すばる</rt></ruby>");
   const orion = faceOf(cardsOf("japanese").find((card) => card.id === "Ori")!, "en");
   assert.deepEqual([orion.name, orion.reading, orion.english], ["オリオン座", "おりおんざ", "Orion"]);
+  assert.equal(nameRuby(orion.name, orion.reading), "オリオン<ruby>座<rt>ざ</rt></ruby>");
   assert.deepEqual(mixOf("chinese"), [28, 218]);
   assert.deepEqual(mixOf("japanese"), [88, 18]);
   assert.equal(mixOf("western"), undefined);

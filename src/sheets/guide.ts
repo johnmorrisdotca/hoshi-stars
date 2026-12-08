@@ -3,7 +3,7 @@
 import type { Constellation } from "../constellations.ts";
 import { figureOf } from "../lines.ts";
 import { project } from "../projection.ts";
-import { TYPES, esc, n, paragraph, svgOpen, text, textWidth, wrap, type Lang } from "./common.ts";
+import { TYPES, caption, esc, n, paragraph, svgOpen, text, textWidth, wrap, type Lang } from "./common.ts";
 import { altitudeAt, monthName, skyForLatitude, sunRightAscension, whyFamous, type RegionEntry } from "./region.ts";
 import { stars } from "../stars.ts";
 
@@ -35,15 +35,18 @@ function thumbnail(c: Constellation, x: number, y: number, size: number, lang: L
     for (const [a, b] of figure.segments) parts.push(`<line x1="${n(at(a)[0])}" y1="${n(at(a)[1])}" x2="${n(at(b)[0])}" y2="${n(at(b)[1])}" stroke="#000" stroke-width="${n(type === "kid" ? 1.1 : 0.3)}" stroke-linecap="round"/>`);
     for (const s of figure.stars) parts.push(`<circle cx="${n(at(s)[0])}" cy="${n(at(s)[1])}" r="${n(type === "kid" ? Math.max(1.3, Math.min(2.6, 1.3 + (3.5 - s.magnitude) * 0.4)) : 0.7)}" fill="#000"/>`);
   }
-  const word = lang === "ja" ? c.japanese : c.name;
-  // the name under the figure: as large as the type says, on two lines if it must, and smaller only for a single long word
   const room = size + 2;
+  if (lang === "ja") {
+    parts.push(caption(x + size / 2, y + size + t.bodyMm * 1.3, t.bodyMm, room, c.japanese, c.reading));
+    return `<g data-thumb="${c.abbreviation}">${parts.join("")}</g>`;
+  }
+  // the name under the figure: as large as the type says, on two lines if it must, and smaller only for a single long word
   let font = t.bodyMm;
-  let lines = wrap(word, room, font);
+  let lines = wrap(c.name, room, font);
   const widest = (): number => Math.max(...lines.map((line) => textWidth(line, font)));
   while (widest() > room && font > t.smallMm) {
     font *= 0.92;
-    lines = wrap(word, room, font);
+    lines = wrap(c.name, room, font);
   }
   lines.forEach((line, i) => parts.push(text(x + size / 2, y + size + font * (0.95 + 1.3 * i), font, line, ' text-anchor="middle" data-constellation=""')));
   return `<g data-thumb="${c.abbreviation}">${parts.join("")}</g>`;
@@ -113,7 +116,7 @@ export function regionGuideSvg(latitude: number, month: number, options: { width
   const columns = type === "kid" ? 5 : 6;
   const cell = options.widthMm / columns;
   const head = t.nameMm * 0.75;
-  const neverWords = never6.map((e) => (lang === "ja" ? e.constellation.japanese : e.constellation.name)).join(lang === "ja" ? "、" : ", ");
+  const neverWords = never6.map(({ constellation: c }) => lang === "ja" ? `${c.japanese}（${c.reading}）` : c.name).join(lang === "ja" ? "、" : ", ");
   const neverLines = wrap(neverWords === "" ? "-" : neverWords, options.widthMm - 2.4, t.bodyMm);
   const whyEntry = [...always, ...best][0];
   const why = whyEntry === undefined ? undefined : whyFamous(whyEntry.constellation.abbreviation, lang);

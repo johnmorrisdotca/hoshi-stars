@@ -19,7 +19,7 @@ async function chartPage(page: Page, body: string): Promise<string[]> {
   await page.route("https://chart.test/**", (route) => {
     const { pathname } = new URL(route.request().url());
     if (pathname === "/") {
-      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><script type="importmap">{"imports":{"@johnmorrisdotca/kazoku-ui/view-controls":"/kazoku/view-controls/index.js","@johnmorrisdotca/kazoku-ui/":"/kazoku/"}}</script><script type="module" src="/hoshi/chart/define.js"></script></head><body style="margin:0">${body}</body></html>`;
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><script type="importmap">{"imports":{"@johnmorrisdotca/kazoku-ui/view-controls":"/kazoku/view-controls/index.js","@johnmorrisdotca/kazoku-ui/ruby":"/kazoku/ruby/index.js","@johnmorrisdotca/kazoku-ui/":"/kazoku/"}}</script><script type="module" src="/hoshi/chart/define.js"></script></head><body style="margin:0">${body}</body></html>`;
       return route.fulfill({ body: html, contentType: "text/html" });
     }
     const [base, rest] = pathname.startsWith("/hoshi/") ? [join(root, "dist"), pathname.slice(7)] : pathname.startsWith("/kazoku/") ? [KAZOKU, pathname.slice(8)] : ["", ""];
@@ -74,6 +74,8 @@ test("it draws the bright stars with the layers asked for, names itself in the p
   await expect.poll(() => hands(page)).toBe(true);
   const svg = chart(page).locator("svg");
   await expect(svg).toHaveAttribute("aria-label", "Star chart");
+  const caption = chart(page).locator("[part=caption]");
+  await expect(caption).toBeHidden();
   await expect(svg).toHaveAttribute("viewBox", "0 0 640 400");
   // the lines, the boundaries and the Milky Way are drawn (each layer a few paths)
   expect(await chart(page).evaluate((el) => el.shadowRoot!.querySelectorAll("svg line, svg path").length)).toBeGreaterThanOrEqual(8);
@@ -84,8 +86,10 @@ test("it draws the bright stars with the layers asked for, names itself in the p
   // the page's language changes above it, and nothing else: the chart follows
   await page.evaluate(() => document.documentElement.setAttribute("lang", "ja"));
   await expect(svg).toHaveAttribute("aria-label", "星図");
+  await expect(caption.locator("rt")).toHaveText("ざ");
   await page.evaluate(() => document.documentElement.setAttribute("lang", "en-CA"));
   await expect(svg).toHaveAttribute("aria-label", "Star chart");
+  await expect(caption).toBeHidden();
   // its own lang wins over the page's
   await chart(page).evaluate((el) => el.setAttribute("lang", "ja"));
   await expect(svg).toHaveAttribute("aria-label", "星図");

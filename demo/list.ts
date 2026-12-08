@@ -4,11 +4,11 @@
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
 import { allConstellationFacts, type ConstellationFacts } from "../src/constellation-facts.ts";
 import { cultureIn, mountCultureButtons } from "./culture-buttons.ts";
-import { cardAnswers, cardsOf, faceOf, mixOf, pictureOf, type FigureCard } from "./culture-cards.ts";
+import { cardAnswers, cardsOf, faceOf, figureReading, mixOf, pictureOf, writeFaceName, type FigureCard } from "./culture-cards.ts";
 import type { CultureId } from "./cultures.ts";
 import { inOrder, langNow, lookNow, nameIn, onLook, thumbSrc } from "./thumbs.ts";
 import { mountFilterBar, type FilterGroup } from "./list-filters.ts";
-import { mountReadings, writeReadings } from "./readings.ts";
+import { mountReadings, writeJapaneseName, writeReadings } from "./readings.ts";
 import { monthName, say } from "./words.ts";
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -95,9 +95,20 @@ function western(table: HTMLElement, lang: "en" | "ja", look: "light" | "dark"):
     picture.setAttribute("aria-hidden", "true");
     picture.tabIndex = -1;
     picture.append(image);
-    const name = Object.assign(document.createElement("a"), { href: `constellation.html?c=${c.abbreviation}`, textContent: nameIn(c, lang) });
+    const name = Object.assign(document.createElement("a"), { href: `constellation.html?c=${c.abbreviation}` });
+    const label = nameIn(c, lang);
+    writeJapaneseName(name, label, lang === "ja" ? c.reading : undefined);
+    name.setAttribute("aria-label", label);
     const map = Object.assign(document.createElement("a"), { href: `./?go=${c.abbreviation}`, className: "fam-button", textContent: say("ls_map") });
-    map.setAttribute("aria-label", `${say("ls_map")}: ${nameIn(c, lang)}`);
+    map.setAttribute("aria-label", `${say("ls_map")}: ${label}`);
+    const asterisms = cell();
+    for (const a of facts.asterisms) {
+      if (asterisms.hasChildNodes()) asterisms.append(", ");
+      const name = document.createElement("span");
+      writeJapaneseName(name, a[lang], lang === "ja" ? figureReading(a.ja) : undefined);
+      asterisms.append(name);
+    }
+    if (!asterisms.hasChildNodes()) asterisms.textContent = "-";
     row.append(
       cell(picture),
       Object.assign(cell(name), { className: "ls-name" }),
@@ -107,7 +118,7 @@ function western(table: HTMLElement, lang: "en" | "ja", look: "light" | "dark"):
       cell(monthName(facts.bestMonth)),
       cell(say(`origin_${facts.origin}`)),
       cell(say(`diff_${facts.difficulty}`)),
-      cell(facts.asterisms.length === 0 ? "-" : facts.asterisms.map((a) => a[lang]).join(", ")),
+      asterisms,
       cell(facts.meteorShowers.length === 0 ? "-" : facts.meteorShowers.map((s) => s.name[lang]).join(", ")),
       cell(map),
     );
@@ -132,7 +143,8 @@ function figures(table: HTMLElement, lang: "en" | "ja", look: "light" | "dark", 
     picture.tabIndex = -1;
     picture.append(image);
     const name = Object.assign(document.createElement("a"), { href });
-    writeReadings(name, face.name, ruby);
+    writeFaceName(name, face, ruby);
+    name.setAttribute("aria-label", face.name);
     const map = Object.assign(document.createElement("a"), { href, className: "fam-button", textContent: say("ls_map") });
     map.setAttribute("aria-label", `${say("ls_map")}: ${face.name}`);
     const kind = card.kind === "mansion" ? `${say("mansionKind")}${card.asterism?.group === undefined ? "" : `, ${say(card.asterism.group)}`}` : say(card.culture === "japanese" && card.kind === "asterism" ? "ls_traditional" : `${card.kind}Kind`);
