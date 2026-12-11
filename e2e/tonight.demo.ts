@@ -140,13 +140,13 @@ test.describe("the sky drawn for that moment, that night or the stars anyway", (
     await expect(drawnLine(page)).toContainText("they are drawn anyway");
     expect(await page.locator('[data-testid="tn-stars"] circle').count()).toBeGreaterThan(300);
     await expect(polaris(page)).toHaveCount(1);
-    // that night: the darkest moment of the night after that date, about solar midnight and not noon; Sirius is the brightest
+    // that night: the darkest moment of the night after that date, about solar midnight and not noon; Sirius is only just up then and dimmed by the air, so Capella is the brightest
     await row(page).nth(1).click();
     await expect.poll(() => param(page, "daylight")).toBe("night");
     await expect(row(page).nth(1)).toHaveAttribute("aria-pressed", "true");
     await expect(drawnLine(page)).toHaveText(/^Drawn at (23|00):\d\d on Nov (8|9), your device's time \(GMT-8\)\.$/);
     await expect(summary(page)).toContainText("Night at British Columbia");
-    await expect(names(page).first()).toHaveText("Sirius");
+    await expect(names(page).first()).toHaveText("Capella");
     // the choice is in the address and comes back with it; "That moment" takes it out again
     await page.reload();
     await expect(row(page).nth(1)).toHaveAttribute("aria-pressed", "true");
