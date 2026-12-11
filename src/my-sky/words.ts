@@ -71,6 +71,7 @@ export interface MySkyWords {
   noPlanets: string;
   separator: string;
   daytime: string;
+  drawnAt: string;
   facingUp: string;
   facingLevel: string;
   facingDown: string;
@@ -120,6 +121,7 @@ const WORDS: Record<MySkyLanguage, MySkyWords> = {
     noPlanets: "No bright planets above the horizon",
     separator: ", ",
     daytime: "It is daytime. The Sun is up, so daylight hides the stars",
+    drawnAt: "Drawn at {time} on {date}",
     facingUp: "Facing {direction}, looking {n}° up",
     facingLevel: "Facing {direction}, looking at the horizon",
     facingDown: "Facing {direction}, looking {n}° down",
@@ -160,6 +162,7 @@ const WORDS: Record<MySkyLanguage, MySkyWords> = {
     noPlanets: "空に出ている明るい惑星はありません",
     separator: "、",
     daytime: "昼間です。太陽が出ているので、星は見えません",
+    drawnAt: "描いた時刻: {date} {time}",
     facingUp: "{direction}を向いて、{n}°見上げています",
     facingLevel: "{direction}を向いて、地平線を見ています",
     facingDown: "{direction}を向いて、{n}°見下ろしています",

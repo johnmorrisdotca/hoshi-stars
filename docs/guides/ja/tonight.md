@@ -42,9 +42,30 @@ Polaris 50 degrees up, easy
 
 `stars`(明るい順)の各星は、`altitude`、`azimuth`(北から東まわり)、`airmass`、`apparentMagnitude`、そして `ease` をもちます。`"easy"`(限界より1等級以上明るい)、`"needs dark adaptation"`(限界から1等級以内。明かりなしで20分ほど目をならします)、`sky.all: true` のときは `"not tonight"` も入ります。
 
-部品も公開しています。`sunPosition(when)`、`sunAltitude(observer, when)`、`twilightOf(altitude)`、`airmass(altitude)`、`SKY_LIMITS` です。太陽は天文年鑑の低精度の式で、1950〜2050年に0.01度の精度です。
+部品も公開しています。`sunPosition(when)`、`sunAltitude(observer, when)`、`twilightOf(altitude)`、`airmass(altitude)`、`nightOf(observer, when, options)`、`SKY_LIMITS` です。太陽は天文年鑑の低精度の式で、1950〜2050年に0.01度の精度です。
 
 `moonGlare(observer, when)` は、`moonPenalty` を渡さないときに `visibleStars` が使う月のまぶしさ(等級)です。月が地平線の下なら 0、上なら照らされている割合の 2 倍です(こちらの見積もり)。`starsBelowHorizon({ observer, when, magnitude })` は地平線のすぐ下の星を返します。星図の円の外に薄く描くためのもので、どれも見えません。
+
+## 時刻ではなく、夜を選ぶ
+
+`nightOf(observer, when, { at, timeZone })` は、ある日付の夜のうちの1つの時刻を選びます。その日の夜は、その日の現地の正午から次の日の正午までで、日付は `timeZone`(IANAタイムゾーン名。省略すると端末のタイムゾーン)で読むので、サマータイムにも従います。`at: "darkest"`(初期値)なら、その24時間のうち太陽がいちばん低い時刻、つまり太陽時の真夜中を探して、1分きざみで返します。時計の0時ではありません(時計の0時は、1〜2時間ずれることがあります)。`at: "22:00"` なら、その日の夜の時計の22:00です(12:00より前の時刻は、その夜の明け方の時間になります)。返すのは `{ when, sunAltitude, twilight, dark }` です。太陽が-18度まで下がらない場所(白夜、高緯度の夏)でも、いちばん暗い時刻を返し、`dark` は false になります。
+
+```js
+import { nightOf } from "@johnmorrisdotca/hoshi-stars/tonight";
+
+const vancouver = { latitude: 49.28, longitude: -123.12 };
+const zone = { timeZone: "America/Vancouver" };
+// the night of 8 March, the day the clocks go forward: solar midnight is 01:23 daylight time, 08:23 UTC
+const march = nightOf(vancouver, new Date("2026-03-08T20:00:00Z"), zone);
+console.log(new Date(march.when).toISOString(), march.dark); // 2026-03-09T08:23:00.000Z true
+// midsummer: the Sun only gets to -17.3 degrees, so the sky is never fully dark
+const june = nightOf(vancouver, new Date("2026-06-21T20:00:00Z"), zone);
+console.log(june.twilight, june.dark); // astronomical false
+// 22:00 by the clock on the evening of 8 March, 05:00 UTC the next day
+console.log(new Date(nightOf(vancouver, new Date("2026-03-08T20:00:00Z"), { ...zone, at: "22:00" }).when).toISOString()); // 2026-03-09T05:00:00.000Z
+```
+
+`<hoshi-my-sky daylight="night">` と、「今夜見える星」のページの3つのボタン(その時刻、その夜、星だけ見る)がこれを使います。どちらも、描いた時刻を、既定では見ている人の端末のタイムゾーンで表示します。
 
 ## 季節の明るい星
 

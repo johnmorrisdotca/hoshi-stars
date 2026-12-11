@@ -26,13 +26,13 @@ It fills its box, so give it a height. With no `time` it is live: it follows the
 | `heading` | The compass direction to face to start: 0 north, 90 east. Left out, toward the equator: south in the north, north in the south. |
 | `pitch` | Degrees above the horizon to start (35). |
 | `fov` | The angle across the smaller side, 20 to 130 (90). |
-| `timezone` | An IANA name for the Moon's rise and set times (`America/Vancouver`); the reader's own by default. |
+| `timezone` | An IANA name for the Moon's rise and set times, the "Drawn at" line and the date of `daylight="night"` (`America/Vancouver`); the reader's own by default. |
 | `info="none"` | Hides the panel of the Moon and the planets. |
 | `constellation-lines` | A strength from 0 to 1, or `off`. The default is a quiet 0.32 in a dark sky. |
 | `star-names` | How many star names, or `off`. The default fits the size. |
 | `distance-min`, `distance-max`, `magnitude-limit` | Keep only the stars at least, at most and no fainter than these: light-years from the Earth and an apparent magnitude. A star with no known distance is hidden while a distance is set; the constellation lines stay. See the sky chart guide, "Filter by distance and brightness". |
 | `filter-bar` | Shows the distance and brightness bars over the sky (folded on a narrow box; `filter-bar="open"` keeps them open). A bar writes the three attributes and sends `hoshi-filter`. |
-| `daylight="show"` | Draw the stars even when the Sun is up. |
+| `daylight` | Which sky is drawn: `exact` (the default: the moment as it is, so daylight hides the stars), `night` (the darkest moment of that date's night, solar midnight, found by `nightOf`) or `stars` (the stars even when the Sun is up; `show` still works and means the same). A line at the foot of the sky says which moment is drawn, in the `timezone`: "Drawn at 00:56 GMT-7 on Nov 13". |
 | `target` | Turn to something and ring it: see [See it in my sky](#see-it-in-my-sky). |
 
 The properties are `latitude`, `longitude`, `time` (a `Date`, or `null` for live), `heading`, `pitch`, `fov`, `setView({ heading, pitch, fov })`, `target` and `marks` (the next section) and the read-only `sky` (`MySkyReport`: the same report as `skyReport` below, with the `target`). The element sends `hoshi-sky-view` (`MySkyViewDetail`: `heading`, `pitch`, `fov`, `final`) as the view turns, and `hoshi-sky-pick` (`MySkyPick`: `kind` `sun`, `moon`, `planet`, `figure` or `none`, and `id`) when a tap lands on something. The class is `HoshiMySkyElement`, its tag `MY_SKY_TAG` (`hoshi-my-sky`) and `defineMySky()` defines it; `@johnmorrisdotca/hoshi-stars/my-sky/define` does that when imported and `/my-sky/element` only exports the class.

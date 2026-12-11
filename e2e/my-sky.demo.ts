@@ -237,3 +237,31 @@ test("choosing a city or typing a place moves the sky, and the place is in the a
   await expect.poll(() => new URL(page.url()).searchParams.get("lat")).toBe("-45");
   await expect(sky(page)).toHaveAttribute("latitude", "-45");
 });
+
+test("daylight: exact draws the moment, night the darkest moment of that night, stars the stars in the day, and a line says which moment is drawn", async ({ page }) => {
+  await ready(page, NOON);
+  // the zone has no daylight saving (UTC-7), so 20:00 UTC is 13:00 there
+  await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 13:00 GMT-7 on Nov 12");
+  await expect(sky(page).locator(".note")).toContainText("It is daytime");
+  await sky(page).evaluate((el) => el.setAttribute("daylight", "stars"));
+  await expect(sky(page).locator(".note")).toBeHidden();
+  await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 13:00 GMT-7 on Nov 12");
+  await sky(page).evaluate((el) => el.setAttribute("daylight", "show"));
+  await expect(sky(page).locator(".note")).toBeHidden();
+  await sky(page).evaluate((el) => el.setAttribute("daylight", "night"));
+  // solar midnight over Vancouver after 12 November is about 23:56 Pacific standard time, 00:56 at UTC-7 on the 13th
+  await expect(sky(page).locator(".drawn")).toHaveText(/^Drawn at 00:5\d GMT-7 on Nov 13$/);
+  await expect(sky(page).locator(".note")).toBeHidden();
+  expect(await sky(page).evaluate((el) => (el as SkyElement).sky!.sun.altitude)).toBeLessThan(-18);
+  await expect.poll(async () => (await brightPixels(page)).bright).toBeGreaterThan(300);
+  await sky(page).evaluate((el) => el.setAttribute("daylight", "exact"));
+  await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 13:00 GMT-7 on Nov 12");
+  await expect(sky(page).locator(".note")).toContainText("It is daytime");
+  await page.goto(`${PAGE}?${NOON}&lang=ja`);
+  await expect(sky(page).locator(".title")).not.toHaveText("");
+  await sky(page).evaluate((el) => {
+    el.setAttribute("timezone", "Etc/GMT+7");
+    el.setAttribute("daylight", "night");
+  });
+  await expect(sky(page).locator(".drawn")).toHaveText(/^描いた時刻: 11月13日 00:5\d GMT-7$/);
+});

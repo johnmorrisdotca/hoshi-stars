@@ -117,3 +117,51 @@ test("the darkness of the site changes how many stars show, and the moment is ke
   await page.locator("#now").click();
   await expect.poll(() => param(page, "t")).toBeNull();
 });
+
+test.describe("the sky drawn for that moment, that night or the stars anyway", () => {
+  // the device's time is fixed to UTC-8 with no daylight saving, so the clock words are the same on every machine
+  test.use({ timezoneId: "Etc/GMT+8" });
+  const row = (page: Page) => page.locator("#daylights button");
+  const drawnLine = (page: Page) => page.getByTestId("tn-drawn");
+
+  test("a row of three buttons: the exact moment by default, then the darkest moment of that night, then the stars in daylight, each said in the caption", async ({ page }) => {
+    await page.goto(`${PAGE}?country=CA&region=CA-BC&${DAY}`);
+    await expect(row(page)).toHaveText(["That moment", "That night", "Stars anyway"]);
+    await expect(row(page).first()).toHaveAttribute("aria-pressed", "true");
+    // the exact moment: noon by the device's clock, the Sun up, nothing to see
+    await expect(drawnLine(page)).toHaveText("Drawn at 12:00 on Nov 8, your device's time (GMT-8).");
+    await expect(summary(page)).toContainText("Day at British Columbia");
+    await expect(page.locator('[data-testid="tn-stars"] circle')).toHaveCount(0);
+    expect(param(page, "daylight")).toBeNull();
+    // the stars anyway: the same moment, the stars drawn, and the caption says the Sun is up
+    await row(page).nth(2).click();
+    await expect.poll(() => param(page, "daylight")).toBe("stars");
+    await expect(drawnLine(page)).toContainText("Drawn at 12:00 on Nov 8, your device's time (GMT-8).");
+    await expect(drawnLine(page)).toContainText("they are drawn anyway");
+    expect(await page.locator('[data-testid="tn-stars"] circle').count()).toBeGreaterThan(300);
+    await expect(polaris(page)).toHaveCount(1);
+    // that night: the darkest moment of the night after that date, about solar midnight and not noon; Sirius is the brightest
+    await row(page).nth(1).click();
+    await expect.poll(() => param(page, "daylight")).toBe("night");
+    await expect(row(page).nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(drawnLine(page)).toHaveText(/^Drawn at (23|00):\d\d on Nov (8|9), your device's time \(GMT-8\)\.$/);
+    await expect(summary(page)).toContainText("Night at British Columbia");
+    await expect(names(page).first()).toHaveText("Sirius");
+    // the choice is in the address and comes back with it; "That moment" takes it out again
+    await page.reload();
+    await expect(row(page).nth(1)).toHaveAttribute("aria-pressed", "true");
+    await row(page).first().click();
+    await expect.poll(() => param(page, "daylight")).toBeNull();
+    await expect(drawnLine(page)).toContainText("Drawn at 12:00 on Nov 8");
+  });
+
+  test("in Japanese the three buttons and the caption are in Japanese, and where the Sun never gets low the caption says so", async ({ page }) => {
+    await page.goto(`${PAGE}?country=CA&region=CA-BC&${DAY}&lang=ja`);
+    await expect(row(page)).toHaveText(["その時刻", "その夜", "星だけ見る"]);
+    await expect(drawnLine(page)).toHaveText("11月8日 12:00 の空です（この端末の時刻、GMT-8）。");
+    // Svalbard at midsummer: the midnight Sun, so the darkest moment is still day
+    await page.goto(`${PAGE}?country=SJ&t=2026-06-21T12:00:00Z&daylight=night`);
+    await expect(drawnLine(page)).toContainText("this is the darkest it gets");
+    await expect(summary(page)).toContainText("Day at");
+  });
+});

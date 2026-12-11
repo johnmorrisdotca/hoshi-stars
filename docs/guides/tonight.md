@@ -42,9 +42,30 @@ A star is in the list when all of these hold:
 
 Each star in `stars` (brightest first) has its `altitude`, `azimuth` (from north through east), `airmass`, `apparentMagnitude` and an `ease`: `"easy"` (a magnitude or more brighter than the limit), `"needs dark adaptation"` (within a magnitude of it: twenty minutes without a light) or, with `sky.all: true`, `"not tonight"`.
 
-The pieces are exported too: `sunPosition(when)`, `sunAltitude(observer, when)`, `twilightOf(altitude)`, `airmass(altitude)` and `SKY_LIMITS`. The Sun is the Almanac's low-precision formula, good to 0.01 degree from 1950 to 2050.
+The pieces are exported too: `sunPosition(when)`, `sunAltitude(observer, when)`, `twilightOf(altitude)`, `airmass(altitude)`, `nightOf(observer, when, options)` and `SKY_LIMITS`. The Sun is the Almanac's low-precision formula, good to 0.01 degree from 1950 to 2050.
 
 `moonGlare(observer, when)` is the Moon's glare in magnitudes that `visibleStars` uses when you pass no `moonPenalty`: 0 when the Moon is down, otherwise twice its lit fraction (our own estimate). `starsBelowHorizon({ observer, when, magnitude })` lists the stars just under the horizon, for drawing them dimmed outside a chart's circle; none of them can be seen.
+
+## A night, not a moment
+
+`nightOf(observer, when, { at, timeZone })` picks the moment of the night that belongs to a date. The night of a date runs from local noon on it to local noon the next day, and the date is read in `timeZone` (an IANA name; the device's own zone when left out), so daylight saving time is followed. With `at: "darkest"` (the default) it is solar midnight, found by searching for the lowest Sun over those 24 hours, to the nearest minute. It is never the clock's midnight, which can be an hour or two away from it. With `at: "22:00"` it is that clock time on the evening of the date (a time before 12:00 is the small hours after it). It returns `{ when, sunAltitude, twilight, dark }`. Where the Sun does not get down to -18 degrees (the midnight Sun, or the white nights of the high latitudes) the darkest moment is still returned, with `dark` false.
+
+```js
+import { nightOf } from "@johnmorrisdotca/hoshi-stars/tonight";
+
+const vancouver = { latitude: 49.28, longitude: -123.12 };
+const zone = { timeZone: "America/Vancouver" };
+// the night of 8 March, the day the clocks go forward: solar midnight is 01:23 daylight time, 08:23 UTC
+const march = nightOf(vancouver, new Date("2026-03-08T20:00:00Z"), zone);
+console.log(new Date(march.when).toISOString(), march.dark); // 2026-03-09T08:23:00.000Z true
+// midsummer: the Sun only gets to -17.3 degrees, so the sky is never fully dark
+const june = nightOf(vancouver, new Date("2026-06-21T20:00:00Z"), zone);
+console.log(june.twilight, june.dark); // astronomical false
+// 22:00 by the clock on the evening of 8 March, 05:00 UTC the next day
+console.log(new Date(nightOf(vancouver, new Date("2026-03-08T20:00:00Z"), { ...zone, at: "22:00" }).when).toISOString()); // 2026-03-09T05:00:00.000Z
+```
+
+`<hoshi-my-sky daylight="night">` and the three buttons of the Tonight page (that moment, that night, stars anyway) use it; both say which time is drawn, in the reader's own zone unless a `timezone` is set.
 
 ## The brightest of a season
 

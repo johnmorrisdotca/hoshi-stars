@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { starByName, starPosition } from "../src/stars.ts";
 import { horizontal } from "../src/sky.ts";
 import { moonHorizontal, moonPhase } from "../src/my-sky/moon.ts";
-import { airmass, brightestOfSeason, moonGlare, SKY_LIMITS, starsBelowHorizon, sunAltitude, sunPosition, twilightOf, visibleStars } from "../src/tonight.ts";
+import { airmass, brightestOfSeason, moonGlare, nightOf, SKY_LIMITS, starsBelowHorizon, sunAltitude, sunPosition, twilightOf, visibleStars } from "../src/tonight.ts";
 
 const vancouver = { latitude: 49.28, longitude: -123.12 };
 const HOUR = 3_600_000;
@@ -141,4 +141,75 @@ test("a season's evening names the stars that are up then: Orion in winter, Vega
   assert.equal(summer.includes("Betelgeuse"), false);
   assert.equal(brightestOfSeason("winter", vancouver, { count: 3 }).length, 3);
   assert.throws(() => brightestOfSeason("monsoon" as never, vancouver), /season/);
+});
+
+const pacific = { timeZone: "America/Vancouver" };
+// Pacific standard time as a fixed offset: the zone rules of November are the tz database's to change
+const standard = { timeZone: "Etc/GMT+8" };
+const clockIn = (ms: number, timeZone: string): string => new Intl.DateTimeFormat("en-CA", { timeZone, hourCycle: "h23", hour: "2-digit", minute: "2-digit" }).format(ms);
+
+test("nightOf: the darkest moment is solar midnight, found by the lowest Sun, not the clock's midnight (Vancouver, November)", () => {
+  const night = nightOf(vancouver, Date.UTC(2026, 10, 8, 20), standard);
+  // solar midnight is at 23:56 Pacific standard time that evening: the Sun is lowest there, and lower than at 00:00 by the clock
+  assert.equal(clockIn(night.when, "Etc/GMT+8"), "23:56");
+  assert.ok(night.sunAltitude < sunAltitude(vancouver, night.when + 60_000) && night.sunAltitude < sunAltitude(vancouver, night.when - 60_000));
+  assert.ok(night.sunAltitude < sunAltitude(vancouver, Date.UTC(2026, 10, 9, 8)));
+  assert.equal(night.twilight, "night");
+  assert.equal(night.dark, true);
+  // any moment on that local date gives the same night, and a Date is as good as milliseconds
+  assert.equal(nightOf(vancouver, new Date(Date.UTC(2026, 10, 8, 18, 30)), standard).when, night.when);
+  assert.equal(nightOf(vancouver, Date.UTC(2026, 10, 8, 9), standard).when, night.when);
+});
+
+test("nightOf follows daylight saving time: the clock time of solar midnight jumps an hour when the clocks go forward", () => {
+  const before = nightOf(vancouver, Date.UTC(2026, 2, 7, 20), pacific);
+  const after = nightOf(vancouver, Date.UTC(2026, 2, 8, 20), pacific);
+  assert.equal(clockIn(before.when, "America/Vancouver"), "00:23");
+  assert.equal(clockIn(after.when, "America/Vancouver"), "01:23");
+  assert.ok(Math.abs(after.when - before.when - 24 * HOUR) < 3 * 60_000);
+  // the evening time is the clock's: 22:00 is 06:00 UTC the next day on standard time and 05:00 on daylight saving time
+  assert.equal(nightOf(vancouver, Date.UTC(2026, 10, 8, 20), { ...standard, at: "22:00" }).when, Date.UTC(2026, 10, 9, 6));
+  assert.equal(nightOf(vancouver, Date.UTC(2026, 6, 8, 20), { ...pacific, at: "22:00" }).when, Date.UTC(2026, 6, 9, 5));
+  // the small hours after the evening: 01:30 belongs to the same night
+  assert.equal(nightOf(vancouver, Date.UTC(2026, 10, 8, 20), { ...standard, at: "01:30" }).when, Date.UTC(2026, 10, 9, 9, 30));
+});
+
+test("nightOf: Vancouver at midsummer has no astronomical night, so the darkest moment comes with dark false", () => {
+  const june = nightOf(vancouver, Date.UTC(2026, 5, 21, 20), pacific);
+  assert.equal(june.dark, false);
+  assert.equal(june.twilight, "astronomical");
+  assert.ok(june.sunAltitude < -17 && june.sunAltitude > -18);
+  assert.equal(clockIn(june.when, "America/Vancouver"), "01:14");
+  assert.equal(nightOf(vancouver, Date.UTC(2026, 5, 21, 20), { ...pacific, at: "22:00" }).dark, false);
+});
+
+test("nightOf: Tokyo", () => {
+  const tokyo = { latitude: 35.68, longitude: 139.69 };
+  const night = nightOf(tokyo, Date.UTC(2026, 11, 12, 3), { timeZone: "Asia/Tokyo" });
+  assert.equal(clockIn(night.when, "Asia/Tokyo"), "23:35");
+  assert.equal(night.dark, true);
+  assert.equal(nightOf(tokyo, Date.UTC(2026, 11, 12, 3), { timeZone: "Asia/Tokyo", at: "22:00" }).when, Date.UTC(2026, 11, 12, 13));
+  // the evening of 12 December is the 12th's night, whichever clock hour of the 12th is asked
+  assert.equal(nightOf(tokyo, Date.UTC(2026, 11, 11, 15, 30), { timeZone: "Asia/Tokyo" }).when, night.when);
+});
+
+test("nightOf: Tromso has no darkness at midsummer and only twilight in August, and a polar night in December", () => {
+  const tromso = { latitude: 69.65, longitude: 18.96 };
+  const oslo = { timeZone: "Europe/Oslo" };
+  const june = nightOf(tromso, Date.UTC(2026, 5, 21, 12), oslo);
+  assert.equal(june.dark, false);
+  assert.equal(june.twilight, "day");
+  assert.ok(june.sunAltitude > 0 && june.sunAltitude < 5);
+  const august = nightOf(tromso, Date.UTC(2026, 7, 15, 12), oslo);
+  assert.equal(august.dark, false);
+  assert.equal(august.twilight, "nautical");
+  assert.equal(nightOf(tromso, Date.UTC(2026, 11, 15, 12), oslo).dark, true);
+});
+
+test("nightOf names a bad argument", () => {
+  assert.throws(() => nightOf(vancouver, Date.UTC(2026, 10, 8), { at: "10pm" }), RangeError);
+  assert.throws(() => nightOf(vancouver, Date.UTC(2026, 10, 8), { at: "24:00" }), RangeError);
+  assert.throws(() => nightOf(vancouver, Date.UTC(2026, 10, 8), { timeZone: "Mars/Olympus" }), RangeError);
+  assert.throws(() => nightOf(vancouver, Number.NaN), RangeError);
+  assert.throws(() => nightOf({ latitude: 95, longitude: 0 }, 0), RangeError);
 });
