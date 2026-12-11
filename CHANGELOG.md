@@ -5,6 +5,7 @@
 - **The constellation quiz covers all three Chinese enclosures** (MODULES-1219). The Supreme Palace asks its two eligible figures. The Japanese and Chinese charts offer neighbour hints, Japanese kid mode adds kana to mansion names, and entering a latitude starts with the current local month. / **星座クイズに三垣すべてのレベルがそろいました。** 太微垣では条件を満たす2つの図を出題します。日本と中国の空にヒントつきの図を追加し、日本語のキッズモードでは宿の名前にふりがながつきます。緯度を入力すると、端末の現在の月から始まります。
 - **TypeScript build scripts.** The revision ledger and printable PDF scripts now run directly as TypeScript on Node.js. / **ビルドスクリプトを TypeScript に移行。** 改訂履歴と印刷用 PDF のスクリプトを Node.js で直接実行します。
 
+- **ESO and ESA/Webb pictures for deep-sky objects (MODULES-791).** Ten ESA/Webb images (M16, M1, M104, M82, M51, M74, M106, NGC 7293, NGC 5128, IC 434) are laid over the survey pictures as finer pictures, and six ESO images (M78, M83 instead of the survey picture; M104, M1, M7, M18) join them, each CC BY 4.0 with its own credit line in `NOTICE.md`. / 深宇宙天体に、ESA/Webb の画像10枚と ESO の画像6枚を加えました。どれも CC BY 4.0 で、それぞれの出典表示は `NOTICE.md` にあります。
 ## [1.2.0] - 2026-12-09
 
 A minor version: names show furigana, and `<hoshi-chart>` draws a caption with the reading of a selected Japanese figure. Nothing is removed. `<hoshi-chart>` now imports `@johnmorrisdotca/kazoku-ui/ruby`, so a page that loads it without a bundler adds that path to its import map.
