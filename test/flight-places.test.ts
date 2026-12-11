@@ -1,7 +1,7 @@
 // The places a flight can go to: the short list is nearest first with the package's own distances, each place is where its star is in the sky, a thing with no distance is no place,
 // and the Pleiades say whose distance they carry.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { deepSkyObject } from "../src/deep-sky.ts";
 import { flightPointText, flightReadout } from "../src/flight.ts";
 import { flightAddress, flightPlace, flightPlaceById, flightPlaces } from "../src/flight-places.ts";

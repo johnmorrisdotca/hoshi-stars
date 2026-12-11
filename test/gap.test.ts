@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 import { decodeFaintTile, faintStarsIn, faintTilesFor, type FaintTile, type FaintTileId } from "../src/faint.ts";
 import { stars } from "../src/stars.ts";
 
@@ -104,7 +104,8 @@ function find(tiles: FaintTile[], ra: number, dec: number, arcsec: number): Arra
   return found;
 }
 
-test("the SAO and APASS + 2MASS tiles on file hold what the builds say, in the band, with three named stars each as the source gives them", { skip: !onFile && "the gap tiles are not on this computer" }, () => {
+// The gap tiles are optional local fixtures.
+test.skipIf(!onFile)("the SAO and APASS + 2MASS tiles on file hold what the builds say, in the band, with three named stars each as the source gives them", () => {
   const sao = gapTiles("sao");
   const apass = gapTiles("apass-2mass");
   assert.equal(sao.reduce((a, t) => a + t.count, 0), report.buildReports.sao!["kept"]);
@@ -133,7 +134,7 @@ test("the SAO and APASS + 2MASS tiles on file hold what the builds say, in the b
   }
 });
 
-test("none of the tiles on file holds a bright star or one of UCAC4's own stars a second time", { skip: !onFile && "the gap tiles are not on this computer" }, () => {
+test.skipIf(!onFile)("none of the tiles on file holds a bright star or one of UCAC4's own stars a second time", () => {
   const bright = stars();
   const byDegree = new Map<number, Array<{ ra: number; dec: number; v: number }>>();
   for (const s of bright) {

@@ -1,6 +1,6 @@
 // The Hertzsprung-Russell page's numbers: which stars are plotted, and where the Sun, Sirius and Betelgeuse lie on each pair of axes.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { starGrade } from "../src/accuracy.ts";
 import { absoluteMagnitude, starByHr, starByName, stars } from "../src/stars.ts";
 import { hrPoints, place, placeable, scaleOf, SUN } from "../demo/hr-points.ts";

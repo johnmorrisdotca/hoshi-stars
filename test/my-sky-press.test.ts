@@ -1,6 +1,6 @@
 // A press on "my sky": a planet is picked by its dot and by its name before a page's mark beside it, its reach is no smaller than a mark's, and two planets close together write their names apart.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import type { DrawnBody } from "../src/my-sky/draw.ts";
 import { MARK_REACH, nameSpot, PLANET_REACH, pickBody, type Box } from "../src/my-sky/reach.ts";
 

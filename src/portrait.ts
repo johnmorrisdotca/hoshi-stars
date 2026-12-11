@@ -75,7 +75,7 @@ const TEXT = {
   },
 } as const;
 
-const escape = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeXml = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fill = (text: string, values: Record<string, string>): string => text.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole);
 const num = (value: number): string => (Math.round(value * 100) / 100).toString();
 
@@ -246,12 +246,12 @@ export function starPortrait(profile: StarProfile, options: PortraitOptions = {}
 
   if (captions) {
     const fontSize = num(size * 0.043);
-    const line = (text: string, at: number): string => `<text x="${num(cx)}" y="${num(at)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${fontSize}" fill="#c9d1ec">${escape(text)}</text>`;
+    const line = (text: string, at: number): string => `<text x="${num(cx)}" y="${num(at)}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${fontSize}" fill="#c9d1ec">${escapeXml(text)}</text>`;
     const second = look === "hot" || look === "fast-rotator" ? (shape === undefined ? words.smooth : `${words.measured}`) : words.generic;
     body.push(line(words.drawn, size * 0.93), line(second, size * 1.0));
     if (shape !== undefined) body.push(line(words.smooth, size * 1.07));
   }
-  const title = escape(fill(words.titlePortrait, { name }));
+  const title = escapeXml(fill(words.titlePortrait, { name }));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${height}" viewBox="0 0 ${size} ${height}" role="img" aria-label="${title}"><title>${title}</title><defs>${defs.join("")}</defs>${body.join("")}</svg>`;
 }
 
@@ -299,7 +299,7 @@ export function starComparison(profile: StarProfile, options: PortraitOptions = 
     defs.push(`<radialGradient id="${id}-${name2}" cx="50%" cy="50%" r="50%">${limbStops(u)}</radialGradient>`);
     body.push(`<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="${colour}"/><circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="url(#${id}-${name2})"/>`);
   };
-  const label = (text: string, x: number, y: number, anchor = "middle", opacity = 1): string => `<text x="${num(x)}" y="${num(y)}" text-anchor="${anchor}" font-family="system-ui, sans-serif" font-size="${num(size * 0.04)}" fill="#e6ebff" fill-opacity="${opacity}" stroke="#0b1020" stroke-opacity=".8" stroke-width="2.5" paint-order="stroke">${escape(text)}</text>`;
+  const label = (text: string, x: number, y: number, anchor = "middle", opacity = 1): string => `<text x="${num(x)}" y="${num(y)}" text-anchor="${anchor}" font-family="system-ui, sans-serif" font-size="${num(size * 0.04)}" fill="#e6ebff" fill-opacity="${opacity}" stroke="#0b1020" stroke-opacity=".8" stroke-width="2.5" paint-order="stroke">${escapeXml(text)}</text>`;
   const ratio = radius >= 10 ? Math.round(radius).toLocaleString("en") : radius >= 1 ? radius.toFixed(1) : radius.toFixed(2);
   const lines: string[] = [];
 
@@ -333,6 +333,6 @@ export function starComparison(profile: StarProfile, options: PortraitOptions = 
     lines.push(label(name, starX, cy + Math.max(rs, rr) + size * 0.07));
   }
   lines.push(label(fill(radius >= 1 ? words.times : words.timesLess, { n: radius >= 1 ? ratio : `${(radius * 100).toFixed(radius < 0.1 ? 1 : 0)}%` }), cx, height - (radius >= 100 ? size * 0.09 : size * 0.05)));
-  const title = escape(fill(words.titleCompare, { name }));
+  const title = escapeXml(fill(words.titleCompare, { name }));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${height}" viewBox="0 0 ${size} ${height}" role="img" aria-label="${title}"><title>${title}</title><defs>${defs.join("")}</defs>${body.join("")}${lines.join("")}</svg>`;
 }

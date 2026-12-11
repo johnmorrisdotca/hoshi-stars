@@ -1,6 +1,6 @@
 // The code that puts the quiz in a page: the frame's address says what to ask and carries only what differs from the defaults, never the question.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { QUIZ_DEFAULTS, quizChoiceOf, quizFrameAddress, quizFrameCode, quizHeightFor, quizQuery } from "../demo/quiz-code.ts";
 
 test("the defaults make the shortest address", () => {

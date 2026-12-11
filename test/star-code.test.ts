@@ -1,6 +1,6 @@
 // The code the demo hands out for one star's picture: the module's own lines are run here against the package and their picture is the one `/portrait` draws.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { starComparison, starPortrait } from "../src/portrait.ts";
 import { starProfile } from "../src/profile.ts";
 import { starByHr } from "../src/stars.ts";

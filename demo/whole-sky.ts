@@ -189,8 +189,8 @@ function schedule(): void {
 /** Marks the highlighted constellation (hovered, or the one chosen from the strip) on the map and in its name. */
 function paintOn(): void {
   const on = hover ?? selected;
-  sky.querySelectorAll(".on").forEach((el) => el.classList.remove("on"));
-  labelLayer.querySelectorAll(".on").forEach((el) => el.classList.remove("on"));
+  sky.querySelectorAll(".on").forEach((el) => { el.classList.remove("on"); });
+  labelLayer.querySelectorAll(".on").forEach((el) => { el.classList.remove("on"); });
   if (on !== null) {
     sky.querySelector(`a.c[data-abbr="${on}"]`)?.classList.add("on");
     sky.querySelector(`path.fg[data-fig="${on}"]`)?.classList.add("on");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { kidsFrameAddress, type KidsFrame } from "../demo/kids-address.ts";
 
 const sheet: KidsFrame = { kind: "map", level: "easy", which: "Ori", country: "CA", region: "BC", lat: 49.3, month: 11, paper: "letter", type: "kid", form: "pages" };

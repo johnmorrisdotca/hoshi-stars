@@ -1,7 +1,7 @@
 // The credit the CDS asked for (its answer of 2026-11-12, MODULES-777): wherever the package credits the Yale GCTP (I/238A), Roman's boundary table (VI/42) or RC3 (VII/155), it cites the VizieR service (Ochsenbein, Bauer and Marcout 2000, A&AS 143, 23) as well as the original authors, and NOTICE.md carries the CDS's answer where it used to say "confirmation requested".
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 
 const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const PLACES = ["NOTICE.md", "README.md", "docs/guides/data-and-licences.md", "docs/guides/ja/data-and-licences.md"];

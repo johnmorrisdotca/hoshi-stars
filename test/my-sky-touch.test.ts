@@ -1,11 +1,11 @@
 // Two fingers dragging together on "my sky" turn the sky, as a mouse drag and the arrow keys do (the family's gesture check, `touch-pan`): the controller moves the view by the middle of the two fingers, and the sky plays that as a heading and a pitch.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { attachSkyHands, type SkyView } from "../src/my-sky/hands.ts";
 import { degreesPerPixel } from "../src/my-sky/view.ts";
 
 // the controller lets go of its frame loop on destroy, and node has no animation frames
-Object.assign(globalThis, { cancelAnimationFrame: () => {}, requestAnimationFrame: () => 0 });
+Object.assign(globalThis, { cancelAnimationFrame: () => { /* No frames are scheduled by the test. */ }, requestAnimationFrame: () => 0 });
 
 /** Just enough of an element for the controller to bind to: events, a size, a style and a pointer capture that does nothing. */
 function fakeBox(): HTMLElement {
@@ -13,7 +13,7 @@ function fakeBox(): HTMLElement {
   box["style"] = {};
   box["dataset"] = {};
   box["ownerDocument"] = new EventTarget();
-  box["setPointerCapture"] = () => {};
+  box["setPointerCapture"] = () => { /* The fake target does not capture pointers. */ };
   box["getBoundingClientRect"] = () => ({ left: 0, top: 0, right: 400, bottom: 800, width: 400, height: 800 });
   return box as unknown as HTMLElement;
 }

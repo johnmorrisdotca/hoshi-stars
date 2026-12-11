@@ -1,6 +1,6 @@
 // The star portrait and the comparison with the Sun: what they draw, what they say about themselves, and that the same star is always drawn the same way.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { starByName } from "../src/index.ts";
 import { portraitLook, starComparison, starPortrait } from "../src/portrait.ts";
 import { starProfile } from "../src/profile.ts";

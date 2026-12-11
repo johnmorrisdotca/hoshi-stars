@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Development tooling.** Biome checks the source, Vitest enforces coverage floors, and pnpm checks dependency release age and restricts install scripts. / **開発ツール。** Biome でソースを検査し、Vitest でカバレッジの下限を検証します。pnpm は依存関係の公開日を確認し、インストール時のスクリプトを制限します。
+
 - **The constellation quiz covers all three Chinese enclosures** (MODULES-1219). The Supreme Palace asks its two eligible figures. The Japanese and Chinese charts offer neighbour hints, Japanese kid mode adds kana to mansion names, and entering a latitude starts with the current local month. / **星座クイズに三垣すべてのレベルがそろいました。** 太微垣では条件を満たす2つの図を出題します。日本と中国の空にヒントつきの図を追加し、日本語のキッズモードでは宿の名前にふりがながつきます。緯度を入力すると、端末の現在の月から始まります。
 - **TypeScript build scripts.** The revision ledger and printable PDF scripts now run directly as TypeScript on Node.js. / **ビルドスクリプトを TypeScript に移行。** 改訂履歴と印刷用 PDF のスクリプトを Node.js で直接実行します。
 

@@ -2,7 +2,7 @@
 // block written from it. This copy is the template of 2026-11-03 (hako-devices') with Hoshi Stars added to the list (thirty-seven packages, the geography group, a line in English and Japanese, and its row in FAMILY_NOT_ON_NPM until the first publish), and the README writer's number words reaching thirty-seven. The other packages take the same files when they are next touched.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 
 interface Template {
   FAMILY: { id: string; name: string; kana: string }[];

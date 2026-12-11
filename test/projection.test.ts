@@ -1,6 +1,6 @@
 // Map projections against their definitions (Snyder, USGS Professional Paper 1395): the centre, round trips, the known radii and outlines, equal area, the sky's east-left convention, hidden points, and bad input.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { PROJECTIONS, project, unproject, type Projection, type ProjectionOptions, type SkyPoint } from "../src/projection.ts";
 
 const DEG = 180 / Math.PI;

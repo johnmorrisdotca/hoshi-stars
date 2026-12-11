@@ -1,7 +1,7 @@
 // The printable sheets: the dots are numbered in drawing order and sized by brightness, the latitude rules are right for known places, the wheel's window is the horizon of its latitude, the sky map shows only what is up, and
 // every page's text fits the room it is drawn for, on every paper.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { horizontal, localSiderealTime } from "../src/sky.ts";
 import { starByName } from "../src/stars.ts";
 import { PAGE_NAMES, TYPE_PRESETS, printableSize } from "@johnmorrisdotca/kazoku-ui/print";
@@ -209,7 +209,7 @@ test("the guide lists what is always up, what is best this month and what is nev
   const equator = regionGuideSvg(0, 3, { widthMm: 184.6, heightMm: 150, lang: "ja" });
   assert.ok(equator.includes("ここでは どの ほしざも のぼって しずみます"));
   const japanese = regionGuideSvg(43.7, 4, { widthMm: 184.6, heightMm: 150, lang: "ja" });
-  assert.match(japanese, /data-thumb="UMi"[^]*?data-reading="">こぐまざ<\/text><text[^>]*data-constellation="">こぐま座<\/text>/);
+  assert.match(japanese, /data-thumb="UMi"[\s\S]*?data-reading="">こぐまざ<\/text><text[^>]*data-constellation="">こぐま座<\/text>/);
   assert.ok(!sydney.includes("data-reading"));
 });
 

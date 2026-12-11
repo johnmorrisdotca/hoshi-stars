@@ -56,7 +56,10 @@ for (const where of PAGES) {
     const circles = (page: Page): Promise<number> => page.locator(`${where.target} circle[r]`).count();
     const touch = async (page: Page, type: "touchStart" | "touchMove" | "touchEnd", points: Array<{ x: number; y: number }>): Promise<void> => {
       let client = sessions.get(page);
-      if (client === undefined) sessions.set(page, (client = await page.context().newCDPSession(page)));
+      if (client === undefined) {
+        client = await page.context().newCDPSession(page);
+        sessions.set(page, client);
+      }
       await client.send("Input.dispatchTouchEvent", { type, touchPoints: points.map((p, id) => ({ ...p, id })) });
     };
 

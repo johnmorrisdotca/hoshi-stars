@@ -1,7 +1,7 @@
 // The near-star table: the systems within 20 light-years, spot-checked against published values for Proxima Centauri, Barnard's Star and Sirius, the order and the limits, a source on every value,
 // the Japanese names, the companions typed in, and that no value is read from Gaia, Hipparcos or Tycho.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { NEAR_STAR_ROWS } from "../src/data/near-stars.ts";
 import { NEAR_STAR_LIMIT_LY, nearStarByName, nearStars } from "../src/near-stars.ts";
 import { nearbyStarByName } from "../src/nearby.ts";

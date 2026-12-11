@@ -265,8 +265,16 @@ export function createFigureLines(settings: FigureLinesSettings = {}): FigureLin
     // above the figure, stepping up past anything in the way; failing that below it, stepping down; then a step to either side and again
     for (let s = 0; s < NAME_SHIFTS.length; s += 1) {
       const centre = inside(figure.x + NAME_SHIFTS[s]! * width);
-      for (let top = figure.top - gap - height; top >= margin; top -= height) if (fits(centre, top)) return put(centre, top);
-      for (let top = figure.bottom + gap; top + height <= size.height - margin; top += height) if (fits(centre, top)) return put(centre, top);
+      for (let top = figure.top - gap - height; top >= margin; top -= height) {
+        if (!fits(centre, top)) continue;
+        put(centre, top);
+        return;
+      }
+      for (let top = figure.bottom + gap; top + height <= size.height - margin; top += height) {
+        if (!fits(centre, top)) continue;
+        put(centre, top);
+        return;
+      }
     }
     // anywhere in the view that is free, the nearest to the figure's middle first
     const middle = (figure.top + figure.bottom) / 2;
@@ -284,7 +292,10 @@ export function createFigureLines(settings: FigureLinesSettings = {}): FigureLin
       }
     }
     // nothing is free: above the figure as far as the view allows, whatever is there
-    if (bestAway !== Number.POSITIVE_INFINITY) return put(bestCentre, bestTop);
+    if (bestAway !== Number.POSITIVE_INFINITY) {
+      put(bestCentre, bestTop);
+      return;
+    }
     const left = inside(figure.x);
     const below = Math.max(margin, Math.min(size.height - margin - height, figure.top - gap - height));
     if (mask === undefined || !mask(left, below + height / 2)) put(left, below);

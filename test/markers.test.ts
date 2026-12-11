@@ -1,7 +1,7 @@
 // The page's own markers: which a time range shows and how strongly, the order a track joins a group in, the span a slider covers, CSV in and out, and the chart: markers are drawn where their sky is,
 // their names stand clear of the stars and of each other, a range hides what it should, a track joins in date order, and the same options draw the same SVG.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chartSvg, markerSpan, markersFromCsv, markersToCsv, markerTime, markerTracks, normaliseMarkers, visibleMarkers, type SkyMarker } from "../src/chart/index.ts";
 import { chart, toScreen } from "../src/chart/chart.ts";
 import { drawMarkers } from "../src/chart/markers-draw.ts";

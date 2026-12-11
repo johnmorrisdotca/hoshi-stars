@@ -1,7 +1,7 @@
 // The deep-sky part of the demo's chart: every object at its true size, in each of the seven projections; pictures asked for only when big enough, laid in the right place, kept to five; a mark
 // dotted where no size is measured; the layers; the bright stars inside a cluster.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chart, DEFAULT_VIEW, toScreen, type ChartOptions } from "../src/chart/chart.ts";
 import { choosePictures, deepLimit, KEEP_MARGIN, markOpacity, MAX_PICTURES, visibleArea } from "../src/chart/deep-draw.ts";
 import { DEFAULT_LAYERS, layersOf, layersText } from "../demo/choice.ts";

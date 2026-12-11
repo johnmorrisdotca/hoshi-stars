@@ -241,7 +241,8 @@ let counter = 0;
  * ```
  */
 export function mountFilterBar(host: HTMLElement, parent: ShadowRoot | HTMLElement, options: FilterBarOptions): FilterBar {
-  const id = `f${(counter += 1)}`;
+  counter += 1;
+  const id = `f${counter}`;
   const root = host.ownerDocument.createElement("div");
   root.className = "filters";
   root.setAttribute("part", "filters");

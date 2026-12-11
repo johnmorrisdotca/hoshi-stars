@@ -64,7 +64,11 @@ test("a drag turns the view the way the sky is pulled, and the head stops at str
   const box = (await sky(page).boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
-  await sky(page).evaluate((el) => el.addEventListener("hoshi-sky-view", (event) => ((window as unknown as { seen: unknown[] }).seen ??= []).push((event as CustomEvent).detail)));
+  await sky(page).evaluate((el) => {
+    const state = window as unknown as { seen?: unknown[] };
+    state.seen ??= [];
+    el.addEventListener("hoshi-sky-view", (event) => state.seen!.push((event as CustomEvent).detail));
+  });
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 120, y, { steps: 8 });
@@ -155,7 +159,9 @@ test("a tap on the Moon picks it and says where it is; a tap on nothing picks no
   await sky(page).evaluate((el) => {
     const s = el as SkyElement;
     s.setView({ heading: s.sky!.moon.azimuth, pitch: s.sky!.moon.altitude, fov: 40 });
-    el.addEventListener("hoshi-sky-pick", (event) => ((window as unknown as { picks: unknown[] }).picks ??= []).push((event as CustomEvent).detail));
+    const state = window as unknown as { picks?: unknown[] };
+    state.picks ??= [];
+    el.addEventListener("hoshi-sky-pick", (event) => state.picks!.push((event as CustomEvent).detail));
   });
   await page.waitForTimeout(200);
   const box = (await sky(page).boundingBox())!;

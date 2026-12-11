@@ -99,7 +99,10 @@ export interface DeepDrawn {
 const cornerCache = new Map<string, SkyPoint[]>();
 const corners = (picture: DeepSkyPicture): SkyPoint[] => {
   let found = cornerCache.get(picture.id);
-  if (found === undefined) cornerCache.set(picture.id, (found = pictureCorners(picture)));
+  if (found === undefined) {
+    found = pictureCorners(picture);
+    cornerCache.set(picture.id, found);
+  }
   return found;
 };
 

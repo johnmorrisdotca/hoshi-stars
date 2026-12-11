@@ -2,7 +2,7 @@
 // ones from the table of van den Bosch (2016) with NED's positions. The numbers asserted below were read from the papers named beside them and are fixed here, so the test never calls the network.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gzipSync } from "node:zlib";
 import { constellationAt } from "../src/boundaries.ts";
 import { BLACK_HOLE_FOUND, BLACK_HOLE_KINDS, blackHole, blackHoles, type BlackHole } from "../src/black-holes.ts";

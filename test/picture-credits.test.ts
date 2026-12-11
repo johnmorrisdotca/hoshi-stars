@@ -1,7 +1,7 @@
 // The credit line of the pictures on the chart: every credit word for word and once, the CC BY licence named and linked, the change said for the observatories' images, a link to every credit, and
 // the chart reporting which pictures it drew so the line can follow them.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chart, DEFAULT_VIEW } from "../src/chart/chart.ts";
 import { licenceName, pictureCredits } from "../demo/picture-credits.ts";
 import { deepSkyPictures } from "../src/deep-sky-pictures.ts";

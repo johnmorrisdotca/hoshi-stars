@@ -1,6 +1,6 @@
 // The star filters: the rule for a star (a distance range, a faintest magnitude, a star with no known distance), the text of the attributes and the steps of the bars, the bright stars it keeps, and what the chart and the star names do with it.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chartSvg } from "../src/chart/index.ts";
 import { brightCount, brightShown, brightWithoutDistance } from "../src/star-filter-bright.ts";
 import { starFilterWords } from "../src/star-filter-bar.ts";
@@ -137,8 +137,10 @@ test("star names leave out a star the page's include says no to, and only name t
   const spot = { x: 0, y: 0 };
   const view = { width: 800, height: 600 };
   const project = (_ra: number, _dec: number, out: { x: number; y: number }): boolean => {
-    out.x = 100 + (spot.x += 37) % 600;
-    out.y = 100 + (spot.y += 61) % 400;
+    spot.x += 37;
+    spot.y += 61;
+    out.x = 100 + spot.x % 600;
+    out.y = 100 + spot.y % 400;
     return true;
   };
   const sirius = starByName("Sirius")!;

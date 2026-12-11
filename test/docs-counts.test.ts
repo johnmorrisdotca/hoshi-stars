@@ -1,7 +1,7 @@
 // The star counts the README and NOTICE.md state, held to the data they count: change a table and these fail until the words say what the data says.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { catalogueCounts } from "../src/catalogue.ts";
 import { NEARBY_IN_FAINT } from "../src/catalogue-faint.ts";
 import { nearbyLayer } from "../src/catalogue-nearby.ts";

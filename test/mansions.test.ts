@@ -1,6 +1,6 @@
 // The Chinese sky's hour circles through the mansions' determinative stars, drawn only with the mansions layer.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chart, mansionMeridians } from "../src/chart/chart.ts";
 import { defineCulture } from "../src/culture.ts";
 import { chinese } from "../src/cultures/chinese.ts";

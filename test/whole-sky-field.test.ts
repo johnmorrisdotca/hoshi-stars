@@ -1,7 +1,7 @@
 // The patch of sky the whole-sky page asks the faint tiles for: it holds every star the visible part of the map shows, in every projection and orientation, at the poles and across the seam, and it is small when the map is zoomed in.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { ALL_SKY_FRAMES, ALL_SKY_PROJECTIONS, allSkyProject, allSkyUnproject, type AllSkyOptions } from "../src/all-sky.ts";
 import { faintTilesFor } from "../src/faint-core.ts";
 import { faintDepthOf, FAINT_FROM, FAINT_JUMP_ZOOM } from "../src/chart/faint-layer.ts";

@@ -1,7 +1,7 @@
 // Names on the brightest stars and faint constellation lines for a sky the page draws itself: choosing the brightest in view, a body that covers stars, a name never leaves the view or lies on another,
 // the strength is held to 0 up to 1, the figure under the pointer is the only one at full strength, the attributes are read as text, a look is a setting, and nothing is on until asked.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import {
   clampStrength,
   CONSTELLATION_LINES_ATTRIBUTE,

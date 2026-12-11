@@ -1,6 +1,6 @@
 // The names index: one row for a star however it is named, one for a deep-sky object however it is named, every id unique and address-safe and found again, Japanese where the package has it, and the NGC and IC chunk.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { constellation } from "../src/constellations.ts";
 import { stars } from "../src/stars.ts";
 import { messier } from "../src/deep-sky.ts";

@@ -1,7 +1,7 @@
 // The shapes of deep-sky objects: sizes, axis ratios and angles from RC3, the Messier table and NGC 2000.0 (NASA's HEASARC; the numbers below were read from those tables on 2026-11-09 and are fixed here, so
 // the test never calls the network), the outline on the sky, and what is measured.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { deepSky, deepSkyObject } from "../src/deep-sky-ngc-ic.ts";

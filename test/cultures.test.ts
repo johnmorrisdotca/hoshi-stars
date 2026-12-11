@@ -1,7 +1,7 @@
 // The sky cultures: every member star exists, every figure joins real stars, each culture has the count it should, the names are found in every language, and the main tiers do not carry the culture data.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gzipSync } from "node:zlib";
 import { constellation, constellations, starsIn } from "../src/constellations.ts";
 import type { Culture } from "../src/culture.ts";

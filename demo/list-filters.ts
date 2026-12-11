@@ -152,8 +152,8 @@ export function mountFilterBar<G extends FilterGroup>(chips: HTMLElement, sheet:
       const chip = chips.querySelector<HTMLElement>(`[data-group="${group.key}"]`)!;
       chip.querySelector(".ls-chip-value")!.textContent = chipValue(group, on);
       chip.classList.toggle("ls-on", on.length > 0);
-      chip.querySelectorAll<HTMLElement>(".ls-item").forEach((item) => item.setAttribute("aria-checked", String(on.includes(item.dataset.value!))));
-      sheet.querySelectorAll<HTMLElement>(`[data-sheet-group="${group.key}"] .ls-choice`).forEach((choice) => choice.setAttribute("aria-pressed", String(on.includes(choice.dataset.value!))));
+      chip.querySelectorAll<HTMLElement>(".ls-item").forEach((item) => { item.setAttribute("aria-checked", String(on.includes(item.dataset.value!))); });
+      sheet.querySelectorAll<HTMLElement>(`[data-sheet-group="${group.key}"] .ls-choice`).forEach((choice) => { choice.setAttribute("aria-pressed", String(on.includes(choice.dataset.value!))); });
     }
     opener.replaceChildren(document.createTextNode(say("ls_filters")), ...(active === 0 ? [] : [make("span", { className: "ls-badge", textContent: String(active) }, { "data-testid": "list-active" })]));
     opener.classList.toggle("ls-on", active > 0);

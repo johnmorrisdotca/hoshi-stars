@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gzipSync } from "node:zlib";
 import { deepSky, deepSkyObject, galaxyDistance } from "../src/deep-sky-ngc-ic.ts";
 import { galaxyDistance as messierDistance, deepSkyObject as messierObject } from "../src/deep-sky.ts";

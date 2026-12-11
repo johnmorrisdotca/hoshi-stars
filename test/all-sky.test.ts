@@ -1,6 +1,6 @@
 // The whole-sky picture: the centre, the box, round trips, the galactic and equatorial frames, the east-left convention and the cut at the seam.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { ALL_SKY_FRAMES, ALL_SKY_PROJECTIONS, allSkyGrid, allSkyLine, allSkyOutline, allSkyProject, allSkyUnproject, type AllSkyOptions } from "../src/all-sky.ts";
 import { boundaryOf } from "../src/boundaries.ts";
 import { fromGalactic } from "../src/milky-way.ts";

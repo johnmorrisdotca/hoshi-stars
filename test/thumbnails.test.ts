@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 import { boundaryOf } from "../src/boundaries.ts";
 import { constellations, starsIn } from "../src/constellations.ts";
 import { figureOf } from "../src/lines.ts";

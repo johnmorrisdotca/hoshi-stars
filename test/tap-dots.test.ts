@@ -1,6 +1,6 @@
 // The rules of the Tap the dots page: the order the dots are met in, which dot a tap meant, and what a tap does.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { constellations } from "../src/constellations.ts";
 import { figureOf } from "../src/lines.ts";
 import { DOT_LEVELS, dotsFigure } from "../src/sheets/dots.ts";
@@ -14,7 +14,7 @@ test("the order of the dots matches the printed numbers of every figure and leve
       const figure = figureFor(c.abbreviation, level);
       const order = visitOrder(figure);
       assert.equal(order.length, figure.visits, `${c.abbreviation} ${level}`);
-      order.forEach((dot, i) => assert.ok(figure.dots[dot]!.numbers.includes(i + 1), `${c.abbreviation} ${level}: visit ${i + 1}`));
+      order.forEach((dot, i) => { assert.ok(figure.dots[dot]!.numbers.includes(i + 1), `${c.abbreviation} ${level}: visit ${i + 1}`); });
     }
     const hard = figureFor(c.abbreviation, "hard");
     assert.equal(visitOrder(hard).length, hard.visits);

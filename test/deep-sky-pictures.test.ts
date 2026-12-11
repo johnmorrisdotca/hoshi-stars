@@ -1,7 +1,7 @@
 // The deep-sky pictures: the table of where each lies, the corners on the sky, and that every file is here, within its size budget, and recorded in NOTICE.md with its source and licence.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { deepSkyObject } from "../src/deep-sky-ngc-ic.ts";
 import { deepSkyPicture, deepSkyPictures, deepSkyPicturesOf, pictureCorners, pictureUrl, type DeepSkyPicture } from "../src/deep-sky-pictures.ts";
 import { deepSkyOutline, deepSkyShape } from "../src/deep-sky-shape-ngc-ic.ts";

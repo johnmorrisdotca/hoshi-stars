@@ -1,6 +1,6 @@
 // One card look for the three skies (MODULES-879): a figure of the Japanese or Chinese sky is drawn the way a Western constellation is, with the same parts, and a single named star is drawn inside its own constellation's figure.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { constellations } from "../src/constellations.ts";
 import { chinese } from "../src/cultures/chinese.ts";
 import { japanese } from "../src/cultures/japanese.ts";

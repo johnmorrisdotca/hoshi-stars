@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { PICTURE_SOURCES } from "../src/data/deep-sky-pictures.ts";
 import { type DeepSkyObject } from "../src/deep-sky-core.ts";
 import { messier } from "../src/deep-sky.ts";

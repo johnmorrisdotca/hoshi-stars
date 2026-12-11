@@ -1,7 +1,7 @@
 // The whole-sky page's bright stars: they grow with the zoom by the sky chart's rule (at the same pixels to the degree), at the whole sky they are as they were, a brighter star is never smaller than a fainter one, the
 // faint layer is never as big as the Bright Star Catalogue's faintest, and a name is never put on a bright star's dot.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { allSkyProject } from "../src/all-sky.ts";
 import { stars } from "../src/index.ts";
 import { growOf } from "../src/chart/chart.ts";
@@ -16,7 +16,7 @@ const FAINT_LAYER_WIDEST = 2 * 0.95 * 0.6;
 
 test("at the whole sky the stars are the page's three sizes, as they were", () => {
   for (const look of ["night", "paper"] as const) {
-    STAR_BINS.forEach((bin, i) => assert.equal(binWidth(i, 1, look), STAR_BASE[look][bin.cls], `${look} bin ${i}`));
+    STAR_BINS.forEach((bin, i) => { assert.equal(binWidth(i, 1, look), STAR_BASE[look][bin.cls], `${look} bin ${i}`); });
   }
   for (let i = 0; i < STAR_BINS.length; i++) assert.equal(ringWidth(i, 1), 0, "no ring at the whole sky");
 });
@@ -25,7 +25,7 @@ test("every star is in a bin, and every bin holds stars", () => {
   const counts = STAR_BINS.map(() => 0);
   for (const star of stars()) counts[binOf(star.magnitude)]! += 1;
   assert.equal(counts.reduce((a, b) => a + b, 0), 5080);
-  counts.forEach((n, i) => assert.ok(n > 0, `bin ${i} is empty`));
+  counts.forEach((n, i) => { assert.ok(n > 0, `bin ${i} is empty`); });
   const geometry = geometryOf("equatorial", "mollweide");
   assert.equal(geometry.stars.length, STAR_BINS.length);
   assert.equal(geometry.stars.reduce((sum, d) => sum + (d.match(/M/g) ?? []).length, 0), 5080);

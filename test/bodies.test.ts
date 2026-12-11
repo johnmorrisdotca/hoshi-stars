@@ -1,7 +1,7 @@
 // Bodies on the chart: a plain list the page passes in (no other package is involved): each is drawn where its sky is, by its magnitude, the Moon as a disc with its phase, named in the chart's language,
 // and the ecliptic comes from the package's own frame maths. The same options draw the same SVG.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chartSvg, eclipticLine, eclipticToEquatorial, normaliseBodies, OBLIQUITY_J2000, type SkyBody } from "../src/chart/index.ts";
 import { chart, toScreen } from "../src/chart/chart.ts";
 import { litPath } from "../src/chart/bodies-draw.ts";

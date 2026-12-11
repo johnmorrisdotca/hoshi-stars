@@ -158,7 +158,8 @@ async function render(): Promise<void> {
     button.addEventListener("click", () => choose({ limit: value }));
     return button;
   }));
-  const token = (flagToken += 1);
+  flagToken += 1;
+  const token = flagToken;
   const flag = $<HTMLImageElement>("#flag");
   const url = state.country === "" || state.here !== null ? null : await regionFlag(state.country, state.region);
   if (token !== flagToken) return;

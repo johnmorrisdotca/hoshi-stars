@@ -2,7 +2,7 @@
 // (its phase and its rise and set), and against the new Moon and full Moon it finds; the planets against the sample the chart's demo typed in from VSOP87; the camera's projection and its inverse; the words in both languages; the
 // report; the sky's limiting magnitude; and the element loading on a server. wakusei-planets is a devDependency read by tests only: no source file names it.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { apparent, moonGeocentric } from "@johnmorrisdotca/wakusei-planets";
 import { SAMPLE_BODIES } from "../demo/bodies-sample.ts";
 import { altitudeAzimuth, cameraAxes, clampView, compassPoint, degreesPerPixel, directionAt, limitingMagnitude, localFrame, moonHorizontal, moonPhase, moonPosition, moonRiseSet, mySkyWords, openingHeading, paintBackground, planetPlaces, projectDirection, say, skyColours, skyReport, sunPlace, viewScale } from "../src/my-sky/index.ts";

@@ -1,6 +1,6 @@
 // The code the 3D page hands out draws the sky by distance the page shows: the module's own lines are run here, against the package, and its circles are the panel's picture; the address of the embed page round-trips.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { BAND_COLOURS, UNCERTAIN_COLOUR } from "../demo/distance-layers.ts";
 import { layersChoiceOf, layersCode, layersFrameAddress, layersHeightFor, layersLines, layersQuery, layersSvg, type LayersChoice } from "../demo/layers-code.ts";
 import { layersByDistance, starInput } from "../src/distance.ts";

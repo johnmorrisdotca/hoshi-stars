@@ -1,7 +1,7 @@
 // The chart as an SVG string, and the element on a server: chartSvg draws the same picture each time, names itself in its language and escapes its label; the element and its define load in Node
 // (a framework's server render) without a page and define nothing.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { CHART_LAYERS, chartSvg } from "../src/chart/index.ts";
 
 test("chartSvg is a whole SVG of the size asked for, the same each time", () => {

@@ -1,6 +1,6 @@
 // The sky from another star: from the Sun it is today's sky, from Alpha Centauri the Sun is a star of magnitude 0.5 in Cassiopeia, a nearer star shifts more than a far one, the viewpoint is left out, the stars with no distance are counted, and bad input is named.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { constellationAt } from "../src/boundaries.ts";
 import { nearbyStarByName, nearbyStars } from "../src/nearby.ts";
 import { skyFrom, type SeenStar } from "../src/sky-from.ts";

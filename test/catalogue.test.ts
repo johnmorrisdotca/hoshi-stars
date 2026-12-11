@@ -1,7 +1,7 @@
 // The catalogue: the bright stars by default, the nearby and faint layers when handed in, every star once under an id that stays the same, the known pairs and close systems on the right side, the counts by tier and grade, and the options.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { starGrade } from "../src/accuracy.ts";
 import { CATALOGUE_LAYERS, catalogueCounts, catalogueId, catalogueStar, catalogueStars } from "../src/catalogue.ts";
 import { faintLayer, NEARBY_IN_FAINT, nearbyIdOfFaint } from "../src/catalogue-faint.ts";

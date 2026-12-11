@@ -9,10 +9,12 @@ let loading: Promise<void> | undefined;
 /** The nearby stars while the layer is on and the table is here; `undefined` before. `onReady` is called once when the table arrives. */
 export function nearbyFor(layers: ReadonlySet<Layer>, onReady: () => void): readonly NearbyMark[] | undefined {
   if (!layers.has("nearby")) return undefined;
-  loading ??= Promise.all([import("../src/nearby.ts"), import("../src/data/nearby-faint.ts")]).then(([{ nearbyStars }, { NEARBY_FAINT_ROWS }]) => {
-    const inFaint = new Set(NEARBY_FAINT_ROWS.split("\n").map((row) => `gctp-${row.split("|")[0]}`));
-    marks = nearbyStars().map((star) => ({ id: star.id, name: star.name, designation: star.designation, rightAscension: star.rightAscension, declination: star.declination, magnitude: star.magnitude, inFaint: inFaint.has(star.id) }));
-    onReady();
-  });
+  if (loading === undefined) {
+    loading = Promise.all([import("../src/nearby.ts"), import("../src/data/nearby-faint.ts")]).then(([{ nearbyStars }, { NEARBY_FAINT_ROWS }]) => {
+      const inFaint = new Set(NEARBY_FAINT_ROWS.split("\n").map((row) => `gctp-${row.split("|")[0]}`));
+      marks = nearbyStars().map((star) => ({ id: star.id, name: star.name, designation: star.designation, rightAscension: star.rightAscension, declination: star.declination, magnitude: star.magnitude, inFaint: inFaint.has(star.id) }));
+      onReady();
+    });
+  }
   return marks;
 }

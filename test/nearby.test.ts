@@ -1,7 +1,7 @@
 // The nearby-star table: the three famous stars at their distances with their errors, no star in both the bright and the nearby set, a sample of 2MASS positions against the Yale catalogue's own rows
 // (carried to J2000 here by a second method), the counts, the grades of distance, the flags, and `nearest` by space with the nearby stars included.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { nearbyStarByName, nearbyStars, type NearbyStar } from "../src/nearby.ts";
 import { nearest } from "../src/nearest.ts";
 import { starByName, stars } from "../src/stars.ts";

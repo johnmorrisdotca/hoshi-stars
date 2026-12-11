@@ -92,7 +92,7 @@ function buildScene(): void {
   $("#pl-wheel").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cx - size} ${cy - size} ${2 * size} ${2 * size}" role="img" aria-label="${say("pl_chartLabel", describe())}" data-testid="pl-svg" font-family="inherit"><title>${say("pl_chartLabel", describe())}</title>${markup}</svg>`;
   const disc = $("#pl-wheel").querySelector<SVGGElement>("#wh-disc")!;
   scene = { disc, labels: labels.map((l) => ({ node: disc.querySelector<SVGTextElement>(`text.wh-name[data-hr="${l.hr}"]`)!, x: l.x, y: l.y })) };
-  $("#pl-hemisphere").querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String((button.dataset["value"] === "s") === state.south)));
+  $("#pl-hemisphere").querySelectorAll("button").forEach((button) => { button.setAttribute("aria-pressed", String((button.dataset["value"] === "s") === state.south)); });
   turned();
 }
 

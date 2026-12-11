@@ -1,6 +1,6 @@
 // The chart's uncertainty: the grade and the ± a pick carries, which stars the "show uncertainty" look draws dimmer, and that chartSvg draws the same picture as before unless it is asked.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { starGrade } from "../src/accuracy.ts";
 import { chartSvg, dimsForUncertainty, pickAccuracy, UNCERTAIN_OPACITY } from "../src/chart/index.ts";
 import { starByName, starDistance, stars } from "../src/stars.ts";
