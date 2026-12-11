@@ -302,7 +302,8 @@ test("4d. outside deep-sky objects: a bad record is counted, a clashing id and a
 test("aborting an external object read discards its late result and never starts the next source", async () => {
   const own = messier().slice(0, 1);
   const controller = new AbortController();
-  const late = Promise.withResolvers<DeepSkyObject[]>();
+  let finish!: (objects: DeepSkyObject[]) => void;
+  const late = new Promise<DeepSkyObject[]>((resolve) => { finish = resolve; });
   const started: string[] = [];
   const loading = withObjects([
     {
@@ -311,7 +312,7 @@ test("aborting an external object read discards its late result and never starts
       records: (signal) => {
         assert.equal(signal, controller.signal);
         started.push("slow");
-        return late.promise;
+        return late;
       },
     },
     {
@@ -324,7 +325,7 @@ test("aborting an external object read discards its late result and never starts
     },
   ], { own, signal: controller.signal });
   controller.abort();
-  late.resolve([{ ...own[0]!, id: "X-late" }]);
+  finish([{ ...own[0]!, id: "X-late" }]);
   const read = await loading;
   assert.deepEqual(started, ["slow"]);
   assert.deepEqual(read.objects, own);
