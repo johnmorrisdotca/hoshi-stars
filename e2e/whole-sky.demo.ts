@@ -147,6 +147,22 @@ test("the zoom bar zooms the map and more names appear; Home puts it back", asyn
   await expect.poll(names).toBe(fewer);
 });
 
+test("Ctrl, Command or Alt with the wheel zooms the map in", async ({ page, isMobile, browserName }) => {
+  test.skip(isMobile || browserName !== "chromium", "the check drives a mouse in Chromium");
+  await open(page);
+  const box = (await page.getByTestId("ws-box").boundingBox())!;
+  for (const key of ["Control", "Meta", "Alt"]) {
+    await page.getByTestId("ws-box").focus();
+    await page.keyboard.press("Home");
+    const before = await scaleOf(page);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.keyboard.down(key);
+    await page.mouse.wheel(0, -120);
+    await page.keyboard.up(key);
+    await expect.poll(() => scaleOf(page), key).toBeGreaterThan(before * 1.05);
+  }
+});
+
 test("choosing from the strip shows the constellation on this map with a card that opens the sky map", async ({ page }) => {
   await open(page);
   const before = await scaleOf(page);
@@ -207,6 +223,7 @@ test("the family's gestures move the map", async ({ page, isMobile, browserName 
       turn: "a flat map has no angle to turn",
       roll: "a flat map has no roll",
       "key-turn": "a flat map has no angle to turn; the arrow keys move it once zoomed",
+      "wheel-zoom": "the shared check turns the view first and a flat map keeps no angle; the test above zooms with the wheel",
     },
   });
 });
