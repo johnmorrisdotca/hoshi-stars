@@ -223,7 +223,6 @@ test("the family's gestures move the map", async ({ page, isMobile, browserName 
       turn: "a flat map has no angle to turn",
       roll: "a flat map has no roll",
       "key-turn": "a flat map has no angle to turn; the arrow keys move it once zoomed",
-      "wheel-zoom": "the shared check turns the view first and a flat map keeps no angle; the test above zooms with the wheel",
     },
   });
 });
