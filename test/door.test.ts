@@ -299,6 +299,40 @@ test("4d. outside deep-sky objects: a bad record is counted, a clashing id and a
   assert.deepEqual([huge.objects.length, huge.failed.length], [0, 1]);
 });
 
+test("aborting an external object read discards its late result and never starts the next source", async () => {
+  const own = messier().slice(0, 1);
+  const controller = new AbortController();
+  const late = Promise.withResolvers<DeepSkyObject[]>();
+  const started: string[] = [];
+  const loading = withObjects([
+    {
+      kind: "records",
+      info: info("slow"),
+      records: (signal) => {
+        assert.equal(signal, controller.signal);
+        started.push("slow");
+        return late.promise;
+      },
+    },
+    {
+      kind: "records",
+      info: info("second"),
+      records: () => {
+        started.push("second");
+        return own;
+      },
+    },
+  ], { own, signal: controller.signal });
+  controller.abort();
+  late.resolve([{ ...own[0]!, id: "X-late" }]);
+  const read = await loading;
+  assert.deepEqual(started, ["slow"]);
+  assert.deepEqual(read.objects, own);
+  assert.deepEqual(read.failed, []);
+  assert.equal(read.skipped, 0);
+  assert.deepEqual(read.credits.map(({ own, used }) => [own, used]), [[true, 1]]);
+});
+
 // ----- 5: at rest -----
 test("5. at rest the door sends nothing: asking for the stars again, or for a load with everything here, is no request", async () => {
   const { sky, asked, first } = await baseline();

@@ -32,7 +32,7 @@ function tile(card: FigureCard, lang: "en" | "ja", look: "light" | "dark", ruby:
   const sub = Object.assign(document.createElement("span"), { className: "gl-sub" });
   writeFaceSubtitle(sub, face);
   link.append(image, name, sub);
-  link.setAttribute("aria-label", face.label);
+  if (card.asterism !== undefined) link.setAttribute("aria-label", face.label);
   link.title = face.label;
   item.append(link);
   return item;

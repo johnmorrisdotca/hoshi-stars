@@ -14,17 +14,26 @@ Thank you for helping. Bug reports and ideas go in the [issues](https://github.c
 ## Commands
 
 ```sh
-pnpm check      # lint, types, tests, the build and the packed package
+pnpm check         # Biome, strict types, build, Vitest coverage and the packed package
+pnpm test          # Vitest unit tests
+pnpm test:coverage # enforce coverage floors and write coverage/index.html
 pnpm dev        # build the demo and serve it at http://127.0.0.1:8250/hoshi-stars/
 pnpm test:readme # run every example of the README and the guides against the built package
 pnpm test:usage --no-browser # check the packed examples without opening a browser
 pnpm images     # retake the thumbnail, dark thumbnail and icon (docs/images)
 pnpm revisions  # counts each constellation's revision from its pictures, and keeps scripts/revisions.json and src/data/revisions.ts
 pnpm revisions --release  # at a release only: as pnpm revisions, and stamps the revisions marked next with package.json's new version
-pnpm test:demo  # play the demo in Chromium and WebKit at a phone's width and a desk's
+pnpm test:demo  # Chromium and WebKit on a phone and a desk, with screenshots and axe in Chromium
+pnpm test:usage # build and check the packed examples, including the browser
+pnpm docs:check # build and check the documentation site
+pnpm test:freeze # check that WebGL rests and stays within its drawing budgets
 ```
 
 Add a line to `CHANGELOG.md` under **Unreleased** for every change.
+
+The Playwright server uses port 8251 by default. Set `TEST_PORT` to use another free port in the package’s block. Refresh screenshots in the same Linux x64 Playwright image as CI, with `pnpm test:demo:one e2e/visual.demo.ts --project=chromium-desk --update-snapshots`.
+
+Playwright の既定ポートは 8251 です。このパッケージの範囲内で空いている別のポートを指定するには `TEST_PORT` を設定します。基準画像の更新には CI と同じ Linux x64 の Playwright イメージで `pnpm test:demo:one e2e/visual.demo.ts --project=chromium-desk --update-snapshots` を実行します。
 
 `pnpm test:usage --no-browser` は、ブラウザーを開かずにパッケージの使用例を検査します。
 

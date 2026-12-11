@@ -46,7 +46,7 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 | Board | `modules` |
 | Title prefix and `--area` | `hoshi-stars` |
 | Ports | 8250 to 8274 (the space packages share 8200 to 8299, 25 each: chikyu-earth 8200, wakusei-planets 8225, hoshi-stars 8250, uchusen-rockets 8275): 8250 the demo and dev, 8251 the tests, 8252 the picture scripts, 8253 to 8274 anything else |
-| Checks before a push | `pnpm check` (the demo, usage and docs checks join the list as those parts are built) |
+| Checks before a push | `pnpm check`, `pnpm test:readme`, `pnpm docs:check`, `pnpm test:demo`, `pnpm test:usage` and `pnpm test:freeze` |
 | Release | `release.yml` → `reusable-release.yml`; trusted publisher entry: `release.yml` |
 | Hand-off project | `hoshi-stars` |
 
@@ -58,3 +58,9 @@ The stars: the 5,080 of the Yale Bright Star Catalogue to visual magnitude 6.0 t
 - **Draw from numbers; copy no artwork, text or code.** Wikipedia text is CC BY-SA: do not copy it.
 - **This package never imports wakusei-planets.** The dependency runs the other way: wakusei-planets' `/stars` will re-export this one. A planet on a star chart arrives through an optional peer, never a dependency.
 - **The core is pure:** no DOM, no clock reads, no state beyond the parsed table. Every export has TSDoc with an `@example`.
+
+## Development checks / 開発時の検査
+
+- `pnpm lint` runs Biome with the shared Kazoku UI config. `pnpm typecheck` runs strict TypeScript. / `pnpm lint` は Kazoku UI 共通設定で Biome を実行し、`pnpm typecheck` は TypeScript の厳密な型検査を実行します。
+- `pnpm test` runs Vitest. `pnpm test:coverage` uses V8 coverage for the package source and enforces the line, branch, function and statement floors. Coverage thresholds may only rise. / `pnpm test` は Vitest を実行し、`pnpm test:coverage` は V8 でパッケージのカバレッジを測定します。行・分岐・関数・文の下限は引き上げのみ可能です。
+- `pnpm check` runs lint, type checking, the build, Vitest coverage and the packed-package check. `pnpm test:demo` runs Playwright in Chromium and WebKit, with screenshot baselines and axe checks in Chromium. / `pnpm check` はリント、型検査、ビルド、Vitest のカバレッジ、配布パッケージの検査を実行します。`pnpm test:demo` は Chromium と WebKit で Playwright を実行し、Chromium で画像比較と axe 検査を行います。

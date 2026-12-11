@@ -92,7 +92,6 @@
             "noNoninteractiveTabindex": "warn",
             "noSvgWithoutTitle": "warn",
             "useAnchorContent": "warn",
-            "useAriaPropsForRole": "warn",
             "useHeadingContent": "warn",
             "useSemanticElements": "warn",
             "useValidAnchor": "warn"

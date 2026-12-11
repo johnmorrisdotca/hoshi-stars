@@ -22,7 +22,7 @@ export function makeCard(abbreviation: string, href?: string): Card {
 
 /**
  * Set a card's name, the one small line under it and its picture for the page's language and look (the picture's source is only touched when it changed). Every card is the same block: the name,
- * then one line, so the strip is one height in all three skies. The stars a figure holds fewer of than it should (`3+ stars not in our data`) are in the card's title and its name for a screen reader.
+ * then one line, so the strip is one height in all three skies. Constellation names include their visible subtitle. Missing stars for other figures are in the title and the accessible name.
  */
 export function paintCard(card: Card, subject: Constellation | FigureCard, lang: Lang, look: Look, ruby = false): void {
   const [name, sub] = Array.from(card.querySelectorAll("span"));
@@ -31,7 +31,8 @@ export function paintCard(card: Card, subject: Constellation | FigureCard, lang:
   const face = western ? westernFace(subject, lang) : faceOf(subject, lang);
   writeFaceName(name!, face, ruby);
   writeFaceSubtitle(sub!, face);
-  card.setAttribute("aria-label", face.label);
+  if (western || subject.asterism === undefined) card.removeAttribute("aria-label");
+  else card.setAttribute("aria-label", face.label);
   card.title = face.label;
   const src = western ? thumbSrc(subject.abbreviation, 160, look) : pictureOf(subject, 160, look);
   if (image.getAttribute("src") !== src) image.setAttribute("src", src);
