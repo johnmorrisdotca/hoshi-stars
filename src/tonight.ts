@@ -185,6 +185,110 @@ export function sunAltitude(observer: Observer, when: When): number {
 }
 
 /**
+ * What `nightOf` can be asked: when in the night, and in which time zone the date and the clock are read.
+ *
+ * @example
+ * ```ts
+ * import type { NightOptions } from "@johnmorrisdotca/hoshi-stars/tonight";
+ *
+ * const options: NightOptions = { at: "22:00", timeZone: "America/Vancouver" };
+ * console.log(options.at);
+ * ```
+ */
+export interface NightOptions {
+  /** `"darkest"` (the default: solar midnight, the moment the Sun is lowest) or a local clock time `"HH:MM"` of the evening, such as `"22:00"`. A time before 12:00 is read as the small hours after that evening. */
+  at?: "darkest" | string;
+  /** An IANA time zone name such as `"Asia/Tokyo"`, for the date and the clock. The device's own zone when left out. */
+  timeZone?: string;
+}
+
+/**
+ * The moment `nightOf` chose, and how dark the sky is then.
+ *
+ * @example
+ * ```ts
+ * import { nightOf, type Night } from "@johnmorrisdotca/hoshi-stars/tonight";
+ *
+ * const night: Night = nightOf({ latitude: 35.68, longitude: 139.69 }, Date.UTC(2026, 11, 12, 3), { timeZone: "Asia/Tokyo" });
+ * console.log(night.twilight, night.dark); // night true
+ * ```
+ */
+export interface Night {
+  /** The moment, in milliseconds since 1970. */
+  when: number;
+  /** The Sun's altitude then, in degrees. */
+  sunAltitude: number;
+  /** The kind of darkness that gives. */
+  twilight: Twilight;
+  /** False when the Sun does not get down to -18 degrees at that moment: there is no true night there, and the moment is the darkest the sky gets, or the clock time asked for (midnight sun, or the white nights of the high latitudes). */
+  dark: boolean;
+}
+
+/** The calendar date and clock of a moment in a zone, read as if they were UTC. */
+function wallClock(ms: number, timeZone: string | undefined): { year: number; month: number; day: number; wall: number } {
+  const part: Record<string, number> = {};
+  for (const one of new Intl.DateTimeFormat("en-CA", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(ms)) part[one.type] = Number(one.value);
+  return { year: part["year"]!, month: part["month"]!, day: part["day"]!, wall: Date.UTC(part["year"]!, part["month"]! - 1, part["day"]!, part["hour"]!, part["minute"]!, part["second"]!) };
+}
+
+/**
+ * The moment of the night that belongs to a date at a place: the darkest one, or an evening time such as 22:00 by the clock. The night of a date starts at local noon on it and ends at local noon the next day, so
+ * the date is read in the zone you name (the device's own when left out) and daylight saving time is followed. The darkest moment is solar midnight, found by searching for the lowest Sun over those 24 hours (never the clock's midnight, which can be an hour or two off it), to the nearest minute.
+ * Where the Sun does not get down to -18 degrees, the darkest moment is still returned, with `dark` false. No clock is read: the moment is passed in.
+ *
+ * @param observer - Latitude north and longitude east in degrees.
+ * @param when - Any moment on the date wanted, a `Date` or milliseconds since 1970: its date in the zone is the date.
+ * @param options - `at` (`"darkest"` or `"HH:MM"`) and `timeZone`.
+ * @returns The moment, the Sun's altitude and twilight then, and whether it is really dark.
+ * @throws TypeError or RangeError, as `sunAltitude` does, for a moment, place, time or zone that is not valid.
+ *
+ * @example
+ * ```ts
+ * import { nightOf } from "@johnmorrisdotca/hoshi-stars/tonight";
+ *
+ * const vancouver = { latitude: 49.28, longitude: -123.12 };
+ * // solar midnight after 8 November in Vancouver: about 23:56 Pacific time, not 00:00
+ * const night = nightOf(vancouver, Date.UTC(2026, 10, 8, 20), { timeZone: "America/Vancouver" });
+ * console.log(new Date(night.when).toISOString().slice(0, 13), night.dark); // 2026-11-09T07 true
+ * ```
+ */
+export function nightOf(observer: Observer, when: When, options: NightOptions = {}): Night {
+  const ms = moment(when);
+  sunAltitude(observer, ms);
+  const at = options.at ?? "darkest";
+  const clock = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(at);
+  if (at !== "darkest" && clock === null) throw new RangeError(`at must be "darkest" or a time such as "22:00", got ${String(at)}`);
+  const zone = options.timeZone;
+  const local = wallClock(ms, zone);
+  const clockAt = (wall: number): number => {
+    const first = wall - (wallClock(wall, zone).wall - wall);
+    return wall - (wallClock(first, zone).wall - first);
+  };
+  let found: number;
+  if (clock !== null) {
+    const hour = Number(clock[1]);
+    found = clockAt(Date.UTC(local.year, local.month - 1, local.day, hour < 12 ? hour + 24 : hour, Number(clock[2])));
+  } else {
+    const from = clockAt(Date.UTC(local.year, local.month - 1, local.day, 12));
+    const to = clockAt(Date.UTC(local.year, local.month - 1, local.day + 1, 12));
+    const step = 600_000;
+    let low = from;
+    for (let t = from; t <= to; t += step) if (sunAltitude(observer, t) < sunAltitude(observer, low)) low = t;
+    let a = Math.max(from, low - step);
+    let b = Math.min(to, low + step);
+    while (b - a > 1000) {
+      const one = a + (b - a) / 3;
+      const two = b - (b - a) / 3;
+      if (sunAltitude(observer, one) < sunAltitude(observer, two)) b = two;
+      else a = one;
+    }
+    found = Math.round((a + b) / 2 / 60_000) * 60_000;
+  }
+  const altitude = sunAltitude(observer, found);
+  return { when: found, sunAltitude: altitude, twilight: twilightOf(altitude), dark: altitude <= -18 };
+}
+
+/**
  * A star below the horizon, for drawing it dimmed. It is not a star you can see.
  *
  * @example

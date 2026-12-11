@@ -17,6 +17,7 @@ import { FONT, STYLE } from "./style.ts";
 import { brightCount } from "../star-filter-bright.ts";
 import { filterOf, FILTER_BAR_STYLE, mountFilterBar, setFilterOf, type FilterBar, type StarFilterDetail } from "../star-filter-bar.ts";
 import { STAR_FILTER_ATTRIBUTES } from "../star-filter.ts";
+import { nightOf } from "../tonight.ts";
 import type { MySkyMarkDetail, MySkyPick, MySkyReport, MySkyTargetDetail, MySkyTargetReport, MySkyViewDetail } from "./types.ts";
 
 /**
@@ -63,7 +64,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * Attributes: `latitude` and `longitude` (degrees, north and east positive: both are needed), `time` (an ISO text or milliseconds; left out, the sky is live and moves with the clock), `lang` (`en` or `ja`, else the nearest above it, watched),
  * `heading` (the compass direction to face to start, 0 north, 90 east; left out, toward the equator: south in the north and north in the south), `pitch` (degrees above the horizon, 35 by default), `fov` (degrees across the smaller side, 20 to 130, 90 by default),
  * `timezone` (an IANA name such as `America/Vancouver` for the rise and set times; the reader's own by default), `info="none"` (hide the panel of the Moon and the planets), `constellation-lines` (a strength 0 to 1, or `off`; the default is a quiet 0.32),
- * `star-names` (how many names, or `off`; the default fits the size) and `daylight="show"` (draw the stars even when the Sun is up, as a chart).
+ * `star-names` (how many names, or `off`; the default fits the size) and `daylight`: `exact` (the default: the sky as it is at the moment, with daylight hiding the stars), `night` (the darkest moment of that date's night, by solar midnight, from `nightOf`) or `stars` (the stars drawn even when the Sun is up, as a chart; `show` is the same). A line at the foot says which moment is drawn, in the `timezone`.
  *
  * Star filters: `distance-min` and `distance-max` (light-years from the Earth; a star with no known distance is hidden while either is set) and `magnitude-limit` (hide stars fainter than it) keep only the star dots and star names that fit; the constellation
  * lines stay. `filter-bar` shows two bars for them (distance range, brightness) over the sky (folded on a narrow box; `filter-bar="open"` keeps them open). A bar writes the attributes and sends `hoshi-filter` (`StarFilterDetail`, with `final`).
@@ -85,6 +86,9 @@ export class HoshiMySkyElement extends Base {
   #ctx: CanvasRenderingContext2D | null = null;
   #panel: HTMLElement | undefined;
   #facing: HTMLElement | undefined;
+  #drawnAt: HTMLElement | undefined;
+  #drawnKey = "";
+  #night: { key: string; when: number } | undefined;
   #message: HTMLElement | undefined;
   #icon: HTMLCanvasElement | undefined;
   #title: HTMLElement | undefined;
@@ -142,7 +146,7 @@ export class HoshiMySkyElement extends Base {
   connectedCallback(): void {
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
     if (this.#canvas === undefined) {
-      root.innerHTML = `<style>${STYLE}${FILTER_BAR_STYLE}</style><canvas class="sky" part="sky" role="img"></canvas><div class="panel" part="panel"><div class="head"><canvas class="icon" width="72" height="72" aria-hidden="true"></canvas><span class="title" part="title"></span><button class="toggle" type="button" part="toggle" aria-expanded="true"></button></div><ul class="rows" part="rows"></ul><p class="note" hidden></p></div><div class="target" part="target" role="status" hidden></div><ul class="marklist"></ul><div class="facing" part="facing" role="status"></div><div class="message" hidden></div>`;
+      root.innerHTML = `<style>${STYLE}${FILTER_BAR_STYLE}</style><canvas class="sky" part="sky" role="img"></canvas><div class="panel" part="panel"><div class="head"><canvas class="icon" width="72" height="72" aria-hidden="true"></canvas><span class="title" part="title"></span><button class="toggle" type="button" part="toggle" aria-expanded="true"></button></div><ul class="rows" part="rows"></ul><p class="note" hidden></p></div><div class="target" part="target" role="status" hidden></div><ul class="marklist"></ul><div class="facing" part="facing" role="status"></div><div class="drawn" part="drawn" role="status" hidden></div><div class="message" hidden></div>`;
       this.#canvas = root.querySelector<HTMLCanvasElement>("canvas.sky")!;
       this.#ctx = this.#canvas.getContext("2d");
       this.#panel = root.querySelector<HTMLElement>(".panel")!;
@@ -154,6 +158,7 @@ export class HoshiMySkyElement extends Base {
       this.#markList = root.querySelector<HTMLElement>(".marklist")!;
       this.#toggle = root.querySelector<HTMLButtonElement>(".toggle")!;
       this.#facing = root.querySelector<HTMLElement>(".facing")!;
+      this.#drawnAt = root.querySelector<HTMLElement>(".drawn")!;
       this.#message = root.querySelector<HTMLElement>(".message")!;
       // a press on the panel is the panel's, not a turn of the sky
       for (const type of ["pointerdown", "pointerup", "wheel"]) this.#panel.addEventListener(type, (event) => event.stopPropagation());
@@ -249,7 +254,7 @@ export class HoshiMySkyElement extends Base {
       return;
     }
     if (name === "info") this.#showPanel();
-    if (name === "latitude" || name === "longitude" || name === "time") this.#recompute();
+    if (name === "latitude" || name === "longitude" || name === "time" || name === "daylight" || name === "timezone") this.#recompute();
     else this.#changed();
   }
 
@@ -429,9 +434,25 @@ export class HoshiMySkyElement extends Base {
     this.#fixed = Number.isFinite(ms) ? ms : undefined;
   }
 
-  /** The moment shown: the fixed one, or now. */
+  /** The moment shown: the fixed one, or now; with `daylight="night"`, the darkest moment of that date's night at the place. */
   #when(): number {
-    return this.#fixed ?? Date.now();
+    const at = this.#fixed ?? Date.now();
+    if (this.getAttribute("daylight") !== "night" || this.#latitude === undefined || this.#longitude === undefined) return at;
+    const zone = this.#zone();
+    const key = [this.#latitude, this.#longitude, zone, Math.floor(at / 60_000)].join("|");
+    if (this.#night?.key !== key) this.#night = { key, when: nightOf({ latitude: this.#latitude, longitude: this.#longitude }, at, { timeZone: zone }).when };
+    return this.#night.when;
+  }
+
+  /** The `timezone` attribute if it names a zone, else undefined (the reader's own). */
+  #zone(): string | undefined {
+    const zone = this.getAttribute("timezone") ?? undefined;
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: zone });
+      return zone;
+    } catch {
+      return undefined;
+    }
   }
 
   #opening(): SkyView {
@@ -696,6 +717,7 @@ export class HoshiMySkyElement extends Base {
       ctx.fillStyle = "#05081a";
       ctx.fillRect(0, 0, width, height);
       this.#facing!.hidden = true;
+      this.#drawnAt!.hidden = true;
       this.#draws += 1;
       return;
     }
@@ -712,7 +734,7 @@ export class HoshiMySkyElement extends Base {
       lines: strength === undefined ? null : this.#lines,
       lineStrength: strength ?? 0,
       names: this.#names,
-      daylight: this.getAttribute("daylight") === "show",
+      daylight: this.getAttribute("daylight") === "stars" || this.getAttribute("daylight") === "show",
       filter: filterOf(this),
       fonts: this.#fonts(),
       picked: this.#picked,
@@ -733,6 +755,18 @@ export class HoshiMySkyElement extends Base {
     const view = this.#view ?? this.#opening();
     canvas.setAttribute("aria-label", say(words.label, { lat: this.#latitude!.toFixed(2), lon: this.#longitude!.toFixed(2) }));
     this.#facing!.hidden = false;
+    const when = this.#when();
+    const place = lang === "ja" ? "ja-JP" : "en-CA";
+    const zone = this.#zone();
+    const drawnKey = [Math.floor(when / 60_000), place, zone].join("|");
+    if (drawnKey !== this.#drawnKey) {
+      this.#drawnKey = drawnKey;
+      this.#drawnAt!.textContent = say(words.drawnAt, {
+        time: new Intl.DateTimeFormat(place, { timeZone: zone, hourCycle: "h23", hour: "2-digit", minute: "2-digit", timeZoneName: "short" }).format(when),
+        date: new Intl.DateTimeFormat(place, { timeZone: zone, month: "short", day: "numeric" }).format(when),
+      });
+    }
+    this.#drawnAt!.hidden = false;
     this.#facing!.textContent = say(view.pitch > 1 ? words.facingUp : view.pitch < -1 ? words.facingDown : words.facingLevel, { direction: words.direction[compassPoint(view.heading)], n: Math.abs(Math.round(view.pitch)) });
     this.#showPanel();
     this.#markList!.setAttribute("aria-label", words.marksLabel);
@@ -838,7 +872,7 @@ export class HoshiMySkyElement extends Base {
       if (dim) li.className = "dim";
       return li;
     }));
-    const day = report.sun.altitude > -0.833 && this.getAttribute("daylight") !== "show";
+    const day = report.sun.altitude > -0.833 && this.getAttribute("daylight") !== "stars" && this.getAttribute("daylight") !== "show";
     const note = [day ? words.daytime : "", this.#pickText].filter((t) => t !== "").join(". ");
     this.#note!.textContent = note;
     this.#note!.hidden = note === "";

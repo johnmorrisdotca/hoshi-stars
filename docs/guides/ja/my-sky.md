@@ -26,13 +26,13 @@ description: "外に立った人に見える空を表示する <hoshi-my-sky> �
 | `heading` | 最初に向く方位。0が北、90が東です。省略すると、赤道の側を向きます(北半球なら南、南半球なら北)。 |
 | `pitch` | 最初に見上げる角度(初期値35)。 |
 | `fov` | 短い辺方向の視野角。20〜130(初期値90)。 |
-| `timezone` | 月の出と月の入りの時刻に使うIANAタイムゾーン名(`America/Vancouver`)。省略すると、見ている人の端末の設定に従います。 |
+| `timezone` | 月の出と月の入りの時刻、「描いた時刻」の行、`daylight="night"` の日付に使うIANAタイムゾーン名(`America/Vancouver`)。省略すると、見ている人の端末の設定に従います。 |
 | `info="none"` | 月と惑星の欄を隠します。 |
 | `constellation-lines` | 0から1の強さ、または `off`。暗い空での初期値は控えめな0.32です。 |
 | `star-names` | 星の名前の数、または `off`。初期値は表示の大きさに合わせて決まります。 |
 | `distance-min`、`distance-max`、`magnitude-limit` | それぞれ、この光年より遠い、この光年より近い、この等級より暗くない星だけを残します（地球からの光年と、見かけの等級）。距離を決めている間は、距離がわからない星は出ません。星座の線は残ります。スカイチャートのガイドの「距離と明るさでしぼりこむ」を見てください。 |
 | `filter-bar` | 空の上に、距離と明るさのバーを出します（幅が狭いと折りたたまれ、`filter-bar="open"`なら開いたままです）。バーを動かすと3つの属性が書きかわり、`hoshi-filter`が送られます。 |
-| `daylight="show"` | 太陽が出ていても星を描きます。 |
+| `daylight` | どの空を描くか。`exact`(初期値。その時刻のままなので、昼は星が隠れます)、`night`(その日の夜のいちばん暗い時刻、つまり太陽がいちばん低くなる真夜中を `nightOf` で求めます)、`stars`(太陽が出ていても星を描きます。`show` も同じ意味で使えます)。空の下の行に、描いている時刻が `timezone` のタイムゾーンで出ます。「描いた時刻: 11月13日 00:56 GMT-7」。 |
 | `target` | 指定した対象に向きを合わせ、丸で囲みます。[自分の空で見る](#自分の空で見る)を参照してください。 |
 
 プロパティは、`latitude`、`longitude`、`time`(`Date`、リアルタイムなら `null`)、`heading`、`pitch`、`fov`、`setView({ heading, pitch, fov })`、`target` と `marks`(次の節)、そして読み取り専用の `sky`(`MySkyReport`: 下の `skyReport` と同じ内容に `target` を加えたもの)です。要素は、向きが変わるたびに `hoshi-sky-view`(`MySkyViewDetail`: `heading`、`pitch`、`fov`、`final`)を、何かをタップしたときに `hoshi-sky-pick`(`MySkyPick`: `kind` は `sun`、`moon`、`planet`、`figure`、`none` のどれか、と `id`)を送ります。クラスは `HoshiMySkyElement`、タグは `MY_SKY_TAG`(`hoshi-my-sky`)で、`defineMySky()` が定義します。`@johnmorrisdotca/hoshi-stars/my-sky/define` はimportすると定義し、`/my-sky/element` はクラスをexportするだけです。

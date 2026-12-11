@@ -5,13 +5,15 @@ import { countries, countryName } from "@johnmorrisdotca/kuni";
 import { facts } from "@johnmorrisdotca/kuni/facts";
 import { WORDS } from "../scripts/page-words.ts";
 import { starColour } from "../src/stars.ts";
-import { starsBelowHorizon, visibleStars, type SkyLimit, type TonightSky, type Twilight, type VisibleStar } from "../src/tonight.ts";
+import { nightOf, starsBelowHorizon, sunAltitude, twilightOf, visibleStars, type SkyLimit, type TonightSky, type Twilight, type VisibleStar } from "../src/tonight.ts";
 import { regionFlag, regionPoints, REGION_COUNTRIES } from "./places.ts";
 import { attachSkyPlay } from "./sky-play.ts";
 
 type Lang = "en" | "ja";
 const LIMITS = ["city", "suburb", "rural", "dark"] as const;
 type Limit = (typeof LIMITS)[number];
+const DAYLIGHTS = ["exact", "night", "stars"] as const;
+type Daylight = (typeof DAYLIGHTS)[number];
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
 const lang = (): Lang => (document.documentElement.lang === "ja" ? "ja" : "en");
 const say = (key: string, values: Record<string, string | number> = {}): string => ((WORDS[lang()] as Record<string, string>)[key] ?? key).replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all));
@@ -29,17 +31,21 @@ interface State {
   /** A fixed moment in milliseconds, or null for now. */
   t: number | null;
   limit: Limit;
+  /** Which sky is drawn: the exact moment, the darkest moment of that night, or the stars even when the Sun is up. */
+  daylight: Daylight;
   /** When on, stars below the horizon are drawn dimmed for this place and moment. Off by default. */
   below: boolean;
 }
 const parsedTime = Date.parse(address.get("t") ?? "");
 const limitParam = address.get("limit");
+const daylightParam = address.get("daylight");
 const state: State = {
   country: address.get("country") ?? "",
   region: address.get("region") ?? "",
   here: null,
   t: Number.isFinite(parsedTime) ? parsedTime : null,
   limit: (LIMITS as readonly string[]).includes(limitParam ?? "") ? (limitParam as Limit) : "rural",
+  daylight: (DAYLIGHTS as readonly string[]).includes(daylightParam ?? "") ? (daylightParam as Daylight) : "exact",
   below: address.get("below") === "1",
 };
 let regions: { code: string; name: { en: string; ja: string }; lat: number; lon: number }[] = [];
@@ -141,7 +147,17 @@ const localInput = (ms: number): string => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 const LIMIT_WORDS: Record<Limit, string> = { city: "tn_city", suburb: "tn_suburb", rural: "tn_rural", dark: "tn_dark_site" };
+const DAYLIGHT_WORDS: Record<Daylight, string> = { exact: "tn_showExact", night: "tn_showNight", stars: "tn_showStars" };
 let flagToken = 0;
+
+/** The line that says which moment is drawn, in the device's own time with its zone named. */
+function drawnLine(ms: number, anyway: boolean, noDark: boolean): string {
+  const place = lang() === "ja" ? "ja-JP" : "en-CA";
+  const time = new Intl.DateTimeFormat(place, { hourCycle: "h23", hour: "2-digit", minute: "2-digit" }).format(ms);
+  const date = new Intl.DateTimeFormat(place, { month: "short", day: "numeric" }).format(ms);
+  const zone = new Intl.DateTimeFormat(place, { timeZoneName: "short" }).formatToParts(ms).find((part) => part.type === "timeZoneName")?.value ?? "";
+  return [say("tn_drawn", { time, date, zone }), anyway ? say("tn_anyway") : "", noDark ? say("tn_noDark") : ""].filter((part) => part !== "").join(" ");
+}
 
 async function render(): Promise<void> {
   const ms = state.t ?? Date.now();
@@ -158,6 +174,15 @@ async function render(): Promise<void> {
     button.addEventListener("click", () => choose({ limit: value }));
     return button;
   }));
+  $("#daylights").replaceChildren(...DAYLIGHTS.map((value) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = say(DAYLIGHT_WORDS[value]);
+    button.dataset["value"] = value;
+    button.setAttribute("aria-pressed", String(value === state.daylight));
+    button.addEventListener("click", () => choose({ daylight: value }));
+    return button;
+  }));
   const token = (flagToken += 1);
   const flag = $<HTMLImageElement>("#flag");
   const url = state.country === "" || state.here !== null ? null : await regionFlag(state.country, state.region);
@@ -171,18 +196,23 @@ async function render(): Promise<void> {
     $("#tn-summary").textContent = say("tn_pick");
     $("#tn-chart").replaceChildren();
     $("#tn-rows").replaceChildren();
+    $("#tn-drawn").textContent = "";
     return;
   }
   const limit: SkyLimit = state.limit;
   const observer = { latitude: spot.lat, longitude: spot.lon };
-  const sky = visibleStars({ observer, when: ms, sky: { limit } });
+  const night = state.daylight === "night" ? nightOf(observer, ms) : null;
+  const drawn = night === null ? ms : night.when;
+  const real = twilightOf(sunAltitude(observer, drawn));
+  const sky = visibleStars({ observer, when: drawn, sky: state.daylight === "stars" ? { limit, sunAltitude: -90 } : { limit } });
   const dimmed = state.below
-    ? starsBelowHorizon({ observer, when: ms, magnitude: sky.limitingMagnitude }).map((one) => ({ altitude: one.altitude, azimuth: one.azimuth, hr: one.star.hr, colour: starColour(one.star) }))
+    ? starsBelowHorizon({ observer, when: drawn, magnitude: sky.limitingMagnitude }).map((one) => ({ altitude: one.altitude, azimuth: one.azimuth, hr: one.star.hr, colour: starColour(one.star) }))
     : [];
   const where = placeName();
-  const twilight = say(`tn_${sky.twilight}`);
+  const twilight = say(`tn_${real}`);
+  $("#tn-drawn").textContent = drawnLine(drawn, state.daylight === "stars" && real === "day", night !== null && !night.dark);
   $("#tn-summary").textContent = sky.stars.length === 0 ? say("tn_none", { twilight, place: where }) : say("tn_summary", { twilight, place: where, n: sky.stars.length, name: nameOf(sky.stars[0]!) });
-  $("#tn-summary").dataset["twilight"] = sky.twilight;
+  $("#tn-summary").dataset["twilight"] = real;
   $("#tn-chart").replaceChildren(drawChart(sky, where, dimmed));
   $("#tn-rows").replaceChildren(...sky.stars.slice(0, 12).map((one) => {
     const row = document.createElement("tr");
@@ -204,6 +234,7 @@ function choose(change: Partial<State>): void {
   address.set("region", state.region === "" ? null : state.region);
   address.set("t", state.t === null ? null : new Date(state.t).toISOString().slice(0, 16) + "Z");
   address.set("limit", state.limit === "rural" ? null : state.limit);
+  address.set("daylight", state.daylight === "exact" ? null : state.daylight);
   address.set("below", state.below ? "1" : null);
   void (change.country !== undefined ? loadRegions() : Promise.resolve()).then(render);
 }
