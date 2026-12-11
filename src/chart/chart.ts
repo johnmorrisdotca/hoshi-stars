@@ -271,7 +271,8 @@ function drawChart(o: ChartOptions): Chart {
       body += `<g data-hole="${hole.id}" data-kind="${hole.kind}">${holeShape(hole, at[0], at[1], isPicked, holeScale(o.zoom))}</g>`;
       obstacles.push(around(at[0], at[1], 8 * holeScale(o.zoom)));
       const famous = FAMOUS_HOLES.has(hole.id);
-      if (isPicked || (famous ? o.zoom >= 1.5 : hole.kind === "supermassive" ? o.zoom >= 8 : o.zoom >= 3)) holeLabels.push({ rank: isPicked ? -1 : famous ? 1500 : 1600 + (hole.kind === "supermassive" ? 100 : 0) + (hole.status === "candidate" ? 50 : 0), ...(isPicked ? withFarther(hole.name, at[0], at[1], 9, COLOURS.pick, 2) : famous ? withFarther(hole.name, at[0], at[1], 9, COLOURS.hole, 1) : besideMarker(hole.name, 11, at[0], at[1], 9, COLOURS.hole, 1)) });
+      const holeName = lang === "ja" ? hole.nameJa ?? hole.name : hole.name;
+      if (isPicked || (famous ? o.zoom >= 1.5 : hole.kind === "supermassive" ? o.zoom >= 8 : o.zoom >= 3)) holeLabels.push({ rank: isPicked ? -1 : famous ? 1500 : 1600 + (hole.kind === "supermassive" ? 100 : 0) + (hole.status === "candidate" ? 50 : 0), ...(isPicked ? withFarther(holeName, at[0], at[1], 9, COLOURS.pick, 2) : famous ? withFarther(holeName, at[0], at[1], 9, COLOURS.hole, 1) : besideMarker(holeName, 11, at[0], at[1], 9, COLOURS.hole, 1)) });
       hits.push({ x: at[0], y: at[1], kind: "hole", key: hole.id });
     }
   }

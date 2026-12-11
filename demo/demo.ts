@@ -783,9 +783,9 @@ function search(text: string): Found[] {
     if (fold(object.id) === q || fold(object.id).startsWith(q) && q.length > 1 || (name !== "" && name.includes(q))) starts.push({ label: object.name === undefined ? object.id : `${object.id} ${object.name}`, kind: say("deepKind"), key: `D:${object.id}` });
   }
   for (const hole of blackHoles()) {
-    const names = [hole.name, ...hole.otherNames].map((name) => fold(name).replace(/[^a-z0-9]+/g, ""));
-    const asked = q.replace(/[^a-z0-9]+/g, "");
-    if (asked !== "" && names.some((name) => name.startsWith(asked) || (asked.length > 2 && name.includes(asked)))) (names.some((name) => name.startsWith(asked)) ? starts : contains).push({ label: hole.name, kind: say(kindKey(hole)), key: `B:${hole.id}` });
+    const names = [hole.name, hole.nameJa, hole.readingJa, ...hole.otherNames].filter((name): name is string => name !== undefined).map((name) => fold(name).normalize("NFC").replace(/[^a-z0-9ぁ-ゖー一-鿿]+/g, ""));
+    const asked = q.normalize("NFC").replace(/[^a-z0-9ぁ-ゖー一-鿿]+/g, "");
+    if (asked !== "" && names.some((name) => name.startsWith(asked) || (asked.length > 2 && name.includes(asked)))) (names.some((name) => name.startsWith(asked)) ? starts : contains).push({ label: lang() === "ja" ? hole.nameJa ?? hole.name : hole.name, kind: say(kindKey(hole)), key: `B:${hole.id}` });
   }
   // an NGC or IC number or a name from the whole table, once that is fetched (asking for it starts as soon as the text looks like one)
   const wide = /^(ngc|ic)\s*\d/.test(q) || /[a-z]{4}/.test(q) ? fetcher.find(text) : undefined;
@@ -1038,7 +1038,7 @@ function details(): void {
   } else if (picked.startsWith("B:")) {
     const hole = blackHole(id);
     if (hole === undefined) return;
-    title.textContent = hole.name;
+    title.textContent = lang() === "ja" ? hole.nameJa ?? hole.name : hole.name;
     fact(list, "fieldType", say(kindKey(hole)));
     fact(list, "fieldStatus", say(hole.status === "confirmed" ? "holeConfirmed" : "holeCandidate"));
     fact(list, "fieldPosition", placeText(hole));
@@ -1051,7 +1051,8 @@ function details(): void {
     if (hole.year !== undefined) fact(list, "fieldYear", String(hole.year));
     const c = constellation(hole.constellation);
     if (c !== undefined) fact(list, "fieldIn", constellationLink(c));
-    if (hole.otherNames.length > 0) fact(list, "fieldNgc", hole.otherNames.slice(0, 4).join(", "));
+    const otherNames = lang() === "ja" && hole.nameJa !== undefined ? [hole.name, ...hole.otherNames] : hole.otherNames;
+    if (otherNames.length > 0) fact(list, "fieldNgc", otherNames.slice(0, 4).join(", "));
     host.append(Object.assign(document.createElement("h4"), { textContent: say("fieldMeasured") }), Object.assign(document.createElement("p"), { className: "fam-fine", textContent: say(`how-${hole.foundBy}`) }));
     if (hole.note !== undefined) host.append(Object.assign(document.createElement("p"), { className: "fam-fine", textContent: lang() === "en" ? hole.note : hole.status === "candidate" && hole.note.startsWith("Not dynamically") ? say("holeNoteProbable") : say(`holeNote_${hole.id}`) }));
     const papers = document.createElement("ul");

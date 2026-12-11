@@ -49,9 +49,19 @@ console.log(gaia.rightAscension, gaia.declination); // 262.1712 -0.581
 console.log(gaia.companion, "|", gaia.companionType); // Gaia DR3 4373465352415301632 | G dwarf (Sun-like)
 ```
 
+A black hole with a Japanese name in use has it in `nameJa` and its reading in hiragana in `readingJa`, and `blackHole` finds it by either (katakana and hiragana count the same, and the star and punctuation are ignored). Two have one so far, both from the Astronomical Society of Japan's 天文学辞典 (dictionary of astronomy): `Cygnus X-1` is `はくちょう座X-1` and `Sagittarius A*` is `いて座A*`. Every other black hole has `undefined` there until a name that is in use and has a source whose terms allow it is found; `NOTICE.md` lists the sources and the names left out. The demo's search finds the Japanese names, and the demo and `chart` show `nameJa` when the language is Japanese.
+
+```js
+import { blackHole } from "@johnmorrisdotca/hoshi-stars/black-holes";
+
+const sgr = blackHole("いて座A*");
+console.log(sgr.name, sgr.nameJa, sgr.readingJa); // Sagittarius A* いて座A* いてざえーすたー
+console.log(blackHole("はくちょう座X-1").name, blackHole("Gaia BH1").nameJa); // Cygnus X-1 undefined
+```
+
 Each black hole has:
 
-- `id`, `name` and `otherNames`.
+- `id`, `name`, `nameJa`, `readingJa` and `otherNames`.
 - `kind` (`stellar`, `quiet` or `supermassive`) and `status` (`confirmed` where the mass of the unseen object is measured above what a neutron star can have, else `candidate`).
 - `rightAscension` and `declination` in degrees at J2000, to 0.0001 degree, and `constellation` (`Cyg`).
 - `massSuns` and `distanceParsecs`: a `{ value, low, high, limit }`, `undefined` where nobody has measured it. `low` and `high` are the range the paper gives (about one standard deviation, or the ends of a range with no best value, in which case `value` is `undefined`); `limit` is `"lower"` or `"upper"` where `value` is only a limit (GX 339-4 is more than 5,000 parsecs away).
