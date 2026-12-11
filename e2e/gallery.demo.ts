@@ -89,7 +89,7 @@ test("the Neighbours of Andromeda are six picture cards that open the right cons
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(160);
   }
-  await expect(cards.first()).toHaveAccessibleName("Cassiopeia");
+  await expect(cards.first()).toHaveAccessibleName(/Cassiopeia.*Cas.*カシオペヤ\s*座/u);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await cards.filter({ hasText: "Perseus" }).click();
   await expect(page).toHaveURL(/constellation\.html\?c=Per$/);

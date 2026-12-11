@@ -106,7 +106,7 @@ test("the neighbouring constellations fit the side panel at 1440, 1024 and a pho
 test("a card of the Nearby panel is reached by the keyboard and named for a screen reader", async ({ page }) => {
   await open(page, "?pick=C:Ori");
   const taurus = page.getByTestId("nearby-list").locator("button[data-abbr='Tau']");
-  await expect(taurus).toHaveAccessibleName("Taurus");
+  await expect(taurus).toHaveAccessibleName(/Taurus.*Tau.*おうし\s*座/u);
   await taurus.focus();
   await page.keyboard.press("Enter");
   await expect.poll(() => param(page, "pick")).toBe("C:Tau");

@@ -188,7 +188,7 @@ test("the neighbours are the cards of the figure's own sky, in its own writing, 
   await open(page, "c=subaru&culture=japanese");
   await expect(page.getByTestId("cp-neighbours").locator("a.pick-tile").first()).toHaveAttribute("href", "constellation.html?c=Tau&culture=japanese");
   const neighbour = page.getByTestId("cp-neighbours").locator("a.pick-tile").first();
-  await expect(neighbour).toHaveAccessibleName(/^おうし座/);
+  await expect(neighbour).toHaveAccessibleName(/^おうし\s*座/u);
   await expect(neighbour.locator("rt")).toHaveText("ざ");
 });
 

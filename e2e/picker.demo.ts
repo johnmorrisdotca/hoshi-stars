@@ -59,5 +59,5 @@ test("the pictures follow the theme and the language", async ({ page }) => {
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
   await expect(tiles(page).first().locator("img")).toHaveAttribute("src", /\/light\//);
   await open(page, "?lang=ja");
-  await expect(page.getByTestId("picker-strip").locator("button[data-abbr='Ori']")).toHaveAccessibleName("オリオン座");
+  await expect(page.getByTestId("picker-strip").locator("button[data-abbr='Ori']")).toHaveAccessibleName(/オリオン\s*座.*Ori.*Orion/u);
 });

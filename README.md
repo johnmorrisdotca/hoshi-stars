@@ -851,6 +851,16 @@ Hoshi Stars is made for learning, teaching, comparing and drawing charts. It is 
 - **Sky cultures.** The lines of the Chinese figures are our own joins, not the traditional drawings; a figure with stars not in our data (fainter than magnitude 6.0, or given no catalogue number in Wikidata) is drawn short, and `missing` says how many are lacking; the Chinese asterisms are read from Wikidata. They are for learning and comparing, not an authority on any tradition.
 - **Data terms.** [NOTICE.md](NOTICE.md) gives the terms of every source. A few state no licence; NOTICE.md says which, that John Morris wrote to their owners on 2026-11-10 to confirm the terms, and what is used until they answer.
 
+## Development checks / 開発時の検査
+
+Run `pnpm check` to lint with Biome, check types with strict TypeScript, build the package, enforce the Vitest coverage floor, and verify the packed package. Use `pnpm test` for unit tests or `pnpm test:coverage` for the coverage report in `coverage/`.
+
+`pnpm check` は Biome のリント、TypeScript の厳密な型検査、ビルド、Vitest のカバレッジ下限、配布パッケージを検査します。単体テストは `pnpm test`、`coverage/` のカバレッジレポートは `pnpm test:coverage` で実行できます。
+
+Run `pnpm test:demo` for Playwright in Chromium and WebKit. Chromium checks accessibility with axe at desktop and phone widths. The Linux x64 Chromium job also compares screenshots of the Orion chart and the whole-sky map. The [contributor guide](CONTRIBUTING.md) lists the rest of the checks and how to refresh baselines.
+
+`pnpm test:demo` は Chromium と WebKit で Playwright を実行します。Chromium ではデスクトップとスマートフォンの幅で axe によるアクセシビリティ検査を行います。Linux x64 の Chromium では、オリオン座の星図と全天図の画像も比較します。その他の検査と基準画像の更新方法は [コントリビューターガイド](CONTRIBUTING.md) を参照してください。
+
 ## How to cite
 
 > Morris, J. (2026). *Hoshi Stars* (version 1.2.0) [Computer software]. https://github.com/johnmorrisdotca/hoshi-stars

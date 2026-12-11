@@ -6,6 +6,7 @@ import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.TEST_PORT ?? 8251);
+if (!Number.isInteger(port) || port < 8250 || port > 8274) throw new Error("TEST_PORT must be in 8250 to 8274");
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const desk = { viewport: { width: 1280, height: 900 } };
 /** The pages and tests that draw WebGL. */
@@ -18,7 +19,7 @@ export default defineConfig({
   testMatch: "*.demo.{ts,mjs}",
   fullyParallel: true,
   forbidOnly: true,
-  workers: process.env.CI ? 2 : 2,
+  workers: process.env.CI ? 2 : 1,
   globalSetup: "@johnmorrisdotca/kazoku-ui/testing/global-setup",
   timeout: 60_000,
   reporter: "list",
