@@ -49,9 +49,19 @@ console.log(gaia.rightAscension, gaia.declination); // 262.1712 -0.581
 console.log(gaia.companion, "|", gaia.companionType); // Gaia DR3 4373465352415301632 | G dwarf (Sun-like)
 ```
 
+日本語の名前が使われているブラックホールには、その名前が `nameJa` に、ひらがなの読みが `readingJa` に入っています。`blackHole` はどちらでも見つけられます(カタカナとひらがなは同じに扱い、アスタリスクと記号は無視します)。今のところ名前があるのは2つで、どちらも日本天文学会の「天文学辞典」に載っている名前です。`Cygnus X-1` は `はくちょう座X-1`、`Sagittarius A*` は `いて座A*` です。ほかのブラックホールは、実際に使われていて、出典の利用条件でも載せてよい名前が見つかるまで `undefined` です。出典と、載せなかった名前は `NOTICE.md` にあります。デモの検索も日本語の名前で探せて、言語が日本語のときは、デモと `chart` が `nameJa` を表示します。
+
+```js
+import { blackHole } from "@johnmorrisdotca/hoshi-stars/black-holes";
+
+const sgr = blackHole("いて座A*");
+console.log(sgr.name, sgr.nameJa, sgr.readingJa); // Sagittarius A* いて座A* いてざえーすたー
+console.log(blackHole("はくちょう座X-1").name, blackHole("Gaia BH1").nameJa); // Cygnus X-1 undefined
+```
+
 それぞれのブラックホールには次の項目があります:
 
-- `id`、`name`、`otherNames`。
+- `id`、`name`、`nameJa`、`readingJa`、`otherNames`。
 - `kind`(`stellar`、`quiet`、`supermassive`)と `status`(見えない天体の質量が中性子星の質量の上限より大きいと測られていれば `confirmed`、そうでなければ `candidate`)。
 - J2000の赤経 `rightAscension` と赤緯 `declination`(度。0.0001度まで)、星座 `constellation`(`Cyg`)。
 - `massSuns` と `distanceParsecs`: `{ value, low, high, limit }`。だれも測っていなければ `undefined`。`low` と `high` は論文の示す範囲(おおよそ1標準偏差、または最良値のない範囲の両端。その場合 `value` は `undefined`)です。`value` が限界値だけのときは `limit` が `"lower"` か `"upper"` になります(GX 339-4は5,000パーセク以上)。

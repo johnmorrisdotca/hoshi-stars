@@ -1,6 +1,7 @@
 // The black holes: the stellar-mass ones in X-ray binaries, the quiet ones found from a companion's orbit or a lensed star, and the supermassive ones at the centres of galaxies, each with its place on
 // the sky, a mass and a distance with their ranges where the papers give them, the companion star, how it was found, the year, and the paper behind each fact. The black-hole tier
 // (`@johnmorrisdotca/hoshi-stars/black-holes`): about 22 kB gzipped, kept apart so a page that does not draw black holes pays nothing. Pure: no DOM, no clock, no state beyond the parsed table.
+import { BLACK_HOLE_NAMES_JA } from "./data/black-hole-names-ja.ts";
 import { BLACK_HOLE_REFERENCE_ROWS, BLACK_HOLE_ROWS } from "./data/black-holes.ts";
 
 /**
@@ -137,6 +138,10 @@ export interface BlackHole {
   id: string;
   /** The name: the object's usual name (`Cygnus X-1`), or for a supermassive black hole its galaxy's name with a star after it (`M87*`, `NGC 4258*`), as astronomers write Sagittarius A*. */
   name: string;
+  /** The Japanese name where one is in use (`はくちょう座X-1`, `いて座A*`), else `undefined`. `blackHole` finds it too. */
+  nameJa: string | undefined;
+  /** The reading of `nameJa` in hiragana (`いてざえーすたー`), else `undefined`. `blackHole` finds it too. */
+  readingJa: string | undefined;
   /** Other names that `blackHole` finds too (`Cyg X-1`, `HDE 226868`; for `M87*`, `M87` and `NGC 4486`). Usually a few, sometimes none. */
   otherNames: string[];
   /** The kind: `stellar`, `quiet` or `supermassive`. */
@@ -190,7 +195,7 @@ export interface BlackHoleOptions {
 }
 
 function fold(text: string): string {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC").toLowerCase().replace(/[ァ-ヶ]/g, (kana) => String.fromCodePoint(kana.codePointAt(0)! - 0x60)).replace(/[^a-z0-9ぁ-ゖー一-鿿]+/g, "");
 }
 
 function number(text: string): number | undefined {
@@ -237,6 +242,8 @@ function load(): { all: BlackHole[]; byKey: Map<string, BlackHole> } {
     const object: BlackHole = Object.freeze({
       id: p[0]!,
       name: p[1]!,
+      nameJa: BLACK_HOLE_NAMES_JA[p[0]!]?.[0],
+      readingJa: BLACK_HOLE_NAMES_JA[p[0]!]?.[1],
       otherNames: Object.freeze(p[2] === "" ? [] : p[2]!.split(";")) as string[],
       kind: BLACK_HOLE_KINDS[Number(p[3])]!,
       status: p[4] === "0" ? ("confirmed" as const) : ("candidate" as const),
@@ -261,6 +268,8 @@ function load(): { all: BlackHole[]; byKey: Map<string, BlackHole> } {
     all.push(object);
     add(object.id, object);
     add(object.name, object);
+    if (object.nameJa !== undefined) add(object.nameJa, object);
+    if (object.readingJa !== undefined) add(object.readingJa, object);
     for (const other of object.otherNames) add(other, object);
   }
   for (const k of ambiguous) byKey.delete(k);
@@ -295,7 +304,7 @@ export function blackHoles(options: BlackHoleOptions = {}): BlackHole[] {
 
 /**
  * A black hole by any of its names, ignoring case, spacing, punctuation and the star after a name: `Cygnus X-1`, `cyg x-1`, `HDE 226868`, `V404 Cyg`, `Sgr A*`, `M87`, `M87*`, `NGC 4486`, or its id. A name two black
- * holes share finds neither.
+ * holes share finds neither. The Japanese name and its reading work too (`はくちょう座X-1`, `いて座A*`), katakana counting as hiragana.
  *
  * @param text - The name.
  * @returns The black hole, or `undefined` if the text names none.
@@ -305,7 +314,7 @@ export function blackHoles(options: BlackHoleOptions = {}): BlackHole[] {
  * ```ts
  * import { blackHole } from "@johnmorrisdotca/hoshi-stars/black-holes";
  *
- * console.log(blackHole("Sgr A*")?.massSuns?.value, blackHole("M87")?.distanceParsecs?.value, blackHole("v404 cyg")?.name);
+ * console.log(blackHole("Sgr A*")?.massSuns?.value, blackHole("M87")?.distanceParsecs?.value, blackHole("v404 cyg")?.name, blackHole("いて座A*")?.name);
  * ```
  */
 export function blackHole(text: string): BlackHole | undefined {

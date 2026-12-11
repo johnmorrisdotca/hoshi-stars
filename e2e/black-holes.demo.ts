@@ -84,3 +84,19 @@ test("in Japanese the card, the button and the note are Japanese", async ({ page
   await expect(card).toContainText("太陽にいちばん近い");
   await expect(card).toContainText("出典");
 });
+
+test("in Japanese a black hole is found by its Japanese name or reading and shown under it, with the English name kept in the card", async ({ page }) => {
+  await open(page, "?lang=ja");
+  for (const [text, id, label] of [["はくちょう座X-1", "cygnus-x-1", "はくちょう座X-1"], ["いてざ", "sagittarius-a", "いて座A*"], ["ハクチョウザ", "cygnus-x-1", "はくちょう座X-1"]] as const) {
+    await page.getByTestId("search").fill(text);
+    const result = page.getByTestId("results").locator(`button[data-key="B:${id}"]`);
+    await expect(result).toContainText(label);
+    await result.click();
+    await expect.poll(() => param(page, "pick")).toBe(`B:${id}`);
+  }
+  await expect(page.getByTestId("picked")).toContainText("はくちょう座X-1");
+  await expect(page.getByTestId("picked")).toContainText("Cygnus X-1");
+  await open(page, "?pick=B:cygnus-x-1");
+  await expect(page.getByTestId("picked")).toContainText("Cygnus X-1");
+  await expect(page.getByTestId("picked")).not.toContainText("はくちょう座X-1");
+});

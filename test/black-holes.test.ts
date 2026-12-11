@@ -194,3 +194,32 @@ test("the data file is the size the docs say: under 25 kB gzipped", () => {
   const gzipped = gzipSync(readFileSync(new URL("../src/data/black-holes.ts", import.meta.url))).length;
   assert.ok(gzipped < 25_000, `${gzipped} bytes gzipped`);
 });
+
+test("the Japanese names are the two sourced ones, each with a hiragana reading, and every other black hole has none", () => {
+  const withName = all.filter((b) => b.nameJa !== undefined);
+  assert.deepEqual(withName.map((b) => [b.id, b.nameJa, b.readingJa]), [["cygnus-x-1", "はくちょう座X-1", "はくちょうざえっくす1"], ["sagittarius-a", "いて座A*", "いてざえーすたー"]]);
+  for (const b of all) assert.equal(b.nameJa === undefined, b.readingJa === undefined, b.id);
+  for (const b of withName) assert.match(b.readingJa!, /^[ぁ-ゖー0-9]+$/u, b.id);
+  assert.equal(named("Sgr A*").nameJa, "いて座A*");
+});
+
+test("a black hole is found by its Japanese name or reading, ignoring spacing, punctuation, the star and katakana against hiragana", () => {
+  assert.equal(blackHole("はくちょう座X-1"), named("Cygnus X-1"));
+  assert.equal(blackHole("はくちょう座x1"), named("Cygnus X-1"));
+  assert.equal(blackHole("はくちょう座 X - 1"), named("Cygnus X-1"));
+  assert.equal(blackHole("ハクチョウ座X-1"), named("Cygnus X-1"));
+  assert.equal(blackHole("はくちょうざえっくす1"), named("Cygnus X-1"));
+  assert.equal(blackHole("いて座A*"), named("Sagittarius A*"));
+  assert.equal(blackHole("いて座A"), named("Sagittarius A*"));
+  assert.equal(blackHole("イテザエースター"), named("Sagittarius A*"));
+  assert.equal(blackHole("さそり座X-1"), undefined);
+  assert.equal(blackHole("はくちょう"), undefined);
+  assert.equal(blackHole("ガ"), undefined);
+  assert.equal(blackHole("いてざえーすたー"), named("Sagittarius A*"));
+  assert.equal(blackHole("いてざえすたあ"), undefined);
+});
+
+test("the voiced marks of kana are kept, so ざ does not find さ", () => {
+  assert.equal(blackHole("ざ"), undefined);
+  assert.equal(blackHole("はくちょうさえっくす1"), undefined);
+});
