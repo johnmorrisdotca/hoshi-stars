@@ -15,6 +15,8 @@ Thank you for helping. Bug reports and ideas go in the [issues](https://github.c
 
 ```sh
 pnpm check         # Biome, strict types, build, Vitest coverage and the packed package
+pnpm lint          # Biome
+pnpm typecheck     # strict TypeScript
 pnpm test          # Vitest unit tests
 pnpm test:coverage # enforce coverage floors and write coverage/index.html
 pnpm dev        # build the demo and serve it at http://127.0.0.1:8250/hoshi-stars/
