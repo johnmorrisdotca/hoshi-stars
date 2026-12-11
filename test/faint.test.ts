@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { decodeFaintTile, FAINT_LEVELS, faintGrid, faintSky, faintStarsIn, faintTileBounds, faintTilePath, faintTilesFor, type FaintTile, type FaintTileId } from "../src/faint.ts";
 import { stars } from "../src/stars.ts";
 

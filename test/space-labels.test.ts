@@ -1,6 +1,6 @@
 // The labels of the constellation in 3D: the first free place beside the star, never over another label, a star or the edge; the name alone when the full label does not fit; nothing when nothing fits.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { placeLabels, type LabelRequest } from "../demo/space-labels.ts";
 
 const request = (key: string, x: number, y: number, priority = 1, sizes = [{ w: 80, h: 30 }, { w: 50, h: 14 }]): LabelRequest => ({ key, x, y, radius: 6, sizes, priority });

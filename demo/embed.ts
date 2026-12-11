@@ -102,7 +102,7 @@ function draw(): void {
   chosenPictures = new Set(drawn.wanted);
   // a picture already on the page keeps its element across a redraw, so it is never blank for a frame
   const kept = new Map<string, Element>();
-  sky.querySelectorAll("image[data-pic]").forEach((node) => kept.set(node.getAttribute("data-pic")!, node));
+  sky.querySelectorAll("image[data-pic]").forEach((node) => { kept.set(node.getAttribute("data-pic")!, node); });
   sky.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${ja ? "星空の図" : "A chart of the sky"}">${drawn.svg}</svg>`;
   sky.querySelectorAll("image[data-pic]").forEach((node) => {
     const old = kept.get(node.getAttribute("data-pic")!);

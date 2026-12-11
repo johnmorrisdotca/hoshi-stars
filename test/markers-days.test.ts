@@ -1,6 +1,6 @@
 // The days of the markers page's slider are the reader's own calendar days, a day with a clock change included.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { addDays, dayStart, daysBetween, windowOf } from "../demo/markers-days.ts";
 
 test("a day starts at the reader's midnight and a range runs from the start of one day to the last moment of another", () => {

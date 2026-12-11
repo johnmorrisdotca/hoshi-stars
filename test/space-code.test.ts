@@ -1,7 +1,7 @@
 // The code the 3D page hands out: the module's own lines are run here, against the package, and the picture they make is the one the demo previews; a star with no distance is a dotted line of sight and one with a wide
 // error bar has no dot; the address of the embed page holds only what differs from the defaults.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { spaceCode, spaceFrameAddress, spaceHeightFor, spaceLines, spaceQuery, spaceSvg, type SpaceChoice } from "../demo/space-code.ts";
 import { constellationIn3D } from "../src/constellation-3d.ts";
 import { nearbyStarByName } from "../src/nearby.ts";

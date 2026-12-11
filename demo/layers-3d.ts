@@ -49,7 +49,7 @@ function describe(layers: DistanceLayers, layout: LayersLayout): void {
 }
 
 function pressed(): void {
-  $("seg-dist").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset["value"] === "all" ? limit === Number.POSITIVE_INFINITY : Number(b.dataset["value"]) === limit)));
+  $("seg-dist").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset["value"] === "all" ? limit === Number.POSITIVE_INFINITY : Number(b.dataset["value"]) === limit)); });
   $<HTMLInputElement>("dist-slider").value = String(Math.round(sliderOfLimit(limit) * 1000));
   $("dist-out").textContent = limit === Number.POSITIVE_INFINITY ? say("distAll") : limitWords(limit);
   $<HTMLAnchorElement>("ly-open").href = `./?dist=${limitText(limit)}&proj=hammer&ra=180&dec=0&zoom=1`;

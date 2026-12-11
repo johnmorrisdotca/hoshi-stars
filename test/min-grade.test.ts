@@ -1,6 +1,6 @@
 // `minGrade` on stars(), nearbyStars() and nearest(), and the range and the tie that a query by space gives each answer.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gradeAtLeast, starAccuracy, starGrade } from "../src/accuracy.ts";
 import { nearest } from "../src/nearest.ts";
 import { nearbyStars } from "../src/nearby.ts";

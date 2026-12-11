@@ -1,6 +1,6 @@
 // Where the layers go in space: a thing at its direction and its true distance out to 1,000 light-years, an uncertain thing as a streak and never a dot, the shells where they belong, and compressed distances (said so) beyond.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { layersByDistance, starInput, nearbyInput, deepSkyInput, type DistanceInput } from "../src/distance.ts";
 import { deepSkyObject, galaxyDistance, messier } from "../src/deep-sky.ts";
 import { nearbyStars } from "../src/nearby.ts";

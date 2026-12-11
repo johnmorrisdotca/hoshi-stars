@@ -1,6 +1,6 @@
 // The sky out to a distance: the bands, a limit that keeps the nearer things, a rough distance kept apart in its own band with the range its error allows, a thing with no distance counted and never placed, and the slider and the address.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { QUALITY_LIMITS, distanceQuality } from "../src/constellation-3d.ts";
 import { deepSkyObject, galaxyDistance, messier } from "../src/deep-sky.ts";
 import {

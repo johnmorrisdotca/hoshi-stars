@@ -1,7 +1,7 @@
 // Where the objects and the names come from (MODULES-665): who found a Messier, NGC or IC object and when (Wikidata), the day the IAU approved a star's name and the language it comes from. The tables are generated, so these tests pin what no
 // run of the generator may change without a reader seeing it: shapes, counts, a handful of facts checked by hand, the notes where a source disagrees, and that every row is an object or star the package holds.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { deepSky } from "../src/deep-sky-ngc-ic.ts";
 import { DISCOVERERS, MESSIER_DISCOVERY } from "../src/data/discovery-messier.ts";
 import { NGC_IC_DISCOVERY } from "../src/data/discovery-ngc-ic.ts";

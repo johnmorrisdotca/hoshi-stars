@@ -1,7 +1,7 @@
 // A constellation in space: the axes, the distance qualities, Orion's seven placed stars and the one with no distance, ranges that hold the best distance, the line of sight that makes the front view equal the sky chart, a viewpoint that moves the
 // figure the way `skyFrom` does, and bad input is named.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { constellationIn3D, DISTANCE_QUALITIES, distanceQuality, distanceQualityTable, positionIn3D, QUALITY_LIMITS } from "../src/constellation-3d.ts";
 import { figureOf } from "../src/lines.ts";
 import { skyFrom } from "../src/sky-from.ts";

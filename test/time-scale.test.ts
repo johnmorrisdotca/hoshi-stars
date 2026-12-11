@@ -1,7 +1,7 @@
 // UTC to Terrestrial Time, for the rotation of another planet: the leap seconds from 1972 to wakusei-planets' own conversion (a dev-only second opinion), delta T before 1972 to Espenak and Meeus's published values,
 // and the effect on a sky: Mars turns 0.2815 degrees in 69.184 seconds.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { convertTimeScale } from "@johnmorrisdotca/wakusei-planets/time";
 import { horizontalFrom, type PlanetSpin } from "../src/sky.ts";
 import { terrestrialMinusUtc } from "../src/time-scale.ts";

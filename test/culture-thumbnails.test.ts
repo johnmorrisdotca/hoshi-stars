@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 import { nameRuby } from "../src/chart/name-ruby.ts";
 import { chinese } from "../src/cultures/chinese.ts";
 import { japanese } from "../src/cultures/japanese.ts";

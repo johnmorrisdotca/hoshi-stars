@@ -1,7 +1,7 @@
 // The planisphere page's sums: the window is the printed plate's window, a star lands where the printed disc puts it, a star is inside the window exactly when horizontal() says it is above the horizon (north and south, every latitude band, every
 // hour), turning the disc moves the moment and the moment turns the disc, and the address's date and time are read and written without a slip.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { discTurn, insideWindow, labelledStars, momentAfterTurn, momentText, namedStarsInWindow, parseMoment, sheetPosition, wheelGeometry, WHEEL_SHEET } from "../demo/planisphere-core.ts";
 import { horizontal } from "../src/sky.ts";
 import { starByName, stars, starPosition } from "../src/stars.ts";

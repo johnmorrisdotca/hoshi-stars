@@ -1,7 +1,7 @@
 // The black-hole layer of the demo's chart: a symbol for each kind at its place in every projection, names only when zoomed in and never overlapping another label, a picked one drawn
 // with the layer off, none from another star's sky, and the words and text the pick card is made of.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chart, DEFAULT_VIEW, LAYERS, toScreen, type ChartOptions } from "../src/chart/chart.ts";
 import { layersOf, layersText } from "../demo/choice.ts";
 import { distanceText, lightYearsText, massText, papersOf, placeText, plainNumber } from "../demo/holes.ts";

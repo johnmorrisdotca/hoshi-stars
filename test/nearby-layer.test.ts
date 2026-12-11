@@ -1,6 +1,6 @@
 // The chart's Nearby layer: a ring on each nearby star in view from a close zoom, its dot unless the faint layer draws it, its name when it has one; off, too wide, or with no data, nothing is drawn.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chart, DEFAULT_VIEW, NEARBY_FROM_ZOOM, type NearbyMark } from "../src/chart/chart.ts";
 import { nearbyStars } from "../src/nearby.ts";
 

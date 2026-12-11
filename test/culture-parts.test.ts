@@ -2,7 +2,7 @@
 // scripts/make-culture-parts.py writes them; this test works the match out again in its own way and holds the data to it. Pure: it only reads the file.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chinese } from "../src/cultures/chinese.ts";
 
 interface Item {

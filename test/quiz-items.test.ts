@@ -1,6 +1,6 @@
 // What the quiz asks about, for each sky: the 88, the Japanese sky's figures, the Chinese mansions with enough stars; names are the data's own, and the wrong names for a figure with no borders are the ones nearest it.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { distractors, nearestTies } from "../demo/quiz-pick.ts";
 import { chineseFigureLevels, figureLevelOf, itemNamed, itemsFor, levelIdsFor, mansionIdsOf, otherMansions, TRANCHE_SIZE } from "../demo/quiz-items.ts";
 import { FIELD_RADIUS, marksSvg, middleOf } from "../demo/quiz-star.ts";

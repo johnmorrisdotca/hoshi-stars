@@ -1,6 +1,6 @@
 // Where the chart's names go: a label takes the first place that is free, a label with none is left out, and the chart the demo draws at its opening view has no two names on each other or on a bright star.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chart, DEFAULT_VIEW, defaultZoom, toScreen, type View } from "../src/chart/chart.ts";
 import { overlaps, placeLabels, textSize, type Box } from "../src/chart/labels.ts";
 import { PROJECTIONS } from "../src/projection.ts";

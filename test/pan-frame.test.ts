@@ -1,7 +1,7 @@
 // What makes a pan frame cheap, and that it changes nothing drawn: the projection set up once for a frame gives the very numbers `project` does, the labels are placed as they were with the
 // chart's four long edges tested outright, a star the chart cannot show is passed by without being placed, and a frame at zoom 80 over Cygnus costs a few milliseconds, not thirty.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chart, nearEnough, toScreen, type View } from "../src/chart/chart.ts";
 import { overlaps, placeLabels, type Box } from "../src/chart/labels.ts";
 import { PROJECTIONS, project, projector, type SkyPoint } from "../src/projection.ts";

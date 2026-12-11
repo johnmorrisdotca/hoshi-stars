@@ -1,7 +1,7 @@
 // Which constellation a point is in, and the boundary lines: N. G. Roman's own test positions, every bright star's catalogue constellation, the poles, the 0 h seam, Serpens in two pieces, the areas, bad input, size and speed.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gzipSync } from "node:zlib";
 import { boundaries, boundaryOf, constellationAt } from "../src/boundaries.ts";
 import { BOUNDARY_RINGS } from "../src/data/boundaries.ts";

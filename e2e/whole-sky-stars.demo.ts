@@ -255,12 +255,12 @@ for (const ratio of [1, 3]) {
         // the same zoom on the narrower map has fewer pixels to the degree: its stars are no bigger
         await setZoom(zoom);
         const phone = await across();
-        phone.stars.forEach((size, bin) => expect(size, `bin ${bin} at ${zoom}x`).toBeLessThanOrEqual(desk[zoom]!.stars[bin]!));
+        phone.stars.forEach((size, bin) => { expect(size, `bin ${bin} at ${zoom}x`).toBeLessThanOrEqual(desk[zoom]!.stars[bin]!); });
         // and at the zoom that gives it the desk's pixels to the degree they are the same
         const same = (zoom * desk[zoom]!.width) / phone.width;
         await setZoom(same);
         const alike = await across();
-        alike.stars.forEach((size, bin) => expect(Math.abs(size - desk[zoom]!.stars[bin]!), `bin ${bin}: ${same.toFixed(1)}x on ${Math.round(phone.width)} px against ${zoom}x on ${Math.round(desk[zoom]!.width)} px`).toBeLessThan(0.15));
+        alike.stars.forEach((size, bin) => { expect(Math.abs(size - desk[zoom]!.stars[bin]!), `bin ${bin}: ${same.toFixed(1)}x on ${Math.round(phone.width)} px against ${zoom}x on ${Math.round(desk[zoom]!.width)} px`).toBeLessThan(0.15); });
       }
     });
   });

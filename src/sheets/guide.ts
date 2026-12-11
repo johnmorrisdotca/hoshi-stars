@@ -48,7 +48,7 @@ function thumbnail(c: Constellation, x: number, y: number, size: number, lang: L
     font *= 0.92;
     lines = wrap(c.name, room, font);
   }
-  lines.forEach((line, i) => parts.push(text(x + size / 2, y + size + font * (0.95 + 1.3 * i), font, line, ' text-anchor="middle" data-constellation=""')));
+  lines.forEach((line, i) => { parts.push(text(x + size / 2, y + size + font * (0.95 + 1.3 * i), font, line, ' text-anchor="middle" data-constellation=""')); });
   return `<g data-thumb="${c.abbreviation}">${parts.join("")}</g>`;
 }
 
@@ -131,7 +131,7 @@ export function regionGuideSvg(latitude: number, month: number, options: { width
       y += head + 4;
     };
     const grid = (list: RegionEntry[], rows: number): void => {
-      list.slice(0, rows * columns).forEach((e, i) => parts.push(thumbnail(e.constellation, (i % columns) * cell + 1.5 + ((cell - 3) - size) / 2, y + Math.floor(i / columns) * rowHeight, size, lang, type)));
+      list.slice(0, rows * columns).forEach((e, i) => { parts.push(thumbnail(e.constellation, (i % columns) * cell + 1.5 + ((cell - 3) - size) / 2, y + Math.floor(i / columns) * rowHeight, size, lang, type)); });
       y += rows * rowHeight;
     };
     heading(say.always);
@@ -144,10 +144,10 @@ export function regionGuideSvg(latitude: number, month: number, options: { width
       parts.push(text(1.2, y + t.bodyMm, t.bodyMm, say.noneBest));
       y += t.bodyMm * 1.5;
     } else grid(best, Math.min(bestRows, Math.ceil(best.length / columns)));
-    starLines.forEach((line, i) => parts.push(text(1.2, y + t.bodyMm + i * t.bodyMm * 1.3, t.bodyMm, line, i === 0 ? ' data-stars=""' : "")));
+    starLines.forEach((line, i) => { parts.push(text(1.2, y + t.bodyMm + i * t.bodyMm * 1.3, t.bodyMm, line, i === 0 ? ' data-stars=""' : "")); });
     y += starLines.length === 0 ? 0 : starLines.length * t.bodyMm * 1.3 + 2;
     heading(say.never);
-    neverLines.forEach((line, i) => parts.push(text(1.2, y + t.bodyMm + i * t.bodyMm * 1.3, t.bodyMm, line)));
+    neverLines.forEach((line, i) => { parts.push(text(1.2, y + t.bodyMm + i * t.bodyMm * 1.3, t.bodyMm, line)); });
     y += neverLines.length * t.bodyMm * 1.3 + 3;
     if (withWhy && why !== undefined) {
       const block = paragraph(why, 1.2, y + t.bodyMm, options.widthMm - 2.4, t.bodyMm, ' data-why=""');

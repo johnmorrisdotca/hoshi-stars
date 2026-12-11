@@ -1,7 +1,7 @@
 // What is near what: the answers against a brute-force reference written here, the known pairs (Mizar and Alcor, the Pleiades, Alpha Centauri, Sirius and Procyon), Orion's neighbours, the poles, the 0 and 360 seam,
 // the antipode, a date, bad input, the neighbour table against a grid of the whole sky, and the time of one query over all the stars.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { constellationAt } from "../src/boundaries.ts";
 import { constellations } from "../src/constellations.ts";
 import { deepSkyObject, messier } from "../src/deep-sky.ts";

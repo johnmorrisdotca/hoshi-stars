@@ -2,7 +2,7 @@
 // NED numbers below were read from NED's object-lookup service on that day and are fixed here, so the test never calls the network. Messier magnitudes and sizes are NASA HEASARC's Messier table.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gzipSync } from "node:zlib";
 import { constellationAt } from "../src/boundaries.ts";
 import { constellation, starsIn } from "../src/constellations.ts";

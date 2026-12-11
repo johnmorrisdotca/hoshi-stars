@@ -1,6 +1,6 @@
 // The quiz's sky by latitude: what a reader at a latitude can see on the evening of the 15th. Pure, no browser.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { askedLatitude, isSeen, isSeenIn, latitudeOf, LATITUDE, MAX_LATITUDE, seenIn } from "../demo/quiz-sky.ts";
 import { figureOf } from "../src/lines.ts";
 

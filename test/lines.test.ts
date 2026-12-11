@@ -1,7 +1,7 @@
 // The constellation figures: every star is a catalogue star inside its constellation, no line twice, all 88 present, the famous shapes where they should be, and the data stays small.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gzipSync } from "node:zlib";
 import { constellationAt } from "../src/boundaries.ts";
 import { constellations } from "../src/constellations.ts";

@@ -1,6 +1,6 @@
 // The quiz's wrong names: five, never the answer, no one twice, the neighbours first and then the same origin; a small pool gives what it has.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { distractors, seededRandom, shuffled } from "../demo/quiz-pick.ts";
 import { constellationFacts } from "../src/constellation-facts.ts";
 import { constellations } from "../src/constellations.ts";

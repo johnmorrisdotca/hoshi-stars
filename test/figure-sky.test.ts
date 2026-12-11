@@ -1,6 +1,6 @@
 // A figure's own page serves all three skies (MODULES-828): what the page asks of the tables, answered by the same functions.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { neighbouringConstellations } from "../src/nearest.ts";
 import { ALL_WORDS } from "../scripts/gallery-words.ts";
 import { cardsOf } from "../demo/culture-cards.ts";

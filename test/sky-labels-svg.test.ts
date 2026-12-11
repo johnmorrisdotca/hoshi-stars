@@ -1,6 +1,6 @@
 // The SVG the demo writes for names and lines: no setting, whether from the address or a stylesheet, can close an attribute or open a tag.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { escapeXml, figureLinesSvg, figureNameSvg, starNamesSvg } from "../src/chart/sky-labels-svg.ts";
 import { createFigureLines, createStarNames, type SkyProjector } from "../src/sky-labels.ts";
 

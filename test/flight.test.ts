@@ -1,7 +1,7 @@
 // The flight: light's own times come out (the Moon, the Sun, a light-year), a step moves along the heading, a flight to a place stops there and never passes it, the dial steps in tens,
 // a place near a far camera keeps its digits, and the sky from where the flight is agrees with the sky-from tier.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { FLIGHT_SPEEDS, flightPoint, flightPointOf, flightPointText, flightReadout, flightSpeedFor, flightStart, flightTime, flyStep, flyToward, fromCamera, LIGHT_SPEED, stepFlightSpeed } from "../src/flight.ts";
 import { skyFrom } from "../src/sky-from.ts";
 import { starByName, starDistance } from "../src/stars.ts";

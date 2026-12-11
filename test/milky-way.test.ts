@@ -1,7 +1,7 @@
 // The Milky Way tier: the frame it is in, the band following the galactic equator, the core and the dust lanes, the size of the data and the bands as polygons.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { fromGalactic, MILKY_WAY_NIGHT_RAMP, milkyWayBands, milkyWayBrightness, milkyWayTexture, toGalactic } from "../src/milky-way.ts";
 
 const at = (longitude: number, latitude: number): number => milkyWayBrightness(fromGalactic({ longitude, latitude }));

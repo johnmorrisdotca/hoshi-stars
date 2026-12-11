@@ -45,7 +45,10 @@ export function nearEnough(view: View, width: number, height: number): ((point: 
   const floor = Math.cos(angle);
   return (point) => {
     let v = unitVectors.get(point);
-    if (v === undefined) unitVectors.set(point, (v = unit(point)));
+    if (v === undefined) {
+      v = unit(point);
+      unitVectors.set(point, v);
+    }
     return cx * v[0] + cy * v[1] + cz * v[2] >= floor;
   };
 }

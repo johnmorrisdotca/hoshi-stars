@@ -3,7 +3,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createServer } from "node:net";
 import { once } from "node:events";
-import { test } from "node:test";
+import { test } from "vitest";
 
 test("the self-hosted example answers requests and rejects bad inputs", async () => {
   const port = Number(process.env.SERVE_TEST_PORT ?? 8262);

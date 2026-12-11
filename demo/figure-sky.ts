@@ -37,7 +37,10 @@ const members = new Map<string, readonly Star[]>();
 export function starsOfCard(card: FigureCard): readonly Star[] {
   if (card.kind !== "constellation") return starsOfFigure(card.culture, card.id);
   let found = members.get(card.id);
-  if (found === undefined) members.set(card.id, (found = starsIn(card.id)));
+  if (found === undefined) {
+    found = starsIn(card.id);
+    members.set(card.id, found);
+  }
   return found;
 }
 
@@ -80,7 +83,8 @@ const unit = (star: Star): readonly [number, number, number] => {
   if (found === undefined) {
     const a = (star.rightAscension * Math.PI) / 180;
     const d = (star.declination * Math.PI) / 180;
-    vectors.set(star.hr, (found = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)]));
+    found = [Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)];
+    vectors.set(star.hr, found);
   }
   return found;
 };

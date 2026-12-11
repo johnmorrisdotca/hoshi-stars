@@ -1,7 +1,7 @@
 // The nearby stars matched in the faint tiles (src/data/nearby-faint.ts) and the UCAC4 positions taken from the match (src/data/nearby-ucac4.ts), held against the tiles and the rules of scripts/make-nearby-faint.ts.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { starGrade } from "../src/accuracy.ts";
 import { nearbyIdOfFaint } from "../src/catalogue-faint.ts";
 import { NEARBY_ROWS } from "../src/data/nearby.ts";

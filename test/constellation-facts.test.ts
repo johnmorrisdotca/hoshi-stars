@@ -1,6 +1,6 @@
 // The facts for the gallery and the list: all 88, with the counts the histories give and a few known cases.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { constellations } from "../src/constellations.ts";
 import { ASTERISM_ROWS, FACT_ROWS, SHOWER_ROWS } from "../src/data/constellation-facts.ts";
 import { allConstellationFacts, constellationFacts } from "../src/constellation-facts.ts";

@@ -298,7 +298,10 @@ export class HoshiFlightElement extends Base {
       this.#bar?.sync();
     } else if (name === "at") {
       if (this.#writing || after === null) return;
-      if (flightAddress(after)?.at === this.status.at) return this.#writeAt();
+      if (flightAddress(after)?.at === this.status.at) {
+      this.#writeAt();
+      return;
+    }
       this.#open(after);
       this.#changed();
     } else if (name === "lang") {

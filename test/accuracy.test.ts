@@ -1,6 +1,6 @@
 // The accuracy record: the source of each field of a bright and of a nearby star, the stated error or the resolution, the rules of the grade at their edges, and the counts the guide prints.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { GRADE_RULES, STAR_GRADES, gradeAtLeast, starAccuracy, starGrade, type StarGrade } from "../src/accuracy.ts";
 import { QUALITY_LIMITS, distanceQuality } from "../src/constellation-3d.ts";
 import { nearbyStarByName, nearbyStars } from "../src/nearby.ts";

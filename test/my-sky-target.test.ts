@@ -2,7 +2,7 @@
 // sets, the Sun at the Arctic Circle, the equator, a pole, a thing up now), the views that centre a thing (`viewOfObject`) and frame a constellation (`viewOfGroup`), the glide (`glideView`), the ids that are looked up (`resolveTarget`,
 // `resolveStarId`), the page's marks (`cleanMarks`, `sameMarks`) and the words of the new labels in both languages.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { altitudeAzimuth, cleanMarks, glideView, locate, localFrame, MARKS_MAX, moonHorizontal, moonRiseSet, mySkyWords, parseTarget, planetPlaces, resolveStarId, resolveTarget, riseAndSet, say, sameMarks, sunPlace, targetInSky, viewOfGroup, viewOfObject, type SkyLocator } from "../src/my-sky/index.ts";
 import { horizontal, type Observer } from "../src/sky.ts";
 import { starByHr, starByName } from "../src/stars.ts";

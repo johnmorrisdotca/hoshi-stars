@@ -1,0 +1,148 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": [
+    "@johnmorrisdotca/kazoku-ui/biome.json"
+  ],
+  "files": {
+    "includes": [
+      "**",
+      "!!src/data"
+    ]
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true
+  },
+  "linter": {
+    "domains": {
+      "react": "none",
+      "playwright": "none",
+      "test": "none"
+    },
+    "rules": {
+      "style": {
+        "noNonNullAssertion": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/*.{js,mjs}"
+      ],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noDelete": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "scripts/**/*.mjs",
+        "e2e/**/*.mjs",
+        "examples/**/*.{js,mjs}"
+      ],
+      "javascript": {
+        "globals": [
+          "console",
+          "process",
+          "URL",
+          "Buffer",
+          "document",
+          "window",
+          "fetch",
+          "setTimeout"
+        ]
+      }
+    },
+    {
+      "includes": [
+        "demo/**/*.js"
+      ],
+      "javascript": {
+        "globals": [
+          "document",
+          "window",
+          "location",
+          "history",
+          "navigator",
+          "URLSearchParams",
+          "localStorage",
+          "matchMedia",
+          "Blob",
+          "URL",
+          "console",
+          "requestAnimationFrame",
+          "setTimeout",
+          "CSS",
+          "IntersectionObserver",
+          "FileReader"
+        ]
+      }
+    },
+    {
+      "includes": [
+        "demo/**/*.html"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noLabelWithoutControl": "warn",
+            "noNoninteractiveTabindex": "warn",
+            "noSvgWithoutTitle": "warn",
+            "useAnchorContent": "warn",
+            "useAriaPropsForRole": "warn",
+            "useHeadingContent": "warn",
+            "useSemanticElements": "warn",
+            "useValidAnchor": "warn"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "examples/**/*.tsx"
+      ],
+      "linter": {
+        "domains": {
+          "react": "recommended"
+        }
+      }
+    },
+    {
+      "includes": [
+        "examples/portrait/Star.tsx",
+        "examples/react/Orion.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "e2e/**"
+      ],
+      "linter": {
+        "domains": {
+          "playwright": "recommended",
+          "test": "recommended"
+        }
+      }
+    },
+    {
+      "includes": [
+        "test/**"
+      ],
+      "linter": {
+        "domains": {
+          "test": "recommended"
+        }
+      }
+    }
+  ]
+}

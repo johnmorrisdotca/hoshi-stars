@@ -3,7 +3,7 @@
 // because hoshi finds each edge by precessing to B1875 and looking it up in Roman's table of the IAU boundaries (tested against Roman's own positions in boundaries.test.ts), and where his
 // edges cross the ecliptic is up to 0.33 degrees (eight hours of the Sun's motion) from that. So a moment passes within half a day of his.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { sunIn, sunPlace, sunStay, sunYear } from "../demo/sun.ts";
 
 const OTTEWELL_2020: readonly [string, string][] = [

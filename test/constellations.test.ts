@@ -1,7 +1,7 @@
 // The 88 constellations: the IAU's list (abbreviations with their real capitals, Latin names and genitives, English names) and the National Astronomical Observatory of Japan's Japanese names.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { gzipSync } from "node:zlib";
 import { constellation, constellations, starsIn } from "../src/constellations.ts";
 import { stars } from "../src/index.ts";

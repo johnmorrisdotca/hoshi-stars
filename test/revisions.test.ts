@@ -1,7 +1,7 @@
 // Every constellation has a revision, counted by `pnpm revisions` from the fingerprint of its two pictures: it moves when a picture does, and for nothing else.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, test } from "node:test";
+import { describe, test } from "vitest";
 import { constellation, constellations, RENAMED_IDS, type RevisionsFile } from "../src/constellations.ts";
 import { constellationThumbnail } from "../src/thumbnails.ts";
 import { SVG_SIZE } from "../scripts/thumbnail-files.ts";

@@ -1,7 +1,7 @@
 // `starProfile` against measurements: the Sun, 43 stars whose discs the CHARA Array resolved (Boyajian et al. 2012), and six famous ones with an interferometric diameter each. The test of the uncertainty is as
 // important as the test of the figure: a one-sigma range that held the measurement for only half the stars would be a lie, so the share of stars inside it is checked as well.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { starByHr, starByName, stars } from "../src/index.ts";
 import { starProfile, starRotation, starShape, type Estimate, type StarProfile } from "../src/profile.ts";
 import { CHARA_DWARFS, MEASURED_DIAMETERS } from "./profile-references.ts";

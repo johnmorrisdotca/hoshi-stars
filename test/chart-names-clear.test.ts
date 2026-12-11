@@ -1,6 +1,6 @@
 // The sky map's names keep off its bright stars (MODULES-802): in a spread of views, zooms, sizes and projections, no name's box touches the dot of a star drawn 3 pixels in radius or more.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { chart } from "../src/chart/chart.ts";
 import { textSize } from "../src/chart/labels.ts";
 

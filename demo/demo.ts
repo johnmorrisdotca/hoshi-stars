@@ -229,7 +229,7 @@ function draw(): void {
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   // a picture already on the page keeps its element across a redraw, so it is never blank for a frame while the browser decodes it again
   const kept = new Map<string, Element>();
-  svg.querySelectorAll("image[data-pic]").forEach((node) => kept.set(node.getAttribute("data-pic")!, node));
+  svg.querySelectorAll("image[data-pic]").forEach((node) => { kept.set(node.getAttribute("data-pic")!, node); });
   svg.innerHTML = out.svg;
   svg.querySelectorAll("image[data-pic]").forEach((node) => {
     const old = kept.get(node.getAttribute("data-pic")!);
@@ -324,11 +324,11 @@ function projectionIcon(kind: string): string {
   return svg;
 }
 function pressed(): void {
-  $("seg-projection").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === view.projection)));
-  $("seg-layers").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(layers.has(b.dataset.value as Layer))));
+  $("seg-projection").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.value === view.projection)); });
+  $("seg-layers").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(layers.has(b.dataset.value as Layer))); });
   // the mansions' hour circles are the Chinese sky's own division: their switch is there only in that sky
   $("seg-layers").querySelector<HTMLButtonElement>('button[data-value="mansions"]')!.hidden = culture.id !== "chinese";
-  $("seg-culture").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === culture.id)));
+  $("seg-culture").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.value === culture.id)); });
   const starNow = starChoiceNow();
   if (starNow === undefined) embedWhat = "chart";
   $("seg-embed-what").querySelectorAll("button").forEach((b) => {
@@ -358,11 +358,11 @@ function pressed(): void {
 /** The names and lines row: which choice is on in each group. */
 function overlayPressed(): void {
   const names = starNames === undefined ? "off" : starNames.count !== undefined ? String(starNames.count) : "bright";
-  $("seg-names").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === names)));
+  $("seg-names").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.value === names)); });
   const strength = lineStrength === undefined ? "off" : String(lineStrength);
-  $("seg-lines-strength").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === strength)));
-  $("seg-look").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === labelLook)));
-  $("seg-look").querySelectorAll("button").forEach((b) => ((b as HTMLButtonElement).disabled = starNames === undefined && lineStrength === undefined));
+  $("seg-lines-strength").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.value === strength)); });
+  $("seg-look").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.value === labelLook)); });
+  $("seg-look").querySelectorAll("button").forEach((b) => { (b as HTMLButtonElement).disabled = starNames === undefined && lineStrength === undefined; });
 }
 function setNames(count: number | undefined, magnitude?: number): void {
   starNames = count === undefined && magnitude === undefined ? undefined : { ...(count === undefined ? {} : { count }), ...(magnitude === undefined ? {} : { magnitude }) };
@@ -634,7 +634,10 @@ function tap(x: number, y: number): void {
       best = hit;
     }
   }
-  if (best?.kind === "body") return sayBody(best.key);
+  if (best?.kind === "body") {
+    sayBody(best.key);
+    return;
+  }
   if (best !== undefined) pick(best.kind === "star" ? `S:${best.key}` : best.kind === "hole" ? `B:${best.key}` : `D:${best.key}`);
   else {
     const found = figureAt(x, y);

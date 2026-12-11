@@ -1,7 +1,7 @@
 // The small first chunk of the names index (`/names/named`): the 335 named stars and the Messier objects, the same rows as `/names`, found the same way, and the table it reads is what its generator writes.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { test } from "node:test";
+import { test } from "vitest";
 import { stars } from "../src/stars.ts";
 import { findName, nameRowById, nameRows, searchNames } from "../src/names.ts";
 import * as small from "../src/names-named.ts";

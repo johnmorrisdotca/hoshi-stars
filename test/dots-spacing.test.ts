@@ -1,7 +1,7 @@
 // Connect-the-dots sheets are easy to follow: on every sheet of every constellation, at every level, type and paper, no two dots touch, no number touches a dot, a line of the answer or another number, a dot is never
 // bigger than a third of the distance to its nearest neighbour (down to a floor that still prints), and the answer's lines are about 1 mm.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { PAGE_NAMES, printableSize } from "@johnmorrisdotca/kazoku-ui/print";
 import { constellations } from "../src/constellations.ts";
 import { figureOf } from "../src/lines.ts";

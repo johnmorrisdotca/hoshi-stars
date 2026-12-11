@@ -107,7 +107,11 @@ if (process.argv.includes("--spread")) {
   for (const star of own) {
     if (star.coarse || star.magnitude === undefined) continue;
     const near = around(star, 3);
-    if (near.length === 1) (spread[star.kind!] ??= []).push(near[0]!.magnitude - star.magnitude);
+    if (near.length === 1) {
+      const kind = star.kind!;
+      spread[kind] ??= [];
+      spread[kind].push(near[0]!.magnitude - star.magnitude);
+    }
   }
   for (const [kind, all] of Object.entries(spread)) {
     const sorted = all.sort((a, b) => a - b);

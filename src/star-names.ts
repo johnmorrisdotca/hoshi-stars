@@ -453,7 +453,8 @@ export function createStarNames(settings: StarNamesSettings = {}): StarNames {
         let under = false;
         for (let j = 0; j < labels.length && !under; j += 1) under = reaches(labels[j]!.x0, labels[j]!.y0, labels[j]!.x1, labels[j]!.y1, spot.x, spot.y, mark);
         if (under) continue;
-        const slot = pool[labels.length] ?? (pool[labels.length] = newLabel());
+        pool[labels.length] ??= newLabel();
+        const slot = pool[labels.length]!;
         const text = texts[i]!;
         const letter = designations[i]!;
         const width = Math.max(labelWidth(text, style), designationWidth(letter, style));
@@ -469,7 +470,7 @@ export function createStarNames(settings: StarNamesSettings = {}): StarNames {
           }
           for (let d = 0; d < around.length && clear; d += 1) {
             const x = dotX[d]!;
-            if (x === x && around[d]!.hr !== star.hr && reaches(slot.x0, slot.y0, slot.x1, slot.y1, x, dotY[d]!, radius)) clear = false;
+            if (!Number.isNaN(x) && around[d]!.hr !== star.hr && reaches(slot.x0, slot.y0, slot.x1, slot.y1, x, dotY[d]!, radius)) clear = false;
           }
           found = clear;
         }

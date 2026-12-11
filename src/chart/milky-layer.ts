@@ -36,7 +36,10 @@ export const bandCache = new Map<number, ReturnType<typeof milkyWayBands>>();
 /** The Milky Way's ribbons at a step: worked out once, not on every frame of a pan (they depend on no view, and nothing here changes them). */
 export function bandsAt(step: number): ReturnType<typeof milkyWayBands> {
   let found = bandCache.get(step);
-  if (found === undefined) bandCache.set(step, (found = milkyWayBands(MILKY.levels, { step })));
+  if (found === undefined) {
+    found = milkyWayBands(MILKY.levels, { step });
+    bandCache.set(step, found);
+  }
   return found;
 }
 

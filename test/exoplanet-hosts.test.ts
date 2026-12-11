@@ -1,6 +1,6 @@
 // The exoplanet-host table: TRAPPIST-1 and its seven planets, Proxima Centauri's, the rule for who is in, a source on every value, and that none of the star's values is the Archive's (Gaia and Hipparcos).
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { EXOPLANET_HOST_ROWS } from "../src/data/exoplanet-hosts.ts";
 import { EXOPLANET_ARCHIVE_ACKNOWLEDGEMENT, EXOPLANET_HOST_LIMIT_LY, exoplanetHostByName, exoplanetHosts } from "../src/exoplanet-hosts.ts";
 import { nearStarByName } from "../src/near-stars.ts";
@@ -13,7 +13,7 @@ test("TRAPPIST-1 is about 40 light-years away with seven planets whose periods a
   assert.equal(host.planetCount, 7);
   assert.deepEqual(host.planets.map((p) => p.letter), ["b", "c", "d", "e", "f", "g", "h"]);
   const published = [1.5108, 2.4219, 4.0492, 6.101, 9.2075, 12.3524, 18.7729];
-  host.planets.forEach((p, i) => assert.ok(Math.abs(p.periodDays! - published[i]!) < 0.001, `${p.name} ${p.periodDays}`));
+  host.planets.forEach((p, i) => { assert.ok(Math.abs(p.periodDays! - published[i]!) < 0.001, `${p.name} ${p.periodDays}`); });
   assert.ok(Math.abs(host.lightYears - 39.5) < 0.1);
   assert.ok(host.lightYearsError > 1 && host.lightYearsError < 1.5);
   assert.equal(host.spectralType, "M8");

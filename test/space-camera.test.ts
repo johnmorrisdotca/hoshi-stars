@@ -1,7 +1,7 @@
 // The camera of the constellation in 3D: at no turn it sits at the viewpoint and looks at the middle of the figure with north up (so the picture is the sky chart), a turn carries it round the figure and out, the drag rule
 // (the near side follows the hand), and the numbers the layout needs.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { constellationIn3D } from "../src/constellation-3d.ts";
 import { project } from "../src/projection.ts";
 import { cameraFor, frontTan, RESTING_POSE, sideDistance, SIDE_TAN, type Fit } from "../demo/space-camera.ts";

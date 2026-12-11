@@ -1,7 +1,7 @@
 // The pictures' fetcher: a picture that can be had neither by fetch nor as an image is tried again after PICTURE_RETRY_MS, at most PICTURE_TRIES times in all, then given up for the page; between
 // tries, a view that keeps wanting it asks the server nothing. The clock is the test's own.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { createDeepFetcher, PICTURE_RETRY_MS, PICTURE_TRIES } from "../demo/deep.ts";
 import { drawnPictures } from "../src/chart/picture-quality.ts";
 

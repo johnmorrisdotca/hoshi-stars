@@ -230,7 +230,8 @@ panel.generate = ({ size }) => embedSnippet("iframe", { package: "@johnmorrisdot
 
 let renderToken = 0;
 async function render(): Promise<void> {
-  const token = (renderToken += 1);
+  renderToken += 1;
+  const token = renderToken;
   for (const refresh of rows) refresh();
   fillMore();
   const wheel = state.kind === "wheel";

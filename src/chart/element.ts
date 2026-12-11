@@ -160,7 +160,10 @@ export class HoshiChartElement extends Base {
       void this.#loadCulture();
       return;
     }
-    if (name === "controls") return this.#bindHands();
+    if (name === "controls") {
+      this.#bindHands();
+      return;
+    }
     // the page's own choice wins again over what a tap picked
     if (name === "picked") this.#picked = undefined;
     if (name === "constellation") this.#highlight = undefined;
@@ -515,7 +518,10 @@ export class HoshiChartElement extends Base {
         marker = hit;
       }
     }
-    if (marker !== undefined) return this.#markerSays(marker, "pointer");
+    if (marker !== undefined) {
+      this.#markerSays(marker, "pointer");
+      return;
+    }
     let best: Hit | undefined;
     let near = 22 * 22;
     for (const hit of this.#hits) {

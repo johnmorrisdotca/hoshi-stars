@@ -1,6 +1,6 @@
 // The sky clock: an hour a second, a day a second, and backward.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { skyMoment } from "../demo/sky-clock.ts";
 
 const start = Date.UTC(2026, 10, 8, 10);
