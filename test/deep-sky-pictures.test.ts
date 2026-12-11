@@ -28,7 +28,7 @@ const separation = (a: { rightAscension: number; declination: number }, b: { rig
 test("82 of the Messier objects have a picture: the galaxies, the globular clusters, the nebulae and the Pleiades, and not the open clusters that lie in the Milky Way's star clouds, the star cloud M24, the asterisms M40 and M73, or M32", () => {
   const ids = new Set(deepSkyPictures().map((p) => p.object));
   const missing = Array.from({ length: 110 }, (_, i) => `M${i + 1}`).filter((id) => !ids.has(id));
-  assert.deepEqual(missing, ["M6", "M7", "M11", "M18", "M21", "M23", "M24", "M25", "M26", "M29", "M32", "M34", "M36", "M37", "M38", "M39", "M40", "M41", "M44", "M46", "M47", "M48", "M50", "M52", "M67", "M73", "M93", "M103"]);
+  assert.deepEqual(missing, ["M6", "M11", "M21", "M23", "M24", "M25", "M26", "M29", "M32", "M34", "M36", "M37", "M38", "M39", "M40", "M41", "M44", "M46", "M47", "M48", "M50", "M52", "M67", "M73", "M93", "M103"]);
   assert.ok(ids.has("M45") && ids.has("M31") && ids.has("M42") && ids.has("M13") && ids.has("M104"));
   assert.ok(deepSkyPictures().length >= 125);
 });
@@ -64,9 +64,9 @@ test("a finer picture lies on its object, is finer than the survey picture, and 
   const all = deepSkyPicturesOf("M51");
   assert.ok(all.length >= 2, "M51 has its survey picture and a Hubble one");
   assert.equal(all[0], deepSkyPicture("M51"));
-  const finer = all[all.length - 1]!;
+  const finer = all.find((p) => p.source.name === "ESA/Hubble")!;
+  assert.ok(all.indexOf(finer) > 0);
   assert.ok(finer.arcsecPerPixel < all[0]!.arcsecPerPixel / 1.5);
-  assert.equal(finer.source.name, "ESA/Hubble");
   assert.match(finer.credit, /NASA, ESA/);
   const object = deepSkyObject("M51")!;
   assert.ok(separation(object, finer.centre) * 60 < 5, "the Hubble field is centred on the galaxy");
@@ -133,7 +133,7 @@ test("NOTICE.md records every picture file with its survey, address, credit, lic
 
 test("the sources are all ones whose terms allow it, and none is one the package refuses", () => {
   const sources = new Set(deepSkyPictures().map((p) => p.source.name));
-  for (const name of sources) assert.ok(["SDSS g, r, i", "2MASS J, H, K", "WISE 3.4, 4.6, 12 micron", "ESA/Hubble", "NSF NOIRLab", "ESO"].includes(name), `${name} is a listed source`);
+  for (const name of sources) assert.ok(["SDSS g, r, i", "2MASS J, H, K", "WISE 3.4, 4.6, 12 micron", "ESA/Hubble", "ESA/Webb", "NSF NOIRLab", "ESO"].includes(name), `${name} is a listed source`);
   for (const picture of deepSkyPictures()) {
     assert.match(picture.source.licence, /CC BY|government work|public domain/i);
     assert.doesNotMatch(picture.source.licence, /\bSA\b|ShareAlike|\bNC\b|NonCommercial|non-commercial|all rights reserved/i, `${picture.id}: only licences an MIT package can pass on`);
@@ -186,7 +186,7 @@ test("the natural-colour pictures are an observatory's own, under CC BY, each re
   for (const id of NATURAL_IDS) {
     const picture = deepSkyPictures().find((p) => p.id === id);
     assert.ok(picture !== undefined, `${id} is in the index`);
-    assert.ok(["NSF NOIRLab", "ESO", "ESA/Hubble"].includes(picture.source.name));
+    assert.ok(["NSF NOIRLab", "ESO", "ESA/Hubble", "ESA/Webb"].includes(picture.source.name));
     assert.match(picture.source.licence, /CC BY 4\.0/);
     assert.ok(picture.address.startsWith("https://"), `${id}: its page`);
     if (picture.id === picture.object) assert.ok(!/WISE|2MASS/.test(picture.source.name), `${id}: no infrared picture is the widest view of it`);
@@ -222,7 +222,7 @@ test("a natural-colour picture lies where the photograph's stars say: the index 
     } else unverified.push(id);
   }
   // the pictures whose field holds almost none of our stars (to magnitude 12) are laid by the release's own position and are the ones NOTICE.md and the guide name as not checked
-  assert.deepEqual(unverified.sort(), ["M101-heic0602a", "M27", "NGC 1316"]);
+  assert.deepEqual(unverified.sort(), ["IC 434-weic2411a", "M1-eso9948f", "M1-weic2326a", "M101-heic0602a", "M104-eso0007a", "M104-weic2427a", "M106-potm2407a", "M16-weic2216b", "M27", "M51-weic2608a", "M74-potm2208a", "M82-weic2612a", "NGC 1316", "NGC 5128-weic2615a", "NGC 7293-weic2601a"]);
 });
 
 test("Andromeda's picture sits on Andromeda: its middle within a twentieth of its width of the outline's, its long axis within 3 degrees of the catalogue's angle, and the disc in the picture within 5", () => {

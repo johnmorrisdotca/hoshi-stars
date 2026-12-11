@@ -6,6 +6,7 @@ Where make-deep-sky-pictures.py cuts false-colour survey pictures out of NASA's 
 - NSF NOIRLab (https://noirlab.edu/public/copyright/): "Unless specifically noted ... licensed under a Creative Commons Attribution 4.0 International License".
 - ESO (https://www.eso.org/public/outreach/copyright/): the same, with the credit line kept and any change said.
 - ESA/Hubble (https://esahubble.org/copyright/): Creative Commons Attribution 4.0.
+- ESA/Webb (https://esawebb.org/copyright/): Creative Commons Attribution 4.0, the credit line of each image kept as its page prints it.
 Never CC BY-SA, never non-commercial, never "all rights reserved". Each page of an image is read for its credit when the picture is made, and the licence page for the sentence; NOTICE.md records both with the day.
 
 Where a picture lies is found twice. The release carries its own Astronomy Visualization Metadata (AVM): a tangent-plane position, scale and turn. That is the prior. The placement used is then our own fit: the stars in
@@ -88,6 +89,17 @@ SITES = {
             "page": "https://esahubble.org/copyright/",
         },
     },
+    "webb": {
+        "page": "https://esawebb.org/images/{id}/",
+        "file": "https://cdn.esawebb.org/archives/images/{variant}/{id}.jpg",
+        "source": {
+            "name": "ESA/Webb",
+            "colour": "near- and mid-infrared light in false colour, as ESA/Webb released it, resized, with the black of the sky and of the edges made clear",
+            "credit": "ESA/Webb (the credit line of each image is given with its picture)",
+            "licence": "CC BY 4.0 (Creative Commons Attribution 4.0 International), the licence ESA/Webb gives its images on https://esawebb.org/copyright/",
+            "page": "https://esawebb.org/copyright/",
+        },
+    },
 }
 
 # The pictures. `id` is the object's id and the picture's (it replaces the survey picture of that id: the widest view of the object). `image` is the image's id on its site; `long` the pixels of its longer side in the file;
@@ -109,6 +121,20 @@ PICTURES = [
     {"id": "NGC 1316", "site": "eso", "image": "eso0024a", "long": 640},
     {"id": "NGC 5139", "site": "eso", "image": "eso1119b", "long": 800},
     {"id": "M101", "site": "hubble", "image": "heic0602a", "long": 900, "finer": True, "galaxy": True},
+    {"id": "M16", "site": "webb", "image": "weic2216b", "long": 800, "finer": True},
+    {"id": "M1", "site": "webb", "image": "weic2326a", "long": 800, "finer": True},
+    {"id": "M104", "site": "webb", "image": "weic2427a", "long": 800, "finer": True, "galaxy": True},
+    {"id": "M82", "site": "webb", "image": "weic2612a", "long": 800, "finer": True, "galaxy": True},
+    {"id": "M51", "site": "webb", "image": "weic2608a", "long": 800, "finer": True, "galaxy": True},
+    {"id": "M74", "site": "webb", "image": "potm2208a", "long": 800, "finer": True, "galaxy": True},
+    {"id": "M106", "site": "webb", "image": "potm2407a", "long": 800, "finer": True, "galaxy": True},
+    {"id": "NGC 7293", "site": "webb", "image": "weic2601a", "long": 800, "finer": True},
+    {"id": "NGC 5128", "site": "webb", "image": "weic2615a", "long": 800, "finer": True, "galaxy": True},
+    {"id": "IC 434", "site": "webb", "image": "weic2411a", "long": 800, "finer": True},
+    {"id": "M104", "site": "eso", "image": "eso0007a", "long": 800, "finer": True, "galaxy": True},
+    {"id": "M1", "site": "eso", "image": "eso9948f", "long": 800, "finer": True},
+    {"id": "M7", "site": "eso", "image": "eso1406a", "long": 800},
+    {"id": "M18", "site": "eso", "image": "eso1628a", "long": 800},
 ]
 
 
@@ -165,7 +191,7 @@ def credit_of(site, text):
     found = re.search(r"Credit:\s*(.*?)\s*Usage of ", body)
     if found is None:
         raise RuntimeError("no credit line on the page")
-    return re.sub(r"\s*/\s*$", "", found.group(1).strip().rstrip("/ ").strip()).replace("#L", "").strip()
+    return re.sub(r"\s*/\s*$", "", re.sub(r"\s*More Information$", "", found.group(1).strip()).rstrip("/ ").strip()).replace("#L", "").strip()
 
 
 # ---------------------------------------------------------------------------------------------------------------- the sky (tangent plane)
@@ -590,7 +616,7 @@ def main():
     if "--feather-finer" in args:
         feather_finer(json.loads(MANIFEST.read_text(encoding="utf-8")))
         return
-    specs = [p for p in PICTURES if only is None or fold(p["id"]) in only]
+    specs = [p for p in PICTURES if only is None or fold(p["id"]) in only or fold(pid(p)) in only]
     done = []
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     for spec in specs:

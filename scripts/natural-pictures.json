@@ -1,4 +1,148 @@
 {
+ "IC 434-weic2411a": {
+  "address": "https://esawebb.org/images/weic2411a/",
+  "agree": {
+   "inside": 0,
+   "medianPixels": null,
+   "near": 0
+  },
+  "arcsecPerPixel": 0.16,
+  "avmRotation": 247.78000000000017,
+  "avmScale": 0.0998539446142271,
+  "avmShiftArcsec": 0.0,
+  "bytes": 57160,
+  "catalogue": 0,
+  "centre": [
+   85.21925,
+   -2.47986
+  ],
+  "credit": "ESA/Webb, NASA, CSA, K. Misselt (University of Arizona) and A. Abergel (IAS/University Paris-Saclay, CNRS)",
+  "detected": 500,
+  "fitRotation": 247.78000000000017,
+  "fitScale": 0.0998539446142271,
+  "height": 800,
+  "image": "weic2411a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 65,
+  "rotation": 247.8,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    85.195959,
+    -2.470188
+   ],
+   [
+    85.209397,
+    -2.503055
+   ],
+   [
+    85.242544,
+    -2.489527
+   ],
+   [
+    85.229105,
+    -2.45666
+   ]
+  ],
+  "width": 794
+ },
+ "M1-eso9948f": {
+  "address": "https://www.eso.org/public/images/eso9948f/",
+  "agree": {
+   "inside": 0,
+   "medianPixels": null,
+   "near": 0
+  },
+  "arcsecPerPixel": 0.6,
+  "avmRotation": 0.07593199413,
+  "avmScale": 0.31987743541875,
+  "avmShiftArcsec": 0.0,
+  "bytes": 86996,
+  "catalogue": 0,
+  "centre": [
+   83.63226,
+   22.01214
+  ],
+  "credit": "ESO",
+  "detected": 500,
+  "fitRotation": 0.07593199413,
+  "fitScale": 0.31987743541875,
+  "height": 680,
+  "image": "eso9948f",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 50,
+  "rotation": 0.1,
+  "site": "eso",
+  "wcsCorners": [
+   [
+    83.6937,
+    22.069169
+   ],
+   [
+    83.570974,
+    22.069319
+   ],
+   [
+    83.570861,
+    21.955081
+   ],
+   [
+    83.693488,
+    21.954931
+   ]
+  ],
+  "width": 677
+ },
+ "M1-weic2326a": {
+  "address": "https://esawebb.org/images/weic2326a/",
+  "agree": {
+   "inside": 0,
+   "medianPixels": null,
+   "near": 0
+  },
+  "arcsecPerPixel": 0.41,
+  "avmRotation": 2.100000000000001,
+  "avmScale": 0.2563126514456428,
+  "avmShiftArcsec": 0.0,
+  "bytes": 89658,
+  "catalogue": 0,
+  "centre": [
+   83.63572,
+   22.01664
+  ],
+  "credit": "NASA, ESA, CSA, STScI, T. Temim (Princeton University)",
+  "detected": 279,
+  "fitRotation": 2.100000000000001,
+  "fitScale": 0.2563126514456428,
+  "height": 697,
+  "image": "weic2326a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 58,
+  "rotation": 2.1,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    83.686422,
+    22.054641
+   ],
+   [
+    83.588159,
+    22.057981
+   ],
+   [
+    83.585048,
+    21.978633
+   ],
+   [
+    83.683257,
+    21.975295
+   ]
+  ],
+  "width": 800
+ },
  "M101-heic0602a": {
   "address": "https://esahubble.org/images/heic0602a/",
   "agree": {
@@ -56,6 +200,180 @@
    ]
   ],
   "width": 702
+ },
+ "M104-eso0007a": {
+  "address": "https://www.eso.org/public/images/eso0007a/",
+  "agree": {
+   "inside": 1,
+   "medianPixels": null,
+   "near": 0
+  },
+  "arcsecPerPixel": 0.51,
+  "avmRotation": 0.12272135292,
+  "avmScale": 0.31759112756249996,
+  "avmShiftArcsec": 0.0,
+  "bytes": 71136,
+  "catalogue": 2,
+  "centre": [
+   189.99823,
+   -11.62311
+  ],
+  "credit": "ESO/P. BarthelAcknowledgments: Mark Neeser (Kapteyn Institute, Groningen) and Richard Hook (ST/ECF, Garching, Germany).",
+  "detected": 500,
+  "fitRotation": 0.12272135292,
+  "fitScale": 0.31759112756249996,
+  "galaxy": {
+   "brightShare": 0.173,
+   "catalogueDec": -11.62,
+   "cataloguePositionAngle": 90,
+   "catalogueRa": 189.9988,
+   "centreOffsetArcmin": 0.15,
+   "measuredDec": -11.62246,
+   "measuredPositionAngle": 88.5,
+   "measuredRa": 189.99802
+  },
+  "height": 800,
+  "image": "eso0007a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 72,
+  "rotation": 0.1,
+  "site": "eso",
+  "wcsCorners": [
+   [
+    190.05598,
+    -11.566762
+   ],
+   [
+    189.940719,
+    -11.56652
+   ],
+   [
+    189.940449,
+    -11.679441
+   ],
+   [
+    190.055757,
+    -11.679683
+   ]
+  ],
+  "width": 800
+ },
+ "M104-weic2427a": {
+  "address": "https://esawebb.org/images/weic2427a/",
+  "agree": {
+   "inside": 1,
+   "medianPixels": 1.8277805403362377,
+   "near": 1
+  },
+  "arcsecPerPixel": 0.54,
+  "avmRotation": 12.18,
+  "avmScale": 0.33820534507373057,
+  "avmShiftArcsec": 0.0,
+  "bytes": 71432,
+  "catalogue": 2,
+  "centre": [
+   189.99724,
+   -11.62249
+  ],
+  "credit": "NASA, ESA, CSA, STScI",
+  "detected": 500,
+  "fitRotation": 12.18,
+  "fitScale": 0.33820534507373057,
+  "galaxy": {
+   "brightShare": 0.137,
+   "catalogueDec": -11.62,
+   "cataloguePositionAngle": 90,
+   "catalogueRa": 189.9988,
+   "centreOffsetArcmin": 0.18,
+   "measuredDec": -11.62274,
+   "measuredPositionAngle": 91.5,
+   "measuredRa": 189.9977
+  },
+  "height": 268,
+  "image": "weic2427a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 80,
+  "rotation": 12.2,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    190.061581,
+    -11.615476
+   ],
+   [
+    189.941585,
+    -11.590107
+   ],
+   [
+    189.9329,
+    -11.629483
+   ],
+   [
+    190.052912,
+    -11.654855
+   ]
+  ],
+  "width": 800
+ },
+ "M106-potm2407a": {
+  "address": "https://esawebb.org/images/potm2407a/",
+  "agree": {
+   "inside": 0,
+   "medianPixels": null,
+   "near": 0
+  },
+  "arcsecPerPixel": 0.37,
+  "avmRotation": 86.61999999999875,
+  "avmScale": 0.1804142846830782,
+  "avmShiftArcsec": 0.0,
+  "bytes": 87974,
+  "catalogue": 0,
+  "centre": [
+   184.71974,
+   47.30729
+  ],
+  "credit": "ESA/Webb, NASA & CSA, J. Glenn",
+  "detected": 500,
+  "fitRotation": 86.61999999999875,
+  "fitScale": 0.1804142846830782,
+  "galaxy": {
+   "brightShare": 0.184,
+   "catalogueDec": 47.3037,
+   "cataloguePositionAngle": 150,
+   "catalogueRa": 184.7401,
+   "centreOffsetArcmin": 0.25,
+   "measuredDec": 47.30731,
+   "measuredPositionAngle": 167.5,
+   "measuredRa": 184.73722
+  },
+  "height": 800,
+  "image": "potm2407a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 65,
+  "rotation": 86.6,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    184.782267,
+    47.277644
+   ],
+   [
+    184.776762,
+    47.341682
+   ],
+   [
+    184.657147,
+    47.336892
+   ],
+   [
+    184.662797,
+    47.27286
+   ]
+  ],
+  "width": 632
  },
  "M110": {
   "address": "https://noirlab.edu/public/images/noao-m110/",
@@ -159,6 +477,54 @@
   ],
   "width": 800
  },
+ "M16-weic2216b": {
+  "address": "https://esawebb.org/images/weic2216b/",
+  "agree": {
+   "inside": 4,
+   "medianPixels": 2.601575138890091,
+   "near": 3
+  },
+  "arcsecPerPixel": 0.55,
+  "avmRotation": 2.56461230281,
+  "avmScale": 0.19745544048749997,
+  "avmShiftArcsec": 0.0,
+  "bytes": 88802,
+  "catalogue": 12,
+  "centre": [
+   274.73024,
+   -13.85179
+  ],
+  "credit": "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI).",
+  "detected": 500,
+  "fitRotation": 2.56461230281,
+  "fitScale": 0.19745544048749997,
+  "height": 800,
+  "image": "weic2216b",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 50,
+  "rotation": 2.6,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    274.76915,
+    -13.792635
+   ],
+   [
+    274.696932,
+    -13.789494
+   ],
+   [
+    274.691311,
+    -13.910941
+   ],
+   [
+    274.763567,
+    -13.914083
+   ]
+  ],
+  "width": 462
+ },
  "M17": {
   "address": "https://www.eso.org/public/images/eso1119a/",
   "agree": {
@@ -206,6 +572,57 @@
    [
     275.708027,
     -16.5938
+   ]
+  ],
+  "width": 560
+ },
+ "M18": {
+  "address": "https://www.eso.org/public/images/eso1628a/",
+  "agree": {
+   "inside": 605,
+   "medianPixels": 0.29537055103647797,
+   "near": 411
+  },
+  "arcsecPerPixel": 11.68,
+  "avmRotation": 359.92,
+  "avmScale": 5.114197920284098,
+  "avmShiftArcsec": 3.30505965915097,
+  "bytes": 84652,
+  "catalogue": 1304,
+  "centre": [
+   274.46346,
+   -17.32943
+  ],
+  "credit": "ESO",
+  "detected": 500,
+  "fitRotation": 359.91142035820684,
+  "fitScale": 5.111234767713714,
+  "height": 368,
+  "image": "eso1628a",
+  "matched": 329,
+  "placement": "fit",
+  "quality": 65,
+  "rmsArcsec": 1.4192870263537964,
+  "rmsPixels": 0.27767987401381916,
+  "rotation": 359.9,
+  "site": "eso",
+  "turnSign": -1,
+  "wcsCorners": [
+   [
+    275.411189,
+    -16.728759
+   ],
+   [
+    273.513793,
+    -16.731564
+   ],
+   [
+    273.509541,
+    -17.925608
+   ],
+   [
+    275.419315,
+    -17.922784
    ]
   ],
   "width": 560
@@ -533,6 +950,173 @@
   ],
   "width": 900
  },
+ "M51-weic2608a": {
+  "address": "https://esawebb.org/images/weic2608a/",
+  "agree": {
+   "inside": 0,
+   "medianPixels": null,
+   "near": 0
+  },
+  "arcsecPerPixel": 0.14,
+  "avmRotation": 40.82000000000021,
+  "avmScale": 0.09011428856231488,
+  "avmShiftArcsec": 0.0,
+  "bytes": 85180,
+  "catalogue": 0,
+  "centre": [
+   202.49751,
+   47.2273
+  ],
+  "credit": "ESA/Webb, NASA & CSA, A. Pedrini, A. Adamo (Stockholm University) and the FEAST JWST team",
+  "detected": 461,
+  "fitRotation": 40.82000000000021,
+  "fitScale": 0.09011428856231488,
+  "galaxy": {
+   "brightShare": 0.096,
+   "catalogueDec": 47.1953,
+   "cataloguePositionAngle": 163,
+   "catalogueRa": 202.4696,
+   "centreOffsetArcmin": 2.15,
+   "measuredDec": 47.22519,
+   "measuredPositionAngle": 141.0,
+   "measuredRa": 202.49871
+  },
+  "height": 381,
+  "image": "weic2608a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 65,
+  "rotation": 40.8,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    202.522706,
+    47.2226
+   ],
+   [
+    202.486999,
+    47.243546
+   ],
+   [
+    202.472312,
+    47.231996
+   ],
+   [
+    202.508016,
+    47.211054
+   ]
+  ],
+  "width": 800
+ },
+ "M7": {
+  "address": "https://www.eso.org/public/images/eso1406a/",
+  "agree": {
+   "inside": 133,
+   "medianPixels": 0.2720419150422783,
+   "near": 125
+  },
+  "arcsecPerPixel": 4.0,
+  "avmRotation": 0.01790436643,
+  "avmScale": 1.552056201675,
+  "avmShiftArcsec": 0.25621080055050427,
+  "bytes": 88620,
+  "catalogue": 226,
+  "centre": [
+   268.47181,
+   -34.79378
+  ],
+  "credit": "ESO",
+  "detected": 500,
+  "fitRotation": 0.004083660844628412,
+  "fitScale": 1.5513343497280134,
+  "height": 481,
+  "image": "eso1406a",
+  "matched": 106,
+  "placement": "fit",
+  "quality": 58,
+  "rmsArcsec": 0.41456463585365133,
+  "rmsPixels": 0.2672310040233007,
+  "rotation": 360.0,
+  "site": "eso",
+  "turnSign": 1,
+  "wcsCorners": [
+   [
+    268.806555,
+    -34.525865
+   ],
+   [
+    268.137061,
+    -34.525872
+   ],
+   [
+    268.134891,
+    -35.060763
+   ],
+   [
+    268.808742,
+    -35.060756
+   ]
+  ],
+  "width": 496
+ },
+ "M74-potm2208a": {
+  "address": "https://esawebb.org/images/potm2208a/",
+  "agree": {
+   "inside": 0,
+   "medianPixels": null,
+   "near": 0
+  },
+  "arcsecPerPixel": 0.27,
+  "avmRotation": 249.92000000000002,
+  "avmScale": 0.1714914904015271,
+  "avmShiftArcsec": 0.0,
+  "bytes": 87166,
+  "catalogue": 0,
+  "centre": [
+   24.17351,
+   15.78271
+  ],
+  "credit": "ESA/Webb, NASA & CSA, J. Lee and the PHANGS-JWST Team. Acknowledgement: J. Schmidt",
+  "detected": 159,
+  "fitRotation": 249.92000000000002,
+  "fitScale": 0.1714914904015271,
+  "galaxy": {
+   "brightShare": 0.068,
+   "catalogueDec": 15.7835,
+   "cataloguePositionAngle": 25,
+   "catalogueRa": 24.174,
+   "centreOffsetArcmin": 0.03,
+   "measuredDec": 15.78324,
+   "measuredPositionAngle": 158.5,
+   "measuredRa": 24.17362
+  },
+  "height": 458,
+  "image": "potm2208a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 65,
+  "rotation": 249.9,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    24.145596,
+    15.805355
+   ],
+   [
+    24.167355,
+    15.748088
+   ],
+   [
+    24.201422,
+    15.760071
+   ],
+   [
+    24.179671,
+    15.817341
+   ]
+  ],
+  "width": 800
+ },
  "M8": {
   "address": "https://www.eso.org/public/images/eso0936a/",
   "agree": {
@@ -641,6 +1225,64 @@
    ]
   ],
   "width": 725
+ },
+ "M82-weic2612a": {
+  "address": "https://esawebb.org/images/weic2612a/",
+  "agree": {
+   "inside": 1,
+   "medianPixels": 0.6706999113505785,
+   "near": 1
+  },
+  "arcsecPerPixel": 0.71,
+  "avmRotation": 327.7400000000002,
+  "avmScale": 0.4444668247008712,
+  "avmShiftArcsec": 0.0,
+  "bytes": 64510,
+  "catalogue": 2,
+  "centre": [
+   148.97392,
+   69.68092
+  ],
+  "credit": "NASA, ESA, CSA, A. Smercina (STScI), T. Williams (University of Manchester). Image processing: A. Pagan (STScI).",
+  "detected": 500,
+  "fitRotation": 327.7400000000002,
+  "fitScale": 0.4444668247008712,
+  "galaxy": {
+   "brightShare": 0.105,
+   "catalogueDec": 69.6797,
+   "cataloguePositionAngle": 65,
+   "catalogueRa": 148.9685,
+   "centreOffsetArcmin": 0.03,
+   "measuredDec": 69.67972,
+   "measuredPositionAngle": 65.5,
+   "measuredRa": 148.96973
+  },
+  "height": 539,
+  "image": "weic2612a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 65,
+  "rotation": 327.7,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    149.084972,
+    69.768082
+   ],
+   [
+    148.699632,
+    69.683551
+   ],
+   [
+    148.863784,
+    69.593692
+   ],
+   [
+    149.248141,
+    69.677865
+   ]
+  ],
+  "width": 800
  },
  "NGC 1316": {
   "address": "https://www.eso.org/public/images/eso0024a/",
@@ -751,6 +1393,64 @@
   ],
   "width": 800
  },
+ "NGC 5128-weic2615a": {
+  "address": "https://esawebb.org/images/weic2615a/",
+  "agree": {
+   "inside": 2,
+   "medianPixels": 0.8006545126082482,
+   "near": 1
+  },
+  "arcsecPerPixel": 0.62,
+  "avmRotation": 24.919999999999792,
+  "avmScale": 0.3896426932120402,
+  "avmShiftArcsec": 0.0,
+  "bytes": 80898,
+  "catalogue": 3,
+  "centre": [
+   201.36232,
+   -43.02492
+  ],
+  "credit": "NASA, ESA, CSA, STScI. Image Processing: A. Pagan (STScI), J. Depasquale (STScI), M. Garcia Marin (ESA Office at STScI)",
+  "detected": 500,
+  "fitRotation": 24.919999999999792,
+  "fitScale": 0.3896426932120402,
+  "galaxy": {
+   "brightShare": 0.117,
+   "catalogueDec": -43.0191,
+   "cataloguePositionAngle": 35,
+   "catalogueRa": 201.3651,
+   "centreOffsetArcmin": 0.09,
+   "measuredDec": -43.0201,
+   "measuredPositionAngle": 119.5,
+   "measuredRa": 201.36656
+  },
+  "height": 331,
+  "image": "weic2615a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 72,
+  "rotation": 24.9,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    201.464774,
+    -43.028072
+   ],
+   [
+    201.292968,
+    -42.969723
+   ],
+   [
+    201.259874,
+    -43.021682
+   ],
+   [
+    201.431793,
+    -43.080081
+   ]
+  ],
+  "width": 800
+ },
  "NGC 5139": {
   "address": "https://www.eso.org/public/images/eso1119b/",
   "agree": {
@@ -801,5 +1501,53 @@
    ]
   ],
   "width": 560
+ },
+ "NGC 7293-weic2601a": {
+  "address": "https://esawebb.org/images/weic2601a/",
+  "agree": {
+   "inside": 1,
+   "medianPixels": null,
+   "near": 0
+  },
+  "arcsecPerPixel": 0.56,
+  "avmRotation": 63.640000000000114,
+  "avmScale": 0.27237178744970875,
+  "avmShiftArcsec": 0.0,
+  "bytes": 89008,
+  "catalogue": 1,
+  "centre": [
+   337.35169,
+   -20.872
+  ],
+  "credit": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
+  "detected": 500,
+  "fitRotation": 63.640000000000114,
+  "fitScale": 0.27237178744970875,
+  "height": 452,
+  "image": "weic2601a",
+  "matched": 0,
+  "placement": "avm",
+  "quality": 58,
+  "rotation": 63.6,
+  "site": "webb",
+  "wcsCorners": [
+   [
+    337.408342,
+    -20.899803
+   ],
+   [
+    337.362308,
+    -20.813038
+   ],
+   [
+    337.295053,
+    -20.844176
+   ],
+   [
+    337.341058,
+    -20.930959
+   ]
+  ],
+  "width": 624
  }
 }
