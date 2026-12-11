@@ -534,7 +534,7 @@ test("Annotated uses neighbours of the chosen culture and leaves out the answer"
 test("only Japanese kid mode adds kana to all six mansion names and the revealed answer", async ({ page }) => {
   const query = `culture=chinese&level=small-mansions&q=${placeIn("chinese", "xu1-xiu4")}`;
   await page.goto(`${PAGE}?${query}&kid=1&lang=ja`);
-  const answer = choices(page).locator('[data-abbr="xu1-xiu4"]');
+  const answer = page.getByTestId("qz-choices").locator('[data-abbr="xu1-xiu4"]');
   await expect(page.getByTestId("qz-choices").locator("rt")).toHaveCount(6);
   await expect(answer.locator("rt")).toHaveText("きょしゅく");
   await expect(page.getByTestId("qz-result").locator("rt")).toHaveCount(0);
@@ -613,7 +613,7 @@ test("the Supreme Palace asks its two figures and fills the six choices from off
     expect(new Set(options).size).toBe(6);
     expect(options).toContain(id);
     expect(options.every((one) => !mansionIdsOf().has(one))).toBe(true);
-    await choices(page).locator(`[data-abbr="${id}"]`).click();
+    await page.getByTestId("qz-choices").locator(`[data-abbr="${id}"]`).click();
     await page.getByTestId("qz-next").click();
   }
 });
