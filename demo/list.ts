@@ -1,18 +1,29 @@
 // The list: a table of the IAU's 88 constellations (the Western sky) with their pictures and facts, and filters that combine (hemisphere, best month, origin, how easy, asterisms, meteor showers), a count and Clear all.
 // The Japanese and Chinese skies are tables of their own figures (name, reading, English, kind, stars), with a search box and the filters that fit them. The culture is kept in the address, as on the map.
-// The filters are a row of chips on a desk and a sheet on a phone (list-filters.ts). Within one filter the choices add up (north or south); between filters they narrow (north and easy). The choices are kept in the address.
+// The filters are kazoku-ui's filter bar: a row of chips on a desk and a sheet on a phone. Within one filter the choices add up (north or south); between filters they narrow (north and easy). The choices are kept in the address.
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
+import "@johnmorrisdotca/kazoku-ui/filter-bar/define";
+import type { FilterChangeDetail, FilterBarElement } from "@johnmorrisdotca/kazoku-ui/filter-bar/element";
 import { allConstellationFacts, type ConstellationFacts } from "../src/constellation-facts.ts";
 import { cultureIn, mountCultureButtons } from "./culture-buttons.ts";
 import { cardAnswers, cardsOf, faceOf, figureReading, mixOf, pictureOf, writeFaceName, type FigureCard } from "./culture-cards.ts";
 import type { CultureId } from "./cultures.ts";
 import { inOrder, langNow, lookNow, nameIn, onLook, thumbSrc } from "./thumbs.ts";
-import { mountFilterBar, type FilterGroup } from "./list-filters.ts";
 import { mountReadings, writeJapaneseName, writeReadings } from "./readings.ts";
 import { monthName, say } from "./words.ts";
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const address = createAddressState();
+
+interface FilterGroup {
+  key: string;
+  /** The words key of the filter's name. */
+  label: string;
+  /** The words key of a shorter name for the chip, where the chip is too wide with the full one. */
+  chip?: string;
+  values: readonly string[];
+  text: (value: string) => string;
+}
 
 interface Group extends FilterGroup {
   of: (facts: ConstellationFacts) => string;
@@ -45,14 +56,6 @@ const groupsNow = (): readonly FilterGroup[] => (cultureNow() === "western" ? GR
 const ALL_KEYS = [...GROUPS, ...FIGURE_GROUPS.chinese].map((group) => group.key);
 
 const chosen = (group: FilterGroup): string[] => (address.get(group.key) ?? "").split(",").filter((value) => group.values.includes(value));
-
-function toggle(group: FilterGroup, value: string): void {
-  const now = chosen(group);
-  const next = now.includes(value) ? now.filter((one) => one !== value) : [...now, value];
-  address.set(group.key, next.length === 0 ? null : group.values.filter((one) => next.includes(one)).join(","));
-  address.flush();
-  render();
-}
 
 let builtFor = "";
 const shownFigures = (): FigureCard[] => {
@@ -177,17 +180,23 @@ function render(): void {
     writeReadings($("ls-mix"), mix === undefined ? "" : say(`gl_mix_${culture}`, { a: mix[0], b: mix[1] }), ruby);
     $("ls-find").hidden = plain;
     $<HTMLInputElement>("ls-search").placeholder = plain ? "" : say(`pk_placeholder_${culture}`);
-    bar.rebuild();
+    settingBar = true;
+    bar.words = { filters: say("ls_filters"), any: say("ls_any"), chosen: say("ls_chosen"), show: say(plain ? "ls_show" : "ls_show_figures"), clear: say("ls_clear"), close: say("ls_close") };
+    bar.groups = groupsNow().map((group) => ({ id: group.key, label: say(group.chip ?? group.label), options: group.values.map((value) => ({ value, label: group.text(value) })), multiple: true }));
+    settingBar = false;
   }
+  bar.setAttribute("theme", look);
   const search = $<HTMLInputElement>("ls-search");
   if (search.value !== (address.get("q") ?? "") && document.activeElement !== search) search.value = address.get("q") ?? "";
   cultures.refresh();
-  bar.refresh();
+  settingBar = true;
+  bar.value = Object.fromEntries(groupsNow().map((group) => [group.key, chosen(group)]));
+  settingBar = false;
   const count = culture === "western" ? western($("ls-table"), lang, look) : figures($("ls-table"), lang, look, culture, ruby);
   $("ls-count").textContent = say("ls_count", { n: count, total: cardsOf(culture).length });
   $<HTMLButtonElement>("ls-clear").disabled = groupsNow().every((group) => chosen(group).length === 0) && (address.get("q") ?? "") === "";
   $("ls-empty").hidden = count > 0;
-  bar.refresh();
+  bar.resultCount = count;
 }
 
 const clearAll = (): void => {
@@ -196,13 +205,16 @@ const clearAll = (): void => {
   render();
 };
 $("ls-clear").addEventListener("click", clearAll);
-const bar = mountFilterBar($("ls-chips"), $<HTMLDialogElement>("ls-sheet"), $<HTMLButtonElement>("ls-open-sheet"), {
-  groups: groupsNow,
-  chosen,
-  toggle,
-  clearAll,
-  shown: () => (cultureNow() === "western" ? shownNow().length : shownFigures().length),
-  showWord: () => (cultureNow() === "western" ? "ls_show" : "ls_show_figures"),
+const bar = $<FilterBarElement>("ls-bar");
+let settingBar = false;
+bar.addEventListener("kazoku-filterchange", (event) => {
+  if (settingBar) return;
+  const { value } = (event as CustomEvent<FilterChangeDetail>).detail;
+  const changed = groupsNow().filter((group) => (value[group.key] ?? []).join(",") !== chosen(group).join(","));
+  if (changed.length === 0) return;
+  address.setMany(Object.fromEntries(changed.map((group) => [group.key, (value[group.key] ?? []).length === 0 ? null : value[group.key]!.join(",")])));
+  address.flush();
+  render();
 });
 const cultures = mountCultureButtons($("ls-cultures"), address, () => render());
 const readings = mountReadings($("ls-readings-row"), $<HTMLButtonElement>("ls-readings"), address, () => langNow() === "ja" && cultureNow() === "chinese", () => render());

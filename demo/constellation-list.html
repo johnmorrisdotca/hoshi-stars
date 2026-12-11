@@ -21,15 +21,13 @@
           <input id="ls-search" type="search" class="fam-field" data-testid="list-search" enterkeyhint="search" />
         </form>
         <p class="fam-fine gl-mix" id="ls-mix" data-testid="list-mix" hidden></p>
-        <div class="ls-bar" data-testid="list-filters" role="group" data-say-label="ls_filters">
-          <div class="ls-chips" id="ls-chips"></div>
-          <button type="button" class="fam-button ls-open" id="ls-open-sheet" data-testid="list-sheet-open"></button>
+        <div class="ls-bar">
+          <kazoku-filter-bar id="ls-bar" data-testid="list-filters"></kazoku-filter-bar>
           <div class="ls-tally">
             <output class="ls-count" id="ls-count" data-testid="list-count" aria-live="polite"></output>
             <button type="button" class="fam-button" id="ls-clear" data-testid="list-clear" data-say="ls_clear"></button>
           </div>
         </div>
-        <dialog class="ls-sheet" id="ls-sheet" data-testid="list-sheet" aria-labelledby="ls-sheet-title"></dialog>
         <p class="fam-fine" id="ls-empty" hidden></p>
         <div class="ls-scroll" id="ls-scroll" tabindex="0" role="region">
           <table class="ls-table" id="ls-table" data-testid="list-table"></table>

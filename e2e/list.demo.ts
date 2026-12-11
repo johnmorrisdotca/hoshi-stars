@@ -4,22 +4,26 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectParam, holdAddressTimer, watchConsole } from "./address-warnings.ts";
 
 const LIST = "/hoshi-stars/constellation-list.html";
-const PHONE_WIDTH = 720;
+const PHONE_WIDTH = 700;
 const param = (page: Page, name: string): string | null => new URL(page.url()).searchParams.get(name);
 const rows = (page: Page) => page.getByTestId("list-table").locator("tbody tr");
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1280) <= PHONE_WIDTH;
+const bar = (page: Page) => page.getByTestId("list-filters");
+const chip = (page: Page, group: string) => bar(page).locator(`.chip[data-group="${group}"] .chip-button`);
+const opener = (page: Page) => bar(page).locator(".opener");
+const sheet = (page: Page) => bar(page).locator(".sheet");
 const count = (page: Page) => page.getByTestId("list-count");
 const shownNumber = async (page: Page): Promise<number> => Number((await count(page).innerText()).split(" ")[0]);
 
 /** Opens a filter's choices (its chip's menu on a desk, the sheet on a phone) and says where they are. */
 async function openGroup(page: Page, group: string) {
   if (isPhone(page)) {
-    if (!(await page.getByTestId("list-sheet").evaluate((sheet: HTMLDialogElement) => sheet.open))) await page.getByTestId("list-sheet-open").click();
-    return { choices: page.locator(`[data-sheet-group="${group}"]`), item: "button", on: '[aria-pressed="true"]' };
+    if (!(await sheet(page).evaluate((one: HTMLDialogElement) => one.open))) await opener(page).click();
+    return { choices: bar(page).locator(`.choices[data-group="${group}"]`), item: "button", on: '[aria-pressed="true"]' };
   }
-  const chip = page.getByTestId(`chip-${group}`);
-  if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
-  return { choices: page.locator(`[data-group="${group}"] [role="menu"]`), item: '[role="menuitemcheckbox"]', on: '[aria-checked="true"]' };
+  const button = chip(page, group);
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  return { choices: bar(page).locator(`.chip[data-group="${group}"] .menu`), item: '[role="menuitemcheckbox"]', on: '[aria-checked="true"]' };
 }
 
 /** Closes the menu or the sheet. */
@@ -123,11 +127,11 @@ test("the choices come back from the address and survive a reload, and a chip sa
   expect(await chosen(page, "hemi")).toEqual(["Southern sky"]);
   expect(await shownNumber(page)).toBe(before);
   if (!isPhone(page)) {
-    await expect(page.getByTestId("chip-hemi")).toHaveText("Hemisphere: Southern sky");
-    await expect(page.getByTestId("chip-easy")).toHaveText("How easy: 2 chosen");
-    await expect(page.getByTestId("chip-ast")).toHaveText("Asterisms: any");
-    await expect(page.getByTestId("chip-month")).toHaveText("Month: Mar");
-    await expect(page.getByTestId("chip-shower")).toHaveText("Showers: any");
+    await expect(chip(page, "hemi")).toHaveText("Hemisphere: Southern sky");
+    await expect(chip(page, "easy")).toHaveText("How easy: 2 chosen");
+    await expect(chip(page, "ast")).toHaveText("Asterisms: any");
+    await expect(chip(page, "month")).toHaveText("Month: Mar");
+    await expect(chip(page, "shower")).toHaveText("Showers: any");
   }
 });
 
@@ -162,20 +166,20 @@ test("in Japanese the filters, the sheet and the table are in Japanese", async (
   await expect(count(page)).toHaveText("88個 / 88");
   await expect(page.locator("#ls-heading")).toHaveText(/IAU.*88星座.*西洋の空/);
   if (isPhone(page)) {
-    await expect(page.getByTestId("list-sheet-open")).toHaveText("絞りこみ");
-    await page.getByTestId("list-sheet-open").click();
-    await expect(page.getByTestId("list-sheet").getByRole("heading")).toHaveText("絞りこみ");
-    await expect(page.locator('[data-sheet-group="hemi"]').getByRole("button", { name: "北の空" })).toBeVisible();
+    await expect(opener(page)).toHaveText("絞りこみ");
+    await opener(page).click();
+    await expect(sheet(page).locator(".sheet-title")).toHaveText("絞りこみ");
+    await expect(sheet(page).locator('.choices[data-group="hemi"]').getByRole("button", { name: "北の空" })).toBeVisible();
     await close(page);
   } else {
-    await expect(page.getByTestId("chip-hemi")).toHaveText("半球: すべて");
-    await page.getByTestId("chip-hemi").click();
+    await expect(chip(page, "hemi")).toHaveText("半球: すべて");
+    await chip(page, "hemi").click();
     await expect(page.getByRole("menuitemcheckbox", { name: "北の空" })).toBeVisible();
     await close(page);
   }
   await choose(page, "hemi", "北の空");
   await expect(count(page)).toHaveText("29個 / 88");
-  if (!isPhone(page)) await expect(page.getByTestId("chip-hemi")).toHaveText("半球: 北の空");
+  if (!isPhone(page)) await expect(chip(page, "hemi")).toHaveText("半球: 北の空");
   await expect(rows(page).first().locator(".ls-name")).toHaveText(/座|アンドロメダ/);
 });
 
@@ -184,12 +188,12 @@ test.describe("a desk's chips", () => {
 
   test("a chip's menu opens with the arrow keys, ticks with Space, moves with the arrows, and Escape closes it with the focus back on the chip", async ({ page }) => {
     await page.goto(LIST);
-    const chip = page.getByTestId("chip-easy");
-    await expect(chip).toHaveAttribute("aria-haspopup", "menu");
-    await expect(chip).toHaveAttribute("aria-expanded", "false");
-    await chip.focus();
+    const button = chip(page, "easy");
+    await expect(button).toHaveAttribute("aria-haspopup", "menu");
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await button.focus();
     await page.keyboard.press("ArrowDown");
-    await expect(chip).toHaveAttribute("aria-expanded", "true");
+    await expect(button).toHaveAttribute("aria-expanded", "true");
     const menu = page.getByRole("menu", { name: "How easy" });
     await expect(menu).toBeVisible();
     const items = menu.getByRole("menuitemcheckbox");
@@ -197,7 +201,7 @@ test.describe("a desk's chips", () => {
     await expect(items.first()).toBeFocused();
     await page.keyboard.press("Space");
     await expect(items.first()).toHaveAttribute("aria-checked", "true");
-    await expect(chip).toHaveText("How easy: Easy");
+    await expect(button).toHaveText("How easy: Easy");
     await expect(menu).toBeVisible();
     await page.keyboard.press("ArrowDown");
     await expect(items.nth(1)).toBeFocused();
@@ -209,21 +213,21 @@ test.describe("a desk's chips", () => {
     await expect(items.first()).toHaveAttribute("aria-checked", "false");
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
-    await expect(chip).toHaveAttribute("aria-expanded", "false");
-    await expect(chip).toBeFocused();
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(button).toBeFocused();
   });
 
   test("a click outside closes the menu, opening another chip closes the first, and Tab leaves it", async ({ page }) => {
     await page.goto(LIST);
-    await page.getByTestId("chip-hemi").click();
+    await chip(page, "hemi").click();
     await expect(page.getByRole("menu", { name: "Hemisphere" })).toBeVisible();
-    await page.getByTestId("chip-month").click();
+    await chip(page, "month").click();
     await expect(page.getByRole("menu", { name: "Hemisphere" })).toBeHidden();
-    await expect(page.getByRole("menu", { name: "Best month" }).getByRole("menuitemcheckbox")).toHaveCount(12);
+    await expect(page.getByRole("menu", { name: "Month" }).getByRole("menuitemcheckbox")).toHaveCount(12);
     await page.locator("#ls-heading").click();
-    await expect(page.getByRole("menu", { name: "Best month" })).toBeHidden();
-    await page.getByTestId("chip-origin").click();
-    await page.getByTestId("chip-origin").focus();
+    await expect(page.getByRole("menu", { name: "Month" })).toBeHidden();
+    await chip(page, "origin").click();
+    await chip(page, "origin").focus();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("menu", { name: "Made" })).toBeHidden();
@@ -233,8 +237,8 @@ test.describe("a desk's chips", () => {
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.goto(LIST);
     for (const group of ["hemi", "month", "origin", "easy", "ast", "shower"]) {
-      await page.getByTestId(`chip-${group}`).click();
-      const box = await page.locator(`[data-group="${group}"] [role="menu"]`).boundingBox();
+      await chip(page, group).click();
+      const box = await bar(page).locator(`.chip[data-group="${group}"] .menu`).boundingBox();
       expect(box!.x).toBeGreaterThanOrEqual(0);
       expect(box!.x + box!.width).toBeLessThanOrEqual(1024);
       await page.keyboard.press("Escape");
@@ -249,11 +253,11 @@ test.describe("a desk's chips", () => {
       const first = await rows(page).first().boundingBox();
       expect(first!.y + first!.height, `the first row ends at ${first!.y + first!.height}px`).toBeLessThanOrEqual(900);
       // the chips, the count and Clear all are one line
-      const chip = await page.getByTestId("chip-hemi").boundingBox();
+      const firstChip = await chip(page, "hemi").boundingBox();
       const tally = await count(page).boundingBox();
       const clear = await page.getByTestId("list-clear").boundingBox();
-      expect(Math.abs(chip!.y + chip!.height / 2 - (tally!.y + tally!.height / 2))).toBeLessThan(12);
-      expect(Math.abs(chip!.y + chip!.height / 2 - (clear!.y + clear!.height / 2))).toBeLessThan(12);
+      expect(Math.abs(firstChip!.y + firstChip!.height / 2 - (tally!.y + tally!.height / 2))).toBeLessThan(12);
+      expect(Math.abs(firstChip!.y + firstChip!.height / 2 - (clear!.y + clear!.height / 2))).toBeLessThan(12);
     }
   });
 });
@@ -263,48 +267,47 @@ test.describe("a phone's sheet", () => {
 
   test("the Filters button opens a sheet with every filter in a row of buttons, a badge counts the filters on, and Show closes it", async ({ page }) => {
     await page.goto(LIST);
-    await expect(page.getByTestId("chip-hemi")).toBeHidden();
-    const sheet = page.getByTestId("list-sheet");
-    await expect(sheet).toBeHidden();
-    await expect(page.getByTestId("list-active")).toHaveCount(0);
-    await page.getByTestId("list-sheet-open").click();
-    await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("heading")).toHaveText("Filters");
-    await expect(sheet.locator("[data-sheet-group]")).toHaveCount(6);
-    await expect(sheet.locator('[data-sheet-group="month"] button')).toHaveCount(12);
-    await sheet.locator('[data-sheet-group="easy"]').getByRole("button", { name: "Easy" }).click();
-    await expect(sheet.locator('[data-sheet-group="easy"] [aria-pressed="true"]')).toHaveText("Easy");
-    await expect(page.getByTestId("list-sheet-show")).toHaveText(/^Show \d+$/);
-    const shown = Number((await page.getByTestId("list-sheet-show").innerText()).split(" ")[1]);
+    await expect(chip(page, "hemi")).toBeHidden();
+        await expect(sheet(page)).toBeHidden();
+    await expect(opener(page).locator(".badge")).toHaveCount(0);
+    await opener(page).click();
+    await expect(sheet(page)).toBeVisible();
+    await expect(sheet(page).locator(".sheet-title")).toHaveText("Filters");
+    await expect(sheet(page).locator(".choices")).toHaveCount(6);
+    await expect(sheet(page).locator('.choices[data-group="month"] button')).toHaveCount(12);
+    await sheet(page).locator('.choices[data-group="easy"]').getByRole("button", { name: "Easy" }).click();
+    await expect(sheet(page).locator('.choices[data-group="easy"] [aria-pressed="true"]')).toHaveText("Easy");
+    await expect(sheet(page).locator(".show")).toHaveText(/^Show \d+$/);
+    const shown = Number((await sheet(page).locator(".show").innerText()).split(" ")[1]);
     expect(shown).toBeLessThan(88);
     await expect(count(page)).toHaveText(`${shown} of 88 shown`);
-    await page.getByTestId("list-sheet-show").click();
-    await expect(sheet).toBeHidden();
-    await expect(page.getByTestId("list-active")).toHaveText("1");
+    await sheet(page).locator(".show").click();
+    await expect(sheet(page)).toBeHidden();
+    await expect(opener(page).locator(".badge")).toHaveText("1");
     await expect(rows(page)).toHaveCount(shown);
   });
 
   test("the sheet closes with Escape and its Close button, and its Clear all clears every filter", async ({ page }) => {
     await page.goto(`${LIST}?hemi=north&month=1,2`);
-    await expect(page.getByTestId("list-active")).toHaveText("2");
-    await page.getByTestId("list-sheet-open").click();
-    await expect(page.getByTestId("list-sheet-clear")).toBeEnabled();
+    await expect(opener(page).locator(".badge")).toHaveText("2");
+    await opener(page).click();
+    await expect(sheet(page).locator(".clear")).toBeEnabled();
     await page.keyboard.press("Escape");
-    await expect(page.getByTestId("list-sheet")).toBeHidden();
-    await page.getByTestId("list-sheet-open").click();
-    await page.getByTestId("list-sheet-close").click();
-    await expect(page.getByTestId("list-sheet")).toBeHidden();
-    await page.getByTestId("list-sheet-open").click();
-    await page.getByTestId("list-sheet-clear").click();
+    await expect(sheet(page)).toBeHidden();
+    await opener(page).click();
+    await sheet(page).locator(".close").click();
+    await expect(sheet(page)).toBeHidden();
+    await opener(page).click();
+    await sheet(page).locator(".clear").click();
     await expect(count(page)).toHaveText("88 of 88 shown");
-    await expect(page.getByTestId("list-sheet-clear")).toBeDisabled();
+    await expect(sheet(page).locator(".clear")).toBeDisabled();
     await expect.poll(() => param(page, "hemi")).toBeNull();
     await expect.poll(() => param(page, "month")).toBeNull();
   });
 
   test("the bar is one line: the Filters button, the count and Clear all", async ({ page }) => {
     await page.goto(LIST);
-    const open = await page.getByTestId("list-sheet-open").boundingBox();
+    const open = await opener(page).boundingBox();
     const tally = await count(page).boundingBox();
     const clear = await page.getByTestId("list-clear").boundingBox();
     expect(Math.abs(open!.y - clear!.y)).toBeLessThan(8);
