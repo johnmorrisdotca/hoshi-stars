@@ -320,7 +320,7 @@ test.describe("the demo's own controls", () => {
     await expect(page.getByTestId("lines-seg").getByRole("button", { name: "うすい" })).toBeVisible();
     const katakana = names(page).filter({ hasText: /[ァ-ヶ]/ }).first();
     await expect(katakana).toBeVisible();
-    await expect(katakana).toHaveCSS("font-family", '"Microma JP", system-ui, sans-serif');
+    await expect(katakana).toHaveCSS("font-family", /^"?Microma JP"?, system-ui, sans-serif$/);
     await expect.poll(() => page.evaluate(() =>
       [...document.fonts].some((face) => face.family.replace(/["']/g, "") === "Microma JP" && face.status === "loaded") &&
       document.fonts.check('20px "Microma JP"', "あア"),
