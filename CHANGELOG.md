@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **Sky names use Microma JP** (MODULES-2171). The demo and embed load the family's kana-capable WOFF2 font, and name placement allows for its wider kana. / **星空の名前に Microma JP を使用。** デモと埋め込みページが、かなに対応した共通の WOFF2 フォントを読み込みます。名前の配置には、このフォントのかなの幅を反映します。
 - **The list page uses kazoku-ui's filter bar.** The filter chips and the phone sheet on the constellation list page are `<kazoku-filter-bar>` from `@johnmorrisdotca/kazoku-ui` 1.5, in place of a copy kept in the demo. The choices are still kept in the address. / **星座の一覧ページが kazoku-ui の絞りこみバーを使うようになりました。** デスクトップのチップとスマホのシートを、デモ内のコピーではなく `@johnmorrisdotca/kazoku-ui` 1.5 の `<kazoku-filter-bar>` に切り替えました。選んだ内容はこれまでどおりアドレスに残ります。
 - **Development tooling.** Biome checks the source, Vitest enforces coverage floors, Playwright compares demo screenshots and runs axe, and pnpm checks dependency release age and restricts install scripts. / **開発ツール。** Biome でソースを検査し、Vitest でカバレッジの下限を検証します。Playwright でデモの画像比較と axe 検査を行います。pnpm は依存関係の公開日を確認し、インストール時のスクリプトを制限します。
 - **The constellation quiz covers all three Chinese enclosures** (MODULES-1219). The Supreme Palace asks its two eligible figures. The Japanese and Chinese charts offer neighbour hints, Japanese kid mode adds kana to mansion names, and entering a latitude starts with the current local month. / **星座クイズに三垣すべてのレベルがそろいました。** 太微垣では条件を満たす2つの図を出題します。日本と中国の空にヒントつきの図を追加し、日本語のキッズモードでは宿の名前にふりがながつきます。緯度を入力すると、端末の現在の月から始まります。

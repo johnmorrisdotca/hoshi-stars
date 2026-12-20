@@ -1,6 +1,8 @@
 // How a name on the sky looks, as one plain object and as CSS custom properties, so that a look is a setting and never new code.
 // Pure: no DOM, no clock, no state. A page that draws with SVG, canvas or HTML text reads the same object.
 
+const MICROMA_JP_FONT = /^(?:"Microma JP"|'Microma JP'|Microma JP)(?:\s*,|$)/i;
+
 /**
  * The look of a name drawn on the sky. Every part is a plain value, so a page can keep one in its settings, in its address or in CSS custom properties (`labelStyleVars`, `labelStyleFrom`).
  *
@@ -13,7 +15,7 @@
  * ```
  */
 export interface LabelStyle {
-  /** The font family, as CSS writes it. `Michroma, system-ui, sans-serif` by default: Michroma is the family's font for a name on a body, and the page loads it (kazoku-ui's `loadBodyLabelFont`); until it is in, the next family is used. */
+  /** The font family, as CSS writes it. `"Microma JP", system-ui, sans-serif` by default. The page loads Microma JP with kazoku-ui's `loadBodyLabelFont`. The next family covers kanji and is used while the font loads. */
   font: string;
   /** The text size in pixels, 6 to 48. 11 by default. */
   size: number;
@@ -52,7 +54,7 @@ export interface LabelStyle {
 }
 
 /**
- * The look a name has when nothing is asked for, chosen from several proposals, "Display with catalogue letters": the name in Michroma in small capitals with wide letter spacing, a thin ring round the star, and the star's catalogue letter under it in small monospace. Every part can be changed by a setting.
+ * The look a name has when nothing is asked for, chosen from several proposals, "Display with catalogue letters": the name in Microma JP in small capitals with wide letter spacing, a thin ring round the star, and the star's catalogue letter under it in small monospace. Every part can be changed by a setting.
  *
  * @example
  * ```ts
@@ -62,7 +64,7 @@ export interface LabelStyle {
  * ```
  */
 export const DEFAULT_LABEL_STYLE: Readonly<LabelStyle> = Object.freeze({
-  font: "Michroma, system-ui, sans-serif",
+  font: '"Microma JP", system-ui, sans-serif',
   size: 11,
   weight: 400,
   colour: "rgba(232, 236, 255, 0.9)",
@@ -222,7 +224,7 @@ export function labelText(name: string, style: LabelStyle): string {
 }
 
 /**
- * The width a name takes in pixels, from its length and the look: a Latin letter is about 0.6 of the size wide (0.75 in small capitals, which are wide in Michroma), a Japanese letter the whole size, and the letter spacing is added after each letter. It allocates nothing.
+ * Estimates a name's width in pixels. Latin letters use 0.6 em (0.75 em in small capitals), Microma JP kana and Japanese punctuation use about 1.17 em (2400 units per 2048-unit em), and other Japanese glyphs use 1 em. Letter spacing is added after each letter.
  *
  * @param name - The text to draw.
  * @param style - A complete look.
@@ -236,10 +238,15 @@ export function labelText(name: string, style: LabelStyle): string {
  * ```
  */
 export function labelWidth(name: string, style: LabelStyle): number {
+  const micromaJP = MICROMA_JP_FONT.test(style.font);
+  const latinEm = style.case === "small-caps" ? 0.75 : 0.6;
   let width = 0;
   let letters = 0;
   for (const ch of name) {
-    width += ch.charCodeAt(0) > 0x2e7f ? style.size : style.size * (style.case === "small-caps" ? 0.75 : 0.6);
+    const code = ch.charCodeAt(0);
+    let em = code > 0x2e7f ? 1 : latinEm;
+    if (micromaJP && code >= 0x3000 && code <= 0x30ff) em = 2400 / 2048;
+    width += style.size * em;
     letters += 1;
   }
   return Math.ceil(width + letters * style.letterSpacing * style.size);

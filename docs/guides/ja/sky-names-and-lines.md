@@ -102,9 +102,9 @@ console.log(lines.figures.length, lines.picked?.abbreviation, lines.name?.text);
 
 ## 初期の見た目とフォント
 
-初期の見た目は、いくつかの案から選んだ「Display with catalogue letters」（見出し用の書体にカタログの記号をそえた案）です。名前は、Michromaというフォントの小さな大文字で、文字の間隔を広めにとります。星のまわりには細いリングを描き、名前の下には、星のカタログの記号を小さな等幅フォントで書きます（`α Ori`。バイエル符号もフラムスティード番号もない星には、書く記号がありません）。どの部分も、次の節の設定で変えられます。
+初期の見た目は、いくつかの案から選んだ「Display with catalogue letters」（見出し用の書体にカタログの記号をそえた案）です。名前には Microma JP を使い、ラテン文字は小さな大文字にして、文字の間隔を広めにとります。星のまわりには細いリングを描き、名前の下には、星のカタログの記号を小さな等幅フォントで書きます（`α Ori`。バイエル符号もフラムスティード番号もない星には、書く記号がありません）。どの部分も、次の節の設定で変えられます。
 
-このパッケージにフォントは入っていません。Michromaは、このパッケージ群で共通の「天体の名前用」フォントで、ページ側がkazoku-uiの`loadBodyLabelFont()`（`@johnmorrisdotca/kazoku-ui/body-label`、バージョン0.36以降）で読み込みます。この関数を呼んだときだけ、64 kBのファイルをダウンロードします。フォントが入るまでは、次の候補の`system-ui`で表示します。自分のフォントを使うページは、`font`にそのフォントを指定して、読み込んでおきます。埋め込みページは、名前か線がオンのときだけ、同じサイトに置いたコピー（`fonts/`。ライセンスはSIL Open Font License 1.1）からMichromaを読み込みます。
+ページ側で `@johnmorrisdotca/kazoku-ui/body-label`（バージョン 1.9.0 以降）の `loadBodyLabelFont()` を呼ぶと、`MicromaJP-Regular.woff2`（46,360 バイト）を読み込みます。Microma JP はラテン文字、ひらがな、カタカナ、日本語の句読点や記号に対応しています。漢字と、フォントの読み込み中の名前は、次の候補の `system-ui` で表示します。別のフォントを使うときは、そのフォントを読み込み、`font` に指定します。デモと埋め込みページは、名前か線をオンにすると、同じサイトの `fonts/` から Microma JP を読み込みます。フォントを自分のサイトに置くときは、SIL Open Font License 1.1 のライセンス文書 2 点（`OFL-Michroma.txt` と `OFL-M-PLUS-2.txt`）を同じ場所に置いてください。
 
 ## 見た目は設定で決める
 
@@ -112,7 +112,7 @@ console.log(lines.figures.length, lines.picked?.abbreviation, lines.name?.text);
 
 | 項目 | CSSカスタムプロパティ | 内容 | 初期値 |
 |---|---|---|---|
-| `font` | `--hoshi-label-font` | フォントファミリー | `Michroma, system-ui, sans-serif` |
+| `font` | `--hoshi-label-font` | フォントファミリー | `"Microma JP", system-ui, sans-serif` |
 | `size` | `--hoshi-label-size` | ピクセル（6から48） | 11 |
 | `weight` | `--hoshi-label-weight` | 100から900 | 400 |
 | `colour` | `--hoshi-label-colour` | CSSの色 | 目立たない白 |

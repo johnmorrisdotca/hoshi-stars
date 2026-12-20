@@ -368,7 +368,7 @@ test("a look is a settings change: a complete object, CSS custom properties both
   const style = labelStyle();
   assert.deepEqual(style, { ...DEFAULT_LABEL_STYLE });
   assert.equal(style.leader, 0);
-  assert.deepEqual([style.font.split(",")[0], style.case, style.letterSpacing, style.ring, style.designation], ["Michroma", "small-caps", 0.14, 6, "below"], "the chosen look: Michroma in small capitals, wide spacing, a thin ring, the catalogue letter below");
+  assert.deepEqual([style.font, style.case, style.letterSpacing, style.ring, style.designation], ['"Microma JP", system-ui, sans-serif', "small-caps", 0.14, 6, "below"], "the chosen look: Microma JP in small capitals, wide spacing, a thin ring, the catalogue letter below");
   assert.match(style.designationFont, /monospace$/);
   const custom = labelStyle({ font: "Georgia, serif", size: 16, weight: 600, colour: "#fff", halo: "none", haloWidth: 0, case: "upper", letterSpacing: 0.2, leader: 20, leaderColour: "#8af", offset: 10 });
   assert.equal(custom.font, "Georgia, serif");
@@ -390,7 +390,10 @@ test("a look is a settings change: a complete object, CSS custom properties both
   assert.equal(labelText("シリウス", custom), "シリウス");
   assert.equal(labelText("Sirius", labelStyle({ case: "lower" })), "sirius");
   assert.ok(labelWidth("Sirius", custom) > labelWidth("Sirius", style));
-  assert.equal(labelWidth("シリウス", labelStyle({ size: 12, letterSpacing: 0 })), 48);
+  const kana = labelStyle({ size: 12, letterSpacing: 0 });
+  assert.equal(labelWidth("リゲル", kana), 43);
+  assert.equal(labelWidth("オリオン座", kana), 69);
+  assert.equal(labelWidth("リゲル", { ...kana, font: "system-ui, sans-serif" }), 36);
   assert.equal(labelHeight(labelStyle({ size: 20 })), 24);
 });
 

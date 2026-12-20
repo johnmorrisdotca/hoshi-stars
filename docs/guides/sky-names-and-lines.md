@@ -102,9 +102,9 @@ console.log(lines.figures.length, lines.picked?.abbreviation, lines.name?.text);
 
 ## The default look and its font
 
-The default look, chosen from several proposals, is "Display with catalogue letters": the name in Michroma, in small capitals with wide letter spacing, a thin ring round the star, and the star's catalogue letter underneath in small monospace (`α Ori`; a star with no Bayer letter or Flamsteed number has none to write). Every part is a setting below.
+The default look, chosen from several proposals, is "Display with catalogue letters": the name in Microma JP, with Latin small capitals and wide letter spacing, a thin ring round the star, and the star's catalogue letter underneath in small monospace (`α Ori`; a star with no Bayer letter or Flamsteed number has none to write). Every part is a setting below.
 
-The package does not ship the font. Michroma is the family's font for a name on a body, and your page loads it with kazoku-ui's `loadBodyLabelFont()` (`@johnmorrisdotca/kazoku-ui/body-label`, version 0.36 or later), which fetches the 64 kB file only when it is called; until it is in, the label uses the next family (`system-ui`). A page that wants its own font sets `font` and loads that. The embed page loads Michroma itself, only when its names or lines are on, from a copy in its own site (`fonts/`, with its licence, the SIL Open Font License 1.1).
+Your page loads Microma JP with `loadBodyLabelFont()` from `@johnmorrisdotca/kazoku-ui/body-label` (version 1.9.0 or later). The function fetches `MicromaJP-Regular.woff2` (46,360 bytes) when called. Microma JP covers Latin letters, hiragana, katakana and Japanese punctuation. The next family (`system-ui`) covers kanji and displays labels while the font loads. To use your own font, load it and set `font`. The demo and embed fetch Microma JP from their own `fonts/` directory when names or lines are on. If you host a copy, keep both SIL Open Font License 1.1 notices beside it (`OFL-Michroma.txt` and `OFL-M-PLUS-2.txt`).
 
 ## The look is a setting
 
@@ -112,7 +112,7 @@ Nothing is fixed: a look is one object, `LabelStyle`, with a default (`DEFAULT_L
 
 | Part | CSS custom property | Is | Default |
 |---|---|---|---|
-| `font` | `--hoshi-label-font` | the font family | `Michroma, system-ui, sans-serif` |
+| `font` | `--hoshi-label-font` | the font family | `"Microma JP", system-ui, sans-serif` |
 | `size` | `--hoshi-label-size` | pixels, 6 to 48 | 11 |
 | `weight` | `--hoshi-label-weight` | 100 to 900 | 400 |
 | `colour` | `--hoshi-label-colour` | any CSS colour | a quiet white |

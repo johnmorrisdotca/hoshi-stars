@@ -18,6 +18,7 @@ const TYPES: Record<string, string> = {
   ".json": "application/json",
   ".webp": "image/webp",
   ".png": "image/png",
+  ".woff2": "font/woff2",
 };
 
 createServer(async (request, response) => {

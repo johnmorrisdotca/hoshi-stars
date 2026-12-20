@@ -4,7 +4,7 @@ import { loadBodyLabelFont } from "@johnmorrisdotca/kazoku-ui/body-label";
 import { createFigureLines, createStarNames, type FigureLines, type FigureLinesSettings, type LabelStyle, type NameLanguage, type SkyProjector, type StarNames, type StarNamesSettings } from "../src/sky-labels.ts";
 import type { Box } from "../src/chart/labels.ts";
 
-/** The looks the demo offers: the default (`display`, Michroma in small capitals with a ring and the catalogue letter), a plain one and one in capitals. Each is a settings change, not code. */
+/** The looks the demo offers: the default (`display`, Microma JP in small capitals with a ring and the catalogue letter), a plain one and one in capitals. Each is a settings change, not code. */
 export const LOOKS = {
   display: {},
   plain: { font: "system-ui, sans-serif", size: 12, case: "as-written", letterSpacing: 0, ring: 0, designation: "none" },
@@ -81,8 +81,8 @@ export function createOverlay(): Overlay {
       say();
       if (!fontAsked && (names !== undefined || lines !== undefined)) {
         fontAsked = true;
-        // Michroma, from the page's own site, only now that a name is drawn
-        void loadBodyLabelFont(new URL("fonts/Michroma-Regular.ttf", location.href)).then(() => document.dispatchEvent(new CustomEvent("hoshi-font"))).catch(() => undefined);
+        // Load Microma JP from the page's own site when names or lines turn on.
+        void loadBodyLabelFont(new URL("fonts/MicromaJP-Regular.woff2", location.href)).then(() => document.dispatchEvent(new CustomEvent("hoshi-font"))).catch(() => undefined);
       }
     },
     update(project, room, keepClear) {

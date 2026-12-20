@@ -43,7 +43,7 @@ test("star-names-magnitude names only the stars that bright, and Japanese is in 
   expect(some).toContain("Rigel");
   expect(some).not.toContain("Bellatrix");
   await open(page, "star-names-magnitude=0.5&lang=ja&layers=none");
-  await expect(names(page).filter({ hasText: "リゲル" })).toHaveCount(1);
+  await expect(names(page).filter({ hasText: "リゲル" })).toHaveAttribute("font-family", '"Microma JP", system-ui, sans-serif');
 });
 
 test("the default look: a ring round each named star and its catalogue letter under the name", async ({ page }) => {
@@ -52,7 +52,7 @@ test("the default look: a ring round each named star and its catalogue letter un
   expect(count).toBeGreaterThan(3);
   await expect(page.locator("#sky [data-star-name-ring]")).toHaveCount(count);
   await expect(names(page).first()).toHaveAttribute("font-variant", "small-caps");
-  await expect(names(page).first()).toHaveAttribute("font-family", /^Michroma/);
+  await expect(names(page).first()).toHaveAttribute("font-family", '"Microma JP", system-ui, sans-serif');
   await expect(page.locator("#sky [data-star-designation]").filter({ hasText: "β Ori" })).toHaveCount(1);
   await expect(page.locator("#sky [data-star-designation]").first()).toHaveAttribute("font-family", /monospace/);
   await open(page, "star-names=8&layers=none&label-designation=none&label-ring=0");
@@ -310,11 +310,20 @@ test.describe("the demo's own controls", () => {
     await expect.poll(() => param(page, "constellation-lines")).toBeNull();
   });
 
-  test("the row is in Japanese on the Japanese page", async ({ page }) => {
-    await page.goto(`${HOME}?lang=ja&star-names=6`);
+  test("the Japanese page draws its katakana star names in Microma JP", async ({ page }) => {
+    const [font] = await Promise.all([
+      page.waitForResponse((response) => new URL(response.url()).pathname === `${HOME}fonts/MicromaJP-Regular.woff2`),
+      page.goto(`${HOME}?lang=ja&star-names=6`),
+    ]);
+    expect(font.ok()).toBe(true);
     await expect(page.locator("#chart circle").first()).toBeVisible();
     await expect(page.getByTestId("lines-seg").getByRole("button", { name: "うすい" })).toBeVisible();
-    await expect(names(page).first()).toBeVisible();
-    expect(await names(page).filter({ hasText: /[ァ-ヶ]/ }).count()).toBeGreaterThan(0);
+    const katakana = names(page).filter({ hasText: /[ァ-ヶ]/ }).first();
+    await expect(katakana).toBeVisible();
+    await expect(katakana).toHaveCSS("font-family", '"Microma JP", system-ui, sans-serif');
+    await expect.poll(() => page.evaluate(() =>
+      [...document.fonts].some((face) => face.family.replace(/["']/g, "") === "Microma JP" && face.status === "loaded") &&
+      document.fonts.check('20px "Microma JP"', "あア"),
+    )).toBe(true);
   });
 });
