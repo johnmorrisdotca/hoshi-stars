@@ -1,15 +1,17 @@
 // The 110 Messier objects, and the lookups for them. The deep-sky tier (`@johnmorrisdotca/hoshi-stars/deep-sky`): a table of about 3 kB gzipped. The NGC and IC objects, about 150 kB more, are the
 // separate `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic`, so a page that wants the Messier objects pays for them only. Pure: no DOM, no clock, no state beyond the parsed table.
 import { MESSIER_ROWS } from "./data/messier.ts";
+import { MESSIER_NEBULAE } from "./data/nebula-kinds.ts";
 import { MESSIER_DISTANCES } from "./data/galaxy-distances-messier.ts";
 import { deepSkyTable, type DeepSkyObject, type DeepSkyOptions } from "./deep-sky-core.ts";
 import { distanceTable, type GalaxyDistance } from "./galaxy-distance-core.ts";
 
 export { DEEP_SKY_CATALOGUES, DEEP_SKY_TYPES, type DeepSkyObject, type DeepSkyOptions, type DeepSkyType } from "./deep-sky-core.ts";
+export { TAGS, type HoshiTag, type HoshiTagId, type TagSelection } from "./tags.ts";
 
 export { type DistanceValue, type GalaxyDistance, type GalaxyDistanceSource } from "./galaxy-distance-core.ts";
 
-const table = deepSkyTable([MESSIER_ROWS]);
+const table = deepSkyTable([MESSIER_ROWS], [MESSIER_NEBULAE]);
 const distances = distanceTable([MESSIER_DISTANCES]);
 
 /**
@@ -34,7 +36,7 @@ export function messier(): DeepSkyObject[] {
  * The Messier objects that meet the options, in Messier order. For the NGC and IC objects too, use `deepSky` from `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic`.
  *
  * @param options - `catalogue`: only objects with a number in `"messier"`, `"ngc"` or `"ic"` (here 110, 106 and 3: M24 and M25 have only an IC number, and M40 and M45 have none). `magnitude`: only objects as
- * bright as that. `type`: only that kind (`"galaxy"`, `"globular cluster"`, `"open cluster"`, `"nebula"`, `"planetary nebula"`, `"supernova remnant"` or `"other"`).
+ * bright as that. `tag`: only objects with that kind tag, or any of a list. `type`: only that kind (`"galaxy"`, `"globular cluster"`, `"open cluster"`, `"nebula"`, `"planetary nebula"`, `"supernova remnant"` or `"other"`).
  * @returns A fresh array of the shared, frozen objects.
  * @throws RangeError if `catalogue` or `type` is not one of those. TypeError if `magnitude` is not a number.
  *

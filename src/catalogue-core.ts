@@ -5,6 +5,7 @@ import type { FaintStar } from "./faint-core.ts";
 import type { NearbyStar } from "./nearby.ts";
 import { starDistance, type StarDistance } from "./star-distance.ts";
 import type { Star } from "./stars.ts";
+import { starTags, type HoshiTagId } from "./tags.ts";
 
 /**
  * The tier a star of the catalogue is from: `bright` (the 5,080 of the Yale Bright Star Catalogue, always loaded), `nearby` (the Yale parallax catalogue's stars the bright tier leaves out) or `faint` (UCAC4's, from the tiles a page loaded).
@@ -66,6 +67,8 @@ export interface CatalogueStar {
   distance: StarDistance | undefined;
   /** The id of the same star in another layer, where one holds it too (a faint star that is a nearby star: `gctp-…`), else `undefined`. A list that holds that layer leaves this record out, so the star is counted once. */
   sameAs: string | undefined;
+  /** The kinds it can be searched by, from the luminosity class of its spectral type; a faint star, which has none, is just `star`. */
+  tags: readonly HoshiTagId[];
   /** The tier's own record: a `Star`, a `NearbyStar` or a `FaintStar`. `starAccuracy(star)` gives the source and error of each value of a bright or nearby star. */
   star: Star | NearbyStar | FaintStar;
 }
@@ -107,6 +110,8 @@ export interface CatalogueCount {
   stars: number;
   /** The stars of each grade. */
   grades: Readonly<Record<StarGrade, number>>;
+  /** The stars of each kind tag the tier holds, broader kinds included. */
+  tags: Readonly<Partial<Record<HoshiTagId, number>>>;
 }
 
 /**
@@ -151,6 +156,7 @@ export function entryOf(star: Star | NearbyStar | FaintStar, sameAs?: string): C
       grade: starGrade(star),
       distance: known ? starDistance(star) : undefined,
       sameAs,
+      tags: starTags(known ? star.spectralType : undefined),
       star,
     });
     made.set(star, entry);

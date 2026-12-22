@@ -21,6 +21,8 @@ GitHub Release から `hoshi-stars-data-v<version>.zip` または個別のファ
 | `messier`、`ngc-ic` | 番号と別番号、名前、種類、星座、J2000 の位置、等級、見かけの大きさ。 |
 | `star-names` | HR 番号と英語名、日本語名。 |
 
+`stars`、`nearby-stars`、`messier`、`ngc-ic` の `tags` は、種類のIDを順に並べた JSON 配列です。より広い種類のIDも含みます。
+
 zip には、88星座の絵 (SVG) も `thumbnails/svg/light/` と `thumbnails/svg/dark/` に略号の名前で入っています ([絵のガイド](constellation-pictures.md))。
 
 各 schema に、すべての列の型、単位、意味、出典があります。位置は別の記載がなければ度、固有運動はミリ秒角毎年です。CSV の `\N` は値なしです。`aliases` と `otherIds` は JSON 配列を文字列にしたものです。値なしを 0 として扱わないでください。近い星の距離を使うときは誤差と注意点も確認してください。

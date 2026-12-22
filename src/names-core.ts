@@ -1,9 +1,10 @@
 // The part the two names entry points share: what a row of the names index is, how a name becomes a key and an address-safe id, and the lookups over a list of rows. Not an entry point itself: no star table is imported here,
 // so the entry point for the NGC and IC objects loads none. Pure: no DOM, no clock, no state beyond the rows it is given.
-import { deepSkyAliases, type DeepSkyObject, type DeepSkyType } from "./deep-sky-core.ts";
+import { deepSkyAliases, typeTags, type DeepSkyObject, type DeepSkyType } from "./deep-sky-core.ts";
 import type { Constellation } from "./constellations.ts";
 import { CONSTELLATION_ROWS } from "./data/constellations.ts";
 import type { Star } from "./stars.ts";
+import { matchesTagSelection, starTags, tagMatcher, type HoshiTagId, type TagSelection } from "./tags.ts";
 
 /** The fields of a star a names row is made from: a part of `Star`, so that the small `/names/named` chunk need not load the bright-star table. */
 export type NameStar = Pick<Star, "hr" | "hd" | "name" | "nameJa" | "designation" | "constellation" | "rightAscension" | "declination" | "magnitude" | "spectralType">;
@@ -88,6 +89,8 @@ export interface NameRow {
   pick: string;
   /** The Bright Star Catalogue (HR) number of a star, else `undefined`. */
   hr: number | undefined;
+  /** The kinds it can be searched by, broader ones included: a star's from the luminosity class of its spectral type, a deep-sky object's from its type. */
+  tags: readonly HoshiTagId[];
 }
 
 /**
@@ -103,13 +106,13 @@ export interface NameRow {
  */
 export interface NameIndex {
   /** The rows, brightest and best-known first, as a fresh array. */
-  rows(kinds?: readonly NameKind[]): NameRow[];
+  rows(kinds?: readonly NameKind[], tag?: TagSelection): NameRow[];
   /** The row with that id, or `undefined`. */
   byId(id: string): NameRow | undefined;
   /** The row a text names exactly (ignoring case, spacing, accents and the Greek letter's spelling), or `undefined` if none or more than one does. */
   find(text: string): NameRow | undefined;
-  /** The rows whose names match: those that start with the text first, then those that contain it, each by weight; at most `limit` (20 by default). */
-  search(text: string, options?: { limit?: number; kinds?: readonly NameKind[] }): NameRow[];
+  /** The rows whose names match: those that start with the text first, then those that contain it, then those of a kind the text names, each by weight; at most `limit` (20 by default). With a `tag`, an empty text lists every row of it. */
+  search(text: string, options?: { limit?: number; kinds?: readonly NameKind[]; tag?: TagSelection }): NameRow[];
 }
 
 const GREEK: Readonly<Record<string, string>> = { α: "alpha", β: "beta", γ: "gamma", δ: "delta", ε: "epsilon", ζ: "zeta", η: "eta", θ: "theta", ι: "iota", κ: "kappa", λ: "lambda", μ: "mu", ν: "nu", ξ: "xi", ο: "omicron", π: "pi", ρ: "rho", σ: "sigma", τ: "tau", υ: "upsilon", φ: "phi", χ: "chi", ψ: "psi", ω: "omega" };
@@ -203,6 +206,7 @@ export function deepSkyRow(object: DeepSkyObject, constellations: ReadonlyMap<st
     declination: object.declination,
     pick: `D:${object.id}`,
     hr: undefined,
+    tags: object.tags ?? typeTags(object.type),
   };
 }
 
@@ -273,6 +277,7 @@ export function starRow(star: NameStar, c: NameConstellation | undefined, id: st
     declination: star.declination,
     pick: `S:${star.hr}`,
     hr: star.hr,
+    tags: starTags(star.spectralType),
   };
 }
 
@@ -315,9 +320,9 @@ export function nameIndex(input: readonly NameRow[]): NameIndex {
       }
     }
   };
-  const allowed = (row: NameRow, kinds: readonly NameKind[] | undefined): boolean => kinds === undefined || kinds.includes(row.kind);
+  const allowed = (row: NameRow, kinds: readonly NameKind[] | undefined, tag: TagSelection | undefined): boolean => (kinds === undefined || kinds.includes(row.kind)) && matchesTagSelection(row.tags, tag);
   return {
-    rows: (kinds) => rows.filter((row) => allowed(row, kinds)),
+    rows: (kinds, tag) => rows.filter((row) => allowed(row, kinds, tag)),
     byId: (id) => byId.get(id),
     find(text) {
       load();
@@ -326,19 +331,24 @@ export function nameIndex(input: readonly NameRow[]): NameIndex {
     search(text, options = {}) {
       load();
       const q = nameKey(text);
-      if (q === "") return [];
       const limit = options.limit ?? 20;
+      if (q === "") return options.tag === undefined || text.trim() !== "" ? [] : rows.filter((row) => allowed(row, options.kinds, options.tag)).slice(0, limit);
       const starts = new Map<NameRow, number>();
       const holds = new Map<NameRow, number>();
       for (const one of texts!) {
-        if (!allowed(one.row, options.kinds)) continue;
+        if (!allowed(one.row, options.kinds, options.tag)) continue;
         if (one.key === q) starts.set(one.row, 0);
         else if (one.key.startsWith(q)) starts.set(one.row, Math.min(starts.get(one.row) ?? 1, 1));
         else if (one.key.includes(q) && !starts.has(one.row)) holds.set(one.row, 2);
       }
       const order = (a: NameRow, b: NameRow): number => b.weight - a.weight || (a.id < b.id ? -1 : 1);
       const first = [...starts.entries()].sort((a, b) => a[1] - b[1] || order(a[0], b[0])).map(([row]) => row);
-      return [...first, ...[...holds.keys()].filter((row) => !starts.has(row)).sort(order)].slice(0, limit);
+      const named = [...first, ...[...holds.keys()].filter((row) => !starts.has(row)).sort(order)];
+      if (named.length >= limit) return named.slice(0, limit);
+      const matches = tagMatcher(text);
+      const found = new Set(named);
+      const byKind = rows.filter((row) => !found.has(row) && allowed(row, options.kinds, options.tag) && matches(row.tags, () => [row.name.en, row.name.ja ?? "", ...row.otherNames, row.constellationName?.en ?? "", row.constellationName?.ja ?? ""]));
+      return [...named, ...byKind].slice(0, limit);
     },
   };
 }

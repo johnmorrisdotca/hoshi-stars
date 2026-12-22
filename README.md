@@ -256,6 +256,23 @@ console.log(horizontalFrom(deneb, mars, { latitude: 90, longitude: 0 }, new Date
 
 `@johnmorrisdotca/hoshi-stars/names` has one row for each bright star and Messier object, with its names in English and Japanese, its designations (Bayer spelt `α`, `alpha` and `Alp`, `HR`, `M`, `NGC`), an address-safe id and where to point; `findName`, `nameRowById` and `searchNames` look them up. The NGC and IC objects are the chunk `/names/ngc-ic`. [The guide](docs/guides/names.md) has the rows and the known gaps.
 
+## Search by kind / 種類で探す
+
+Every row of the names index, every deep-sky object and every star of the catalogue carries `tags`: its kind and the broader kinds it belongs to. `TAGS` lists them with their names in English and Japanese. The names searches find a kind by its name, after the names that match the text, and `tag` narrows a list or a search to one kind or any of several. A star's kind comes from the luminosity class in its spectral type, so a star whose type states none is just `star`. `starTags(spectralType)` gives the kinds of any star you have.
+
+名前の索引の各行、星雲・星団・銀河の各天体、カタログの各恒星には `tags` があります。その種類と、より広い種類が入ります。`TAGS` に英語と日本語の名前の一覧があります。名前の検索は種類の名前でも探せて、文字が合う名前のあとに並びます。`tag` を指定すると、一つの種類、または複数の種類のどれかに絞れます。恒星の種類はスペクトル型の光度階級から決まるので、光度階級がない恒星は `star` だけになります。手元の恒星の種類は `starTags(spectralType)` でわかります。
+
+```ts
+import { deepSky } from "@johnmorrisdotca/hoshi-stars/deep-sky";
+import { searchNames } from "@johnmorrisdotca/hoshi-stars/names";
+import { starTags } from "@johnmorrisdotca/hoshi-stars";
+
+console.log(starTags("M1-2Ia-Iab").join());                                // red-supergiant,star,supergiant
+console.log(searchNames("planetary nebula").length);                        // 4
+console.log(deepSky({ tag: "reflection-nebula" }).map((o) => o.id).join()); // M42,M43,M78
+console.log(searchNames("赤色超巨星", { limit: 1 })[0]!.tags.join());       // red-supergiant,star,supergiant
+```
+
 ## Where things come from
 
 `@johnmorrisdotca/hoshi-stars/provenance` says who found a Messier object and when, the day the IAU approved a star's name and the language it comes from, and where each catalogue comes from, every fact with the source it was read from; `objectDiscovery` and `starNameFacts` look them up. The NGC and IC objects are the chunk `/provenance/ngc-ic`. [The guide](docs/guides/provenance.md) has the fields and what Wikidata leaves blank.
@@ -276,7 +293,7 @@ console.log(sky.twilight, sky.stars[0]!.star.name); // night Sirius
 
 ## Deep-sky objects
 
-Two imports, so a page pays only for what it uses. `@johnmorrisdotca/hoshi-stars/deep-sky` is the 110 Messier objects (about 3 kB gzipped); `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic` adds the NGC and IC objects, 11,898 in all (about 220 kB gzipped). Both have the same functions. The data is Wikidata's (CC0), read on 2026-11-08 and checked against NASA/IPAC NED; the numbers are in [NOTICE.md](NOTICE.md).
+Two imports, so a page pays only for what it uses. `@johnmorrisdotca/hoshi-stars/deep-sky` is the 110 Messier objects (about 6 kB gzipped); `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic` adds the NGC and IC objects, 11,898 in all (about 220 kB gzipped). Both have the same functions. The data is Wikidata's (CC0), read on 2026-11-08 and checked against NASA/IPAC NED; the numbers are in [NOTICE.md](NOTICE.md).
 
 ```ts
 import { deepSky, deepSkyObject, messier } from "@johnmorrisdotca/hoshi-stars/deep-sky";

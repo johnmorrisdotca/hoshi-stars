@@ -48,14 +48,26 @@ ngc7000 North America Nebula nebula
 | `magnitude`、`weight` | 実視等級と、大きいほど先に出る順位の重み。8 から等級を引いたもの (0 から 14)、通称があれば +3、メシエ番号があれば +2。行はこの順に出ます。 |
 | `rightAscension`、`declination`、`pick` | 空を向ける先 (J2000、度) と、デモのアドレスが地図で選ぶときのキー。星は `S:2061`、星雲星団は `D:M31`。 |
 | `hr` | 星の輝星カタログ番号。 |
+| `tags` | 検索に使う種類。より広い種類も入ります (`red-supergiant`、`supergiant`、`star`)。 |
 
 ## 引く
 
 `findName(text)` は、大文字小文字・空白・アクセント・ギリシャ文字の書き方 (`α`、`alpha`、`Alp`、`alf`)、上付き数字 (`π³`)、離して書いた番号 (`pi 3 Ori`) を区別せず、文字列がちょうど指す1行を返します。`Betelgeuse`、`alpha Ori`、`α Orionis`、`HR 2061`、`M 31`、`Messier 31`、`NGC 224`、`Andromeda Galaxy`、`ベテルギウス`。2行が共有する文字列 (`Alpha Centauri` は `α1 Cen` と `α2 Cen` の両方) は、どれも返しません。`searchNames(text, { limit, kinds })` は、先頭が合う行、続いて含む行を、それぞれ重みの順に返し、入力補完に使えます。NGC・IC のかたまりにも同じ3つがあります: `ngcIcRows`、`ngcIcRowById`、`findNgcIc`、`searchNgcIc`。
 
+## 種類で探す
+
+`searchNames` は、文字を種類の名前としても読みます。英語でも日本語でも探せます (`planetary nebula`、`球状星団`、`red supergiant`)。その種類の行は、名前が合う行のあとに並びます。名前の言葉を一緒に入れることもできます (`orion nebulae`)。`nameRows`、`searchNames` と NGC・IC 版の `tag` は、一つの種類、または複数の種類のどれかに絞ります。`tag` を指定すると、文字が空でも一覧が返ります。種類の一覧は `TAGS` にあります。
+
+```js
+import { nameRows, searchNames } from "@johnmorrisdotca/hoshi-stars/names";
+
+console.log(searchNames("planetary nebula").map((row) => row.id).sort().join(" ")); // m27 m57 m76 m97
+console.log(nameRows({ tag: "reflection-nebula" }).map((row) => row.id).sort().join(" ")); // m42 m43 m78
+```
+
 ## 小さな最初のかたまり
 
-検索ボックスが最初にほしいのは 135 kB ではなく約 20 kB です。`@johnmorrisdotca/hoshi-stars/names/named` は、通称のある 335 個の星と 110 個のメシエ天体 (445 行) だけを持ち、その上で `nameRows`、`nameRowById`、`findName`、`searchNames` がすぐに動きます。各行は、`/names` が同じ ID に返す行と、ID・名前・符号・位置まで同じなので、このかたまりの結果を見せておき、あとから `/names` (と `/names/ngc-ic`) を読んで残りを足しても、ID は変わりません。
+検索ボックスが最初にほしいのは 135 kB ではなく約 26 kB です。`@johnmorrisdotca/hoshi-stars/names/named` は、通称のある 335 個の星と 110 個のメシエ天体 (445 行) だけを持ち、その上で `nameRows`、`nameRowById`、`findName`、`searchNames` がすぐに動きます。各行は、`/names` が同じ ID に返す行と、ID・名前・符号・位置まで同じなので、このかたまりの結果を見せておき、あとから `/names` (と `/names/ngc-ic`) を読んで残りを足しても、ID は変わりません。
 
 ```js
 import { findName, nameRows, searchNames } from "@johnmorrisdotca/hoshi-stars/names/named";
@@ -74,7 +86,7 @@ betelgeuse m31
 m31 alpheratz mirach
 ```
 
-335 個の星は、`scripts/make-names-named.ts` が明るい星の表から書き出す小さな表から読みます (`NOTICE.md` に出典のある Yale のデータで、新しいデータはありません)。ID は表を書くときに全体で決めてあるので、このかたまりは星の表を必要とせず、テストがスクリプトをもう一度走らせて、ディスク上の表と違えば失敗します。`/names/named` は gzip で 22.7 kB です。通称のない星 (`alpha-centauri`、`hr-1234`) は入っていません。ここで見つからない検索は `/names` へ進みます。
+335 個の星は、`scripts/make-names-named.ts` が明るい星の表から書き出す小さな表から読みます (`NOTICE.md` に出典のある Yale のデータで、新しいデータはありません)。ID は表を書くときに全体で決めてあるので、このかたまりは星の表を必要とせず、テストがスクリプトをもう一度走らせて、ディスク上の表と違えば失敗します。`/names/named` は gzip で 26.2 kB です。通称のない星 (`alpha-centauri`、`hr-1234`) は入っていません。ここで見つからない検索は `/names` へ進みます。
 
 ## 自分の一覧
 
@@ -105,7 +117,7 @@ console.log(mine.find("Messier 31").id, mine.rows(["star"]).length); // m31 0
 
 ## 大きさ
 
-行は、パッケージがすでに持つ表から、最初に求められたときに作るので、コードの増分は数キロバイトです。`/names` は gzip で 135.7 kB (星の表とメシエの表)、`/names/ngc-ic` は 226.4 kB (大きな星雲星団の表だけで、星の表は含みません)。どちらも 60 kB を超えるので別のかたまりに分けてあり、手前に 22.7 kB の `/names/named` があります。星とメシエだけがほしいページは NGC・IC の表を読みません。JSON に書き出すと、名前の書き方をすべて並べるので元の表より大きくなります。`/names` の 5,190 行で gzip 約 300 kB (星 5,080 個で約 296 kB)、`/names/ngc-ic` の 11,788 行で約 332 kB (大半は銀河) です。自分のサイトで写しを送るなら、行ごとではなく、検索と表示に使う項目だけを送ってください。
+行は、パッケージがすでに持つ表から、最初に求められたときに作るので、コードの増分は数キロバイトです。`/names` は gzip で 135.7 kB (星の表とメシエの表)、`/names/ngc-ic` は 226.4 kB (大きな星雲星団の表だけで、星の表は含みません)。どちらも 60 kB を超えるので別のかたまりに分けてあり、手前に 26.2 kB の `/names/named` があります。星とメシエだけがほしいページは NGC・IC の表を読みません。JSON に書き出すと、名前の書き方をすべて並べるので元の表より大きくなります。`/names` の 5,190 行で gzip 約 300 kB (星 5,080 個で約 296 kB)、`/names/ngc-ic` の 11,788 行で約 332 kB (大半は銀河) です。自分のサイトで写しを送るなら、行ごとではなく、検索と表示に使う項目だけを送ってください。
 
 ## HD 番号で探す
 
