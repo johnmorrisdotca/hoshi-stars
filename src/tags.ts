@@ -76,7 +76,7 @@ export const TAGS: readonly HoshiTag[] = [
   { id: "deep-sky-object", en: "Deep-sky object", ja: "ディープスカイ天体", reading: "でぃーぷすかいてんたい", search: { en: ["deep-sky objects", "deep sky"], ja: ["ディープスカイ", "星雲星団"] } },
   { id: "cluster", en: "Star cluster", ja: "星団", reading: "せいだん", parent: "deep-sky-object", search: { en: ["star clusters", "clusters", "cluster"], ja: ["星の集まり"] } },
   { id: "open-cluster", en: "Open cluster", ja: "散開星団", reading: "さんかいせいだん", parent: "cluster", search: { en: ["open clusters", "open star cluster"], ja: ["散開"] } },
-  { id: "globular-cluster", en: "Globular cluster", ja: "球状星団", reading: "きゅうじょうせいだん", parent: "cluster", search: { en: ["globular clusters", "globular star cluster"], ja: ["球状"] } },
+  { id: "globular-cluster", en: "Globular cluster", ja: "球状星団", reading: "きゅうじょうせいだん", parent: "cluster", search: { en: ["globular clusters", "globular star cluster", "globular"], ja: ["球状"] } },
   { id: "galaxy", en: "Galaxy", ja: "銀河", reading: "ぎんが", parent: "deep-sky-object", search: { en: ["galaxies"], ja: ["ギャラクシー"] } },
   { id: "nebula", en: "Nebula", ja: "星雲", reading: "せいうん", parent: "deep-sky-object", search: { en: ["nebulae", "nebulas"], ja: ["ネビュラ"] } },
   { id: "emission-nebula", en: "Emission nebula", ja: "輝線星雲", reading: "きせんせいうん", parent: "nebula", search: { en: ["emission nebulae", "H II region", "H II regions", "HII region"], ja: ["HII領域", "電離水素領域"] } },
