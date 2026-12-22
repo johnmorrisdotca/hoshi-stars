@@ -18,7 +18,7 @@ import { project, unproject } from "@johnmorrisdotca/hoshi-stars/projection";
 const options = { centre: { rightAscension: 83.8, declination: -5.4 }, scale: 300 };   // Orion in the middle
 const betelgeuse = project("stereographic", starPosition(starByName("Betelgeuse")!), options);
 console.log(betelgeuse!.x.toFixed(1), betelgeuse!.y.toFixed(1));            // -26.3 67.4
-console.log(unproject("stereographic", betelgeuse!, options).rightAscension.toFixed(1));   // 88.8
+console.log(unproject("stereographic", betelgeuse!, options)!.rightAscension.toFixed(1));   // 88.8
 ```
 
 - `x` runs right and `y` runs up. The default is the sky seen looking up: north is up and east is to the LEFT, so `x` grows toward decreasing right ascension. Pass `mirror: true` for the map convention, east right.

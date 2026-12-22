@@ -18,7 +18,7 @@ import { project, unproject } from "@johnmorrisdotca/hoshi-stars/projection";
 const options = { centre: { rightAscension: 83.8, declination: -5.4 }, scale: 300 };   // Orion in the middle
 const betelgeuse = project("stereographic", starPosition(starByName("Betelgeuse")!), options);
 console.log(betelgeuse!.x.toFixed(1), betelgeuse!.y.toFixed(1));            // -26.3 67.4
-console.log(unproject("stereographic", betelgeuse!, options).rightAscension.toFixed(1));   // 88.8
+console.log(unproject("stereographic", betelgeuse!, options)!.rightAscension.toFixed(1));   // 88.8
 ```
 
 - `x` は右向き、`y` は上向きです。既定は空を見上げた向きで、北が上、東が左なので、`x` は赤経が小さくなる方向に増えます。東が右の地図の向きにするには `mirror: true` を渡します。
