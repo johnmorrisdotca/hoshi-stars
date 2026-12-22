@@ -7,6 +7,7 @@ import { constellations } from "../src/constellations.ts";
 import { deepSkyObject, messier } from "../src/deep-sky.ts";
 import { neighbouringConstellations, nearest, within } from "../src/nearest.ts";
 import { starByName, starDistanceLightYears, starPosition, stars } from "../src/stars.ts";
+import { speedTest } from "./speed.ts";
 
 const RADIANS = Math.PI / 180;
 type Point = { rightAscension: number; declination: number };
@@ -252,7 +253,7 @@ function abbreviations(): string[] {
   return constellations().map((c) => c.abbreviation);
 }
 
-test("one query over all 5,080 stars looks at each star once and costs no more than four plain passes over them", () => {
+test("one query over all 5,080 stars looks at each star once", () => {
   const all = stars();
   // The work, which no load changes: a query by sky takes one angle (an atan2) for every other star, at a date too (moving a star to the date takes none); by space, a distance (a hypot)
   // for each star with a parallax and at most one more for its error. A second pass, or a pass per answer, would take twice as many or more.
@@ -274,7 +275,10 @@ test("one query over all 5,080 stars looks at each star once and costs no more t
   assert.equal(counted("atan2", () => nearest(sirius, { count: 10, date: Date.UTC(2100, 0, 1) })), all.length - 1);
   const spaceCalls = counted("hypot", () => nearest(sirius, { count: 10, by: "space" }));
   assert.ok(spaceCalls >= 2563 && spaceCalls <= 2 * all.length, `by space: ${spaceCalls} distances for ${all.length} stars`);
+});
 
+speedTest("one query stays within the time budget measured against plain passes over all 5,080 stars", () => {
+  const all = stars();
   // The time, against a yardstick timed on the same machine in turn with it: the angle to every star, sorted, the first ten kept. Each round times the yardstick and the query one after the
   // other, so a busy moment falls on both; the fastest of fifteen rounds each is what the machine can do. Under heavy load (a load average of 22) the fastest of five, timed apart, gave more than four.
   const radians = Math.PI / 180;

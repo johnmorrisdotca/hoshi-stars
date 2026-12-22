@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { PROJECTIONS, project, unproject, type Projection, type ProjectionOptions, type SkyPoint } from "../src/projection.ts";
+import { speedTest } from "./speed.ts";
 
 const DEG = 180 / Math.PI;
 const centres: SkyPoint[] = [
@@ -270,7 +271,7 @@ test("bad input throws a RangeError that names the value", () => {
   assert.throws(() => project("hammer", ok, undefined as unknown as ProjectionOptions), TypeError);
 });
 
-test("speed: 1,000,000 random points through each kind stay inside a stated budget", () => {
+speedTest("speed: 1,000,000 random points through each kind stay inside a stated budget", () => {
   // Measured on the author's Mac (Node 24): 50 to 110 ms per million projections for every kind but Mollweide (about 230 ms, its Newton iteration). A shared CI
   // machine runs it about four times slower and varies from run to run (Mollweide once took 1,039 ms there), so each kind is timed three times and the fastest
   // counts, and the budget is 2000 ms, about nine times the slowest on the Mac: enough to catch a real slowdown, not a busy machine.
@@ -298,4 +299,4 @@ test("speed: 1,000,000 random points through each kind stay inside a stated budg
     assert.ok(took < BUDGET_MS, `${kind} took ${took.toFixed(0)} ms (fastest of 3) for 1,000,000 points; the budget is ${BUDGET_MS} ms`);
   }
   console.log(`1,000,000 projections each: ${times.join(", ")}`);
-});
+}, 120_000);

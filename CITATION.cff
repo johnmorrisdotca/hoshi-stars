@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use Hoshi Stars in your work, please cite it as below, and credit the catalogues it draws on (NOTICE.md)."
 title: "Hoshi Stars"
 type: software
-version: 1.3.0
-date-released: "2026-12-20"
+version: 1.4.0
+date-released: "2026-12-22"
 authors:
   - family-names: Morris
     given-names: John
@@ -14,7 +14,42 @@ license: MIT
 abstract: "The stars you can see without a telescope, the 88 constellations with their lines and boundaries, the Messier objects and seven map projections, as typed data and sky charts, with the Western, Japanese and Chinese sky cultures. Every data source is credited in NOTICE.md."
 keywords:
   - stars
+  - star
+  - astronomy
   - constellations
-  - star charts
-  - sky cultures
-  - astronomy education
+  - constellation
+  - star-chart
+  - star-map
+  - sky-map
+  - night-sky
+  - planetarium
+  - star-catalog
+  - bright-star-catalogue
+  - milky-way
+  - deep-sky
+  - messier
+  - ngc
+  - galaxies
+  - nebulae
+  - star-clusters
+  - black-holes
+  - celestial-sphere
+  - map-projection
+  - parallax
+  - star-names
+  - altitude
+  - azimuth
+  - sidereal-time
+  - sky-culture
+  - chinese-astronomy
+  - japanese
+  - svg
+  - "3d"
+  - react
+  - typescript
+  - javascript
+  - space
+  - spaceprogramx
+  - "星"
+  - "星座"
+  - "星図"

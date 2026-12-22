@@ -6,6 +6,7 @@ import { nearbyStarByName, nearbyStars } from "../src/nearby.ts";
 import { skyFrom, type SeenStar } from "../src/sky-from.ts";
 import { skyFromWithNearby } from "../src/sky-from-nearby.ts";
 import { starByName, starDistance, stars } from "../src/stars.ts";
+import { speedBudget, speedTest } from "./speed.ts";
 
 const RADIANS = Math.PI / 180;
 const angleBetween = (a: { rightAscension: number; declination: number }, b: { rightAscension: number; declination: number }): number => {
@@ -125,8 +126,8 @@ test("a bad viewpoint, a star with no distance and a bad option are named", () =
   assert.throws(() => skyFrom("Sirius", { magnitude: "2" as never }), /magnitude must be a number/);
 });
 
-test("one sky takes a few milliseconds", () => {
+speedTest("one sky stays within the time budget", () => {
   const start = performance.now();
   skyFrom("Sirius");
-  assert.ok(performance.now() - start < 200);
+  assert.ok(performance.now() - start < speedBudget(200));
 });

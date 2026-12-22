@@ -6,9 +6,7 @@ import { chart, nearEnough, toScreen, type View } from "../src/chart/chart.ts";
 import { overlaps, placeLabels, type Box } from "../src/chart/labels.ts";
 import { PROJECTIONS, project, projector, type SkyPoint } from "../src/projection.ts";
 import { stars } from "../src/stars.ts";
-
-/** The bar for a frame's median in this test: measured at 1 to 1.5 ms here, thirty before the labels were placed as they are now; the margin is the speed of a slow runner. */
-const LIMIT_MS = 10;
+import { speedBudget, speedTest } from "./speed.ts";
 
 /** A small deterministic stream of numbers from 0 up to 1. */
 function stream(seed: number): () => number {
@@ -90,7 +88,8 @@ test("nearEnough turns away only stars that could not land inside the chart's ma
   assert.equal(nearEnough({ projection: "hammer", ra: 0, dec: 0, zoom: 1 }, 640, 400), undefined);
 });
 
-test("a pan frame at zoom 80 over Cygnus draws in a few milliseconds", () => {
+speedTest("a pan frame at zoom 80 over Cygnus stays within the median frame budget", () => {
+  const budget = speedBudget(10);
   const frame = (i: number): void => {
     chart({ projection: "stereographic", ra: 305 + Math.sin(i / 15) * 3, dec: 38 + Math.cos(i / 15) * 1.5, zoom: 80, width: 1000, height: 600, magnitude: 5, layers: new Set(["milky", "lines", "names", "pictures", "grid"]), lang: "en" });
   };
@@ -104,5 +103,5 @@ test("a pan frame at zoom 80 over Cygnus draws in a few milliseconds", () => {
   times.sort((a, b) => a - b);
   const median = times[times.length >> 1]!;
   console.log(`pan frame: median ${median.toFixed(2)} ms, 95th percentile ${times[Math.floor(times.length * 0.95)]!.toFixed(2)} ms`);
-  assert.ok(median < LIMIT_MS, `median ${median.toFixed(2)} ms against ${LIMIT_MS}`);
+  assert.ok(median < budget, `median ${median.toFixed(2)} ms against ${budget}`);
 });

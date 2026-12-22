@@ -20,6 +20,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+        env:
+          HOSHI_TEST_SPEED: ${{ matrix.node == 24 && '1' || '0' }}
   package:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15

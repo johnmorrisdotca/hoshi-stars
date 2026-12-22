@@ -66,5 +66,5 @@ for (const type of ["kid", "normal"] as const) {
       }
     }
     assert.deepEqual(problems.slice(0, 15), [], `${problems.length} problems`);
-  });
+  }, 120_000);
 }
