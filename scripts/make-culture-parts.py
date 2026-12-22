@@ -55,7 +55,7 @@ JA_NAME_FORMS = {
     "teng2-she2": {"was": "螣蛇", "ja": "騰蛇", "why": "螣 is rare and may not be drawn; 騰蛇 is the form a Japanese reader knows"},
 }
 # Characters of the names that are the same in Japanese on purpose, and must never be in the table: 婁 畢 觜 軫 張 氐 (the Japanese forms are the same as the Traditional), 漸 淵 鉤 穀 勢 陣 軍,
-# the rare 龠 爟 溷 潢, and 礪 (礪石) and 瀆 (四瀆), the standard print forms, which are drawn everywhere (the reviewer's word, 2026-11-20).
+# the rare 龠 爟 溷 潢, and 礪 (礪石) and 瀆 (四瀆), the standard print forms, which are drawn everywhere (decided 2026-11-20).
 JA_CHARACTERS_KEPT = "婁畢觜軫張氐漸淵鉤穀勢陣軍龠爟溷潢礪瀆"
 # Characters of the names that may have a different Japanese form and are not decided yet: never converted. None is open since the review of 2026-11-20 (鱉 is written 鼈 and 廁 厠, both in
 # the table: 鱉 is drawn badly and 廁, JIS level 3, may be blank on older phones; 礪 and 瀆 are kept; 螣蛇 is written 騰蛇 by JA_NAME_FORMS).
