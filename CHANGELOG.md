@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Pages builds and deploys the site, and the timed unit tests run in the Node 24 CI job. / Pages はサイトをビルドして公開し、実行時間を測る単体テストは CI の Node 24 ジョブで実行します。
+
 ## [1.3.0] - 2026-12-20
 
 - **Sky names use Microma JP** (MODULES-2171). The demo and embed load the family's kana-capable WOFF2 font, and name placement allows for its wider kana. / **星空の名前に Microma JP を使用。** デモと埋め込みページが、かなに対応した共通の WOFF2 フォントを読み込みます。名前の配置には、このフォントのかなの幅を反映します。
