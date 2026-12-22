@@ -1,5 +1,6 @@
 // The Messier, NGC and IC objects that Wikidata gives a position: 11,898 in all. The large deep-sky tier (`@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic`): the table is about 150 kB gzipped, so it is its own
 // import and the Messier-only `@johnmorrisdotca/hoshi-stars/deep-sky` stays small. Pure: no DOM, no clock, no state beyond the parsed table.
+import { MESSIER_NEBULAE, NGC_IC_NEBULAE } from "./data/nebula-kinds.ts";
 import { MESSIER_ROWS } from "./data/messier.ts";
 import { MESSIER_DISTANCES } from "./data/galaxy-distances-messier.ts";
 import { NGC_IC_DISTANCES } from "./data/galaxy-distances-ngc-ic.ts";
@@ -7,11 +8,12 @@ import { NGC_IC_ROWS } from "./data/ngc-ic.ts";
 import { deepSkyTable, type DeepSkyObject, type DeepSkyOptions } from "./deep-sky-core.ts";
 import { distanceTable, type GalaxyDistance } from "./galaxy-distance-core.ts";
 
+export { TAGS, type HoshiTag, type HoshiTagId, type TagSelection } from "./tags.ts";
 export { DEEP_SKY_CATALOGUES, DEEP_SKY_TYPES, type DeepSkyObject, type DeepSkyOptions, type DeepSkyType } from "./deep-sky-core.ts";
 
 export { type DistanceValue, type GalaxyDistance, type GalaxyDistanceSource } from "./galaxy-distance-core.ts";
 
-const table = deepSkyTable([MESSIER_ROWS, NGC_IC_ROWS]);
+const table = deepSkyTable([MESSIER_ROWS, NGC_IC_ROWS], [MESSIER_NEBULAE, NGC_IC_NEBULAE]);
 const distances = distanceTable([MESSIER_DISTANCES, NGC_IC_DISTANCES]);
 
 /**

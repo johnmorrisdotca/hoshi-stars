@@ -2,3 +2,4 @@
 export { absoluteMagnitude, blackBodyColour, starByHr, starByName, starColour, starDistance, starDistanceLightYears, starPosition, starTemperatureK, stars, type Star, type StarDistance } from "./stars.ts";
 export { luminosityClass, type LuminosityClass } from "./spectral.ts";
 export type { When } from "./when.ts";
+export { starTags, TAGS, type HoshiTag, type HoshiTagId } from "./tags.ts";
