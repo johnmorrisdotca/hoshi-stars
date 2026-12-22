@@ -2,8 +2,13 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-22
+
+A minor version: stars and deep-sky objects can be searched by kind. No id or export is removed and no constellation picture changes.
+
 - Pages builds and deploys the site, and the timed unit tests run in the Node 24 CI job. / Pages はサイトをビルドして公開し、実行時間を測る単体テストは CI の Node 24 ジョブで実行します。
 - **Search by kind.** Stars and deep-sky objects carry kind tags in English and Japanese: `TAGS` lists them, the names searches find them by name ("red supergiant", 球状星団), and `nameRows`, `searchNames`, `deepSky`, `catalogueStars` and the NGC and IC searches take a `tag`. `catalogueCounts` counts by tag, and the CSV and Parquet tables of stars and deep-sky objects have a `tags` column. Emission and reflection nebulae are marked from Wikidata. The tags add to what is loaded: `/names/named` grows from 24.1 kB to 26.2 kB gzipped and `/deep-sky` from 4.9 kB to 6.3 kB. / **種類で探せるようになりました。** 恒星と星雲・星団・銀河に、英語と日本語の種類タグがつきました。`TAGS` に一覧があり、名前の検索は種類の名前でも探せます（「red supergiant」「球状星団」）。`nameRows`、`searchNames`、`deepSky`、`catalogueStars` と NGC・IC の検索は `tag` を指定できます。`catalogueCounts` はタグごとの数も返し、恒星と天体の CSV と Parquet の表には `tags` の列があります。輝線星雲と反射星雲は Wikidata をもとに分けています。タグのぶん読み込みが増え、gzip で `/names/named` は 24.1 kB から 26.2 kB に、`/deep-sky` は 4.9 kB から 6.3 kB になります。
+- **A two-language README.** The README is a short front page in English and Japanese, and the detail is in guides in both languages. / **英語と日本語の README。** README は英語と日本語の短い入口にして、詳しい説明は両方の言語のガイドに移しました。
 
 ## [1.3.0] - 2026-12-20
 
