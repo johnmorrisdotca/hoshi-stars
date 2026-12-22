@@ -10,7 +10,8 @@ import { nearbyStars } from "../src/nearby.ts";
 import { stars } from "../src/stars.ts";
 
 const read = (file: string): string => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-const readme = read("README.md");
+// The README and the guides that hold the sections moved out of it.
+const readme = ["README.md", "docs/guides/tour-charts.md", "docs/guides/tour-space.md", "docs/guides/tour-objects.md", "docs/guides/data-and-trust.md"].map(read).join("\n");
 const notice = read("NOTICE.md");
 const n = (value: number): string => value.toLocaleString("en-US");
 
