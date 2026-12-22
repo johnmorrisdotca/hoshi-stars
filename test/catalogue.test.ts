@@ -191,8 +191,10 @@ test("the options: layers, magnitude and minGrade, and what a bad one throws", (
 });
 
 test("catalogueCounts: the headline counts by tier and grade", () => {
-  assert.deepEqual(catalogueCounts(), [{ layer: "bright", stars: 5080, grades: { A: 68, B: 452, C: 4560 } }]);
-  assert.deepEqual(catalogueCounts({ layers: both }), [
+  // the counts by kind tag are pinned in tags.test.ts
+  const headline = (options?: Parameters<typeof catalogueCounts>[0]) => catalogueCounts(options).map(({ tags, ...count }) => count);
+  assert.deepEqual(headline(), [{ layer: "bright", stars: 5080, grades: { A: 68, B: 452, C: 4560 } }]);
+  assert.deepEqual(headline({ layers: both }), [
     { layer: "bright", stars: 5080, grades: { A: 68, B: 452, C: 4560 } },
     { layer: "nearby", stars: 5593, grades: { A: 239, B: 1288, C: 4066 } },
   ]);
