@@ -223,7 +223,7 @@ console.log(rigel.uncertain, Math.round(rigel.low), Math.round(rigel.high));
 
 ## 距離と明るさで星を絞り込む
 
-このパッケージが描くどの空（`<hoshi-chart>`、`<hoshi-my-sky>`、`<hoshi-flight>`、`chartSvg`）でも、光年の距離の範囲（`distance-min`、`distance-max`）の中で、指定した実視等級（`magnitude-limit`）より暗くない星だけを残せます。`filter-bar` は2本のバーを表示します。距離を指定している間、距離の分からない星は隠れます。星座の線と名前は残ります。値は短い数字なので、サイトはアドレスに保存できます。バーが動くと要素は `hoshi-filter` を送ります。星図のガイドをご覧ください。
+このパッケージが描くどの空（`<hoshi-chart>`、`<hoshi-my-sky>`、`<hoshi-flight>`、`chartSvg`）でも、光年の距離の範囲（`distance-min`、`distance-max`）の中で、指定した実視等級（`magnitude-limit`）より暗くない星だけを残せます。`filter-bar` は2本のバーを表示します。距離を指定している間、距離の分からない星は隠れます。星座の線と名前は残ります。値は短い数字なので、サイトはアドレスに保存できます。バーが動くと要素は `hoshi-filter` を送ります。[自分のページに星図を置く](sky-chart.md)をご覧ください。
 
 ```html
 <hoshi-chart constellation="Ori" distance-max="100" magnitude-limit="4.5" filter-bar></hoshi-chart>

@@ -128,4 +128,4 @@ console.log(neighbouringConstellations("Ori").map((c) => c.abbreviation));      
 | `within(target, radius, options?)` | 半径内のすべて（度。宇宙の距離なら光年） |
 | `neighbouringConstellations(text)` | 境界の一部を共有する星座 |
 
-対象は、星、ディープスカイ天体、名前（`"Mizar"`、`"M31"`）、`{ rightAscension, declination }`、宇宙の距離ならパーセクの点 `{ x, y, z }` です。立体の答えはこのカタログの範囲だけです。5,080個のうち視差がある2,563個の星が対象で、`error`（光年）は両方の星に視差の誤差がある場合に2つの誤差から求め（2,329個にあります）、それ以外は `undefined` です。`skipped` は除いた星の数です。近くの星（下）も数えるには `among: [...stars(), ...nearbyStars()]` を渡します。詳しくは[近くにあるもの](https://johnmorrisdotca.github.io/hoshi-stars/docs/)をご覧ください。
+対象は、星、ディープスカイ天体、名前（`"Mizar"`、`"M31"`）、`{ rightAscension, declination }`、宇宙の距離ならパーセクの点 `{ x, y, z }` です。立体の答えはこのカタログの範囲だけです。5,080個のうち視差がある2,563個の星が対象で、`error`（光年）は両方の星に視差の誤差がある場合に2つの誤差から求め（2,329個にあります）、それ以外は `undefined` です。`skipped` は除いた星の数です。[近くの星](tour-space.md#近くの星)も数えるには `among: [...stars(), ...nearbyStars()]` を渡します。詳しくは[近くにあるもの](https://johnmorrisdotca.github.io/hoshi-stars/docs/)をご覧ください。

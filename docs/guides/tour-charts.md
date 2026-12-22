@@ -223,7 +223,7 @@ console.log(rigel.uncertain, Math.round(rigel.low), Math.round(rigel.high));
 
 ## Filter the stars by distance and brightness
 
-Every sky the package draws (`<hoshi-chart>`, `<hoshi-my-sky>`, `<hoshi-flight>` and `chartSvg`) can keep only the stars inside a distance range in light-years (`distance-min`, `distance-max`) and no fainter than an apparent magnitude (`magnitude-limit`); `filter-bar` shows the two bars. A star with no known distance is hidden while a distance is set; the constellation lines and names stay. The values are short numbers, so a site can keep them in its address; the element sends `hoshi-filter` as a bar moves. See the sky chart guide.
+Every sky the package draws (`<hoshi-chart>`, `<hoshi-my-sky>`, `<hoshi-flight>` and `chartSvg`) can keep only the stars inside a distance range in light-years (`distance-min`, `distance-max`) and no fainter than an apparent magnitude (`magnitude-limit`); `filter-bar` shows the two bars. A star with no known distance is hidden while a distance is set; the constellation lines and names stay. The values are short numbers, so a site can keep them in its address; the element sends `hoshi-filter` as a bar moves. See [A sky chart in your page](sky-chart.md).
 
 ```html
 <hoshi-chart constellation="Ori" distance-max="100" magnitude-limit="4.5" filter-bar></hoshi-chart>
