@@ -48,10 +48,22 @@ ngc7000 North America Nebula nebula
 | `magnitude`、`weight` | 実視等級と、大きいほど先に出る順位の重み。8 から等級を引いたもの (0 から 14)、通称があれば +3、メシエ番号があれば +2。行はこの順に出ます。 |
 | `rightAscension`、`declination`、`pick` | 空を向ける先 (J2000、度) と、デモのアドレスが地図で選ぶときのキー。星は `S:2061`、星雲星団は `D:M31`。 |
 | `hr` | 星の輝星カタログ番号。 |
+| `tags` | 検索に使う種類。より広い種類も入ります (`red-supergiant`、`supergiant`、`star`)。 |
 
 ## 引く
 
 `findName(text)` は、大文字小文字・空白・アクセント・ギリシャ文字の書き方 (`α`、`alpha`、`Alp`、`alf`)、上付き数字 (`π³`)、離して書いた番号 (`pi 3 Ori`) を区別せず、文字列がちょうど指す1行を返します。`Betelgeuse`、`alpha Ori`、`α Orionis`、`HR 2061`、`M 31`、`Messier 31`、`NGC 224`、`Andromeda Galaxy`、`ベテルギウス`。2行が共有する文字列 (`Alpha Centauri` は `α1 Cen` と `α2 Cen` の両方) は、どれも返しません。`searchNames(text, { limit, kinds })` は、先頭が合う行、続いて含む行を、それぞれ重みの順に返し、入力補完に使えます。NGC・IC のかたまりにも同じ3つがあります: `ngcIcRows`、`ngcIcRowById`、`findNgcIc`、`searchNgcIc`。
+
+## 種類で探す
+
+`searchNames` は、文字を種類の名前としても読みます。英語でも日本語でも探せます (`planetary nebula`、`球状星団`、`red supergiant`)。その種類の行は、名前が合う行のあとに並びます。名前の言葉を一緒に入れることもできます (`orion nebulae`)。`nameRows`、`searchNames` と NGC・IC 版の `tag` は、一つの種類、または複数の種類のどれかに絞ります。`tag` を指定すると、文字が空でも一覧が返ります。種類の一覧は `TAGS` にあります。
+
+```js
+import { nameRows, searchNames } from "@johnmorrisdotca/hoshi-stars/names";
+
+console.log(searchNames("planetary nebula").map((row) => row.id).sort().join(" ")); // m27 m57 m76 m97
+console.log(nameRows({ tag: "reflection-nebula" }).map((row) => row.id).sort().join(" ")); // m42 m43 m78
+```
 
 ## 小さな最初のかたまり
 

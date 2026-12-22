@@ -48,10 +48,22 @@ ngc7000 North America Nebula nebula
 | `magnitude`, `weight` | Visual magnitude, and a rank weight, larger first: 8 less the magnitude (between 0 and 14), plus 3 for a common name and 2 for a Messier number. Rows come out in that order. |
 | `rightAscension`, `declination`, `pick` | Where to turn the sky (J2000 degrees) and the key the demo's address uses to pick it on the map: `S:2061` for a star, `D:M31` for a deep-sky object. |
 | `hr` | The Bright Star Catalogue number of a star. |
+| `tags` | The kinds it can be searched by, broader ones included: `red-supergiant`, `supergiant`, `star`. |
 
 ## Finding one
 
 `findName(text)` returns the one row a text names exactly, ignoring case, spacing, accents and how the Greek letter is spelt (`α`, `alpha`, `Alp`, `alf`, a superscript `π³` or a number written apart `pi 3 Ori`): `Betelgeuse`, `alpha Ori`, `α Orionis`, `HR 2061`, `M 31`, `Messier 31`, `NGC 224`, `Andromeda Galaxy`, `ベテルギウス`. A text that two rows share (`Alpha Centauri` is both `α1 Cen` and `α2 Cen`) finds none. `searchNames(text, { limit, kinds })` lists the rows whose names start with the text and then those that contain it, each by weight, for a type-ahead box. The NGC and IC chunk has the same three: `ngcIcRows`, `ngcIcRowById`, `findNgcIc` and `searchNgcIc`.
+
+## Finding a kind
+
+`searchNames` also reads the text as a kind, in English or Japanese (`planetary nebula`, `球状星団`, `red supergiant`); the rows of that kind come after the rows whose names match. Words of a name may go with it (`orion nebulae`). The `tag` option of `nameRows`, `searchNames` and their NGC and IC twins keeps one kind, or any of a list, and with it an empty search lists them. `TAGS` is the list of kinds.
+
+```js
+import { nameRows, searchNames } from "@johnmorrisdotca/hoshi-stars/names";
+
+console.log(searchNames("planetary nebula").map((row) => row.id).sort().join(" ")); // m27 m57 m76 m97
+console.log(nameRows({ tag: "reflection-nebula" }).map((row) => row.id).sort().join(" ")); // m42 m43 m78
+```
 
 ## A small first chunk
 

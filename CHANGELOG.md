@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Search by kind.** Stars and deep-sky objects carry kind tags in English and Japanese: `TAGS` lists them, the names searches find them by name ("red supergiant", 球状星団), and `nameRows`, `searchNames`, `deepSky`, `catalogueStars` and the NGC and IC searches take a `tag`. `catalogueCounts` counts by tag, and the CSV and Parquet tables of stars and deep-sky objects have a `tags` column. Emission and reflection nebulae are marked from Wikidata. / **種類で探せるようになりました。** 恒星と星雲・星団・銀河に、英語と日本語の種類タグがつきました。`TAGS` に一覧があり、名前の検索は種類の名前でも探せます（「red supergiant」「球状星団」）。`nameRows`、`searchNames`、`deepSky`、`catalogueStars` と NGC・IC の検索は `tag` を指定できます。`catalogueCounts` はタグごとの数も返し、恒星と天体の CSV と Parquet の表には `tags` の列があります。輝線星雲と反射星雲は Wikidata をもとに分けています。
+
 ## [1.3.0] - 2026-12-20
 
 - **Sky names use Microma JP** (MODULES-2171). The demo and embed load the family's kana-capable WOFF2 font, and name placement allows for its wider kana. / **星空の名前に Microma JP を使用。** デモと埋め込みページが、かなに対応した共通の WOFF2 フォントを読み込みます。名前の配置には、このフォントのかなの幅を反映します。
