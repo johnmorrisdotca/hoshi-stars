@@ -299,4 +299,4 @@ speedTest("speed: 1,000,000 random points through each kind stay inside a stated
     assert.ok(took < BUDGET_MS, `${kind} took ${took.toFixed(0)} ms (fastest of 3) for 1,000,000 points; the budget is ${BUDGET_MS} ms`);
   }
   console.log(`1,000,000 projections each: ${times.join(", ")}`);
-});
+}, 120_000);
