@@ -7,6 +7,7 @@ import { boundaries, boundaryOf, constellationAt } from "../src/boundaries.ts";
 import { BOUNDARY_RINGS } from "../src/data/boundaries.ts";
 import { constellation, constellations } from "../src/constellations.ts";
 import { stars, starByName } from "../src/stars.ts";
+import { speedBudget, speedTest } from "./speed.ts";
 
 const DEGREES = Math.PI / 180;
 type Point = { rightAscension: number; declination: number };
@@ -231,8 +232,9 @@ test("the data stays small: under 8,000 bytes gzipped (measured 7,400)", () => {
   assert.ok(bytes < 8000, `the boundary data is ${bytes} bytes gzipped`);
 });
 
-test("100,000 lookups take under 500 ms, the fastest of three runs (measured 35 to 55 ms on a laptop; a shared CI machine is about four times slower and varies)", () => {
+speedTest("100,000 lookups stay within the time budget on the fastest of three runs", () => {
   const count = 100_000;
+  const budget = speedBudget(500);
   const golden = Math.PI * (3 - Math.sqrt(5));
   const points: Point[] = [];
   for (let i = 0; i < count; i++) points.push({ rightAscension: ((i * golden) / DEGREES) % 360, declination: Math.asin(1 - (2 * (i + 0.5)) / count) / DEGREES });
@@ -243,5 +245,6 @@ test("100,000 lookups take under 500 ms, the fastest of three runs (measured 35 
     for (const p of points) constellationAt(p);
     elapsed = Math.min(elapsed, performance.now() - start);
   }
-  assert.ok(elapsed < 500, `${elapsed.toFixed(0)} ms (fastest of 3) for ${count} lookups`);
+  console.log(`boundary lookups: ${elapsed.toFixed(2)} ms (fastest of 3, budget ${budget} ms)`);
+  assert.ok(elapsed < budget, `${elapsed.toFixed(0)} ms (fastest of 3) for ${count} lookups, budget ${budget} ms`);
 });
