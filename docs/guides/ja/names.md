@@ -67,7 +67,7 @@ console.log(nameRows({ tag: "reflection-nebula" }).map((row) => row.id).sort().j
 
 ## 小さな最初のかたまり
 
-検索ボックスが最初にほしいのは 135 kB ではなく約 20 kB です。`@johnmorrisdotca/hoshi-stars/names/named` は、通称のある 335 個の星と 110 個のメシエ天体 (445 行) だけを持ち、その上で `nameRows`、`nameRowById`、`findName`、`searchNames` がすぐに動きます。各行は、`/names` が同じ ID に返す行と、ID・名前・符号・位置まで同じなので、このかたまりの結果を見せておき、あとから `/names` (と `/names/ngc-ic`) を読んで残りを足しても、ID は変わりません。
+検索ボックスが最初にほしいのは 135 kB ではなく約 26 kB です。`@johnmorrisdotca/hoshi-stars/names/named` は、通称のある 335 個の星と 110 個のメシエ天体 (445 行) だけを持ち、その上で `nameRows`、`nameRowById`、`findName`、`searchNames` がすぐに動きます。各行は、`/names` が同じ ID に返す行と、ID・名前・符号・位置まで同じなので、このかたまりの結果を見せておき、あとから `/names` (と `/names/ngc-ic`) を読んで残りを足しても、ID は変わりません。
 
 ```js
 import { findName, nameRows, searchNames } from "@johnmorrisdotca/hoshi-stars/names/named";
@@ -86,7 +86,7 @@ betelgeuse m31
 m31 alpheratz mirach
 ```
 
-335 個の星は、`scripts/make-names-named.ts` が明るい星の表から書き出す小さな表から読みます (`NOTICE.md` に出典のある Yale のデータで、新しいデータはありません)。ID は表を書くときに全体で決めてあるので、このかたまりは星の表を必要とせず、テストがスクリプトをもう一度走らせて、ディスク上の表と違えば失敗します。`/names/named` は gzip で 22.7 kB です。通称のない星 (`alpha-centauri`、`hr-1234`) は入っていません。ここで見つからない検索は `/names` へ進みます。
+335 個の星は、`scripts/make-names-named.ts` が明るい星の表から書き出す小さな表から読みます (`NOTICE.md` に出典のある Yale のデータで、新しいデータはありません)。ID は表を書くときに全体で決めてあるので、このかたまりは星の表を必要とせず、テストがスクリプトをもう一度走らせて、ディスク上の表と違えば失敗します。`/names/named` は gzip で 26.2 kB です。通称のない星 (`alpha-centauri`、`hr-1234`) は入っていません。ここで見つからない検索は `/names` へ進みます。
 
 ## 自分の一覧
 
@@ -117,7 +117,7 @@ console.log(mine.find("Messier 31").id, mine.rows(["star"]).length); // m31 0
 
 ## 大きさ
 
-行は、パッケージがすでに持つ表から、最初に求められたときに作るので、コードの増分は数キロバイトです。`/names` は gzip で 135.7 kB (星の表とメシエの表)、`/names/ngc-ic` は 226.4 kB (大きな星雲星団の表だけで、星の表は含みません)。どちらも 60 kB を超えるので別のかたまりに分けてあり、手前に 22.7 kB の `/names/named` があります。星とメシエだけがほしいページは NGC・IC の表を読みません。JSON に書き出すと、名前の書き方をすべて並べるので元の表より大きくなります。`/names` の 5,190 行で gzip 約 300 kB (星 5,080 個で約 296 kB)、`/names/ngc-ic` の 11,788 行で約 332 kB (大半は銀河) です。自分のサイトで写しを送るなら、行ごとではなく、検索と表示に使う項目だけを送ってください。
+行は、パッケージがすでに持つ表から、最初に求められたときに作るので、コードの増分は数キロバイトです。`/names` は gzip で 135.7 kB (星の表とメシエの表)、`/names/ngc-ic` は 226.4 kB (大きな星雲星団の表だけで、星の表は含みません)。どちらも 60 kB を超えるので別のかたまりに分けてあり、手前に 26.2 kB の `/names/named` があります。星とメシエだけがほしいページは NGC・IC の表を読みません。JSON に書き出すと、名前の書き方をすべて並べるので元の表より大きくなります。`/names` の 5,190 行で gzip 約 300 kB (星 5,080 個で約 296 kB)、`/names/ngc-ic` の 11,788 行で約 332 kB (大半は銀河) です。自分のサイトで写しを送るなら、行ごとではなく、検索と表示に使う項目だけを送ってください。
 
 ## HD 番号で探す
 

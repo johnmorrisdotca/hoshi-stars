@@ -1,4 +1,4 @@
-// The small first chunk of the names index: the 335 stars that have a common name and the 110 Messier objects, as the same rows `/names` gives (the same ids, names, designations and position), for a search box that should load in about 20 kB gzipped.
+// The small first chunk of the names index: the 335 stars that have a common name and the 110 Messier objects, as the same rows `/names` gives (the same ids, names, designations and position), for a search box that should load in about 26 kB gzipped.
 // It holds no bright-star table: the 335 stars come from a small table of their own that `scripts/make-names-named.ts` writes. The other 4,745 bright stars are `/names`, the NGC and IC objects `/names/ngc-ic`. Pure: no DOM, no clock.
 import type { TagSelection } from "./tags.ts";
 import { messier } from "./deep-sky.ts";
