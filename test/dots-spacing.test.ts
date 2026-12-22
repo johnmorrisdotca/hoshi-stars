@@ -1,13 +1,14 @@
-// Connect-the-dots sheets are easy to follow: at every level, type and paper, no two dots touch, no number touches a dot, a line of the answer or another number, a dot is never
+// Connect-the-dots sheets are easy to follow: on every sheet of every constellation, at every level, type and paper, no two dots touch, no number touches a dot, a line of the answer or another number, a dot is never
 // bigger than a third of the distance to its nearest neighbour (down to a floor that still prints), and the answer's lines are about 1 mm.
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { PAGE_NAMES, printableSize } from "@johnmorrisdotca/kazoku-ui/print";
+import { constellations } from "../src/constellations.ts";
+import { figureOf } from "../src/lines.ts";
 import { TYPES, textWidth } from "../src/sheets/common.ts";
 import { DOT_LEVELS, DOT_LIMITS, dotsSvg } from "../src/sheets/dots.ts";
 
-// A short figure, a branched figure, three with many dots (including Hydra's crowded head), and the two halves of Serpens.
-const sample = ["Cru", "Ori", "Hya", "Sco", "Dra", "Ser"];
+const dottable = constellations().filter((c) => figureOf(c.abbreviation).segments.length > 0).map((c) => c.abbreviation);
 interface Circle { x: number; y: number; r: number }
 interface Rect { x0: number; y0: number; x1: number; y1: number }
 const num = (tag: string, name: string): number => Number(new RegExp(`${name}="(-?[\\d.]+)"`).exec(tag)![1]);
@@ -36,7 +37,7 @@ for (const type of ["kid", "normal"] as const) {
     for (const page of PAGE_NAMES) {
       const size = printableSize(page, "portrait");
       const room = { widthMm: size.widthMm, heightMm: size.heightMm - 89 };
-      for (const abbreviation of sample) {
+      for (const abbreviation of dottable) {
         for (const level of DOT_LEVELS) {
           for (const answer of [false, true]) {
             if (answer && level === "hard") continue;
@@ -65,5 +66,5 @@ for (const type of ["kid", "normal"] as const) {
       }
     }
     assert.deepEqual(problems.slice(0, 15), [], `${problems.length} problems`);
-  });
+  }, 120_000);
 }
