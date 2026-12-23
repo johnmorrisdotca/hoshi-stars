@@ -150,16 +150,18 @@ test("the zoom bar zooms the map and more names appear; Home puts it back", asyn
 test("Ctrl, Command or Alt with the wheel zooms the map in", async ({ page, isMobile, browserName }) => {
   test.skip(isMobile || browserName !== "chromium", "the check drives a mouse in Chromium");
   await open(page);
+  const fitted = await scaleOf(page);
   const box = (await page.getByTestId("ws-box").boundingBox())!;
   for (const key of ["Control", "Meta", "Alt"]) {
     await page.getByTestId("ws-box").focus();
     await page.keyboard.press("Home");
-    const before = await scaleOf(page);
+    // the map is drawn on the next frame: until then it still has the zoom of the key before
+    await expect.poll(() => scaleOf(page), `Home before ${key}`).toBeCloseTo(fitted, 3);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.keyboard.down(key);
     await page.mouse.wheel(0, -120);
     await page.keyboard.up(key);
-    await expect.poll(() => scaleOf(page), key).toBeGreaterThan(before * 1.05);
+    await expect.poll(() => scaleOf(page), key).toBeGreaterThan(fitted * 1.05);
   }
 });
 

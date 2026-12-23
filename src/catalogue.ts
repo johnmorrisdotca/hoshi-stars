@@ -5,8 +5,10 @@
 // carries that star's id in `sameAs` and is left out of a list that holds the nearby layer.
 import { CATALOGUE_LAYERS, catalogueId, entryOf, layersOf, listOf, type CatalogueCount, type CatalogueLayer, type CatalogueSource, type CatalogueStar } from "./catalogue-core.ts";
 import type { StarGrade } from "./accuracy.ts";
+import { matchesTagSelection, type HoshiTagId, type TagSelection } from "./tags.ts";
 import { stars } from "./stars.ts";
 
+export { TAGS, type HoshiTag, type HoshiTagId, type TagSelection } from "./tags.ts";
 export { CATALOGUE_LAYERS, catalogueId, type CatalogueCount, type CatalogueLayer, type CatalogueSource, type CatalogueStar };
 
 /**
@@ -28,7 +30,7 @@ const bright = { layer: "bright" as const, stars: (): readonly CatalogueStar[] =
 /**
  * The stars of the layers asked for as one list, each star once, brightest first (the few with no magnitude last). The bright stars alone unless `layers` says more.
  *
- * @param options - `layers`: `"bright"` and the layers brought in (`["bright"]` where left out). `magnitude`: the faintest to include (a star with no magnitude is then left out). `minGrade`: the worst grade to include (`"B"` keeps grades A and B).
+ * @param options - `layers`: `"bright"` and the layers brought in (`["bright"]` where left out). `magnitude`: the faintest to include (a star with no magnitude is then left out). `minGrade`: the worst grade to include (`"B"` keeps grades A and B). `tag`: only stars with that kind tag, or any of a list.
  * @returns A fresh array of the shared, frozen records.
  * @throws TypeError if `layers` is not an array or `magnitude` not a number; RangeError if `layers` holds anything else (the name `"nearby"` or `"faint"` too: those layers load on request) or one layer twice, or if `minGrade` is not `"A"`, `"B"` or `"C"`.
  *
@@ -41,8 +43,9 @@ const bright = { layer: "bright" as const, stars: (): readonly CatalogueStar[] =
  * console.log(catalogueStars().length, sure.length, sure.filter((one) => one.layer === "nearby").length);
  * ```
  */
-export function catalogueStars(options: { layers?: CatalogueLayers; magnitude?: number; minGrade?: StarGrade } = {}): CatalogueStar[] {
-  return listOf(layersOf(options?.layers, bright), options?.magnitude, options?.minGrade);
+export function catalogueStars(options: { layers?: CatalogueLayers; magnitude?: number; minGrade?: StarGrade; tag?: TagSelection } = {}): CatalogueStar[] {
+  const found = listOf(layersOf(options?.layers, bright), options?.magnitude, options?.minGrade);
+  return options?.tag === undefined ? found : found.filter((one) => matchesTagSelection(one.tags, options.tag));
 }
 
 /**
@@ -89,12 +92,14 @@ export function catalogueCounts(options: { layers?: CatalogueLayers } = {}): Cat
   const all = listOf(layers, undefined, undefined);
   return layers.map(({ layer }) => {
     const grades: Record<StarGrade, number> = { A: 0, B: 0, C: 0 };
+    const tags: Partial<Record<HoshiTagId, number>> = {};
     let count = 0;
     for (const one of all) {
       if (one.layer !== layer) continue;
       grades[one.grade] += 1;
       count += 1;
+      for (const tag of one.tags) tags[tag] = (tags[tag] ?? 0) + 1;
     }
-    return { layer, stars: count, grades: Object.freeze(grades) };
+    return { layer, stars: count, grades: Object.freeze(grades), tags: Object.freeze(tags) };
   });
 }

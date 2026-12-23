@@ -1,5 +1,6 @@
 // The part the two deep-sky entry points share: what an object is, how a row of the data becomes one, and the lookups. Not an entry point itself.
 // Pure: no DOM, no clock, no state beyond the parsed table.
+import { matchesTagSelection, tagIds, type HoshiTagId, type TagSelection } from "./tags.ts";
 
 /**
  * The kinds of deep-sky object, a small fixed list.
@@ -63,6 +64,8 @@ export interface DeepSkyObject {
   magnitude: number | undefined;
   /** The major axis in arc-minutes, or `undefined` where it is not known (most NGC and IC objects). */
   sizeArcmin: number | undefined;
+  /** The kinds it can be searched by, broader ones included (`deep-sky-object`, `nebula`, `emission-nebula`). Set on every object of this package; an outside source may leave it out. */
+  tags?: readonly HoshiTagId[];
 }
 
 /**
@@ -95,6 +98,8 @@ export interface DeepSkyOptions {
   magnitude?: number;
   /** Only objects of that kind. */
   type?: DeepSkyType;
+  /** Only objects with that kind tag, or any of a list of them (`"cluster"` takes open and globular clusters). */
+  tag?: TagSelection;
 }
 
 /**
@@ -139,8 +144,16 @@ export function deepSkyAliases(object: DeepSkyObject): string[] {
   return [...(aliasesOf.get(object) ?? [])];
 }
 
+const TYPE_TAGS: Readonly<Record<DeepSkyType, HoshiTagId>> = { galaxy: "galaxy", "globular cluster": "globular-cluster", "open cluster": "open-cluster", nebula: "nebula", "planetary nebula": "planetary-nebula", "supernova remnant": "supernova-remnant", other: "deep-sky-object" };
+
+/** The kinds of an object that has none of its own: the ones its type gives. */
+export const typeTags = (type: DeepSkyType): readonly HoshiTagId[] => tagIds(TYPE_TAGS[type]);
+
+/** The nebulae of one kind, from the lists of `data/nebula-kinds.ts`. */
+export type NebulaKinds = readonly [emission: string, reflection: string];
+
 /** The objects of a string of rows, parsed once however many tables use it (the large table's Messier objects are the small table's). */
-function parsed(rows: string): DeepSkyObject[] {
+function parsed(rows: string, emission: ReadonlySet<string>, reflection: ReadonlySet<string>): DeepSkyObject[] {
   const found = parsedRows.get(rows);
   if (found !== undefined) return found;
   const list: DeepSkyObject[] = [];
@@ -149,19 +162,25 @@ function parsed(rows: string): DeepSkyObject[] {
     const messier = p[0] === "" ? undefined : `M${p[0]}`;
     const ngc = designations("NGC ", p[1]);
     const ic = designations("IC ", p[2]);
+    const id = messier ?? ngc[0] ?? ic[0]!;
+    const type = DEEP_SKY_TYPES[Number(p[3])]!;
+    const kinds: HoshiTagId[] = [TYPE_TAGS[type]];
+    if (emission.has(id)) kinds.push("emission-nebula");
+    if (reflection.has(id)) kinds.push("reflection-nebula");
     const object: DeepSkyObject = Object.freeze({
-      id: messier ?? ngc[0] ?? ic[0]!,
+      id,
       messier,
       ngc: ngc[0],
       ic: ic[0],
       otherIds: Object.freeze([...ngc.slice(1), ...ic.slice(1)]) as string[],
       name: p[9] === "" ? undefined : p[9],
-      type: DEEP_SKY_TYPES[Number(p[3])]!,
+      type,
       constellation: p[8] === "" ? undefined : p[8],
       rightAscension: Number(p[4]) / 10000,
       declination: Number(p[5]) / 10000,
       magnitude: p[6] === "" ? undefined : Number(p[6]) / 100,
       sizeArcmin: p[7] === "" ? undefined : Number(p[7]) / 10,
+      tags: tagIds(...kinds),
     });
     if (p[10] !== "") aliasesOf.set(object, p[10].split(";"));
     list.push(object);
@@ -174,6 +193,7 @@ function parsed(rows: string): DeepSkyObject[] {
  * Parse rows of the data into a table. A row is `Messier | NGC numbers | IC numbers | type | RA | Dec | magnitude | size | constellation | name | other names`, as `scripts/make-deep-sky-data.py` writes them.
  *
  * @param rowSets - One or more strings of rows, one object a line, in catalogue order.
+ * @param nebulae - Which of the objects are emission and which reflection nebulae, as lists of ids.
  * @returns The table.
  *
  * @example
@@ -183,7 +203,8 @@ function parsed(rows: string): DeepSkyObject[] {
  * console.log(deepSkyTable(["31|224||1|106847|412688|344||And|Andromeda Galaxy|"]).all()[0]?.id);
  * ```
  */
-export function deepSkyTable(rowSets: string[]): DeepSkyTable {
+export function deepSkyTable(rowSets: string[], nebulae: readonly NebulaKinds[] = []): DeepSkyTable {
+  const ids = (kind: 0 | 1): Set<string> => new Set(nebulae.flatMap((lists) => lists[kind].split(",")));
   const stored: DeepSkyObject[] = [];
   const byKey = new Map<string, DeepSkyObject>();
   const ambiguous = new Set<string>();
@@ -204,8 +225,9 @@ export function deepSkyTable(rowSets: string[]): DeepSkyTable {
   function load(): void {
     if (loaded) return;
     loaded = true;
+    const [emission, reflection] = [ids(0), ids(1)];
     for (const rows of rowSets) {
-      for (const object of parsed(rows)) {
+      for (const object of parsed(rows, emission, reflection)) {
         stored.push(object);
         for (const text of [object.messier, object.ngc, object.ic, ...object.otherIds, object.name, ...(aliasesOf.get(object) ?? [])]) add(text, object);
       }
@@ -220,12 +242,12 @@ export function deepSkyTable(rowSets: string[]): DeepSkyTable {
     },
     select: (options) => {
       load();
-      const { catalogue, magnitude, type } = options;
+      const { catalogue, magnitude, type, tag } = options;
       if (catalogue !== undefined && !DEEP_SKY_CATALOGUES.includes(catalogue)) throw new RangeError(`catalogue must be "messier", "ngc" or "ic", got ${JSON.stringify(catalogue)}`);
       if (magnitude !== undefined && (typeof magnitude !== "number" || Number.isNaN(magnitude))) throw new TypeError(`magnitude must be a number, got ${String(magnitude)}`);
       if (type !== undefined && !DEEP_SKY_TYPES.includes(type)) throw new RangeError(`type must be one of ${DEEP_SKY_TYPES.join(", ")}, got ${JSON.stringify(type)}`);
       return stored.filter(
-        (o) => (catalogue === undefined || o[catalogue] !== undefined) && (type === undefined || o.type === type) && (magnitude === undefined || (o.magnitude !== undefined && o.magnitude <= magnitude)),
+        (o) => matchesTagSelection(o.tags ?? typeTags(o.type), tag) && (catalogue === undefined || o[catalogue] !== undefined) && (type === undefined || o.type === type) && (magnitude === undefined || (o.magnitude !== undefined && o.magnitude <= magnitude)),
       );
     },
     find: (text) => {

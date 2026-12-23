@@ -21,6 +21,8 @@ Download `hoshi-stars-data-v<version>.zip` or the individual files from a GitHub
 | `messier`, `ngc-ic` | Catalogue identifiers and aliases, name, type, constellation, J2000 coordinates, visual magnitude and angular size. |
 | `star-names` | HR number and English and Japanese names. |
 
+`tags` in `stars`, `nearby-stars`, `messier` and `ngc-ic` is a JSON array of sorted kind IDs, broader kinds included.
+
 The zip also holds the 88 constellation pictures as SVG, in `thumbnails/svg/light/` and `thumbnails/svg/dark/`, named by abbreviation ([pictures](constellation-pictures.md)).
 
 The schema lists every column's type, unit, meaning and source. Positions are degrees unless a schema says otherwise; proper motion is milliarcseconds per year. CSV uses `\N` for missing values. The `aliases` and `otherIds` fields are JSON arrays encoded as strings. A missing value is not zero. Nearby-star uncertainties and flags should be retained when using distances.

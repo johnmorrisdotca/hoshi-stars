@@ -7,6 +7,7 @@ import { test } from "vitest";
 import { equatorialToHorizontal } from "@johnmorrisdotca/wakusei-planets/coordinates";
 import { starByHr, starByName, starPosition, stars } from "../src/stars.ts";
 import { greenwichSiderealTime, horizontal, horizontalFrom, isAboveHorizon, localSiderealTime, precess, type Observer, type PlanetSpin, type SkyPoint } from "../src/sky.ts";
+import { speedTest } from "./speed.ts";
 
 const DEG = 180 / Math.PI;
 const ARCSECOND = 1 / 3600;
@@ -344,7 +345,7 @@ test("bad input throws, naming the argument and the value", () => {
   assert.throws(() => horizontalFrom(ok, mars, here, Number.NaN), named(RangeError, /when/));
 });
 
-test("speed: 100,000 horizontal conversions stay inside a stated budget", () => {
+speedTest("speed: 100,000 horizontal conversions stay inside a stated budget", () => {
   // Measured on the author's Mac (Node 24): about 26 ms for 100,000 conversions (precession, sidereal time and the horizon formulas each time). The budget is 250 ms, nearly ten times that: a shared CI machine is about four times slower than the Mac and varies.
   // The best of five passes after a warm-up is timed: the test files run side by side, so one pass can share the machine with another file's work.
   const BUDGET_MS = 250;
