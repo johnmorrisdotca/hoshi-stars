@@ -403,7 +403,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@johnmorrisdotca/kazoku-ui": "^1.10.0"
+    "@johnmorrisdotca/kazoku-ui": "^1.10.1"
   },
   "peerDependencies": {
     "three": ">=0.160.0"
@@ -420,8 +420,8 @@
     "@angular/platform-browser": "^22.2.5",
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.6.10",
-    "@johnmorrisdotca/hata": "^1.36.0",
-    "@johnmorrisdotca/kuni": "^1.22.0",
+    "@johnmorrisdotca/hata": "^1.37.0",
+    "@johnmorrisdotca/kuni": "^1.23.0",
     "@johnmorrisdotca/wakusei-planets": "^1.4.0",
     "@playwright/test": "1.64.0",
     "@resvg/resvg-js": "^2.6.2",
