@@ -162,7 +162,7 @@ function plateMarkup(p: Plan, lang: Lang): string {
 
 const HOW = {
   en: {
-    disc: "Cut out the star wheel along the outside line. The date is on its edge. Names are the best known constellations.",
+    disc: "Cut out the star wheel along the outside line. The date is on its edge. The names are those of the best-known constellations.",
     plate: "Cut out the plate, then the window. Pin it over the wheel through both middles (ask a grown-up). Turn the wheel so the date is at the time you look. The window shows your sky.",
     north: "Face north to start.",
     south: "Face south to start.",

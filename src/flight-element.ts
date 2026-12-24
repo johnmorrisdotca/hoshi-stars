@@ -102,7 +102,7 @@ const OWN = "flight";
 const DEGREES = 180 / Math.PI;
 
 const WORDS = {
-  en: { stage: "The sky from where the flight is. Drag to look around.", noWebGL: "This browser cannot draw 3D here.", sun: "Sun" },
+  en: { stage: "The sky from the current point in the flight. Drag to look around.", noWebGL: "This browser cannot draw 3D here.", sun: "Sun" },
   ja: { stage: "飛んでいる場所から見た空。ドラッグで見回せます。", noWebGL: "このブラウザでは3Dを表示できません。", sun: "太陽" },
 } as const;
 

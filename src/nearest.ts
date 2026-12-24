@@ -182,7 +182,7 @@ function run(target: NearestTarget, options: NearestOptions, defaultCount: numbe
   const limit = options?.within === undefined ? Number.POSITIVE_INFINITY : number("within", options.within, 0);
   const faintest = magnitude === undefined ? Number.POSITIVE_INFINITY : number("magnitude", magnitude, Number.NEGATIVE_INFINITY);
   const minGrade = options?.minGrade === undefined ? undefined : checkGrade(options.minGrade, "minGrade");
-  if (minGrade !== undefined && kind === "deep-sky" && among === undefined) throw new RangeError("minGrade applies only to stars: deep-sky objects have no grade");
+  if (minGrade !== undefined && kind === "deep-sky" && among === undefined) throw new RangeError("minGrade applies only to stars: a deep-sky object has no grade");
   const when = date === undefined ? undefined : moment(date, "date");
   const from = resolve(target);
   const cartesian = "x" in from ? (from as Point3) : undefined;

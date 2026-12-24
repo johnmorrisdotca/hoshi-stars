@@ -26,7 +26,7 @@ test("pick Canada and British Columbia and see Sirius on a night, no stars in th
   // the same place by an address, in the day: the Sun is up and there is nothing to see
   await page.goto(`${PAGE}?country=CA&region=CA-BC&${DAY}`);
   await expect(summary(page)).toContainText("Day at British Columbia");
-  await expect(summary(page)).toContainText("no stars to see now");
+  await expect(summary(page)).toContainText("no stars visible now");
   await expect(page.locator('[data-testid="tn-stars"] circle')).toHaveCount(0);
   // Use my location: Sydney, where Polaris never rises; the place is not put in the address
   test.skip(browserName === "webkit", "WebKit has no switch for a test location");

@@ -116,7 +116,7 @@ test("a search finds a star, a constellation in Japanese and a Messier object, a
   await expect.poll(() => Math.round(Number(param(page, "dec")))).toBe(41);
 
   await page.getByTestId("search").fill("zzzz");
-  await expect(page.getByTestId("results")).toContainText("Nothing with that name");
+  await expect(page.getByTestId("results")).toContainText("No matches.");
 });
 
 test("a search by a star's name in katakana finds the star", async ({ page }) => {

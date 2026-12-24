@@ -128,7 +128,7 @@ test("the choices come back from the address and survive a reload, and a chip sa
   expect(await shownNumber(page)).toBe(before);
   if (!isPhone(page)) {
     await expect(chip(page, "hemi")).toHaveText("Hemisphere: Southern sky");
-    await expect(chip(page, "easy")).toHaveText("How easy: 2 chosen");
+    await expect(chip(page, "easy")).toHaveText("Visibility: 2 chosen");
     await expect(chip(page, "ast")).toHaveText("Asterisms: any");
     await expect(chip(page, "month")).toHaveText("Month: Mar");
     await expect(chip(page, "shower")).toHaveText("Showers: any");
@@ -194,14 +194,14 @@ test.describe("a desk's chips", () => {
     await button.focus();
     await page.keyboard.press("ArrowDown");
     await expect(button).toHaveAttribute("aria-expanded", "true");
-    const menu = page.getByRole("menu", { name: "How easy" });
+    const menu = page.getByRole("menu", { name: "Visibility" });
     await expect(menu).toBeVisible();
     const items = menu.getByRole("menuitemcheckbox");
     await expect(items).toHaveText(["Easy", "Medium", "Hard"]);
     await expect(items.first()).toBeFocused();
     await page.keyboard.press("Space");
     await expect(items.first()).toHaveAttribute("aria-checked", "true");
-    await expect(button).toHaveText("How easy: Easy");
+    await expect(button).toHaveText("Visibility: Easy");
     await expect(menu).toBeVisible();
     await page.keyboard.press("ArrowDown");
     await expect(items.nth(1)).toBeFocused();
@@ -230,7 +230,7 @@ test.describe("a desk's chips", () => {
     await chip(page, "origin").focus();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("menu", { name: "Made" })).toBeHidden();
+    await expect(page.getByRole("menu", { name: "Origin" })).toBeHidden();
   });
 
   test("every menu stays on the page at 1024 wide", async ({ page }) => {

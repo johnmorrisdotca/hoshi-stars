@@ -28,7 +28,7 @@ export const FLIGHT_WORDS = {
     hours: "hours",
     days: "days",
     years: "years",
-    note: "Each star is drawn where it would be seen from here, worked out from its measured distance, so a star with no measured distance is left out. Beside the Sun or a bright star you see it as a ball; a nearby star with no radius here stays a point, and galaxies and clusters are not drawn yet.",
+    note: "Each star is drawn where it would be seen from here, calculated from its measured distance, so a star with no measured distance is left out. Beside the Sun or a bright star you see it as a ball; a nearby star with no radius here stays a point, and galaxies and clusters are not drawn yet.",
   },
   ja: {
     title: "星の間を飛ぶ",

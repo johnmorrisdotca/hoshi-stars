@@ -127,7 +127,7 @@ test("where 3D cannot be shown, the flat portrait stands in and says so", async 
   await open(page, "?pick=S:2061&pview=3d");
   const still = page.getByTestId("star-3d-still");
   await expect(still.locator("svg")).toHaveAttribute("aria-label", "Betelgeuse, drawn from its numbers", { timeout: 60_000 });
-  await expect(still).toContainText("3D cannot be shown here, so this is the flat portrait.");
+  await expect(still).toContainText("3D is not available here, so this is the flat portrait.");
 });
 
 test("a smooth star shows a turning guide, says how fast it spins, and the guide can be turned off", async ({ page }) => {

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Documentation.** The English in the README, guides, doc comments, error messages and demo is rewritten to read more naturally, and out-of-date statements are corrected. / **ドキュメント。** README、ガイド、コード内の説明、エラーメッセージ、デモの英語を読みやすく直し、古くなっていた記述も訂正しました。
+
 ## [1.4.0] - 2026-12-22
 
 A minor version: stars and deep-sky objects can be searched by kind. No id or export is removed and no constellation picture changes.

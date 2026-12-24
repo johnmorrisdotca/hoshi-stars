@@ -31,7 +31,7 @@ test("a star's card says its grade, the range of its distance and its position r
   const card = page.getByTestId("picked");
   await expect(card.locator("h3")).toHaveText(/Betelgeuse/);
   const row = (name: string) => card.locator("dt", { hasText: name }).locator("xpath=following-sibling::dd[1]");
-  await expect(row("How well known")).toHaveText("Grade B");
+  await expect(row("Accuracy")).toHaveText("Grade B");
   await expect(row("Distance range")).toHaveText(/^4[78]\d to 6[34]\d light-years$/);
   await expect(row("Position resolution")).toHaveText(/^1\.[0-5] arc-seconds$/);
 });

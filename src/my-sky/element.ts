@@ -1,4 +1,4 @@
-// <hoshi-my-sky>: the sky as someone standing outside sees it, at a place and a time, as an element a page drops in. A horizon with N, E, S and W, a drag to turn round and look up and down, the stars and the constellations where they stand for
+// <hoshi-my-sky>: the sky as someone standing outside sees it, at a place and a time, as an element a page drops in. A horizon with N, E, S and W, a drag to turn around and look up and down, the stars and the constellations where they stand for
 // that place and moment, the Moon with its real phase, rise and set, and the planets that are up; the ground below the horizon is dark. The maths is in the other files of this folder (pure, tested); this file reads the attributes, keeps the clock,
 // binds the family's hands (@johnmorrisdotca/kazoku-ui, this package's one dependency) and draws when something changes. At rest it draws nothing and asks for nothing but a tick every ten seconds while the tab is showing.
 import { createFigureLines, createStarNames, lineStrengthFromAttribute, type FigureLines, type StarNames } from "../sky-labels.ts";
