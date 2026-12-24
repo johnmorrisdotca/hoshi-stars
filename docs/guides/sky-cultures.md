@@ -2,21 +2,21 @@
 title: Sky cultures
 section: how-to
 order: 9
-description: "The same stars under Western, traditional Japanese and traditional Chinese figures and names: the 88 constellations and asterisms, 昴 and 北斗七星, the Twenty-Eight Mansions, in English, Japanese, Simplified and Traditional Chinese."
+description: "The same stars with Western, traditional Japanese and traditional Chinese figures and names: the 88 constellations and their asterisms, 昴 and 北斗七星, and the Twenty-Eight Mansions, in English, Japanese, Simplified Chinese and Traditional Chinese."
 ---
 
 [日本語](ja/sky-cultures.md)
 
-A constellation is a way people joined the stars, and not every people joined them the same way. A sky culture here is a named set of figures made of the same Bright Star Catalogue stars, each with its names and its reading. The 88 constellations of the IAU are the default and nothing about them changes. Three cultures are each their own import, so a page pays only for the one it uses:
+Different cultures have joined the stars into different figures. In this package, a sky culture is a named set of figures drawn from the same Bright Star Catalogue stars, each with its names and readings (pronunciations). The default is the 88 constellations of the IAU (International Astronomical Union). The three cultures are separate imports, so a page only downloads the one it uses. An asterism is a named group of stars that is not one of the 88 constellations.
 
-| Import | What it holds |
+| Import | Contents |
 |---|---|
-| `@johnmorrisdotca/hoshi-stars/cultures/western` | The 88 constellations with their names in Latin, English, Japanese and Chinese (Simplified and Traditional, with pinyin), and 17 asterisms: the Big Dipper, the Summer Triangle, the Great Square of Pegasus and more. |
-| `@johnmorrisdotca/hoshi-stars/cultures/japanese` | The 88 constellations under their Japanese names, and 18 traditional Japanese names and figures: 昴 (Subaru), 北斗七星 (Hokuto Shichisei), 鼓星 (Tsuzumi-boshi), 織姫 (Orihime) and 彦星 (Hikoboshi), each with its reading. |
-| `@johnmorrisdotca/hoshi-stars/cultures/chinese` | The traditional Chinese sky, 三垣二十八宿 (the Three Enclosures and the Twenty-Eight Mansions): 246 asterisms, with their names in Traditional and Simplified characters and in pinyin. |
-| `@johnmorrisdotca/hoshi-stars/culture` | The types, and `defineCulture` to make a culture of your own. |
+| `@johnmorrisdotca/hoshi-stars/cultures/western` | The 88 constellations with their names in Latin, English, Japanese and Chinese (Simplified and Traditional, with pinyin), and 17 asterisms, including the Big Dipper, the Summer Triangle and the Great Square of Pegasus. |
+| `@johnmorrisdotca/hoshi-stars/cultures/japanese` | The 88 constellations with their Japanese names, and 18 traditional Japanese figures with their readings, including 昴 (Subaru), 北斗七星 (Hokuto Shichisei), 鼓星 (Tsuzumi-boshi), 織姫 (Orihime) and 彦星 (Hikoboshi). |
+| `@johnmorrisdotca/hoshi-stars/cultures/chinese` | The traditional Chinese sky, 三垣二十八宿 (the Three Enclosures and the Twenty-Eight Mansions): 246 asterisms, with names in Traditional and Simplified characters and in pinyin. |
+| `@johnmorrisdotca/hoshi-stars/culture` | The types, and `defineCulture` for making your own culture. |
 
-A culture goes in as an extra argument to the functions you already use: `constellations(culture)`, `constellation(text, culture)`, `starsIn(text, culture)`, `figures(culture)` and `figureOf(text, culture)`. Leave it out and you get the 88 of the IAU, as before.
+Pass a culture as an extra argument to the usual functions: `constellations(culture)`, `constellation(text, culture)`, `starsIn(text, culture)`, `figures(culture)` and `figureOf(text, culture)`. Without it, you get the 88 IAU constellations.
 
 ## The traditional Chinese sky
 
@@ -33,7 +33,7 @@ console.log(constellations(chinese).length, constellations(chinese).filter((a) =
 // 246 28
 ```
 
-`constellation` and `figureOf` find a figure by any of its names (Traditional or Simplified characters, pinyin with or without tone marks, the id), ignoring case. The 28 mansions come first, each with its English name and the quarter of the sky it belongs to, the Azure Dragon (`azure-dragon`), the Black Tortoise, the White Tiger or the Vermilion Bird:
+`constellation` and `figureOf` find a figure by any of its names (Traditional or Simplified characters, pinyin with or without tone marks, or the id), ignoring case. The 28 mansions come first. Each has an English name and belongs to one of four quarters of the sky: the Azure Dragon (`azure-dragon`), the Black Tortoise, the White Tiger or the Vermilion Bird.
 
 ```js
 import { figureOf } from "@johnmorrisdotca/hoshi-stars/lines";
@@ -44,9 +44,9 @@ console.log(horn.asterism.names.en, horn.asterism.group, horn.asterism.readings.
 // Horn azure-dragon jiǎo xiù Spica, Heze
 ```
 
-Spica is 角宿一, the first star of 角宿. The names of the stars are the first part of the work: a Chinese star name is its asterism and its number in it.
+Spica is 角宿一, the first star of 角宿. A Chinese star name is the name of its asterism followed by its number in it.
 
-50 of the other asterisms also have an English name, and 49 have `partOf`: the enclosure they belong to (`purple-forbidden`, `supreme-palace` or `heavenly-market`) or the id of a mansion. Both come from Wikidata, only where it states them; the others have neither, and none is made up:
+50 of the other asterisms also have an English name, and 49 have `partOf`, the group they belong to: an enclosure (`purple-forbidden`, `supreme-palace` or `heavenly-market`) or a mansion's id. Both come from Wikidata, only where it states them. The others have neither, and nothing is invented.
 
 ```js
 import { chinese } from "@johnmorrisdotca/hoshi-stars/cultures/chinese";
@@ -58,13 +58,13 @@ console.log(chinese.asterisms().filter((a) => a.partOf === "heavenly-market").ma
 // 七公 列肆 天市左垣 天紀
 ```
 
-### What the catalogue does not hold
+### Missing stars
 
-Most Chinese asterisms have stars fainter than magnitude 6.0, which the Bright Star Catalogue does not hold, and some have stars our source does not name with a catalogue number. A figure draws only the stars we have, and `missing` says at least how many it lacks: the largest star number found in the asterism, less the stars held. We cannot always tell which of the two a missing star is, so the demo says "not in our data".
+Most Chinese asterisms include stars fainter than magnitude 6.0, which the Bright Star Catalogue does not contain, and some include stars for which the source gives no catalogue number. A figure draws only the stars the package has. `missing` is a minimum count of the absent stars: the highest star number in the asterism minus the number of stars held. It is not always possible to tell which of the two reasons applies, so the demo says "not in our data".
 
-Each star of a Chinese asterism also has its number in it, as its name has it: `numbers` maps a star's HR number to it (`{ 5056: 1, 5107: 2 }` for 角宿, Spica being 角宿一). Wikidata gives at least one star numbered 1 for 24 of the 28 mansions. The numbers are the source's, repeats and all: 斗宿 has two stars numbered 1 and 天園 two numbered 4, and 三台's pairs share theirs by design. The stars known by a proper name (the Northern Dipper's, 天狼) are numbered by their place in the package's list. The Western and Japanese skies have no `numbers`.
+Each star of a Chinese asterism also has its number, as in its name: `numbers` maps a star's HR (Bright Star Catalogue) number to it (`{ 5056: 1, 5107: 2 }` for 角宿, with Spica as 角宿一). Wikidata gives at least one star numbered 1 for 24 of the 28 mansions. The numbers are those in the source, including repeats: 斗宿 has two stars numbered 1 and 天園 has two numbered 4, and the pairs in 三台 share numbers by design. Stars known by a proper name (those of the Northern Dipper, and 天狼) are numbered by their position in the package's list. The Western and Japanese skies have no `numbers`.
 
-The demo's **Mansions** switch (`layers=mansions`) draws 28 dashed hour circles through the determinative stars (距星), at their J2000 right ascensions. The chart uses the only star numbered 1 for 23 mansions. For 氐宿, 斗宿, 牛宿, 觜宿 and 參宿 it uses `determinativeHr`, the Bright Star Catalogue number matched to [Chiu's published list](https://photino.cwa.gov.tw/rdcweb/lib/cd/cd07mb/MB/PDF/37/No.3/04.pdf#page=10). Some identifications vary by historical period. The switch draws mansion meridians. The two Purple Forbidden Enclosure walls are figures on the Lines layer.
+The demo's **Mansions** switch (`layers=mansions`) draws 28 dashed hour circles (lines of constant right ascension) through the determinative stars (距星), at their J2000 right ascensions. For 23 mansions, the chart uses the only star numbered 1. For 氐宿, 斗宿, 牛宿, 觜宿 and 參宿 it uses `determinativeHr`, the Bright Star Catalogue number matched to [Chiu's published list](https://photino.cwa.gov.tw/rdcweb/lib/cd/cd07mb/MB/PDF/37/No.3/04.pdf#page=10). Some identifications differ between historical periods. The switch draws the mansion meridians. The two walls of the Purple Forbidden Enclosure are figures on the Lines layer.
 
 ```js
 import { figureOf } from "@johnmorrisdotca/hoshi-stars/lines";
@@ -75,9 +75,9 @@ console.log(guard.stars.length, guard.asterism.missing);
 // 7 32
 ```
 
-The Palace Guard has about forty-five stars in the traditional lists; the catalogue holds 7 of them. The lines are our own: the stars of an asterism joined by the shortest set of lines that reaches them all, not the traditional drawing. 198 of the 246 asterisms have two stars or more to join; the rest are one star.
+The Palace Guard has about 45 stars in the traditional lists, and the catalogue has 7 of them. The lines are the package's own, not the traditional drawings: the stars of each asterism are joined by the shortest set of lines that connects them all. 198 of the 246 asterisms have at least two stars to join, and the rest are single stars.
 
-Two names are used by more than one asterism in the old lists (柱, 天田, 杵 and 五諸侯). Each is split into the groups of stars that lie together, with ids such as `tian1-tian2` and `tian1-tian2-2`, and a lookup by the bare name finds neither: use the id.
+Four names are used by more than one asterism in the old lists (柱, 天田, 杵 and 五諸侯). Each is split into groups of neighbouring stars, with ids such as `tian1-tian2` and `tian1-tian2-2`. Looking up the name alone finds neither group, so use the id.
 
 ## The traditional Japanese sky
 
@@ -95,9 +95,17 @@ console.log(starsIn("鼓星", japanese).length);
 // 7
 ```
 
-Each figure has `name` in its own writing, `readings.ja` in hiragana, `names.en` in romaji, `aka` for the other names it goes by (六連星 for 昴, 七つ星 for 北斗七星), and `about`, a few English words (`the Pleiades`). Names, readings and the stars they name come from the pages credited in `NOTICE.md`; the Japanese awaits a native reader. The lines are our own joins.
+Each figure has these fields:
 
-## The Western sky and the names in every language
+- `name`, in Japanese script;
+- `readings.ja`, in hiragana;
+- `names.en`, in romaji;
+- `aka`, its other names (六連星 for 昴, 七つ星 for 北斗七星);
+- `about`, a few words of English (`the Pleiades`).
+
+The names, readings and stars come from the pages credited in `NOTICE.md`. The Japanese has not yet been checked by a native reader. The lines are the package's own.
+
+## The Western sky and names in each language
 
 ```js
 import { constellation, starsIn } from "@johnmorrisdotca/hoshi-stars/constellations";
@@ -121,11 +129,11 @@ console.log(starsIn("夏の大三角", western).length);
 // 3
 ```
 
-The Chinese names of the 88 are in the Western culture: the Traditional ones are the National Academy for Educational Research's (Taiwan) astronomy terms, the Simplified ones are those names in the mainland's characters. Both await a native reader.
+The Western culture includes the Chinese names of the 88 constellations. The Traditional Chinese names are the astronomy terms of Taiwan's National Academy for Educational Research, and the Simplified names are the same names in mainland characters. Neither has yet been checked by a native reader.
 
-## Your own culture
+## Making your own culture
 
-`defineCulture` makes a culture from a function that lists its figures. A figure's stars are chains of Bright Star Catalogue (HR) numbers.
+`defineCulture` makes a culture from a function that lists its figures. A figure's stars are given as chains of Bright Star Catalogue (HR) numbers.
 
 ```js
 import { figureOf } from "@johnmorrisdotca/hoshi-stars/lines";
@@ -140,17 +148,23 @@ console.log(figureOf("the w", mine).stars.map((star) => star.name).join(", "));
 
 ## Pictures of the figures
 
-Each culture is also a set of picture cards in the demo, and the three skies make one set: every card is the same block, a picture, the name in the culture's own writing and one small line under it, and every card is the same height. The small line is the reading (pinyin for a Chinese figure, hiragana for a Japanese one) and the English name where the data has one; a Western card's is its abbreviation and its name in the other language (`Ori · オリオン座`). Where stars are not in our data, how many are missing (`3+ stars not in our data`) is in the card's title (what a pointer shows and a screen reader says), not a third line. A figure of which we hold only one star of several has no lines: its card's picture is that star alone, ringed, and its line says `1 star in our data, no lines`. The strip above the sky map, the gallery (`constellations.html?culture=chinese`) and the list (`constellation-list.html?culture=chinese`) all follow the Sky culture and keep it in the address:
+In the demo, each culture is also a set of picture cards, and all three use the same card design and height: a picture, the name in the culture's own script and one small line below it. The small line is the reading (pinyin for a Chinese figure, hiragana for a Japanese one) and the English name, where there is one. On a Western card it is the abbreviation and the name in the other language (`Ori · オリオン座`).
 
-| Sky | The cards |
+If some of a figure's stars are not in the data, the number missing (`3+ stars not in our data`) appears in the card's title (the tooltip, also read by screen readers) rather than on a third line. A figure with only one of its several stars in the data has no lines: the picture shows that star, circled, and the small line says `1 star in our data, no lines`.
+
+The strip above the sky map, the gallery (`constellations.html?culture=chinese`) and the list (`constellation-list.html?culture=chinese`) all follow the Sky culture setting and keep it in the address:
+
+| Sky | Cards |
 |---|---|
 | Western | The 88 constellations. |
-| Japanese | 106: the 18 traditional figures first (昴, 北斗七星, 鼓星, 織姫, 彦星 and the rest), then the 88 under their Japanese names. |
-| Chinese | 246: the 28 mansions first, then the 218 other asterisms of the Three Enclosures and the Mansions. |
+| Japanese | 106: the 18 traditional figures first (昴, 北斗七星, 鼓星, 織姫, 彦星 and the others), then the 88 with their Japanese names. |
+| Chinese | 246: the 28 mansions first, then the other 218 asterisms of the Three Enclosures and the Mansions. |
 
-A tap on a card opens that figure on the map in its culture (`?culture=chinese&pick=C:bei3-dou3`). Search finds a figure by its Chinese name in either writing, pinyin with or without tone marks and spaces, Japanese, kana (katakana against hiragana), romaji or English. The gallery's title and count say which sky it shows (`The Chinese sky: 246 figures`, `28 mansions and 218 asterisms`).
+Tapping a card opens that figure on the map in its culture (`?culture=chinese&pick=C:bei3-dou3`). Search finds a figure by its Chinese name in either script, by pinyin with or without tone marks and spaces, by Japanese, kana (katakana matches hiragana) or romaji, and by English. The gallery's title and count say which sky it shows (`The Chinese sky: 246 figures`, `28 mansions and 218 asterisms`).
 
-The pictures are drawn by the same renderer as the 88's, from this package's own stars and our own joins of them, so a Chinese or Japanese figure looks like a Western card: a square with the same room round the figure, the neighbouring constellations' boundaries and the faint stars behind it, the same line weight and star sizes, and the figure's stars in full with our own joins between them. A figure of two stars or more stands in a soft dashed outline with a faint wash, the Western card's boundary style. Only the 88 constellations have official boundaries: this outline is the stars' hull with a margin, a drawing aid and not a border. A picture is at least 5 degrees wide, and is widened (to 24 degrees at most) until a neighbouring boundary line crosses it, so every picture has its faint lines. A figure of one star (源氏星 is Rigel, 天狼 is Sirius) is drawn inside its own constellation's picture with the star ringed in the accent colour, never as a lone dot. `figureThumbnail` draws one, and `paddedOutline` is the soft outline:
+The pictures are drawn by the same renderer as the 88 constellations, from the package's stars and its own lines, so a Chinese or Japanese figure looks like a Western card: a square with the same margin around the figure, the boundaries of neighbouring constellations and faint stars behind it, and the same line weight and star sizes. A figure of two or more stars has a soft dashed outline with a faint fill, in the style of the Western card's boundary. Only the 88 constellations have official boundaries. This outline is the hull of the figure's stars with a margin, a drawing aid and not a border.
+
+A picture is at least 5 degrees wide, and is widened (to at most 24 degrees) until a neighbouring boundary crosses it, so that every picture has some faint lines. A figure of one star (源氏星 is Rigel, 天狼 is Sirius) is drawn inside its constellation's picture with the star circled in the accent colour, never as a lone dot. `figureThumbnail` draws a picture, and `paddedOutline` returns the soft outline:
 
 ```js
 import { figureOf } from "@johnmorrisdotca/hoshi-stars/lines";
@@ -165,14 +179,14 @@ console.log(svg.includes("stroke-dasharray"), svg.includes("data-hr"), ringed.in
 // true true true true
 ```
 
-The pictures of the Chinese and Japanese figures are files of the Pages site only (`thumbnails/chinese/png/<size>/<look>/<id>.png`, 160 and 480 pixels, light and dark: 256 figures, 1,024 PNGs, 15 MB in all), made by `pnpm site`. The npm package does not ship them; it still ships the 88's. Nothing is fetched at rest: a card's picture is loaded only when the card comes into view.
+The pictures of the Chinese and Japanese figures exist only as files on the Pages site (`thumbnails/chinese/png/<size>/<look>/<id>.png`, and likewise under `japanese`; 160 and 480 pixels, light and dark: 264 figures, 1,056 PNGs, about 12 MB in all), made by `pnpm site`. The npm package does not include them, although it does include those of the 88. A card's picture is loaded only when the card scrolls into view.
 
 ## In the demo
 
-The demo's Sky culture choice (Western, Japanese, Chinese) is kept in the address as `culture=` (nothing for the Western sky): `?culture=chinese`. Picking one redraws the figures and the names on the same stars. Tap a figure, or search for it by any of its names, for its card: its names and reading, what it is, the quarter of the sky, the enclosure or mansion it belongs to where Wikidata says, the constellations it lies in, its bright stars, and, where stars are not in our data, a note that only the stars we have are drawn. The embed page takes the same `culture=`.
+The demo's Sky culture setting (Western, Japanese, Chinese) is kept in the address as `culture=` (omitted for the Western sky), for example `?culture=chinese`. Changing it redraws the figures and names over the same stars. Tap a figure, or search for it by any of its names, to open its card. The card shows its names and readings, what it is, its quarter of the sky, its enclosure or mansion where Wikidata states one, the constellations it lies in and its bright stars. If some stars are not in the data, it notes that only the available stars are drawn. The embed page accepts the same `culture=`.
 
-For a child or anyone still learning kanji, the Japanese page of the Chinese sky can put small kana readings (furigana) over 三垣 (the Three Enclosures), 二十八宿 (the Twenty-Eight Mansions), 星官 (asterisms) and the 28 mansions' names, on the strip above the map, the gallery and the list. They are off by default. Turn them on with the Readings switch (ふりがな), shown beside the page's other choices: a press is kept on the device and written to the address. `readings=on` in the address turns them on for that visit only and leaves what the device keeps alone: `constellations.html?culture=chinese&lang=ja&readings=on`. The sheets page links to the gallery that way. The English page has no switch, since each card already carries the pinyin and the English.
+For children and others still learning kanji, the Japanese version of the Chinese sky can show small kana readings (furigana) above 三垣 (the Three Enclosures), 二十八宿 (the Twenty-Eight Mansions), 星官 (asterisms) and the names of the 28 mansions, in the strip above the map, the gallery and the list. They are off by default. Turn them on with the Readings switch (ふりがな), next to the page's other options. The setting is saved on the device and written to the address. `readings=on` in the address turns them on for that visit only, without changing the saved setting: `constellations.html?culture=chinese&lang=ja&readings=on`. The sheets page links to the gallery this way. The English page has no switch, because each card already shows the pinyin and English.
 
-## Where the data comes from
+## Data sources
 
-The Chinese asterisms are read from Wikidata (CC0): which star carries which traditional name. The lines, the Western asterisms and the Japanese figures are our own joins of stars. Stellarium's sky-culture files are GPL and CC BY-SA and are not used, nor is any source with non-commercial or share-alike terms. [Data and licences](data-and-licences.md) has the table, and `NOTICE.md` names each source with its address and the day it was read.
+The Chinese asterisms, meaning which star has which traditional name, are read from Wikidata (CC0). The lines, the Western asterisms and the Japanese figures are the package's own. Stellarium's sky-culture files (GPL and CC BY-SA) are not used, and neither is any source with non-commercial or share-alike terms. [Data and licences](data-and-licences.md) has a table, and `NOTICE.md` lists each source with its address and the date it was read.
