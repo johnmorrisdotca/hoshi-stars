@@ -306,7 +306,7 @@ Hoshi Stars は、同じサイトのために作られた 44 個のパッケー�
   シード値で再現できるテストデータと REST API。
 
 
-**This package is Hoshi Stars.** The demos of all forty-four share one header and footer, so each links to the others.
+**This package is Hoshi Stars.** The demos of all forty-four share one header and footer, so each links the rest.
 
 **このパッケージは Hoshi Stars です。** 44 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。
 <!-- family:end -->
