@@ -165,7 +165,7 @@ console.log(svg.includes("stroke-dasharray"), svg.includes("data-hr"), ringed.in
 // true true true true
 ```
 
-中国と日本の図の絵は、Pagesのサイトだけにあるファイルです(`thumbnails/chinese/png/<size>/<look>/<id>.png`、160と480ピクセル、明るい見た目と暗い見た目。256の図、PNG 1,024枚、合わせて15 MB)。`pnpm site`で作ります。npmのパッケージには入れません。npmに入るのは、これまでどおり88星座の絵です。何も表示していないときは何も取りに行きません。カードの絵は、そのカードが画面に入ったときにだけ読みこまれます。
+中国と日本の図の絵は、Pagesのサイトだけにあるファイルです(`thumbnails/chinese/png/<size>/<look>/<id>.png`、160と480ピクセル、明るい見た目と暗い見た目。264の図、PNG 1,056枚、合わせて約12 MB)。`pnpm site`で作ります。npmのパッケージには入れません。npmに入るのは、これまでどおり88星座の絵です。何も表示していないときは何も取りに行きません。カードの絵は、そのカードが画面に入ったときにだけ読みこまれます。
 
 ## デモでは
 

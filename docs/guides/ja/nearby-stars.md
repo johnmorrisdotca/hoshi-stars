@@ -53,10 +53,10 @@ console.log(close[0].error.toFixed(2)); // 0.03
 
 | 段階 | 相対誤差 | 意味 | 星の数 |
 |---|---|---|---|
-| 良い(good) | 5%未満 | 距離を描いて、数字として伝えてよい | 330 |
-| まあまあ(fair) | 5%から20% | 5分の1の範囲で正しい。地図にはよいが、順位づけには向かない | 1,188 |
-| 粗い(rough) | 20%より大きい | だいたいの遠さがわかるだけ | 3,552 |
-| なし(none) | 視差が0以下 | 距離なし。3Dからはのぞく | 496 |
+| 良い(good) | 5%未満 | 距離を描いて、数字として伝えてよい | 332 |
+| まあまあ(fair) | 5%から20% | 5分の1の範囲で正しい。地図にはよいが、順位づけには向かない | 1,195 |
+| 粗い(rough) | 20%より大きい | だいたいの遠さがわかるだけ | 3,569 |
+| なし(none) | 視差が0以下 | 距離なし。3Dからはのぞく | 497 |
 
 ```js
 import { nearbyStars } from "@johnmorrisdotca/hoshi-stars/nearby";
@@ -83,6 +83,6 @@ console.log(`${good.length} ${fair.length - good.length} ${all.length - fair.len
 
 ## 型
 
-`NearbyStar`は星、`NearbyFlags`はそのフラグ、`NearbyPositionSource`は`"2MASS"`か`"GCTP"`、`NearbyMagnitudeKind`は`"photoelectric"`、`"visual"`、`"blue"`です。星表は、光電(こうでん)V等級だけを小数第2位まで書いていて、ほかはもっとあらい値です。どちらかは`magnitudeKind`でわかります。
+`NearbyStar`は星、`NearbyFlags`はそのフラグ、`NearbyPositionSource`は`"2MASS"`か`"UCAC4"`か`"GCTP"`、`NearbyMagnitudeKind`は`"photoelectric"`、`"visual"`、`"blue"`です。星表は、光電(こうでん)V等級だけを小数第2位まで書いていて、ほかはもっとあらい値です。どちらかは`magnitudeKind`でわかります。
 
 2つの星表のクレジットとライセンスの扱いは、[NOTICE.md](https://github.com/johnmorrisdotca/hoshi-stars/blob/main/NOTICE.md)にあります。イェール星表にはライセンスの記載がなく、クレジットをつけて使い、求めがあれば取り下げます。2MASSは謝辞(しゃじ)を求めていて、NOTICE.mdに書いてあります。

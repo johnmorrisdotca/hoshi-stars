@@ -99,7 +99,7 @@ console.log(orion.counts); // { good: 0, fair: 1, rough: 6, none: 1 }
 
 ## 暗い星
 
-`@johnmorrisdotca/hoshi-stars/faint` は、UCAC4（米国海軍天文台の CCD 天体写真儀のカタログ）から、12等までの2,461,864個の星を加えます。数千個ずつの空のタイルで、ページは表示する部分だけを読み込み、メインの読み込みには何も足しません。UCAC4 自身が測った行だけで、Hipparcos や Tycho から写した行は入れていません。等級は、あれば APASS の V、なければ UCAC4 の値（V と R の間）で、色は APASS の B-V です。約9等より明るい側は星が少なく（6.5〜8等は3,138個）、約9.5等より明るい星の等級は0.4〜1.2暗すぎます。すき間を埋めるデータは作ってあり、まだ取り込んでいません（ガイドを参照）。タイルはデモの Pages サイトにあり（gzip で合計12.6 MB。npm パッケージには入りません）、`faintSky()` が読み込みます。
+`@johnmorrisdotca/hoshi-stars/faint` は、UCAC4（米国海軍天文台の CCD 天体写真儀のカタログ）から、12等までの2,461,864個の星を加えます。数千個ずつの空のタイルで、ページは表示する部分だけを読み込み、メインの読み込みには何も足しません。UCAC4 自身が測った行だけで、Hipparcos や Tycho から写した行は入れていません。等級は、あれば APASS の V、なければ UCAC4 の値（V と R の間）で、色は APASS の B-V です。明るい側の227,998個は、APASS DR10のVです。6〜8.5等は星が少なく（6.5〜8等は7,838個）、北緯約20度より北では、8.5〜9.5等の星の等級が約0.4暗すぎます。すき間を埋めるデータは作ってあり、まだ取り込んでいません（ガイドを参照）。タイルはデモの Pages サイトにあり（gzip で合計12.6 MB。npm パッケージには入りません）、`faintSky()` が読み込みます。
 
 ```js
 import { faintTilePath, faintTilesFor } from "@johnmorrisdotca/hoshi-stars/faint";

@@ -269,8 +269,8 @@ export class SkyChartComponent {
 
 | エントリー | 圧縮後（minifyとgzip） |
 |---|---|
-| `@johnmorrisdotca/hoshi-stars/chart` | 198.0 kB |
-| `@johnmorrisdotca/hoshi-stars/chart/element` | 217.6 kB |
-| `@johnmorrisdotca/hoshi-stars/chart/define` | 217.7 kB |
+| `@johnmorrisdotca/hoshi-stars/chart` | 224.2 kB |
+| `@johnmorrisdotca/hoshi-stars/chart/element` | 245.4 kB |
+| `@johnmorrisdotca/hoshi-stars/chart/define` | 245.4 kB |
 
-ほとんどは明るい星のカタログ（パッケージのメインのエントリーは126.0 kB）と、各レイヤーが描く星座の境界、星座線、天の川、ブラックホールです。NGCとICの天体、近くの星、暗い星は含みません。日本と中国の星座は、星図が必要としたときだけ読み込みます（それぞれ約8 kB）。数値は`docs/bundle-size.json`の測り方によります。
+ほとんどは明るい星のカタログ（パッケージのメインのエントリーは146.7 kB）と、各レイヤーが描く星座の境界、星座線、天の川、ブラックホールです。NGCとICの天体、近くの星、暗い星は含みません。日本と中国の星座は、星図が必要としたときだけ読み込みます（それぞれ約8 kB）。数値は`docs/bundle-size.json`の測り方によります。

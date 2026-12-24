@@ -7,7 +7,7 @@ description: "デモの「星の間を飛ぶ」ビューを自分のページに
 
 [English](../flight.md)
 
-`<hoshi-flight>`（`@johnmorrisdotca/hoshi-stars/flight/element`、定義は`/flight/define`）は、デモの[飛ぶページ](https://johnmorrisdotca.github.io/hoshi-stars/flight.html)が使っているビューです。箱いっぱいに、カメラのいる場所から見た空を描きます。明るい星と近くの星を、はかった距離から一歩ごとに置きなおし（`skyFrom`）、太陽は遠くからは名前つきの星、近くでは球に見えます。明るい星のそばで止まると、その星も球になります。計算は`/flight`、行き先は`/flight/places`にあります（READMEの「A flight through the stars」を見てください）。
+`<hoshi-flight>`（`@johnmorrisdotca/hoshi-stars/flight/element`、定義は`/flight/define`）は、デモの[飛ぶページ](https://johnmorrisdotca.github.io/hoshi-stars/flight.html)が使っているビューです。箱いっぱいに、カメラのいる場所から見た空を描きます。明るい星と近くの星を、はかった距離から一歩ごとに置きなおし（`skyFrom`）、太陽は遠くからは名前つきの星、近くでは球に見えます。明るい星のそばで止まると、その星も球になります。計算は`/flight`、行き先は`/flight/places`にあります（[星の間を飛ぶ](tour-space.md#星の間を飛ぶ)を見てください）。
 
 3Dはthree.jsで描きます。パッケージはthree.jsを省略できるピア依存（optional peer）にしているので、パッケージといっしょにインストールするか（`npm install three`）、CDNに持ってきてもらいます。
 
