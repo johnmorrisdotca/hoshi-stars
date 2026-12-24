@@ -184,7 +184,7 @@ Yale Bright Star Catalogue（Hoffleit と Warren、1991年）を使い、[NOTICE
 
 Hoshi (星) is the Japanese word for a star.
 
-Hoshi（星）は、日本語で「星」を意味します。
+Hoshi は、日本語の「星（ほし）」です。
 
 ## The family / ファミリー
 

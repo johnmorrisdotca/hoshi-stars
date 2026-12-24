@@ -4,11 +4,11 @@
 
 ## [1.4.1] - 2026-12-24
 
-- **Documentation.** The English in the README, guides, doc comments, error messages and demo is rewritten to read more naturally, and out-of-date statements are corrected. / **ドキュメント。** README、ガイド、コード内の説明、エラーメッセージ、デモの英語を読みやすく直し、古くなっていた記述も訂正しました。
-- **The demo pages show their data credits once.** The footer no longer repeats the credit line, and a bare page with a credit in its corner carries only a short line below. / **デモのページは、データの出典を1回だけ表示するようになりました。** フッターの出典の文の繰り返しをなくし、角に出典がある単独のページは、下には短い1行だけを表示します。
-- **The markers, star, flight and distance embed pages follow the page's language** in their header and credit line, and both are readable on the dark background. / **マーカー、星、星へ飛ぶ、距離の埋め込みのページは、見出しと出典の行がページの言語で表示されます。** 暗い背景でも読めるようになりました。
+- **Documentation.** The English in the README, guides, doc comments, error messages and demo is rewritten to read more naturally, and out-of-date statements are corrected. / **ドキュメント。** README、ガイド、コード内の説明、エラーメッセージ、デモの英語をより自然な文章に直し、古くなっていた記述も訂正しました。
+- **The demo pages no longer repeat their data credits.** The embeds `embed.html`, `embed-3d.html` and `embed-quiz.html` now show only the credit in the corner, with no second line under the picture. The standalone star, flight and distance pages (`star.html`, `flight.html`, `embed-flight.html`, `embed-layers.html`) have the corner credit and one short line below. Every other demo page has one full credit line. / **デモのページは、データの出典を繰り返し表示しないようになりました。** 埋め込みの `embed.html`、`embed-3d.html`、`embed-quiz.html` は、角の出典だけを表示し、絵の下に2つ目の行は出しません。星、星へ飛ぶ、距離の単独のページ（`star.html`、`flight.html`、`embed-flight.html`、`embed-layers.html`）は、角の出典に加えて、下に短い1行を表示します。そのほかのデモのページは、詳しい出典の行を1つだけ表示します。
+- **The markers, star, flight and distance embed pages follow the page's language** in their header and credit line, and both are readable on the dark background. / **「マーカー」「星」「星へ飛ぶ」「距離で見る」の埋め込みページで、見出しと出典の行がページの言語で表示されるようになりました。** どちらも暗い背景で読めるようになりました。
 - **The README has a section about the name,** and the CDN examples name this version. / **README に名前についての節を追加しました。** CDN の例はこのバージョンを指定しています。
-- **Updates.** `@johnmorrisdotca/kazoku-ui` is now 1.17.0 or newer, and the build uses newer vite and terser, which close security alerts. / **更新。** `@johnmorrisdotca/kazoku-ui` は 1.17.0 以上になりました。ビルドに使う vite と terser も新しくし、セキュリティの警告を解消しました。
+- **Updates.** `@johnmorrisdotca/kazoku-ui` is now 1.17.0 or newer, and the build uses newer vite and terser, which close security alerts. / **更新。** 依存パッケージの `@johnmorrisdotca/kazoku-ui` は、1.17.0 以上が必要になりました。ビルドに使う vite と terser も新しくし、セキュリティの警告を解消しました。
 
 ## [1.4.0] - 2026-12-22
 
