@@ -25,7 +25,7 @@ The stars, names, readings and figures here are the ones in hoshi-stars. The sho
 | Japanese | 鼓星 | つづみぼし, Tsuzumi-boshi | Orion seen as an hourglass drum |
 | Chinese | 參宿 (参宿) | shēn xiù | the mansion "Three Stars" of the White Tiger |
 
-In the West, Orion is a hunter with a belt of three stars. In Japan the same stars make a tsuzumi, a hand drum that is narrow in the middle: the belt is the drum's waist. Japan also named the two brightest stars apart: red Betelgeuse is 平家星 (へいけぼし, Heike-boshi) and white Rigel is 源氏星 (げんじぼし, Genji-boshi), after the red and white banners of the two clans of the Genpei war, and the belt is 三つ星 (みつぼし, Mitsuboshi), "three stars". In China the figure is 參, "three", for the same three belt stars, and it is one of the seven mansions of the White Tiger in the west of the sky.
+In the West, Orion is a hunter with a belt of three stars. In Japan the same stars make a tsuzumi, a hand drum that is narrow in the middle: the belt is the drum's waist. Japan also gave the two brightest stars their own names: red Betelgeuse is 平家星 (へいけぼし, Heike-boshi) and white Rigel is 源氏星 (げんじぼし, Genji-boshi), after the red and white banners of the two clans of the Genpei war, and the belt is 三つ星 (みつぼし, Mitsuboshi), "three stars". In China the figure is 參, "three", for the same three belt stars, and it is one of the seven mansions of the White Tiger in the west of the sky.
 
 [Western](https://johnmorrisdotca.github.io/hoshi-stars/?pick=C:Ori&ra=84&dec=2&zoom=3) · [Japanese](https://johnmorrisdotca.github.io/hoshi-stars/?culture=japanese&pick=C:tsuzumi-boshi&ra=84&dec=2&zoom=3) · [Chinese](https://johnmorrisdotca.github.io/hoshi-stars/?culture=chinese&pick=C:shen1-xiu4&ra=84&dec=2&zoom=3)
 
@@ -49,7 +49,7 @@ The seven stars are not a constellation in the West: they are part of the Great 
 | Japanese | 昴 | すばる, Subaru | the Pleiades, also 六連星 (むつらぼし, Mutsuraboshi) |
 | Chinese | 昴宿 | mǎo xiù | the mansion "Hairy Head" of the White Tiger |
 
-A small, tight group of stars in which most people see six or seven. The West calls them the Seven Sisters, a cluster in Taurus and number 45 in Messier's list. Japan calls them 昴, Subaru, and 六連星, "six stars in a row". In China they are 昴, one of the seven mansions of the White Tiger, like 參 in the first pattern.
+A small, tight group of stars in which most people see six or seven. The West calls this cluster in Taurus the Seven Sisters; it is number 45 in Messier's list. Japan calls them 昴, Subaru, and 六連星, "six stars in a row". In China they are 昴, one of the seven mansions of the White Tiger, like 參 in the first pattern.
 
 [Western](https://johnmorrisdotca.github.io/hoshi-stars/?pick=D:M45&ra=56.75&dec=24.1&zoom=10) · [Japanese](https://johnmorrisdotca.github.io/hoshi-stars/?culture=japanese&pick=C:subaru&ra=56.75&dec=24.1&zoom=10) · [Chinese](https://johnmorrisdotca.github.io/hoshi-stars/?culture=chinese&pick=C:mao3-xiu4&ra=56.75&dec=24.1&zoom=10)
 

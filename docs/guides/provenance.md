@@ -7,7 +7,7 @@ description: "Who discovered each Messier, NGC and IC object and when, the day t
 
 [日本語](ja/provenance.md)
 
-`@johnmorrisdotca/hoshi-stars/provenance` answers the questions that follow an object's name: who discovered it and when, which catalogue its number is from, and where a star's name comes from. Every answer names its source. Where the source gives more than one answer, or one that cannot be right, the answer has a note. The Messier objects and the 335 named stars are in `/provenance` (8.8 kB gzipped). The other 11,788 NGC and IC objects are in a separate import, `@johnmorrisdotca/hoshi-stars/provenance/ngc-ic` (40.3 kB gzipped, including the Messier objects).
+`@johnmorrisdotca/hoshi-stars/provenance` answers the questions you might ask once you know an object's name: who discovered it and when, which catalogue its number is from, and where a star's name comes from. Every answer names its source. Where the source gives more than one answer, or one that cannot be right, the answer has a note. The Messier objects and the 335 named stars are in `/provenance` (8.8 kB gzipped). The other 11,788 NGC and IC objects are in a separate import, `@johnmorrisdotca/hoshi-stars/provenance/ngc-ic` (40.3 kB gzipped, including the Messier objects).
 
 ```js
 import { objectDiscovery, starNameFacts, CATALOGUE_ORIGINS, PROVENANCE_SOURCES } from "@johnmorrisdotca/hoshi-stars/provenance";
@@ -56,13 +56,13 @@ The result is `undefined` for an object for which Wikidata gives neither a disco
 
 Anyone can edit Wikidata, and some of its dates cannot be discovery dates. The package marks the problems it can detect without another source, and still shows the value:
 
-- **A date later than the catalogue** (after 1800 for a Messier object, after 1908 for an NGC or IC object), such as Andromeda's `1964-01` (4 objects in all). It is shown as Wikidata gives it, with a note saying so, so that a page can hide it or show both.
+- **A date later than the catalogue's publication** (after 1800 for a Messier object, after 1908 for an NGC or IC object), such as Andromeda's `1964-01` (4 objects in all). It is shown as Wikidata gives it, with a note saying so, so that a page can hide it or show both.
 - **More than one date** for an object: the earliest is shown, with a note that there are several (17 objects).
 - **A date less precise than a year:** the year is shown, with a note. No date is that imprecise at present; the note is there in case a later download has one.
 
 ### The catalogues
 
-`CATALOGUE_ORIGINS` describes the three catalogues: `messier` (Charles Messier; 45 objects in the first version of 1774 and 103 in the final one of 1781), `ngc` (John Louis Emil Dreyer; 7,840 objects, 1888) and `ic` (Dreyer's two supplements, 1895 and 1908; 5,386 objects). The facts come from the Wikipedia articles "Messier object" and "New General Catalogue" (facts only; no text is copied), as `source` records.
+`CATALOGUE_ORIGINS` describes the three catalogues: `messier` (Charles Messier; 45 objects in the first version of 1774 and 103 in the final one of 1781), `ngc` (John Louis Emil Dreyer; 7,840 objects, 1888) and `ic` (Dreyer's two supplements, 1895 and 1908; 5,386 objects). The facts come from the Wikipedia articles "Messier object" and "New General Catalogue" and each entry's `source` field records this. Only facts are used; no text is copied.
 
 ## A star's name
 

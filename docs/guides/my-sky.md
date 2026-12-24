@@ -14,7 +14,7 @@ description: "The sky as seen by a person standing outside: the <hoshi-my-sky> e
 <hoshi-my-sky latitude="49.28" longitude="-123.12" timezone="America/Vancouver" style="height: 80vh"></hoshi-my-sky>
 ```
 
-The element fills its container, so give the container a height. Without `time` it is live: it follows the clock and redraws every ten seconds while the page is visible (every minute for a user who prefers reduced motion). Otherwise it does not redraw while at rest.
+The element fills its container, so give the container a height. Without `time` it is live: it follows the clock and redraws every ten seconds while the page is visible (every minute for a user who prefers reduced motion). With a fixed time, it redraws only when something changes.
 
 ## Attributes
 

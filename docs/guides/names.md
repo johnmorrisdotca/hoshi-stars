@@ -86,7 +86,7 @@ betelgeuse m31
 m31 alpheratz mirach
 ```
 
-`scripts/make-names-named.ts` writes the 335 stars to a small table from the bright star table (the Yale data already credited in `NOTICE.md`; no new data). The ids are decided over the whole table when it is written, so the chunk does not need the star table, and a test runs the script again and fails if the file on disk differs. `/names/named` is 26.2 kB gzipped. It has no stars without a common name (`alpha-centauri`, `hr-1234`), so if a search finds nothing, search `/names` too.
+`scripts/make-names-named.ts` builds a small table of the 335 stars from the bright-star table (the Yale data already credited in `NOTICE.md`; no new data). The script assigns ids using the whole table, so the chunk does not need the star table, and a test runs the script again and fails if the file on disk differs. `/names/named` is 26.2 kB gzipped. It has no stars without a common name (`alpha-centauri`, `hr-1234`), so if a search finds nothing, search `/names` too.
 
 ## Building your own index
 

@@ -52,7 +52,7 @@ export const QUIZ_WORDS = {
     qz_c_chinese: "Chinese mansions",
     qz_lall: "All {n}",
     qz_cnote_japanese: "The Japanese sky includes the 88 constellations as Japan names and joins them, and traditional Japanese star patterns. The quiz asks about figures with at least three stars in the catalogue and two lines ({n}). Annotated charts name nearby figures from the Japanese sky.",
-    qz_cnote_chinese: "The first two levels cover {m} of the Twenty-Eight Mansions. Small mansions asks which mansion holds the ringed stars. The three enclosure levels follow the membership recorded in Wikidata. The Supreme Palace has two questions and uses names from other star officials to make six choices. The star official levels group figures by brightness. Annotated charts name nearby Chinese figures, and we drew the lines ourselves.",
+    qz_cnote_chinese: "The first two levels cover {m} of the Twenty-Eight Mansions. Small mansions asks which mansion holds the ringed stars. The three enclosure levels follow the membership recorded in Wikidata. The Supreme Palace level has only two questions, so the other choices come from other star officials. The star official levels group figures by brightness. Annotated charts name nearby Chinese figures, and we drew the lines ourselves.",
     "qz_lsmall-mansions": "Small mansions ({n})",
     qz_star_heading: "Which mansion holds the ringed star?",
     qz_star_lede: "The ringed stars belong to one of the Twenty-Eight Mansions; the faint ones are the stars of the other mansions. Pick its name from the six.",

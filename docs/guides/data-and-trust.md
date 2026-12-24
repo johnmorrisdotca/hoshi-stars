@@ -57,7 +57,7 @@ console.log(`${sure.length} grade A stars to magnitude 9, the faintest ${sure.at
 
 ## Outside data
 
-The package draws, and you can supply more data. `@johnmorrisdotca/hoshi-stars/door` accepts outside stars (and deep-sky objects) as a **source**: a small object with its own licence and credit, so the page can always show whose data is on screen. Without a source, the package draws only its own Yale and UCAC4 data. Your source may have a non-commercial or share-alike licence, and the credit line shows the licence. The package never bundles such a source.
+The package does the drawing, and you can give it more data to draw. `@johnmorrisdotca/hoshi-stars/door` accepts outside stars (and deep-sky objects) as a **source**: a small object with its own licence and credit, so the page can always show whose data is on screen. Without a source, the package draws only its own Yale and UCAC4 data. Your source may have a non-commercial or share-alike licence, and the credit line shows the licence. The package never bundles such a source.
 
 ```js
 import { creditLine, starSky } from "@johnmorrisdotca/hoshi-stars/door";

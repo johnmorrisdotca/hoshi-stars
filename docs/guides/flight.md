@@ -243,4 +243,4 @@ export class FlightComponent {
 
 ## Current limitations
 
-A nearby star with no radius in the tables stays a point when the flight stops next to it. Galaxies and clusters are not drawn (a flight to M31 ends in empty space where it is), and stars with no measured distance are left out of the sky. The element loads the bright star catalogue and the nearby stars, which make up most of its size.
+A nearby star with no radius in the tables stays a point when the flight stops next to it. Galaxies and clusters are not drawn (a flight to M31 ends at its position, in empty space), and stars with no measured distance are left out of the sky. The element loads the bright star catalogue and the nearby stars, which make up most of its size.

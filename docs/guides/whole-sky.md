@@ -51,7 +51,7 @@ console.log(runs.length >= 1, d.startsWith("M"), allSkyOutline(options).length, 
 
 ## The demo's page
 
-`whole-sky.html` in the demo draws all 88 constellations with their figures, boundaries and names, the Milky Way across the middle, and the choices above. It uses data the package already has: `boundaries` for the outlines, `lines` for the figures (following the sky culture of the main map: Western, Japanese or Chinese), `milky-way` for the brightness, which the page turns into a soft image in the browser, and `constellationAt` for what is under the pointer.
+`whole-sky.html` in the demo draws all 88 constellations with their figures, boundaries and names, the Milky Way across the middle, with the options described above. It uses data the package already has: `boundaries` for the outlines, `lines` for the figures (following the sky culture of the main map: Western, Japanese or Chinese), `milky-way` for the brightness, which the page turns into a soft image in the browser, and `constellationAt` for what is under the pointer.
 
 - **Tap or click** a constellation to open the sky map on it (`./?go=Ori`, with `culture=` when it is not Western). Hover over it, or Tab to it, and it lights up with its name; Enter opens it.
 - **Zoom and pan** with the family's view controls (the control bar, a pinch, Ctrl or Command with the wheel, or the keyboard). More names appear as the map grows. A name that does not fit its constellation is shortened to the three-letter abbreviation. One that would touch another name or a bright star is moved, shortened or left out, so names never overlap each other or cover a bright star.

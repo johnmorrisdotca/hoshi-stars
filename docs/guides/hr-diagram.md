@@ -41,7 +41,7 @@ Betelgeuse: B-V 1.85, absolute magnitude -5.6, 3700 K, 52266 suns
 - **Stars** chooses the graded set (A and B), grade A only, or only the named stars. A star with no colour or no usable distance in the catalogue has no place on the diagram, and its card says which is missing.
 - **The Sun** is drawn as a diamond: it is not a catalogue star but a reference point from the Sun's own figures.
 - **The address** stores the axes (`axes=physical`), the filter (`show=a` or `show=named`) and the selected star (`star=2491`, or `star=sun`), so a link opens the same view.
-- **Two lives** lists the stages of a star like the Sun (nebula, young T Tauri star, main sequence, subgiant, red giant, planetary nebula, white dwarf) and of a massive star (red supergiant, supernova remnant, neutron star), each with an example from our data: Alpha Centauri A or the Sun, Aldebaran, Betelgeuse, M57 and M1. A star opens its card; an object opens on the sky map. Neither T Tauri nor Sirius B is in our data separately, and the page says so.
+- **Two lives** lists the stages of a star like the Sun (nebula, young T Tauri star, main sequence, subgiant, red giant, planetary nebula, white dwarf) and of a massive star (red supergiant, supernova remnant, neutron star), each with an example from our data: Alpha Centauri A or the Sun, Aldebaran, Betelgeuse, M57 and M1. A star opens its card; an object opens on the sky map. Our data has no separate entry for T Tauri or Sirius B, and the page says so.
 
 ## What it does not do yet
 

@@ -126,7 +126,7 @@ test.describe("the sky drawn for that moment, that night or the stars anyway", (
 
   test("a row of three buttons: the exact moment by default, then the darkest moment of that night, then the stars in daylight, each said in the caption", async ({ page }) => {
     await page.goto(`${PAGE}?country=CA&region=CA-BC&${DAY}`);
-    await expect(row(page)).toHaveText(["That moment", "That night", "Stars anyway"]);
+    await expect(row(page)).toHaveText(["That moment", "That night", "Show stars anyway"]);
     await expect(row(page).first()).toHaveAttribute("aria-pressed", "true");
     // the exact moment: noon by the device's clock, the Sun up, nothing to see
     await expect(drawnLine(page)).toHaveText("Drawn at 12:00 on Nov 8, your device's time (GMT-8).");

@@ -128,7 +128,7 @@ console.log(milkyWayBands([0.2, 0.5]).map((band) => band.strips.length));       
 | `milkyWayBrightness(point)` | the brightness from 0 (dark sky) to 1 (the core) |
 | `milkyWayBands(levels, { step })` | ribbons of sky points to pass to `project` |
 | `milkyWayTexture({ width })` | the whole sky as an RGBA texture for a WebGL sky sphere, with the dust lanes sharpened (`detail`) |
-| `toGalactic`, `fromGalactic` | converts between coordinate frames |
+| `toGalactic`, `fromGalactic` | convert between coordinate frames |
 
 The demo draws it as soft bands under the stars in every projection, and the **Milky Way** button turns it off.
 

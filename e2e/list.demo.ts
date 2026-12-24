@@ -79,7 +79,7 @@ test("choices in one filter add up, filters narrow each other, and the count and
   await choose(page, "hemi", "Crosses the equator");
   await choose(page, "easy", "Easy");
   await expect(count(page)).toHaveText("10 of 88 shown");
-  await choose(page, "shower", "Has some");
+  await choose(page, "shower", "Has any");
   await expect(count(page)).toHaveText("4 of 88 shown");
   await expect(rows(page).locator(".ls-name")).toHaveText(["Boötes", "Draco", "Gemini", "Perseus"]);
   await expectParam(page, "hemi", "north", said);
@@ -93,9 +93,9 @@ test("the month, made, asterism and meteor shower filters each narrow the table,
   await choose(page, "origin", /Lacaille/);
   await expect(count(page)).toHaveText("14 of 88 shown");
   await choose(page, "origin", /Lacaille/);
-  await choose(page, "ast", "Has some");
+  await choose(page, "ast", "Has any");
   await expect(count(page)).toHaveText("28 of 88 shown");
-  await choose(page, "ast", "Has some");
+  await choose(page, "ast", "Has any");
   await choose(page, "ast", "None");
   await expect(count(page)).toHaveText("60 of 88 shown");
   await choose(page, "ast", "None");
@@ -105,9 +105,9 @@ test("the month, made, asterism and meteor shower filters each narrow the table,
   expect(january).toBeGreaterThan(0);
   expect(january).toBeLessThan(15);
   await choose(page, "month", "Jan");
-  await choose(page, "shower", "Has some");
+  await choose(page, "shower", "Has any");
   expect(await shownNumber(page)).toBeGreaterThan(5);
-  await choose(page, "shower", "Has some");
+  await choose(page, "shower", "Has any");
   await choose(page, "origin", /Southern voyages/);
   await choose(page, "easy", "Easy");
   await choose(page, "hemi", "Northern sky");

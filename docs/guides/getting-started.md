@@ -7,7 +7,7 @@ description: Look up a star, find its constellation and draw a small sky chart w
 
 [日本語](ja/getting-started.md)
 
-Hoshi Stars is the stars you can see without a telescope, as data you can draw: 5,080 stars with names, positions, distances and colours; the 88 constellations with their lines and boundaries; the Messier objects; and seven map projections. It draws nothing itself: you get numbers, to put on a page, a canvas, an SVG or a printout as you like. The package has no dependencies and never reads the clock: you always pass in the time.
+Hoshi Stars gives you the stars you can see without a telescope as data you can draw: 5,080 stars with names, positions, distances and colours; the 88 constellations with their lines and boundaries; the Messier objects; and seven map projections. It draws nothing itself: you get numbers, which you can put on a page, a canvas, an SVG or a printout. The package has no dependencies and never reads the clock: you always pass in the time.
 
 ## Install
 
@@ -64,4 +64,4 @@ const seen = stars({ magnitude: 4 }).filter((star) => {
 console.log(seen.length, "stars within 200 units of Orion's belt");
 ```
 
-[Sky charts](sky-charts.md) turns this into a picture, and the [demo](https://johnmorrisdotca.github.io/hoshi-stars/) is one. To put a chart in a page, see [Plain HTML and a CDN](html-and-cdn.md), [Bundlers](bundlers.md), [Frameworks](frameworks.md) or [Embed a chart in an iframe](embed-in-an-iframe.md).
+[Sky charts](sky-charts.md) turns this into a picture, and the [demo](https://johnmorrisdotca.github.io/hoshi-stars/) is an example. To put a chart in a page, see [Plain HTML and a CDN](html-and-cdn.md), [Bundlers](bundlers.md), [Frameworks](frameworks.md) or [Embed a chart in an iframe](embed-in-an-iframe.md).

@@ -12,7 +12,7 @@ description: Show the stars and galaxies out to 10, 50, 100, 500 or 1,000 light-
 ## How things are placed in bands
 
 - **The bands** are 0 to 10 light-years, 10 to 50, 50 to 100, 100 to 500, 500 to 1,000 and beyond (`bandOf`, and `DISTANCE_LIMITS` for the edges). A distance exactly at an edge is in the nearer band.
-- **A well-known distance** (from a parallax, the small shift in a star's position as the Earth goes round the Sun, with an error of 20% or less: `good` under 5%, `fair` from 5% to 20%, from `certaintyOf` and `CERTAINTY_LIMITS`, the same limits the constellation in 3D uses) places the thing at its best distance, in that band.
+- **A well-known distance** (from a parallax, the small shift in a star's position as the Earth goes round the Sun, with an error of 20% or less: `good` under 5%, `fair` from 5% to 20%, from `certaintyOf` and `CERTAINTY_LIMITS`, the same limits the constellation in 3D uses) places the object at its best distance, in that band.
 - **An uncertain distance** (`rough`: the parallax error is over 20% or not stated, or a galaxy's sources differ by more than 1.2 times) places it in no band. It is counted separately as **uncertain**, with the nearest and farthest distances its error allows. On the map it is a ring at its position on the sky. In 3D it is a streak along the line of sight covering that range, with no dot, because its exact position is unknown. It is included under a limit if the nearest distance its error allows is within the limit.
 - **A thing with no distance** is counted (`unknown`) and never drawn. No position is guessed.
 
@@ -58,7 +58,7 @@ The demo's map has a **Distance** row: Off, 10, 50, 100, 500, 1,000, All, with N
 
 ## In 3D
 
-`layers-3d.html` draws the same layers around the Earth. Out to 1,000 light-years the scale is linear and true. Beyond that it is compressed, with each ring ten times the one inside it. The page says which you are seeing. Drag to turn the view, step the limit out to fill the sky shell by shell, and use the shared view controls. It starts out turning, and Pause stops it (`spin=off`); a reader who prefers reduced motion gets it still, with a Play button. It uses one WebGL context, draws at most 30 frames a second, and draws nothing while idle or out of sight. The embed page (`embed-layers.html?dist=100`) has the same view with Nearer and Farther buttons and a legend.
+`layers-3d.html` draws the same layers around the Earth. Out to 1,000 light-years the scale is linear and true. Beyond that it is compressed, with each ring standing for ten times the distance of the one inside it. The page says which you are seeing. Drag to turn the view, step the limit out to fill the sky shell by shell, and use the shared view controls. It starts out turning, and Pause stops it (`spin=off`); a reader who prefers reduced motion gets it still, with a Play button. It uses one WebGL context, draws at most 30 frames a second, and draws nothing while idle or out of sight. The embed page (`embed-layers.html?dist=100`) has the same view with Nearer and Farther buttons and a legend.
 
 ```html
 <!doctype html>

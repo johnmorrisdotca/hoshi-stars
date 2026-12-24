@@ -46,7 +46,7 @@ console.log(horn.asterism.names.en, horn.asterism.group, horn.asterism.readings.
 
 Spica is 角宿一, the first star of 角宿. A Chinese star name is the name of its asterism followed by its number in it.
 
-50 of the other asterisms also have an English name, and 49 have `partOf`, the group they belong to: an enclosure (`purple-forbidden`, `supreme-palace` or `heavenly-market`) or a mansion's id. Both come from Wikidata, only where it states them. The others have neither, and nothing is invented.
+Another 50 asterisms also have an English name, and 49 have `partOf`, the group they belong to: an enclosure (`purple-forbidden`, `supreme-palace` or `heavenly-market`) or a mansion's id. Both come from Wikidata, only where it states them. The others have neither, and nothing is invented.
 
 ```js
 import { chinese } from "@johnmorrisdotca/hoshi-stars/cultures/chinese";

@@ -7,7 +7,7 @@ description: "301 black holes with a position on the sky, a mass and a distance 
 
 [日本語](ja/black-holes.md)
 
-`@johnmorrisdotca/hoshi-stars/black-holes` has 301 black holes of three kinds: every one that its sources give a position on the sky. It is a separate import (about 22 kB gzipped), so it adds nothing to a page that does not use it.
+`@johnmorrisdotca/hoshi-stars/black-holes` has 301 black holes of three kinds: every one for which its sources give a sky position. It is a separate import (about 22 kB gzipped), so it adds nothing to a page that does not use it.
 
 | Kind | Count | What it is |
 |---|---|---|
@@ -37,7 +37,7 @@ mass from Miller-Jones 2021, Science 371, 1046
 
 ## One black hole
 
-`blackHole(name)` finds a black hole by any of its names, ignoring case, spacing, punctuation and the star at the end: `Cygnus X-1`, `cyg x-1`, `HDE 226868`, `V404 Cyg`, `GS 2023+338`, `Sgr A*`, `M87`, `NGC 4486`. As astronomers write Sagittarius A* and M87*, a supermassive black hole is named after its galaxy with a star at the end. So `blackHole("M31")` is `M31*`, the black hole; the galaxy is `deepSkyObject("M31")` in `@johnmorrisdotca/hoshi-stars/deep-sky`.
+`blackHole(name)` finds a black hole by any of its names, ignoring case, spacing, punctuation and the asterisk at the end: `Cygnus X-1`, `cyg x-1`, `HDE 226868`, `V404 Cyg`, `GS 2023+338`, `Sgr A*`, `M87`, `NGC 4486`. Following astronomers' usage (Sagittarius A*, M87*), a supermassive black hole is named after its galaxy, with an asterisk at the end. So `blackHole("M31")` is `M31*`, the black hole; the galaxy is `deepSkyObject("M31")` in `@johnmorrisdotca/hoshi-stars/deep-sky`.
 
 ```js
 import { blackHole } from "@johnmorrisdotca/hoshi-stars/black-holes";
@@ -49,7 +49,7 @@ console.log(gaia.rightAscension, gaia.declination); // 262.1712 -0.581
 console.log(gaia.companion, "|", gaia.companionType); // Gaia DR3 4373465352415301632 | G dwarf (Sun-like)
 ```
 
-Where a black hole has a Japanese name in use, `nameJa` has the name, `readingJa` has its reading in hiragana, and `blackHole` finds it by either (katakana and hiragana count as the same, and the star and punctuation are ignored). Two have one so far, both from the Astronomical Society of Japan's 天文学辞典 (dictionary of astronomy): `Cygnus X-1` is `はくちょう座X-1` and `Sagittarius A*` is `いて座A*`. For every other black hole these are `undefined` until a name turns up that is in use and comes from a source whose terms allow us to use it. `NOTICE.md` lists the sources and the names left out. The demo's search finds the Japanese names, and the demo and `chart` show `nameJa` when the language is Japanese.
+Where a black hole has a Japanese name in use, `nameJa` has the name, `readingJa` has its reading in hiragana, and `blackHole` finds it by either (katakana and hiragana count as the same, and asterisks and punctuation are ignored). Two have one so far, both from the Astronomical Society of Japan's 天文学辞典 (dictionary of astronomy): `Cygnus X-1` is `はくちょう座X-1` and `Sagittarius A*` is `いて座A*`. For every other black hole these are `undefined` until a name turns up that is in use and comes from a source whose terms allow us to use it. `NOTICE.md` lists the sources and the names left out. The demo's search finds the Japanese names, and the demo and `chart` show `nameJa` when the language is Japanese.
 
 ```js
 import { blackHole } from "@johnmorrisdotca/hoshi-stars/black-holes";
@@ -97,7 +97,7 @@ The black holes use the same J2000 coordinates as the stars, so `project` from `
 - **A mass has a range.** Use `massSuns.low` and `massSuns.high`, and look at `limit`: a lower limit is a minimum, not a measurement. A supermassive black hole's range is log-symmetric about the value the table gives.
 - **OGLE-2011-BLG-0462's mass is disputed** (1.6 to 4.4 Suns, 5.8 to 8.7, 7.15 ± 0.83 in three papers); `note` says so and `massSuns` is the first published, 7.1 ± 1.3.
 - **The distances of LMC X-1, LMC X-3 and VFTS 243 are the Large Magellanic Cloud's**, and `note` says so.
-- **Not every black hole is here.** The list has the black holes for which a paper in the sources in `NOTICE.md` gives a position, and a mass or a case that it is one. Many more are inferred (nearly every large galaxy has one), but few have a measured mass. The gravitational-wave events of LIGO, Virgo and KAGRA are not included: each one covers an area of sky, not a point, and they are left for a later release. The supermassive group leaves out the rows of its source that give only an upper limit on the mass (55 of 278).
+- **Not every black hole is here.** The list has the black holes for which a paper in the sources in `NOTICE.md` gives a position, and either a mass or an argument that it is one. Many more are inferred (nearly every large galaxy has one), but few have a measured mass. The gravitational-wave events of LIGO, Virgo and KAGRA are not included: each one covers an area of sky, not a point, and they are left for a later release. The supermassive group leaves out the rows of its source that give only an upper limit on the mass (55 of 278).
 - **Sources and licences.** Every fact names the paper it comes from. The sources and their terms are in `NOTICE.md`: BlackCAT (which asks for credit, given in this guide), van den Bosch's 2016 table of black hole masses, NASA/IPAC NED for galaxy centres, Wikidata (CC0) for positions, and the discovery papers. Nothing from ESA's Gaia, Hipparcos or Tycho catalogues is used, and no Wikipedia text.
 
 If you use these data, please cite BlackCAT (Corral-Santana et al. 2016, A&A 587, A61) for the stellar-mass black holes and van den Bosch (2016, ApJ 831, 134) for the supermassive ones.

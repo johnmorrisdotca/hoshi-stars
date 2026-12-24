@@ -32,7 +32,7 @@ Import `chartSvg` from `@johnmorrisdotca/hoshi-stars/chart` for an SVG chart. Im
 
 ## From wakusei-planets' `/stars`
 
-The stars started out in [wakusei-planets](https://github.com/johnmorrisdotca/wakusei-planets). The code moved unchanged, so the functions have the same names and give the same results: just change the import from `@johnmorrisdotca/wakusei-planets/stars` to `@johnmorrisdotca/hoshi-stars`. wakusei-planets' `/stars` is to re-export this package, and this package never imports wakusei-planets.
+The stars started out in [wakusei-planets](https://github.com/johnmorrisdotca/wakusei-planets). The code moved unchanged, so the functions have the same names and give the same results: just change the import from `@johnmorrisdotca/wakusei-planets/stars` to `@johnmorrisdotca/hoshi-stars`. wakusei-planets' `/stars` will re-export this package, and this package never imports wakusei-planets.
 
 ## What a patch may change
 

@@ -14,11 +14,11 @@ description: Printable connect-the-dots constellations, a guide to the constella
   - `medium` joins every star of the figure;
   - `hard` has the dots with no numbers.
 
-  Where a figure has more than one line, you lift the pencil: the dot that starts a new line has a ring. A star that the lines pass twice has both numbers (`4·8`).
+  Where a figure has more than one line, you lift the pencil: the dot that starts a new line has a ring. A star that the line passes through twice has both numbers (`4·8`).
 
   Dot sizes stay within `DOT_LIMITS` (1 to 5 mm for a child, 0.6 to 2 mm for the normal type), and no dot is wider than a third of the distance to its nearest neighbour, above the minimum size. Stars too close together for even the smallest dots are moved apart, by at most 2 mm, so they can be told apart. The picture is then not to scale at that spot: it is for joining dots, not measuring. No number touches a dot, line or other number, and a test checks this for every figure, level, type and paper size.
 - **Your sky** (`skyForLatitude`, `regionGuideSvg`): the constellations that are always up at a latitude, the best of the evening sky in a month (about 21:00 solar time on the 15th) and those never seen. Latitude matters most: Ursa Minor is never seen from Sydney, the Southern Cross never from Toronto, and the Big Dipper never sets in Toronto.
-- **Star wheel** (`starWheelDisc`, `starWheelPlate`, `starWheelPoster`): a cut-out planisphere for a latitude. It has a disc of stars and figures with dates around the edge, and a plate with a window shaped like the horizon and hours around the edge. Turn the disc until the date lines up with the time you are looking. The poster version is 400 mm across, tiled over several pages. Wheels are made for latitudes 20 to 70 degrees north or south.
+- **Star wheel** (`starWheelDisc`, `starWheelPlate`, `starWheelPoster`): a cut-out planisphere for a latitude. It has a disc of stars and figures with dates around the edge, and a plate with a window shaped like the horizon and hours around the edge. Turn the disc until the date lines up with the time you are observing. The poster version is 400 mm across, tiled over several pages. Wheels are made for latitudes 20 to 70 degrees north or south.
 - **Monthly sky map** (`skyMapSvg`): the evening sky at a latitude, with the horizon at the edge and the zenith in the middle, and the figures and names of the best-known constellations that are up.
 
 ```ts

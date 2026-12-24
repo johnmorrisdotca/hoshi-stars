@@ -7,7 +7,7 @@ description: A picture of each of the 88 constellations, in light and dark, as S
 
 [日本語](ja/constellation-pictures.md)
 
-The package draws a picture of every IAU constellation from its own stars, lines and boundaries: the constellation framed in a square, with a dashed boundary, its stick figure and bright stars in full and its neighbours' boundaries and stars faint around it. North is up and east is to the left, as in the sky. There are two styles, `dark` (a night sky) and `light` (ink on paper). The picture has no text, so it needs no font and works in any language.
+The package draws a picture of every IAU constellation from its own stars, lines and boundaries: the constellation framed in a square, with a dashed boundary, its stick figure and bright stars in full and its neighbours' boundaries and stars drawn faintly around it. North is up and east is to the left, as in the sky. There are two styles, `dark` (a night sky) and `light` (ink on paper). The picture has no text, so it needs no font and works in any language.
 
 ## The files
 
@@ -90,7 +90,7 @@ The types are `ConstellationFacts`, `Words` (a text in `en` and `ja`), `Hemisphe
 The demo's pages show what the pictures and facts are for:
 
 - **Picker** (above the sky map on the home page): a strip of all 88 pictures with a search box (English, Latin or Japanese name, or abbreviation). Tap one and the map flies there and selects the constellation. Pressing Enter in the search picks the first match. A link with `?go=Ori` does the same.
-- **Neighbouring constellations**: shown everywhere as picker cards, a picture with the name below. This covers Neighbours on a constellation's page and the neighbouring constellations in the Nearby panel beside the sky map. The grid fits as many per row as will fit: three in the side panel on a desktop, two or three on a phone. Tapping goes to the same place as the name used to. The cards are keyboard-accessible links or buttons, each named for screen readers.
+- **Neighbouring constellations**: shown everywhere as picker cards, a picture with the name below. This covers Neighbours on a constellation's page and the neighbouring constellations in the Nearby panel beside the sky map. The grid fits as many per row as will fit: three in the side panel on a desktop, two or three on a phone. Tapping a card opens that constellation. The cards are keyboard-accessible links or buttons, each named for screen readers.
 - **Gallery** (`constellations.html`): all 88 pictures, 24 per page, with search. A tile opens the constellation's own page.
 - **Figure page** (`constellation.html?c=Ori`, `?c=hokuto-shichisei&culture=japanese` or `?c=bei3-dou3&culture=chinese`): a page for one figure in any of the three skies. It has a large picture with its files, then facts in that sky's terms:
   - Western: the name spoken by your browser, its bright stars and Messier objects.
