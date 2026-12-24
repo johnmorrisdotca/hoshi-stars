@@ -1,5 +1,5 @@
-// The star wheel (a planisphere) for a latitude, to cut out: a disc of the sky round the pole with the date round its edge, and a plate with a window that is the horizon and the hours round its edge. Turn the disc until the date is
-// at the time you look and the window shows the stars you can see. Drawn from the star table and the figures with a stereographic chart; the window is a circle of the same chart (the horizon of a latitude is one). Pure: strings.
+// The star wheel (a planisphere) for a latitude, to cut out: a disc of the sky around the pole with dates around its edge, and a plate with a window for the horizon and hours around its edge. Turn the disc until the date
+// lines up with the time you are looking, and the window shows the stars you can see. Drawn from the star table and the figures with a stereographic chart; the window is a circle of the same chart (the horizon of a latitude is one). Pure: returns strings.
 import { constellations } from "../constellations.ts";
 import { figureOf } from "../lines.ts";
 import { stars as allStars, type Star } from "../stars.ts";
@@ -9,7 +9,7 @@ import { skyForLatitude, sunRightAscension } from "./region.ts";
 const RAD = Math.PI / 180;
 
 /**
- * The latitudes a wheel is made for: 20 to 70 degrees from the equator, north or south. A stereographic wheel for a place nearer the equator would need a disc far wider than any page.
+ * The latitudes a wheel is made for: 20 to 70 degrees from the equator, north or south. A stereographic wheel for anywhere nearer the equator would need a disc far wider than any page.
  *
  * @example
  * ```ts
@@ -27,7 +27,7 @@ interface Plan {
   cx: number;
   cy: number;
   radius: number;
-  /** Where the stars stop and the ring of dates or hours begins. */
+  /** Where the stars end and the ring of dates or hours begins. */
   inner: number;
   /** Millimetres for one unit of the chart. */
   k: number;
@@ -41,10 +41,10 @@ function plan(latitude: number, cx: number, cy: number, radius: number, type: "k
   return { latitude: phi, north: latitude >= 0, cx, cy, radius, inner, k: inner * Math.tan((phi * RAD) / 2), type };
 }
 
-/** A place on the sheet from an angle (degrees, clockwise from up in the north's view, the other way in the south's) and a distance from the pole. */
+/** A point on the sheet from an angle (degrees, clockwise from the top in the northern view, counterclockwise in the southern) and a distance from the pole. */
 const at = (p: Plan, r: number, alpha: number): [number, number] => [p.cx + (p.north ? 1 : -1) * r * Math.sin(alpha * RAD), p.cy - r * Math.cos(alpha * RAD)];
 
-/** The chart's distance from the pole for a star at a declination. */
+/** The distance on the chart from the pole for a star at a given declination. */
 const radiusOf = (p: Plan, declination: number): number => p.k * Math.tan((((p.north ? 90 - declination : 90 + declination)) * RAD) / 2);
 
 const starSize = (magnitude: number, type: "kid" | "normal"): number => (type === "kid" ? Math.max(1, Math.min(3.2, 0.9 + (4 - magnitude) * 0.55)) : Math.max(0.25, Math.min(1.2, 0.25 + (5.2 - magnitude) * 0.22)));
@@ -175,16 +175,16 @@ const HOW = {
   },
 } as const;
 
-/** The size a wheel is drawn at for a room: as wide as fits, with room for its words. */
+/** The size a wheel is drawn at in a given space: as wide as fits, with room for its text. */
 function fit(width: number, height: number, words: number): { cx: number; cy: number; radius: number } {
   const radius = Math.min(width / 2, (height - words) / 2);
   return { cx: width / 2, cy: radius, radius };
 }
 
 /**
- * The star disc of a wheel for a latitude as an SVG string measured in millimetres: the stars to magnitude 3.5 (kid) or 5 (normal), the figures, the equator and the ecliptic dashed, the names of the best known constellations and the ring of dates.
- * @param latitude - Degrees north of the equator (negative south); a wheel is made for 20 to 70 degrees, and a latitude outside is moved to the nearest.
- * @param options - `widthMm` and `heightMm` (the room of the page's body), `lang` and `type` (`kid` or `normal`).
+ * The star disc of a wheel for a latitude as an SVG string measured in millimetres: the stars to magnitude 3.5 (kid) or 5 (normal), the figures, the equator and the ecliptic dashed, the names of the best-known constellations and the ring of dates.
+ * @param latitude - Degrees north of the equator (negative south); a wheel is made for 20 to 70 degrees, and a latitude outside that range is clamped to it.
+ * @param options - `widthMm` and `heightMm` (the space in the page's body), `lang` and `type` (`kid` or `normal`).
  * @returns The `<svg>` markup.
  * @throws RangeError if the latitude is not a number from -90 to 90.
  *
@@ -201,8 +201,8 @@ export function starWheelDisc(latitude: number, options: { widthMm: number; heig
 }
 
 /**
- * The window plate of a wheel for a latitude as an SVG string measured in millimetres: the horizon as a window, N, E, S and W round it, and the hours round the edge (12 at the top).
- * @param latitude - Degrees north (negative south), moved to 20 to 70 as for the disc.
+ * The window plate of a wheel for a latitude as an SVG string measured in millimetres: the horizon as a window, N, E, S and W around it, and the hours around the edge (12 at the top).
+ * @param latitude - Degrees north (negative south), clamped to 20 to 70 as for the disc.
  * @param options - As for `starWheelDisc`.
  * @returns The `<svg>` markup.
  * @throws RangeError if the latitude is not a number from -90 to 90.
@@ -237,7 +237,7 @@ function wheelPage(latitude: number, options: { widthMm: number; heightMm: numbe
 }
 
 /**
- * A wheel to cut out of a big poster: the disc and the plate side by side, as one SVG string measured in millimetres, `diameterMm` across each. Give it to kazoku-ui's `tilePoster` to cut it over several pages.
+ * A wheel to cut out of a large poster: the disc and the plate side by side, as one SVG string measured in millimetres, `diameterMm` across each. Give it to kazoku-ui's `tilePoster` to split it across several pages.
  * @param latitude - Degrees north (negative south).
  * @param options - `diameterMm` (default 400), `lang` and `type`.
  * @returns The `<svg>` markup and its size.

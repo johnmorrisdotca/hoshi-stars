@@ -36,7 +36,7 @@ export interface Words {
 export type Hemisphere = "north" | "south" | "both";
 
 /**
- * Who first drew the constellation, in four groups: `ancient` (Ptolemy's 48, in the second century; Argo Navis is now Carina, Puppis and Vela), `voyages` (the southern sky mapped on the Dutch voyages of the 1590s),
+ * Where the constellation comes from, in four groups: `ancient` (Ptolemy's 48, in the second century; Argo Navis is now Carina, Puppis and Vela), `voyages` (the southern sky mapped on the Dutch voyages of the 1590s),
  * `early` (added in the 1500s and 1600s) and `modern` (Lacaille's, in the 1750s).
  *
  * @example
@@ -50,7 +50,7 @@ export type Hemisphere = "north" | "south" | "both";
 export type Origin = "ancient" | "voyages" | "early" | "modern";
 
 /**
- * How easy a constellation is to find, from the brightness of its stars alone: `easy` (its third-brightest star is brighter than magnitude 3, or it holds a star as bright as 0.5 and its third is brighter than 3.3),
+ * How easy a constellation is to find, from the brightness of its stars alone: `easy` (its third-brightest star is brighter than magnitude 3, or it has a star as bright as 0.5 and its third is brighter than 3.3),
  * `medium` (third star brighter than 3.8) or `hard`.
  *
  * @example
@@ -95,7 +95,7 @@ export interface MeteorShower {
 export interface ConstellationFacts {
   /** The constellation. */
   constellation: Constellation;
-  /** What the name means: the English name is the one in `constellation.english`; the Japanese is a short everyday phrase. */
+  /** What the name means: the English is the same as `constellation.english`; the Japanese is a short everyday phrase. */
   meaning: Words;
   /** The half of the sky it lies in. */
   hemisphere: Hemisphere;
@@ -109,7 +109,7 @@ export interface ConstellationFacts {
   year: number;
   /** How easy it is to find. */
   difficulty: Difficulty;
-  /** Patterns of stars that use it and are not constellations (the Big Dipper, the Summer Triangle). */
+  /** Asterisms (named star patterns that are not constellations) that use its stars (the Big Dipper, the Summer Triangle). */
   asterisms: Words[];
   /** The meteor showers whose radiant lies in it, in date order. */
   meteorShowers: MeteorShower[];

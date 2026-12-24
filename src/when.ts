@@ -1,4 +1,4 @@
-// A moment as the star functions take it: a `Date` or milliseconds since 1970 (UTC as JavaScript counts it). Pure: no DOM.
+// A moment, as accepted by the star functions: a `Date` or milliseconds since 1970 (UTC as JavaScript counts it). Pure: no DOM.
 
 /** The J2000.0 epoch (2000 January 1, 12:00 UTC, which is TT to within the 64 seconds this package ignores) in milliseconds since 1970. */
 export const J2000_MS = 946_728_000_000;
@@ -16,7 +16,7 @@ export const J2000_MS = 946_728_000_000;
  */
 export type When = Date | number;
 
-/** A moment as milliseconds since 1970. A `Date` is never changed. An invalid `Date`, a number that is not finite or anything else throws, naming the argument and the value. */
+/** Converts a moment to milliseconds since 1970 without modifying a `Date`. Throws for an invalid `Date`, a non-finite number or anything else, naming the argument and the value. */
 export function moment(when: When, name = "when"): number {
   if (typeof when === "number") {
     if (Number.isFinite(when)) return when;

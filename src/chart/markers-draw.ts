@@ -4,9 +4,9 @@ import type { SkyPoint } from "../projection.ts";
 import type { Box } from "./labels.ts";
 import { markerTracks, visibleMarkers, type MarkerRange, type SkyMarker } from "./markers.ts";
 
-/** The colour of a marker that names none. */
+/** The colour of a marker that does not give one. */
 export const MARKER_COLOUR = "#ff8fb1";
-/** The width of a marker's dot in pixels when it names none. */
+/** The width of a marker's dot in pixels when it does not give one. */
 export const MARKER_SIZE = 9;
 
 /** What a click can land on among the markers, in chart pixels. */

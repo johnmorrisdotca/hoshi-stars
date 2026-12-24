@@ -1,4 +1,4 @@
-// The part the two names entry points share: what a row of the names index is, how a name becomes a key and an address-safe id, and the lookups over a list of rows. Not an entry point itself: no star table is imported here,
+// Code shared by the two names entry points: what a row of the names index is, how a name becomes a key and a URL-safe id, and the lookups over a list of rows. This is not an entry point: it imports no star table,
 // so the entry point for the NGC and IC objects loads none. Pure: no DOM, no clock, no state beyond the rows it is given.
 import { deepSkyAliases, typeTags, type DeepSkyObject, type DeepSkyType } from "./deep-sky-core.ts";
 import type { Constellation } from "./constellations.ts";
@@ -6,9 +6,9 @@ import { CONSTELLATION_ROWS } from "./data/constellations.ts";
 import type { Star } from "./stars.ts";
 import { matchesTagSelection, starTags, tagMatcher, type HoshiTagId, type TagSelection } from "./tags.ts";
 
-/** The fields of a star a names row is made from: a part of `Star`, so that the small `/names/named` chunk need not load the bright-star table. */
+/** The star fields a names row is made from: a subset of `Star`, so that the small `/names/named` chunk does not need the bright-star table. */
 export type NameStar = Pick<Star, "hr" | "hd" | "name" | "nameJa" | "designation" | "constellation" | "rightAscension" | "declination" | "magnitude" | "spectralType">;
-/** The fields of a constellation a names row is made from. */
+/** The constellation fields a names row is made from. */
 export type NameConstellation = Pick<Constellation, "abbreviation" | "name" | "genitive" | "japanese">;
 
 let byAbbreviation: Map<string, NameConstellation> | undefined;
@@ -61,15 +61,15 @@ export type NameKind = (typeof NAME_KINDS)[number];
  * ```
  */
 export interface NameRow {
-  /** An address-safe id that stays the same: lower-case letters, digits and hyphens (`betelgeuse`, `alpha-orionis`, `hr-1234`, `m31`, `ngc7000`). A star with a name takes it, one with a Bayer letter or Flamsteed number takes that spelt out, the rest take `hr-` and the catalogue number. Unique in the index. */
+  /** A stable, URL-safe id: lower-case letters, digits and hyphens (`betelgeuse`, `alpha-orionis`, `hr-1234`, `m31`, `ngc7000`). A named star uses its name, one with a Bayer letter or Flamsteed number uses that spelled out, and the rest use `hr-` and the catalogue number. Unique in the index. */
   id: string;
   /** What the row is. */
   kind: NameKind;
-  /** More exactly what: the deep-sky object's own type (`globular cluster`, `planetary nebula`), or the star's spectral type as the catalogue gives it (`M1-2Ia-Iab`). */
+  /** A more specific type: the deep-sky object's own type (`globular cluster`, `planetary nebula`), or the star's spectral type as the catalogue gives it (`M1-2Ia-Iab`). */
   detail: string;
-  /** The name to show: `en` is the common name, else the designation (`Betelgeuse`, `α Ori`, `M31`); `ja` is the name in katakana where the package has one (`ベテルギウス`), else for a star with a Bayer letter the usual `オリオン座α星`, else `undefined` (the package holds no Japanese name for a deep-sky object). */
+  /** The name to show: `en` is the common name, otherwise the designation (`Betelgeuse`, `α Ori`, `M31`); `ja` is the name in katakana where the package has one (`ベテルギウス`), otherwise, for a star with a Bayer letter, the usual form `オリオン座α星`, otherwise `undefined` (the package holds no Japanese name for a deep-sky object). */
   name: { en: string; ja: string | undefined };
-  /** Every other name and designation a reader might type, once each, in the spellings the package knows: for a star `α Ori`, `alpha Ori`, `alpha Orionis`, `Alp Ori`, `58 Ori`, `HR 2061`; for a deep-sky object `M31`, `Messier 31`, `NGC 224`, the other NGC and IC numbers and its other common names (`Andromeda Nebula`). Excludes the two names shown. */
+  /** Every other name and designation a reader might type, each once, in the spellings the package knows: for a star `α Ori`, `alpha Ori`, `alpha Orionis`, `Alp Ori`, `58 Ori`, `HR 2061`; for a deep-sky object `M31`, `Messier 31`, `NGC 224`, the other NGC and IC numbers and its other common names (`Andromeda Nebula`). Excludes the two names shown. */
   otherNames: string[];
   /** The designations alone, as printed: `α Ori`, `58 Ori`, `HR 2061`, or `M31`, `NGC 224`, `IC 434`. */
   designations: string[];
@@ -79,17 +79,17 @@ export interface NameRow {
   constellationName: { en: string; ja: string } | undefined;
   /** Visual magnitude, or `undefined` where there is none (many NGC and IC objects). Smaller is brighter. */
   magnitude: number | undefined;
-  /** A rank for ordering results, larger first: how bright the thing is (8 less its magnitude, between 0 and 14), plus 3 for a common name and 2 for a Messier number. Brighter and better-known things come first; it is not a measure of anything else. */
+  /** A weight for ordering results, larger first: the object's brightness (8 less its magnitude, between 0 and 14), plus 3 for a common name and 2 for a Messier number. Brighter and better-known objects come first; the number means nothing else. */
   weight: number;
   /** Right ascension in degrees at J2000, 0 up to 360. */
   rightAscension: number;
   /** Declination in degrees at J2000, -90 to 90. */
   declination: number;
-  /** The key the demo's address uses to pick it on the map (`pick=` in the address): `S:2061` for a star by HR number, `D:M31` for a deep-sky object by id. */
+  /** The key that selects it on the demo's map (`pick=` in the URL): `S:2061` for a star by HR number, `D:M31` for a deep-sky object by id. */
   pick: string;
-  /** The Bright Star Catalogue (HR) number of a star, else `undefined`. */
+  /** The Bright Star Catalogue (HR) number of a star, otherwise `undefined`. */
   hr: number | undefined;
-  /** The kinds it can be searched by, broader ones included: a star's from the luminosity class of its spectral type, a deep-sky object's from its type. */
+  /** The tags it can be searched by, including broader ones: a star's come from the luminosity class of its spectral type, a deep-sky object's from its type. */
   tags: readonly HoshiTagId[];
 }
 
@@ -105,11 +105,11 @@ export interface NameRow {
  * ```
  */
 export interface NameIndex {
-  /** The rows, brightest and best-known first, as a fresh array. */
+  /** The rows, brightest and best-known first, in a new array. */
   rows(kinds?: readonly NameKind[], tag?: TagSelection): NameRow[];
   /** The row with that id, or `undefined`. */
   byId(id: string): NameRow | undefined;
-  /** The row a text names exactly (ignoring case, spacing, accents and the Greek letter's spelling), or `undefined` if none or more than one does. */
+  /** The row that a text names exactly (ignoring case, spacing, accents and the spelling of Greek letters), or `undefined` if no row or more than one matches. */
   find(text: string): NameRow | undefined;
   /** The rows whose names match: those that start with the text first, then those that contain it, then those of a kind the text names, each by weight; at most `limit` (20 by default). With a `tag`, an empty text lists every row of it. */
   search(text: string, options?: { limit?: number; kinds?: readonly NameKind[]; tag?: TagSelection }): NameRow[];
@@ -119,13 +119,13 @@ const GREEK: Readonly<Record<string, string>> = { α: "alpha", β: "beta", γ: "
 /** The IAU's three-letter spellings of the Greek letters, as the Bright Star Catalogue and star atlases abbreviate them. */
 const GREEK_SHORT: Readonly<Record<string, string>> = { alpha: "Alp", beta: "Bet", gamma: "Gam", delta: "Del", epsilon: "Eps", zeta: "Zet", eta: "Eta", theta: "The", iota: "Iot", kappa: "Kap", lambda: "Lam", mu: "Mu", nu: "Nu", xi: "Xi", omicron: "Omi", pi: "Pi", rho: "Rho", sigma: "Sig", tau: "Tau", upsilon: "Ups", phi: "Phi", chi: "Chi", psi: "Psi", omega: "Ome" };
 
-/** The Greek letter's English name for a letter of a designation (`alpha` for `α`), or the text itself. */
+/** The Greek letter's English name for a Greek letter in a designation (`alpha` for `α`), or the text itself. */
 export const greekName = (letter: string): string => GREEK[letter] ?? letter;
 /** The three-letter spelling for a Greek letter's English name (`Alp` for `alpha`). */
 export const greekShort = (name: string): string => GREEK_SHORT[name] ?? name;
 
 /**
- * A text folded to compare, as `findName` does: lower case, no accents, Greek letters spelt out and one space, a superscript as its digit; `M 31`, `Messier 31` and `m31` give `m31`, `NGC 0224` gives `ngc224`, `HR 2061` and `hr2061` give `hr2061`.
+ * Normalize a text for comparison, as `findName` does: lower case, no accents, Greek letters spelled out, single spaces and superscripts as digits; `M 31`, `Messier 31` and `m31` give `m31`, `NGC 0224` gives `ngc224`, `HR 2061` and `hr2061` give `hr2061`.
  *
  * @param text - Any text.
  * @returns The key.
@@ -146,7 +146,7 @@ export function nameKey(text: string): string {
 }
 
 /**
- * An address-safe id from a text: lower-case ASCII letters and digits in runs joined by one hyphen; an accent is dropped (`Boötes` gives `bootes`) and a Greek letter is spelt out (`α1 Centauri` gives `alpha1-centauri`).
+ * A URL-safe id made from a text: runs of lower-case ASCII letters and digits joined by hyphens. Accents are dropped (`Boötes` gives `bootes`) and Greek letters spelled out (`α1 Centauri` gives `alpha1-centauri`).
  *
  * @param text - Any text.
  * @returns The id: letters, digits and hyphens only, or an empty string if the text has none.
@@ -170,7 +170,7 @@ export const starWeight = (magnitude: number, named: boolean): number => weightO
 const KINDS: Readonly<Record<DeepSkyType, NameKind>> = { galaxy: "galaxy", "globular cluster": "cluster", "open cluster": "cluster", nebula: "nebula", "planetary nebula": "nebula", "supernova remnant": "nebula", other: "other" };
 
 /**
- * The row of a deep-sky object. The id is its Messier number, else its NGC, else its IC number, without spaces and in lower case (`m31`, `ngc7000`, `ic434`).
+ * The row of a deep-sky object. The id is its Messier number, else its NGC, else its IC number, in lower case without spaces (`m31`, `ngc7000`, `ic434`).
  *
  * @param object - A deep-sky object from `/deep-sky` or `/deep-sky/ngc-ic`.
  * @param constellations - The constellations by abbreviation, for the names of the one it lies in.
@@ -214,7 +214,7 @@ const BAYER = /^(\D+?)(\d*) (\S+)$/u;
 const DATABASE_SHORT: Readonly<Record<string, string>> = { alpha: "alf", theta: "tet", xi: "ksi" };
 const FLAMSTEED = /^(\d+) (\S+)$/u;
 
-/** The id a star would have before any clash is settled: its name, else its Bayer letter or Flamsteed number spelt out with the constellation's genitive, else `hr-` and its number. */
+/** A star's id before any collision is resolved: its name; otherwise its Bayer letter or Flamsteed number spelled out with the constellation's genitive; otherwise `hr-` and its number. */
 export function starSlug(star: NameStar, c: NameConstellation | undefined): string {
   if (star.name !== undefined) return slugOf(star.name);
   const text = star.designation;
@@ -227,7 +227,7 @@ export function starSlug(star: NameStar, c: NameConstellation | undefined): stri
   return `hr-${star.hr}`;
 }
 
-/** The row of a star. The id is given, not made here, because a clash between two stars is settled over the whole table, which a small chunk may not hold. */
+/** The row of a star. The id is passed in, because collisions between stars are resolved over the whole table, which a small chunk may not include. */
 export function starRow(star: NameStar, c: NameConstellation | undefined, id: string): NameRow {
   const others = new Set<string>();
   const designations: string[] = [];
@@ -282,7 +282,7 @@ export function starRow(star: NameStar, c: NameConstellation | undefined, id: st
 }
 
 /**
- * An index over rows: by id, by exact name and by a ranked search. The rows are put in order, largest weight first and the id to break a tie.
+ * An index over rows, with lookup by id, by exact name and by ranked search. Rows are sorted by weight, largest first, with ties broken by id.
  *
  * @param input - The rows. Their ids must be unique.
  * @returns The lookups.

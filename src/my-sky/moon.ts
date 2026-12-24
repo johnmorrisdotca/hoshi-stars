@@ -1,6 +1,6 @@
-// The Moon for "my sky": where it is, what shape it shows and when it rises and sets, in a few lines of maths. The position is the low-precision lunar series of The Astronomical Almanac (section D, "Low precision formulae for the Moon",
+// The Moon for "my sky": where it is, what shape it shows and when it rises and sets, with compact formulae. The position is the low-precision lunar series of The Astronomical Almanac (section D, "Low precision formulae for the Moon",
 // ecliptic longitude and latitude and the horizontal parallax, a few terms each), good to about 0.3 degree in position, a few minutes in a rise or set and 0.3 percent in the lit part of the disc. The Sun is `sunPlace` (./sun.ts).
-// The phase angle is Meeus's (Astronomical Algorithms, 2nd ed., chapter 48, equation 48.3); the rise and set are found by looking for the Moon's altitude crossing the standard horizon (0.7275 times its parallax, less 34 arc-minutes of refraction).
+// The phase angle is Meeus's (Astronomical Algorithms, 2nd ed., chapter 48, equation 48.3); rise and set are found where the Moon's altitude crosses the standard horizon (0.7275 times its parallax, less 34 arc-minutes of refraction).
 // Pure: no DOM, no clock reads; the moment and the place are arguments.
 import { horizontal, type Observer } from "../sky.ts";
 import { moment, type When } from "../when.ts";
@@ -13,7 +13,7 @@ const SYNODIC_DAYS = 29.530588;
 const HOUR_MS = 3_600_000;
 
 /**
- * Where the Moon is, seen from the middle of the Earth.
+ * The Moon's position as seen from the centre of the Earth.
  *
  * @example
  * ```ts
@@ -34,7 +34,7 @@ export interface MoonPosition {
   declination: number;
   /** The distance from the Earth's centre in kilometres (356,000 to 407,000). */
   distanceKm: number;
-  /** The horizontal parallax in degrees (about 0.9 to 1.0): how far the Moon on your horizon sits lower than it would seen from the Earth's centre. */
+  /** The horizontal parallax in degrees (about 0.9 to 1.0): how much lower the Moon appears on your horizon than it would from the Earth's centre. */
   parallax: number;
 }
 
@@ -106,18 +106,18 @@ export interface MoonPhase {
   illuminated: number;
   /** The angle Sun-Moon-Earth in degrees: 0 at the full Moon, 90 at a quarter, 180 at the new Moon. */
   phaseAngle: number;
-  /** True while the Moon is growing (the lit side faces east, so the evening Moon is lit on the right in the north), false while it shrinks. */
+  /** True while the Moon is waxing (the lit side faces east, so the evening Moon is lit on the right in the north), false while it wanes. */
   waxing: boolean;
   /** How far east of the Sun the Moon is along the ecliptic, 0 up to but not including 360 degrees: 0 new, 90 first quarter, 180 full, 270 last quarter. */
   elongation: number;
-  /** Days since the new Moon on the mean month (29.53 days), 0 up to 29.53. About a day either way of the true age. */
+  /** Days since the new Moon on the mean month (29.53 days), 0 up to 29.53. Within about a day of the true age. */
   age: number;
   name: MoonPhaseName;
 }
 
 /**
  * What shape the Moon shows at a moment: the lit part of the disc, the phase angle, whether it is waxing, and the name of the phase.
- * The names are `new` and `full` within 10 degrees of the Sun's or the opposite side of the sky (about a day), a quarter within 10 degrees of the half Moon, otherwise a crescent (under half lit) or a gibbous Moon (over half).
+ * The names are `new` and `full` within 10 degrees of the Sun or of the point opposite (about a day), a quarter within 10 degrees of the half Moon, otherwise a crescent (under half lit) or a gibbous Moon (over half).
  *
  * @param when - The moment, a `Date` or milliseconds since 1970.
  * @returns The shape.
@@ -160,7 +160,7 @@ function aboveHorizon(observer: Observer, ms: number): number {
 }
 
 /**
- * The Moon's altitude seen from a place, taking its parallax into account: the geocentric altitude lowered by the parallax times the cosine of the altitude (the Moon is near enough that your place on the Earth moves it by up to a degree).
+ * The Moon's altitude seen from a place, corrected for parallax: the geocentric altitude lowered by the parallax times the cosine of the altitude (the Moon is near enough that your position on the Earth shifts it by up to a degree).
  *
  * @param observer - Latitude north and longitude east in degrees.
  * @param when - The moment, a `Date` or milliseconds since 1970.
@@ -183,12 +183,12 @@ export function moonHorizontal(observer: Observer, when: When): { altitude: numb
 }
 
 /**
- * When the Moon rises and sets next: the first rising and the first setting after a moment, within the next 26 hours (a Moon can go a whole day without either, since it rises about 50 minutes later each day).
- * The rise and set are at the standard horizon (the Moon's upper edge touching it, with the air's bending of the light). The times are found to the second; the Moon's position is good to a fraction of a degree, so they are good to a few minutes.
+ * The Moon's next rise and set: the first of each within 26 hours after a moment (a whole day can pass without one of them, since the Moon rises about 50 minutes later each day).
+ * Rise and set are when the Moon's upper edge touches the standard horizon, allowing for atmospheric refraction. The times are found to the second; the Moon's position is good to a fraction of a degree, so they are good to a few minutes.
  *
  * @param observer - Latitude north and longitude east in degrees.
  * @param when - The moment, a `Date` or milliseconds since 1970.
- * @returns `{ rise, set, up }`: the moments (milliseconds since 1970) or `null` when there is none in the next 26 hours (near the poles, or on the day with no rise), and whether the Moon is up at `when`.
+ * @returns `{ rise, set, up }`: the moments (milliseconds since 1970) or `null` when there is none in the next 26 hours (near the poles, or on a day with no rise), and whether the Moon is up at `when`.
  * @throws TypeError or RangeError for an observer or moment that is not valid.
  *
  * @example

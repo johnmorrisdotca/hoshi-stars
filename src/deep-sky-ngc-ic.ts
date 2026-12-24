@@ -20,7 +20,7 @@ const distances = distanceTable([MESSIER_DISTANCES, NGC_IC_DISTANCES]);
  * The Messier, NGC and IC objects that meet the options: the Messier objects first in Messier order, then the others by NGC number and then IC number. The NGC and IC objects are those Wikidata gives a
  * position (11,788 besides the 110 Messier objects, about nine in ten of the two catalogues), and their magnitudes and types are Wikidata's as well. Magnitude is missing for about four in ten.
  *
- * @param options - `catalogue`: only objects with a number in `"messier"`, `"ngc"` or `"ic"`. `magnitude`: only objects as bright as that (an object with no magnitude is never in). `type`: only that kind.
+ * @param options - `catalogue`: only objects with a number in `"messier"`, `"ngc"` or `"ic"`. `magnitude`: only objects at least that bright (never one with no magnitude). `type`: only that kind.
  * @returns A fresh array of the shared, frozen objects.
  * @throws RangeError if `catalogue` or `type` is not one of the listed values. TypeError if `magnitude` is not a number.
  *
@@ -37,7 +37,7 @@ export function deepSky(options: DeepSkyOptions = {}): DeepSkyObject[] {
 
 /**
  * An object by any of its names, ignoring case, spacing and the accent on a letter: `M31`, `Messier 31`, `NGC 224`, `IC 434`, an object's other NGC or IC number (`NGC 1051` for `NGC 961`) or its common
- * name in English (`North America Nebula`). A name that two objects share finds neither, except that a Messier object keeps its name.
+ * name in English (`North America Nebula`). A name shared by two objects matches neither, except that a Messier object keeps its name.
  *
  * @param text - The designation or name.
  * @returns The object, or `undefined` if the text names none.

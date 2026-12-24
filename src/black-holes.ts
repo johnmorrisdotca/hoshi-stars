@@ -18,7 +18,7 @@ import { BLACK_HOLE_REFERENCE_ROWS, BLACK_HOLE_ROWS } from "./data/black-holes.t
 export const BLACK_HOLE_KINDS = ["stellar", "quiet", "supermassive"] as const;
 
 /**
- * The kind of a black hole: `stellar`, `quiet` or `supermassive`.
+ * The kind of black hole: `stellar`, `quiet` or `supermassive`.
  *
  * @example
  * ```ts
@@ -74,7 +74,7 @@ export interface BlackHoleMeasure {
   low: number | undefined;
   /** The highest value the paper allows, or `undefined`. */
   high: number | undefined;
-  /** `"lower"` where `value` is only a lower limit (a minimum), `"upper"` where it is only an upper limit, else `undefined`. */
+  /** `"lower"` where `value` is only a lower limit (a minimum), `"upper"` where it is only an upper limit, otherwise `undefined`. */
   limit: "lower" | "upper" | undefined;
 }
 
@@ -92,14 +92,14 @@ export interface BlackHoleMeasure {
 export interface BlackHoleSource {
   /** A short key, unique in the table (`Cantrell2010`). */
   key: string;
-  /** The citation: author, year, journal, volume and page (`Cantrell 2010, ApJ 710, 1127`). */
+  /** The citation: author, year, journal, volume and page number (`Cantrell 2010, ApJ 710, 1127`). */
   citation: string;
-  /** Where to read it: an NASA ADS, arXiv or Wikidata address, or `undefined`. */
+  /** A link to read it (NASA ADS, arXiv or Wikidata), or `undefined`. */
   link: string | undefined;
 }
 
 /**
- * The papers behind each fact of a black hole: lists, empty where the fact is not known.
+ * The papers behind each fact about a black hole. Each list is empty where the fact is not known.
  *
  * @example
  * ```ts
@@ -138,17 +138,17 @@ export interface BlackHole {
   id: string;
   /** The name: the object's usual name (`Cygnus X-1`), or for a supermassive black hole its galaxy's name with a star after it (`M87*`, `NGC 4258*`), as astronomers write Sagittarius A*. */
   name: string;
-  /** The Japanese name where one is in use (`はくちょう座X-1`, `いて座A*`), else `undefined`. `blackHole` finds it too. */
+  /** The Japanese name where one is in use (`はくちょう座X-1`, `いて座A*`), else `undefined`. `blackHole` accepts it too. */
   nameJa: string | undefined;
-  /** The reading of `nameJa` in hiragana (`いてざえーすたー`), else `undefined`. `blackHole` finds it too. */
+  /** The reading of `nameJa` in hiragana (`いてざえーすたー`), else `undefined`. `blackHole` accepts it too. */
   readingJa: string | undefined;
-  /** Other names that `blackHole` finds too (`Cyg X-1`, `HDE 226868`; for `M87*`, `M87` and `NGC 4486`). Usually a few, sometimes none. */
+  /** Other names that `blackHole` accepts (`Cyg X-1`, `HDE 226868`; for `M87*`, `M87` and `NGC 4486`). Usually a few, sometimes none. */
   otherNames: string[];
   /** The kind: `stellar`, `quiet` or `supermassive`. */
   kind: BlackHoleKind;
-  /** `confirmed` where the mass of the invisible object is measured above what a neutron star can have, from its pull on a companion, on stars, gas or masers around it, or from an image; else `candidate`: a source that acts like a black hole. */
+  /** `confirmed` where the mass of the invisible object is measured above what a neutron star can have, from its pull on a companion, on stars, gas or masers around it, or from an image; otherwise `candidate`: a source that behaves like a black hole. */
   status: "confirmed" | "candidate";
-  /** The IAU three-letter constellation abbreviation (`Cyg`), the same text as `Star.constellation`. */
+  /** The IAU three-letter constellation abbreviation (`Cyg`), as in `Star.constellation`. */
   constellation: string;
   /** Right ascension in degrees at J2000, 0 up to 360. Given to 0.0001 degree (0.36 arc-second). */
   rightAscension: number;
@@ -278,9 +278,9 @@ function load(): { all: BlackHole[]; byKey: Map<string, BlackHole> } {
 }
 
 /**
- * Every known black hole that has a place on the sky and a published mass or a published case for one: the stellar-mass ones in X-ray binaries (BlackCAT's 73 and a few more), the quiet ones (Gaia BH1,
+ * The black holes that have a position on the sky and either a published mass or a published case for being one: the stellar-mass ones in X-ray binaries (BlackCAT's 73 and a few more), the quiet ones (Gaia BH1,
  * BH2 and BH3, VFTS 243, the lone black hole OGLE-2011-BLG-0462) and the supermassive ones at the centres of galaxies with a measured mass. The stellar ones come first, then the quiet, then the supermassive, each
- * group by right ascension. Candidates are in the list with `status` `"candidate"`; gravitational-wave events are not (they have no single place).
+ * group by right ascension. Candidates are in the list with `status` `"candidate"`; gravitational-wave events are not (they have no single position).
  *
  * @param options - `kind`, `status`, `foundBy` and `constellation` narrow the list.
  * @returns A fresh array of the shared, frozen objects.
@@ -304,7 +304,7 @@ export function blackHoles(options: BlackHoleOptions = {}): BlackHole[] {
 
 /**
  * A black hole by any of its names, ignoring case, spacing, punctuation and the star after a name: `Cygnus X-1`, `cyg x-1`, `HDE 226868`, `V404 Cyg`, `Sgr A*`, `M87`, `M87*`, `NGC 4486`, or its id. A name two black
- * holes share finds neither. The Japanese name and its reading work too (`はくちょう座X-1`, `いて座A*`), katakana counting as hiragana.
+ * holes share finds neither. The Japanese name and its reading work too (`はくちょう座X-1`, `いて座A*`), and katakana matches hiragana.
  *
  * @param text - The name.
  * @returns The black hole, or `undefined` if the text names none.

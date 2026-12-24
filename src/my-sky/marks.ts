@@ -1,7 +1,7 @@
-// A page's own points on the sky ("marks"): a satellite's place each second, a probe, a landmark. This file says what a mark is and cleans what a page gives. Pure: no DOM, no clock.
+// A page's own points on the sky ("marks"), such as a satellite's position each second, a probe or a landmark. This file defines a mark and sanitizes the page's input. Pure: no DOM, no clock.
 
 /**
- * One point a page puts on the sky: where it stands over the place as an azimuth and an altitude, and a name. A press on it sends `hoshi-sky-mark` with its `id`.
+ * One point a page puts on the sky: its azimuth and altitude at the place, and a name. Pressing it sends `hoshi-sky-mark` with its `id`.
  *
  * @example
  * ```ts
@@ -16,7 +16,7 @@ export interface SkyMark {
   id: string;
   /** Degrees from north through east, 0 up to 360. */
   azimuth: number;
-  /** Degrees above the horizon; a mark below the horizon is drawn dimmed. */
+  /** Degrees above the horizon; marks below the horizon are drawn dimmed. */
   altitude: number;
   /** The name drawn beside it. */
   label: string;
@@ -25,7 +25,7 @@ export interface SkyMark {
 }
 
 /**
- * The most marks kept: more are left off, so a page that sends thousands cannot make a draw slow.
+ * The most marks kept: any more are dropped, so a page that sends thousands cannot slow down drawing.
  *
  * @example
  * ```ts
@@ -37,8 +37,8 @@ export interface SkyMark {
 export const MARKS_MAX = 500;
 
 /**
- * Make a list of marks safe to draw: an entry with no `id`, or an azimuth or altitude that is not a finite number, is dropped; of two with the same `id` the first is kept; the azimuth is brought into 0 up to 360 and the altitude held to -90 up to 90;
- * a label that is not a text is the `id`; at most `MARKS_MAX` are kept. A value that is not a list gives none.
+ * Sanitize a list of marks for drawing: an entry with no `id`, or an azimuth or altitude that is not a finite number, is dropped; of two with the same `id` the first is kept; the azimuth is brought into 0 up to 360 and the altitude limited to -90 up to 90;
+ * a label that is not a string is replaced by the `id`; at most `MARKS_MAX` are kept. Input that is not an array gives an empty list.
  *
  * @param input - What a page gave.
  * @returns A new list of new marks.
@@ -67,7 +67,7 @@ export function cleanMarks(input: unknown): SkyMark[] {
 }
 
 /**
- * Whether two lists of marks are the same, mark for mark: a page that sends the same places again does not make the sky draw again.
+ * Whether two lists of marks are the same, mark for mark: so sending the same positions again does not redraw the sky.
  *
  * @param a - A list.
  * @param b - Another.

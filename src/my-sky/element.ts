@@ -37,16 +37,16 @@ export const MY_SKY_TAG = "hoshi-my-sky";
 
 export type { MySkyMarkDetail, MySkyPick, MySkyReport, MySkyTargetDetail, MySkyTargetReport, MySkyViewDetail, StarFilterDetail };
 
-/** The field of view the sky opens at, in degrees across the smaller side. */
+/** The initial field of view, in degrees across the smaller side. */
 const OPENING_FOV = 90;
-/** The pitch it opens at: 35 degrees up, so the horizon is in view and most of the picture is sky. */
+/** The initial pitch: 35 degrees up, so the horizon is in view and most of the picture is sky. */
 const OPENING_PITCH = 35;
-/** How often a live sky redraws for the turn of the Earth: the sky moves a quarter of a degree a minute. */
+/** How often a live sky redraws as the Earth turns: the sky moves a quarter of a degree a minute. */
 const TICK_MS = 10_000;
 const TICK_REDUCED_MS = 60_000;
 
 
-/** How long a glide to a target takes: at least this, and up to the same again for a long way round. */
+/** How long the view takes to glide to a target: at least this long, and up to twice this for a long turn. */
 const GLIDE_MS = 450;
 
 const number = (text: string | null, fallback: number): number => {
@@ -59,19 +59,19 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 
 /**
  * The sky from a place, as an element: `<hoshi-my-sky latitude="49.28" longitude="-123.12"></hoshi-my-sky>`. It fills its box and shows what someone standing there sees looking up now: the horizon with N, E, S and W, the stars and constellations,
- * the Moon with its phase, % lit, rise and set, the planets that are up, and the Sun by day. A drag (or the arrow keys) turns you round and tips your head up and down; a pinch, Ctrl and the wheel, + and - widen or narrow the view; Home goes back.
+ * the Moon with its phase, % lit, rise and set, the planets that are up, and the Sun by day. Drag (or use the arrow keys) to turn around and to look up or down; a pinch, Ctrl and the wheel, + and - widen or narrow the view; Home resets it.
  *
- * Attributes: `latitude` and `longitude` (degrees, north and east positive: both are needed), `time` (an ISO text or milliseconds; left out, the sky is live and moves with the clock), `lang` (`en` or `ja`, else the nearest above it, watched),
- * `heading` (the compass direction to face to start, 0 north, 90 east; left out, toward the equator: south in the north and north in the south), `pitch` (degrees above the horizon, 35 by default), `fov` (degrees across the smaller side, 20 to 130, 90 by default),
- * `timezone` (an IANA name such as `America/Vancouver` for the rise and set times; the reader's own by default), `info="none"` (hide the panel of the Moon and the planets), `constellation-lines` (a strength 0 to 1, or `off`; the default is a quiet 0.32),
- * `star-names` (how many names, or `off`; the default fits the size) and `daylight`: `exact` (the default: the sky as it is at the moment, with daylight hiding the stars), `night` (the darkest moment of that date's night, by solar midnight, from `nightOf`) or `stars` (the stars drawn even when the Sun is up, as a chart; `show` is the same). A line at the foot says which moment is drawn, in the `timezone`.
+ * Attributes: `latitude` and `longitude` (degrees, north and east positive: both are needed), `time` (ISO text or milliseconds; without it, the sky is live and follows the clock), `lang` (`en` or `ja`, otherwise the `lang` of the nearest ancestor, which is watched for changes),
+ * `heading` (the compass direction to face at first, 0 north, 90 east; by default toward the equator: south in the northern hemisphere and north in the southern), `pitch` (degrees above the horizon, 35 by default), `fov` (degrees across the smaller side, 20 to 130, 90 by default),
+ * `timezone` (an IANA name such as `America/Vancouver` for the rise and set times; by default the reader's own), `info="none"` (hide the panel of the Moon and the planets), `constellation-lines` (a strength 0 to 1, or `off`; the default is a faint 0.32),
+ * `star-names` (how many names, or `off`; the default fits the size) and `daylight`: `exact` (the default: the sky as it is at the moment, with daylight hiding the stars), `night` (the darkest moment of that date's night, by solar midnight, from `nightOf`) or `stars` (the stars drawn even when the Sun is up, as a chart; `show` means the same). A line at the bottom shows which moment is drawn, in the `timezone`.
  *
- * Star filters: `distance-min` and `distance-max` (light-years from the Earth; a star with no known distance is hidden while either is set) and `magnitude-limit` (hide stars fainter than it) keep only the star dots and star names that fit; the constellation
- * lines stay. `filter-bar` shows two bars for them (distance range, brightness) over the sky (folded on a narrow box; `filter-bar="open"` keeps them open). A bar writes the attributes and sends `hoshi-filter` (`StarFilterDetail`, with `final`).
+ * Star filters: `distance-min` and `distance-max` (light-years from the Earth; a star with no known distance is hidden while either is set) and `magnitude-limit` (hide stars fainter than it) filter the star dots and star names; the constellation
+ * lines stay. `filter-bar` shows two bars for them (distance range, brightness) over the sky (collapsed in a narrow box; `filter-bar="open"` keeps them open). Each bar sets the attributes and sends `hoshi-filter` (`StarFilterDetail`, with `final`).
  * The properties `distanceMin`, `distanceMax` and `magnitudeLimit` set the attributes.
  *
  * Properties: `latitude`, `longitude`, `time` (a `Date` or `null` for live), `heading`, `pitch`, `fov`, the read-only `sky` (the Sun, the Moon and the planets as `SkyReport`) and `setView`. It sends `hoshi-sky-view` as the view turns and `hoshi-sky-pick` when a tap lands
- * on the Sun, the Moon, a planet or a constellation. Nothing moves by itself: a live sky redraws every ten seconds (a minute for a reader who prefers reduced motion) while the page is showing, and a fixed `time` never.
+ * on the Sun, the Moon, a planet or a constellation. Nothing is animated: a live sky redraws every ten seconds (every minute for a reader who prefers reduced motion) while the page is visible, and a sky with a fixed `time` does not redraw on its own.
  *
  * @example
  * ```html
@@ -119,22 +119,22 @@ export class HoshiMySkyElement extends Base {
   #picked: string | undefined;
   #pickText = "";
   #collapsed = false;
-  /** Counts the times the sky's numbers were made, and what the panel last wrote, so a turn of the view does not rewrite the panel. */
+  /** Counts how many times the sky's numbers were calculated, and records what the panel last showed, so turning the view does not rewrite the panel. */
   #version = 0;
   #panelKey = "";
   #touch: { x: number; y: number; moved: number; id: number } | undefined;
   #attributesRead = false;
-  /** Whether the reader (or the page) has turned the view: until then a new place may pick the way it opens. */
+  /** Whether the reader (or the page) has turned the view: until then a new place may choose the opening direction. */
   #turned = false;
-  /** What the page asked the sky to turn to, as it set it, and what that came to (worked out, or `"unknown"` for an id that names nothing). */
+  /** What the page asked the sky to turn to, exactly as set, and what it resolved to (`"unknown"` for an id that names nothing). */
   #target: SkyTarget | null = null;
   #resolved: ResolvedTarget | "unknown" | undefined;
-  /** Changes with every new target, so an id that was looked up late for a target that has since been replaced is let go. */
+  /** Changes with every new target, so that a late lookup for a replaced target is ignored. */
   #targetToken = 0;
-  /** A new target is waiting for its place (and the numbers for it) to turn the view to it. */
+  /** The view has not yet turned to a new target: it is waiting for a place and the sky's numbers. */
   #toGlide = false;
   #glide: { from: SkyView; to: SkyView; began: number; duration: number; frame: number } | undefined;
-  /** The next rise and set of the target and when and for what they were worked out: a rise stays true until it has passed, so a tick does not work them out again. */
+  /** The next rise and set of the target with when and for what they were calculated: a rise stays valid until it has passed, so a tick does not recalculate it. */
   #times: Pick<RiseAndSet, "rise" | "set" | "always" | "never"> | undefined;
   #timesKey = "";
   #timesAt = 0;
@@ -258,7 +258,7 @@ export class HoshiMySkyElement extends Base {
     else this.#changed();
   }
 
-  /** The nearest star drawn, in light-years; 0 for no limit. Setting it sets the attribute `distance-min`. A star with no known distance is hidden while the distance is limited. */
+  /** The nearest star drawn, in light-years; 0 for no limit. Setting it sets the attribute `distance-min`. Stars with no known distance are hidden while there is a limit. */
   get distanceMin(): number {
     return filterOf(this).distanceMin ?? 0;
   }
@@ -336,7 +336,7 @@ export class HoshiMySkyElement extends Base {
     this.setView({ heading: value });
   }
 
-  /** How far above the horizon the middle of the picture looks now, -25 to 90 degrees. Setting it tips the view. */
+  /** The altitude of the middle of the picture, -25 to 90 degrees above the horizon. Setting it tilts the view. */
   get pitch(): number {
     return this.#view?.pitch ?? this.#opening().pitch;
   }
@@ -355,8 +355,8 @@ export class HoshiMySkyElement extends Base {
   }
 
   /**
-   * What the sky is turned to: a star's id (`betelgeuse`, `alpha-orionis`, `hr-2061`), `planet:mars`, `moon`, `sun`, `constellation:Ori`, or a point `{ azimuth, altitude, label }` (a property only). Setting it glides the view to it (it jumps for a reader who prefers
-   * reduced motion), rings it with its name (a constellation is framed whole and its lines lit) and sends `hoshi-sky-target`. A target below the horizon says so, with the direction and the next rise. `null` takes it away. Setting a target again glides to it again.
+   * The target of the view: a star's id (`betelgeuse`, `alpha-orionis`, `hr-2061`), `planet:mars`, `moon`, `sun`, `constellation:Ori`, or a point `{ azimuth, altitude, label }` (a property only). Setting it glides the view there (or jumps, for a reader who prefers
+   * reduced motion), circles it and names it (a whole constellation is framed and its lines highlighted) and sends `hoshi-sky-target`. For a target below the horizon, it says so and gives the direction and the next rise. `null` removes the target. Setting the same target again glides to it again.
    */
   get target(): SkyTarget | null {
     return this.#target;
@@ -376,7 +376,7 @@ export class HoshiMySkyElement extends Base {
     }
   }
 
-  /** The page's own points on the sky: `[{ id, azimuth, altitude, label, kind? }]`. They are drawn and named, a press sends `hoshi-sky-mark` with the `id`, and the sky is drawn again only when they differ from the last list. */
+  /** The page's own points on the sky: `[{ id, azimuth, altitude, label, kind? }]`. They are drawn with their names, pressing one sends `hoshi-sky-mark` with its `id`, and the sky is redrawn only when the list changes. */
   get marks(): readonly SkyMark[] {
     return this.#marks;
   }
@@ -391,7 +391,7 @@ export class HoshiMySkyElement extends Base {
 
   #settingObject = false;
 
-  /** Turn the view: any of `heading`, `pitch` and `fov`, held to their ranges. Sends `hoshi-sky-view` as final. */
+  /** Turn the view: any of `heading`, `pitch` and `fov`, limited to their ranges. Sends `hoshi-sky-view` as final. */
   setView(change: Partial<SkyView>): void {
     this.#cancelGlide();
     const next = clampView({ ...(this.#view ?? this.#opening()), ...change });
@@ -399,12 +399,12 @@ export class HoshiMySkyElement extends Base {
     this.#hands?.sync();
   }
 
-  /** What is where in this sky now (the Sun, the Moon with its shape, rise and set, the planets), or `undefined` until a place is given. */
+  /** The positions in this sky now (the Sun; the Moon with its phase, rise and set; the planets), or `undefined` until a place is given. */
   get sky(): MySkyReport | undefined {
     return this.#report;
   }
 
-  /** @internal How many times the sky has drawn, where the target's ring, the marks and the planets with their names were drawn, and whether a glide is going: for the tests that nothing is drawn at rest and that a ring is on its target. */
+  /** @internal How many times the sky has drawn, where the target's ring, the marks and the planets with their names were drawn, and whether a glide is in progress. Tests use it to check that nothing is redrawn at rest and that the ring is on its target. */
   get _stats(): { draws: number; ring: { x: number; y: number; r: number } | null; marks: Array<{ id: string; x: number; y: number }>; planets: Array<{ id: string; x: number; y: number; name: { x0: number; y0: number; x1: number; y1: number } | undefined }>; gliding: boolean } {
     const ring = this.#drawn.find((b) => b.kind === "target");
     return { draws: this.#draws, ring: ring === undefined ? null : { x: ring.x, y: ring.y, r: ring.r }, marks: this.#drawn.filter((b) => b.kind === "mark").map((b) => ({ id: b.id, x: b.x, y: b.y })), planets: this.#drawn.filter((b) => b.kind === "planet").map((b) => ({ id: b.id, x: b.x, y: b.y, name: b.name })), gliding: this.#glide !== undefined };
@@ -444,7 +444,7 @@ export class HoshiMySkyElement extends Base {
     return this.#night.when;
   }
 
-  /** The `timezone` attribute if it names a zone, else undefined (the reader's own). */
+  /** The `timezone` attribute if it names a time zone, otherwise `undefined` (the reader's own zone). */
   #zone(): string | undefined {
     const zone = this.getAttribute("timezone") ?? undefined;
     try {
@@ -502,7 +502,7 @@ export class HoshiMySkyElement extends Base {
     this.#schedule();
   }
 
-  /** The place or the time changed, or the sky has moved on a tick: make the numbers again, then draw. */
+  /** The place or time changed, or the clock ticked: recalculate, then draw. */
   #recompute(): void {
     if (this.#latitude === undefined || this.#longitude === undefined) {
       this.#frameOf = undefined;
@@ -523,7 +523,7 @@ export class HoshiMySkyElement extends Base {
     }
   }
 
-  /** Where the target is now, and (worked out again only when it has to be) when it rises and sets. */
+  /** Where the target is now, and when it rises and sets (recalculated only when necessary). */
   #locateTarget(observer: { latitude: number; longitude: number }, now: number): MySkyTargetReport | null {
     const resolved = this.#resolved;
     if (resolved === undefined || resolved === "unknown") return null;
@@ -540,7 +540,7 @@ export class HoshiMySkyElement extends Base {
     return { ...targetInSky(resolved.locator, observer, now, this.#times), kind: resolved.kind, label: resolved.label };
   }
 
-  /** The target is set (or taken away): work out what it is, then let the next recompute find it in the sky and turn the view to it. */
+  /** The target was set or removed: identify it; the next recalculation finds it in the sky and turns the view to it. */
   #setTarget(value: SkyTarget | null): void {
     this.#cancelGlide();
     const token = ++this.#targetToken;
@@ -575,7 +575,7 @@ export class HoshiMySkyElement extends Base {
     } else found(first);
   }
 
-  /** Turn the view to the target: a thing centred, a constellation framed whole; the view glides there, or jumps when the reader prefers reduced motion, the page is hidden or the element has no size yet (a dialog not yet open). */
+  /** Turn the view to the target: an object is centred and a constellation is framed whole; the view glides there, or jumps when the reader prefers reduced motion, the page is hidden or the element has no size yet (a dialog not yet open). */
   #startGlide(): void {
     const target = this.#report?.target;
     const resolved = this.#resolved;
@@ -598,7 +598,7 @@ export class HoshiMySkyElement extends Base {
     this.#glideStep(performance.now());
   }
 
-  /** One frame of a glide: the view part of the way, drawn at once (one frame asked for at a time, and none once it has arrived). */
+  /** One frame of a glide: move the view part of the way and draw it. Only one frame is requested at a time, and none after arrival. */
   #glideStep = (now: number): void => {
     const glide = this.#glide;
     if (glide === undefined) return;
@@ -618,7 +618,7 @@ export class HoshiMySkyElement extends Base {
     glide.frame = requestAnimationFrame(this.#glideStep);
   };
 
-  /** The view has arrived (or jumped): set it, tell the hands and the page, draw once. */
+  /** The view has arrived (or jumped): set it, tell the view controller and the page, and draw once. */
   #land(to: SkyView): void {
     this.#moved(to, true);
     this.#hands?.sync();
@@ -632,7 +632,7 @@ export class HoshiMySkyElement extends Base {
     this.dispatchEvent(new CustomEvent<MySkyTargetDetail>("hoshi-sky-target", { detail: { target: this.#target, kind: target.kind, label: target.label[lang], reached, altitude: target.altitude, azimuth: target.azimuth, up: target.up } }));
   }
 
-  /** A glide stops where it is: for a hand on the sky, a view the page set, a new target or the element leaving the page. The page is told it did not get there. */
+  /** Stop a glide where it is, when the user takes hold of the sky, the page sets a view, the target changes or the element is removed. The page is told that the view did not arrive. */
   #cancelGlide(): void {
     const glide = this.#glide;
     if (glide === undefined) return;
@@ -687,7 +687,7 @@ export class HoshiMySkyElement extends Base {
     return { label: read("--hoshi-label-font") || undefined, labelSize: size >= 6 && size <= 48 ? size : undefined, labelWeight: read("--hoshi-label-weight") || undefined, sky: read("--hoshi-sky-font") || undefined };
   }
 
-  /** The strength lines may have, from `constellation-lines`: its value, `undefined` for off, the default when the attribute is missing. */
+  /** The line strength from the `constellation-lines` attribute: its value, `undefined` for `off`, or the default when the attribute is missing. */
   #lineStrength(): number | undefined {
     const text = this.getAttribute("constellation-lines");
     return text === null ? 0.32 : lineStrengthFromAttribute(text);
@@ -774,7 +774,7 @@ export class HoshiMySkyElement extends Base {
     this.#draws += 1;
   }
 
-  /** What the target says: where it is, or that it is below the horizon, which way and when it rises. Written again only when the numbers it is made from change. */
+  /** The text about the target: where it is, or that it is below the horizon, with the direction and time of its rise. Rewritten only when those numbers change. */
   #showTarget(words: Readonly<ReturnType<typeof mySkyWords>>): void {
     const card = this.#card;
     if (card === undefined) return;
@@ -809,7 +809,7 @@ export class HoshiMySkyElement extends Base {
     }));
   }
 
-  /** The page's marks as buttons a keyboard and a screen reader can reach, one for each id and name; written again only when those change (a mark that moves does not). */
+  /** The page's marks as buttons a keyboard and a screen reader can reach, one for each id and name; written again only when those change (moving a mark does not change them). */
   #listMarks(): void {
     const list = this.#markList;
     if (list === undefined) return;
@@ -838,7 +838,7 @@ export class HoshiMySkyElement extends Base {
     this.dispatchEvent(new CustomEvent<MySkyMarkDetail>("hoshi-sky-mark", { detail: { id: mark.id, label: mark.label, kind: mark.kind, azimuth: mark.azimuth, altitude: mark.altitude } }));
   }
 
-  /** The panel's words: the Moon's phase and rise and set, the planets that are up and a note for the day or for what was tapped. */
+  /** The panel's text: the Moon's phase, rise and set; the planets that are up; and a note about daylight or about the object tapped. */
   #showPanel(): void {
     const report = this.#report;
     if (report === undefined || this.#panel === undefined) return;
@@ -878,7 +878,7 @@ export class HoshiMySkyElement extends Base {
     this.#note!.hidden = note === "";
   }
 
-  /** A time of day in a time zone; an event on another day than the moment shown is said to be tomorrow. */
+  /** A time of day in a time zone; an event on a later day than the moment shown is labelled tomorrow. */
   #clock(ms: number, now: number, lang: MySkyLanguage, zone: string | undefined, tomorrow: string): string {
     const options = (extra: Intl.DateTimeFormatOptions): Intl.DateTimeFormatOptions => {
       try {
@@ -922,7 +922,7 @@ export class HoshiMySkyElement extends Base {
     this.#tap(touch.x, touch.y);
   };
 
-  /** A tap: the Moon, a planet or the Sun within a finger's reach, else the constellation under it, else nothing. */
+  /** A tap: the Moon, a planet or the Sun within a finger's reach, otherwise the constellation under it, otherwise nothing. */
   #tap(x: number, y: number): void {
     const best = pickBody(this.#drawn, x, y);
     let detail: MySkyPick;

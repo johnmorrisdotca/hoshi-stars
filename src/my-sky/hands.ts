@@ -1,5 +1,5 @@
-// The hands of "my sky": the family's view controller (drag, two-finger pinch, Ctrl and the wheel, the arrow keys, + and -, Home) turned into the sky's own moves: a drag turns you round and up or down, a pinch narrows or widens what you see.
-// The controller keeps a zoom, a pan and a turn; the sky's truth is a heading, a pitch and a field of view, so each change of the controller is read as the step it made and played onto those three. Zoom 1 is the opening field of view.
+// Input for "my sky": the family's view controller (drag, two-finger pinch, Ctrl and the wheel, the arrow keys, + and -, Home) applied to the sky: dragging turns you around and up or down, and pinching narrows or widens the view.
+// The controller keeps a zoom, pan and rotation, while the sky is defined by a heading, pitch and field of view, so each controller change is applied to those three as a step. Zoom 1 is the opening field of view.
 import { createViewController, type ViewController, type ViewState } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { degreesPerPixel, FOV_MAX, FOV_MIN, PITCH_MAX, PITCH_MIN, viewScale, type SkyCamera } from "./view.ts";
 
@@ -23,7 +23,7 @@ export interface SkyHandsHost {
 
 export interface SkyHands {
   readonly controller: ViewController;
-  /** The view was set from outside: tell the controller where it is now. */
+  /** The view was set from outside: tell the controller where the view is now. */
   sync(): void;
   zoomBy(factor: number): void;
   destroy(): void;
@@ -37,7 +37,7 @@ const wrap180 = (degrees: number): number => ((((degrees + 180) % 360) + 360) % 
 const zoomFor = (fov: number, open: number): number => Math.tan((open * RAD) / 4) / Math.tan((fov * RAD) / 4);
 const fovFor = (zoom: number, open: number): number => (4 * Math.atan(Math.tan((open * RAD) / 4) / zoom)) / RAD;
 
-/** Bind the family's hands to `box` (the element the pointer, the wheel and the keys go to) and play what they do onto the sky through `host`. */
+/** Attach the family's view controller to `box` (the element that receives pointer, wheel and key events) and apply its changes to the sky through `host`. */
 export function attachSkyHands(box: HTMLElement, host: SkyHandsHost): SkyHands {
   let syncing = false;
   let shift = false;

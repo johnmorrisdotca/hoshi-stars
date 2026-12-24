@@ -1,8 +1,8 @@
-// Two filters for any sky: a distance range in light-years and a faintest magnitude. Pure: no DOM, no clock and no data of its own, so a page pays only for what it uses; the elements and the chart apply it to their own stars.
-// A star with no known distance is shown only while the distance is not narrowed: a range cannot say that a star of unknown distance is inside it.
+// Two filters for any sky: a distance range in light-years and a faintest magnitude. Pure: no DOM, no clock and no data of its own, so it adds little to a page; the elements and the chart apply it to their own stars.
+// A star with no known distance is shown only while the distance is not limited, since it cannot be said to fall inside a range.
 
 /**
- * What to keep. Every field is optional and means "no limit" when it is left out.
+ * The filter limits. Every field is optional; an omitted field means no limit.
  *
  * @example
  * ```ts
@@ -13,11 +13,11 @@
  * ```
  */
 export interface StarFilter {
-  /** Only stars at least this far away, in light-years. Left out for no nearest limit. */
+  /** Only stars at least this far away, in light-years. Omit for no nearest limit. */
   distanceMin?: number | undefined;
-  /** Only stars no farther than this, in light-years. Left out for no farthest limit. */
+  /** Only stars no farther than this, in light-years. Omit for no farthest limit. */
   distanceMax?: number | undefined;
-  /** Only stars at least this bright: the faintest apparent magnitude kept (Sirius is -1.46, the faintest star the eye sees about 6). Left out for no limit. */
+  /** Only stars at least this bright: the faintest apparent magnitude kept (Sirius is -1.46, the faintest star the eye sees about 6). Omit for no limit. */
   magnitudeLimit?: number | undefined;
 }
 
@@ -35,7 +35,7 @@ export interface StarFilter {
 export const STAR_FILTER_ATTRIBUTES = Object.freeze({ distanceMin: "distance-min", distanceMax: "distance-max", magnitudeLimit: "magnitude-limit", bar: "filter-bar" });
 
 /**
- * The distances the bars step through, in light-years. The nearest end's bar takes all but the last; the farthest end's takes all but the first, and past the last it is "any".
+ * The distances the bars step through, in light-years. The nearest-distance bar uses all but the last; the farthest-distance bar uses all but the first, plus "any" beyond the last.
  *
  * @example
  * ```ts
@@ -47,7 +47,7 @@ export const STAR_FILTER_ATTRIBUTES = Object.freeze({ distanceMin: "distance-min
 export const DISTANCE_STOPS: readonly number[] = Object.freeze([0, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000]);
 
 /**
- * The faintest magnitudes the brightness bar steps through, half a magnitude at a time. Past the last it is "any".
+ * The faintest magnitudes the brightness bar steps through, half a magnitude at a time. The position beyond the last is "any".
  *
  * @example
  * ```ts
@@ -58,7 +58,7 @@ export const DISTANCE_STOPS: readonly number[] = Object.freeze([0, 5, 10, 20, 50
  */
 export const MAGNITUDE_STOPS: readonly number[] = Object.freeze([1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5]);
 
-/** Words that mean "no limit" in an attribute or an address. */
+/** Words that mean "no limit" in an attribute or URL. */
 const NO_LIMIT = /^(any|all|off|none|no|-|)$/i;
 
 const reading = (text: string | null | undefined): number | undefined => {
@@ -67,13 +67,13 @@ const reading = (text: string | null | undefined): number | undefined => {
   return Number.isFinite(n) ? n : undefined;
 };
 
-/** Three significant figures keeps a number short enough for an address. */
+/** Three significant figures keep a number short enough for a URL. */
 const short = (n: number): number => Number(n.toPrecision(3));
 
 /**
- * A filter made well: a distance that is not a number above 0 is dropped (a nearest of 0 is no nearest limit), a magnitude that is not a number is dropped, and numbers are rounded to 3 significant figures. A nearest above the farthest is kept as given, and shows nothing.
+ * Normalize a filter: a distance that is not a number above 0 is dropped (a nearest distance of 0 means no limit), a magnitude that is not a number is dropped, and numbers are rounded to 3 significant figures. A nearest distance greater than the farthest is kept as given, and matches nothing.
  *
- * @param filter - What was asked for.
+ * @param filter - The requested filter.
  * @returns A new, frozen filter with only the limits that apply.
  *
  * @example
@@ -94,7 +94,7 @@ export function normaliseStarFilter(filter: StarFilter = {}): StarFilter {
 }
 
 /**
- * A filter from the text of the three attributes (or of an address). Missing, empty, `any`, `all`, `off` and anything that is not a number mean no limit.
+ * Parse a filter from the text of the three attributes (or URL parameters). Missing, empty, `any`, `all`, `off` and anything that is not a number mean no limit.
  *
  * @param distanceMin - The nearest distance in light-years, as text.
  * @param distanceMax - The farthest distance in light-years, as text.
@@ -114,7 +114,7 @@ export function starFilterFromText(distanceMin: string | null | undefined, dista
 }
 
 /**
- * A filter as the text of its three attributes: each limit as a short number, or `null` where there is none (take the attribute or the address's key off). The same text `starFilterFromText` reads.
+ * Format a filter as the text of its three attributes: each limit as a short number, or `null` if unset (remove the attribute or URL parameter). `starFilterFromText` reads the same format.
  *
  * @param filter - The filter.
  * @returns The text for `distance-min`, `distance-max` and `magnitude-limit`; `null` where that limit is not set (no limit).
@@ -133,7 +133,7 @@ export function starFilterToText(filter: StarFilter): { distanceMin: string | nu
 }
 
 /**
- * Whether the distance is narrowed: a nearest or a farthest limit is set.
+ * Whether the distance is limited: a nearest or a farthest limit is set.
  *
  * @param filter - The filter.
  * @returns `true` when a star with no known distance is hidden.
@@ -151,7 +151,7 @@ export function distanceNarrowed(filter: StarFilter): boolean {
 }
 
 /**
- * Whether the filter takes anything out.
+ * Whether the filter removes anything.
  *
  * @param filter - The filter.
  * @returns `false` for the empty filter.
@@ -169,9 +169,9 @@ export function starFilterActive(filter: StarFilter): boolean {
 }
 
 /**
- * Whether a star is kept. A star is kept when it is no fainter than the magnitude limit and, if the distance is narrowed, its distance is known and inside the range (both ends included). A star with no known distance is shown only while the distance is not narrowed.
+ * Whether a star is kept. A star is kept when it is no fainter than the magnitude limit and, if the distance is limited, its distance is known and inside the range (both ends included). A star with no known distance is shown only while the distance is not limited.
  *
- * @param filter - The filter (made well: `normaliseStarFilter`).
+ * @param filter - The filter (normalized with `normaliseStarFilter`).
  * @param magnitude - The star's apparent magnitude.
  * @param lightYears - Its distance in light-years, or `undefined` where it has none.
  * @returns Whether to draw it.
@@ -193,10 +193,10 @@ export function starPasses(filter: StarFilter, magnitude: number, lightYears: nu
 }
 
 /**
- * One short text for a filter, the same for the same filter: what a cache keys on and a test compares.
+ * A short, stable string for a filter, for use as a cache key or in tests.
  *
  * @param filter - The filter.
- * @returns For example `20-100|4.5`; an empty text for no limits.
+ * @returns For example `20-100|4.5`; an empty string for no limits.
  *
  * @example
  * ```ts
@@ -213,7 +213,7 @@ export function starFilterKey(filter: StarFilter): string {
 }
 
 /**
- * A position of a distance bar for a distance. The nearest end's bar has the positions 0 to the last but one stop (a position 0 is no nearest limit); the farthest end's has 1 to the last stop (the last is no farthest limit). A distance between two stops takes the nearer one.
+ * The position on a distance bar for a distance. The nearest-distance bar has positions 0 to the second-to-last stop (position 0 means no limit); the farthest-distance bar has 1 to the last (the last means no limit). A distance between two stops takes the closer one.
  *
  * @param lightYears - The limit in light-years, or `undefined` for none.
  * @param end - `min` for the nearest end's bar, `max` for the farthest end's.
@@ -236,7 +236,7 @@ export function distanceStep(lightYears: number | undefined, end: "min" | "max")
 }
 
 /**
- * The distance a position of a distance bar means, the inverse of `distanceStep`: `undefined` for no limit.
+ * The distance for a position on a distance bar, the inverse of `distanceStep`: `undefined` for no limit.
  *
  * @param step - The range input's value.
  * @param end - `min` or `max`.
@@ -258,7 +258,7 @@ export function distanceOfStep(step: number, end: "min" | "max"): number | undef
 }
 
 /**
- * A position of the brightness bar for a magnitude limit: 0 to the last stop, and one past the last for no limit. A limit between two stops takes the nearer one above it.
+ * The position on the brightness bar for a magnitude limit: 0 to the last stop, and one past it for no limit. A limit between two stops takes the next one above.
  *
  * @param magnitude - The faintest magnitude kept, or `undefined` for none.
  * @returns A whole number for a range input.
@@ -278,7 +278,7 @@ export function magnitudeStep(magnitude: number | undefined): number {
 }
 
 /**
- * The magnitude a position of the brightness bar means, the inverse of `magnitudeStep`: `undefined` for no limit.
+ * The magnitude for a position on the brightness bar, the inverse of `magnitudeStep`: `undefined` for no limit.
  *
  * @param step - The range input's value.
  * @returns The faintest magnitude kept, or `undefined`.

@@ -13,7 +13,7 @@ const table = shapeTable([MESSIER_SHAPES]);
  * NASA/IPAC NED's; for any other Messier object, and for a galaxy with neither, the one diameter that the object's own row carries (`sizeArcmin`), with no ratio and no angle. Every part is a
  * measurement or `undefined`; the sources are in `NOTICE.md`.
  *
- * @param object - A deep-sky object (any, but this table holds only the Messier objects' shapes: another gets the size its own row carries or nothing; use `ngc-ic-shape` for those).
+ * @param object - A deep-sky object (any, but this table holds only the Messier objects' shapes: any other object gets the size in its own row, or nothing; use `ngc-ic-shape` for those).
  * @returns The shape, frozen.
  *
  * @example

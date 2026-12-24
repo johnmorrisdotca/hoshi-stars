@@ -40,7 +40,7 @@ export const DEFAULT_CHART_MAGNITUDE = 5;
 export const CHART_BACKGROUND = "#0b1020";
 
 /**
- * What to draw. Only `width` and `height` are needed; everything else starts where the demo starts.
+ * What to draw. Only `width` and `height` are needed; everything else defaults to what the demo starts with.
  *
  * @example
  * ```ts
@@ -60,44 +60,44 @@ export interface ChartSvgOptions {
   /** The point in the middle, in degrees: right ascension 0 to 360 and declination -90 to 90 (Orion's, 84 and 0, by default). */
   ra?: number | undefined;
   dec?: number | undefined;
-  /** How far in: 1 is the projection's own fit; left out, the zoom the projection opens at for this size. */
+  /** The zoom: 1 is the projection's own fit; if omitted, the projection's opening zoom for this size. */
   zoom?: number | undefined;
   /** The faintest star at that zoom (5); zooming in shows fainter ones, as a telescope does. */
   magnitude?: number | undefined;
-  /** What to draw over the stars (`DEFAULT_CHART_LAYERS` when left out); an empty list draws the stars alone. */
+  /** What to draw over the stars (`DEFAULT_CHART_LAYERS` if omitted); an empty list draws the stars alone. */
   layers?: readonly ChartLayer[] | undefined;
   /** The language of the names: `en` (the default) or `ja`. */
   lang?: Language | undefined;
-  /** The sky culture whose figures and names are drawn: the Western sky when left out. Pass `japanese` or `chinese` from `@johnmorrisdotca/hoshi-stars/cultures/…`. */
+  /** The sky culture whose figures and names are drawn: the Western sky if omitted. Pass `japanese` or `chinese` from `@johnmorrisdotca/hoshi-stars/cultures/…`. */
   culture?: Culture | undefined;
   /** A figure to show brighter, with its boundary when it is a constellation: a constellation's abbreviation (`Ori`), or a figure's id in the Japanese and Chinese skies. */
   constellation?: string | undefined;
-  /** The star (its HR number, `2491` for Sirius) or Messier object (`M42`) to mark as picked. */
+  /** The star (its HR number, `2491` for Sirius) or Messier object (`M42`) to mark as selected. */
   picked?: string | undefined;
-  /** Your own points, each with a place and, if you like, a date, a name, a colour, a size and a group (`SkyMarker`). They are drawn over the stars and their names are placed clear of the stars and of each other. */
+  /** Your own points, each with a position and, optionally, a date, a name, a colour, a size and a group (`SkyMarker`). They are drawn over the stars and their names are placed clear of the stars and of each other. */
   markers?: readonly SkyMarker[] | undefined;
-  /** Show only the markers dated inside it (`{ from, to, fade? }`, ISO texts, milliseconds or `Date`s); a marker with no date is always shown. Every marker when left out. */
+  /** Show only the markers dated inside it (`{ from, to, fade? }`, ISO texts, milliseconds or `Date`s); a marker with no date is always shown. Every marker if omitted. */
   timeRange?: MarkerRange | undefined;
-  /** Join a group of markers with a line in date order: `true` for every group, or the groups' names (`["Comet"]`). No lines when left out. */
+  /** Join a group of markers with a line in date order: `true` for every group, or the groups' names (`["Comet"]`). No lines if omitted. */
   tracks?: boolean | readonly string[] | undefined;
   /**
-   * Planets, the Moon and other bodies you have worked out (`SkyBody`: `id`, `names` in English and Japanese, `ra`, `dec` in degrees, `magnitude`, `phase` as a lit fraction, and if you like `brightLimb` and `size`). Each is drawn by its
-   * magnitude over the stars, the Moon (`id` `moon`) as a disc with its phase, with its name in the chart's language. This package computes no positions and imports no package that does: your page works them out and passes the list.
+   * Planets, the Moon and other bodies whose positions you have calculated (`SkyBody`: `id`, `names` in English and Japanese, `ra`, `dec` in degrees, `magnitude`, `phase` as a lit fraction, and optionally `brightLimb` and `size`). Each is drawn by its
+   * magnitude over the stars, the Moon (`id` `moon`) as a disc with its phase, with its name in the chart's language. This package computes no positions and imports no package that does: your page calculates the positions and passes in the list.
    */
   bodies?: readonly SkyBody[] | undefined;
-  /** Draw the stars of grade C (a rough or missing distance, `/accuracy`) dimmer. Off when left out. */
+  /** Draw the stars of grade C (a rough or missing distance, `/accuracy`) dimmer. Off if omitted. */
   showUncertainty?: boolean | undefined;
-  /** Keep only stars at least this far away, in light-years. A star with no known distance is hidden while a distance limit is set. No limit when left out. */
+  /** Keep only stars at least this far away, in light-years. A star with no known distance is hidden while a distance limit is set. No limit if omitted. */
   distanceMin?: number | undefined;
-  /** Keep only stars no farther than this, in light-years (`distanceMax: 100` draws the stars within 100 light-years). The lines and names of the figures stay. No limit when left out. */
+  /** Keep only stars no farther than this, in light-years (`distanceMax: 100` draws the stars within 100 light-years). The lines and names of the figures stay. No limit if omitted. */
   distanceMax?: number | undefined;
-  /** Hide stars fainter than this apparent magnitude, however far you zoom in (`magnitude` is the faintest at the opening zoom and deepens as you zoom; this is a hard limit). No limit when left out. */
+  /** Hide stars fainter than this apparent magnitude, however far you zoom in (`magnitude` is the faintest at the opening zoom and deepens as you zoom; this is a hard limit). No limit if omitted. */
   magnitudeLimit?: number | undefined;
-  /** The SVG's accessible name: "Star chart" (星図 in Japanese) when left out. */
+  /** The SVG's accessible name: "Star chart" (星図 in Japanese) if omitted. */
   label?: string | undefined;
   /**
-   * The width of a text in pixels for a CSS `font` (`"400 11px system-ui, sans-serif"`), which the names are laid out by. Left out: a canvas where there is a document, else a built-in table, so a
-   * browser and a server can place a name a little differently. Pass your own (a font's metrics, or a fixed width a character) for the same SVG everywhere.
+   * The width of a text in pixels for a CSS `font` (`"400 11px system-ui, sans-serif"`), used to lay out the names. If omitted: a canvas where there is a document, else a built-in table, so a
+   * browser and a server can place a name a little differently. Pass your own (from a font's metrics, or a fixed width per character) for the same SVG everywhere.
    */
   measure?: ((text: string, font: string) => number) | undefined;
 }
@@ -132,7 +132,7 @@ export function chartInput(o: ChartSvgOptions): Parameters<typeof chart>[0] {
 const escapeAttribute = (text: string): string => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /**
- * The sky chart as a complete SVG element, as a string: the stars, and the layers asked for, laid out for `width` by `height`, on the night background. Pure: it reads no clock and fetches nothing.
+ * The sky chart as a complete SVG element, as a string: the stars, and the layers asked for, laid out for `width` by `height`, on the night background. It reads no clock and fetches nothing.
  *
  * @param options - The size, and where and how to look (see `ChartSvgOptions`).
  * @returns An `<svg>` with a `viewBox` of the size, `role="img"` and an accessible name; put it in a page as it is.

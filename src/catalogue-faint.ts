@@ -9,8 +9,8 @@ let nearbyOf: Map<string, string> | undefined;
 const loaded = (): Map<string, string> => (nearbyOf ??= new Map(NEARBY_FAINT_ROWS.split("\n").map((row) => row.split("|")).map(([gctp, key]) => [key!, `gctp-${gctp}`])));
 
 /**
- * How the nearby stars were matched in the faint tiles: `nearby` stars in all, `matched` (the tiles hold exactly one faint star that fits; it is the same star), `ambiguous` (several fit, or two nearby stars want one;
- * settled by the nearest pair first), `ambiguousSettled` (the ambiguous ones that rule settled), `new` (the tiles hold none: most are fainter than 12), `noMagnitude` (no magnitude to match by), `matchedCoarse` (matched while on the Yale catalogue's coarse position) and
+ * How the nearby stars were matched in the faint tiles: `nearby` stars in all, `matched` (exactly one faint star in the tiles fits; it is the same star), `ambiguous` (several fit, or two nearby stars want one;
+ * settled by the nearest pair first), `ambiguousSettled` (the ambiguous ones that rule settled), `new` (the tiles have no match: most are fainter than 12), `noMagnitude` (no magnitude to match by), `matchedCoarse` (matched while on the Yale catalogue's coarse position) and
  * `ucac4Positions` (of those, the ones whose match was sure enough to take UCAC4's position: `positionSource` `"UCAC4"` of `/nearby`).
  *
  * @example
@@ -23,7 +23,7 @@ const loaded = (): Map<string, string> => (nearbyOf ??= new Map(NEARBY_FAINT_ROW
 export const NEARBY_IN_FAINT: Readonly<{ nearby: number; matched: number; ambiguous: number; ambiguousSettled: number; new: number; noMagnitude: number; matchedCoarse: number; ucac4Positions: number }> = Object.freeze({ ...NEARBY_FAINT_COUNTS });
 
 /**
- * The id of the nearby star a faint star is, or `undefined` where it is none of them. The faint star must be one the tiles decode (from `faintSky`, `decodeFaintTile` or the data door's UCAC4 source).
+ * The id of the nearby star a faint star is, or `undefined` where it is none of them. The faint star must have been decoded from the tiles (by `faintSky`, `decodeFaintTile` or the data door's UCAC4 source).
  *
  * @param star - A faint star.
  * @returns `gctp-` and the nearby star's number, or `undefined`.
@@ -40,8 +40,8 @@ export function nearbyIdOfFaint(star: Pick<FaintStar, "rightAscension" | "declin
 }
 
 /**
- * A faint layer of the stars a page has loaded: hand it to `catalogueStars`, `catalogueStar` or `catalogueCounts` of `/catalogue` in `layers`. Every faint star is grade C (it has no parallax); one that is a nearby star
- * has that star's id in `sameAs` and is left out of a list that holds `nearbyLayer` too.
+ * Makes a catalogue layer from the faint stars a page has loaded. Pass it to `catalogueStars`, `catalogueStar` or `catalogueCounts` of `/catalogue` in `layers`. Every faint star is grade C (it has no parallax); one that is a nearby star
+ * has that star's id in `sameAs` and is left out of a list that also includes `nearbyLayer`.
  *
  * @param stars - The faint stars, as `faintSky().stars(field, limit).stars` gives them.
  * @returns The layer.

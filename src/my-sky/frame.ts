@@ -1,5 +1,5 @@
-// The sky of a place at a moment as a turn of directions: a star's right ascension and declination in, how far east, north and up of you it lies out. The whole job is one 3 by 3 turn made once for a place and a moment
-// (precession from J2000 to the date, then the Earth's turn by the local sidereal time, then the horizon's own axes), so a page can place five thousand stars with a few multiplications each. It agrees with `horizontal` in `/sky`,
+// The sky at one place and moment, as a rotation: a star's right ascension and declination go in, and its east, north and up components come out. It takes one 3 by 3 matrix, calculated once for a place and moment
+// (precession from J2000 to the date, then the Earth's turn by the local sidereal time, then the axes of the horizon), so a page can place five thousand stars with a few multiplications each. It agrees with `horizontal` in `/sky`,
 // whose formulae (J. Meeus, "Astronomical Algorithms", 2nd ed., chapters 12, 13 and 21) it is built from. Azimuth runs from north through east. Pure: no DOM, no clock reads.
 import { localSiderealTime, precess, type Observer } from "../sky.ts";
 import { moment, type When } from "../when.ts";
@@ -8,7 +8,7 @@ const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
 /**
- * A direction as how far it lies east, north and up of the observer (a unit vector): east and north along the ground, up toward the zenith. A star is above the horizon when `up` is above 0.
+ * A direction as its east, north and up components from the observer (a unit vector): east and north along the ground, up toward the zenith. A star is above the horizon when `up` is above 0.
  *
  * @example
  * ```ts
@@ -38,9 +38,9 @@ export interface Direction {
 export interface LocalFrame {
   /** The local mean sidereal time in degrees: the right ascension on the meridian. */
   readonly siderealTime: number;
-  /** Write into `out` where a J2000 position (a catalogue star's, or `planetPlaces`') stands in this sky, and return `out`. */
+  /** Write the direction of a J2000 position (from the star catalogue or `planetPlaces`) into `out`, and return `out`. */
   fromJ2000(rightAscension: number, declination: number, out: Direction): Direction;
-  /** The same for a position of the date's equinox (the Sun's and the Moon's, as `sunPlace` and `moonPosition` give). */
+  /** The same for a position referred to the equinox of date (the Sun's and the Moon's, as `sunPlace` and `moonPosition` give). */
   fromDate(rightAscension: number, declination: number, out: Direction): Direction;
 }
 
@@ -59,7 +59,7 @@ function multiply(a: Matrix, b: Matrix): Matrix {
 }
 
 /**
- * The turn from the equator of the date to this place's east, north and up. The Earth has turned by the sidereal time, so the hour angle's cosine and sine are the first two parts of the turned vector (Meeus 13.5 and 13.6).
+ * The rotation from the equator of date to this place's east, north and up. The Earth has turned by the sidereal time, so the cosine and sine of the hour angle are the first two components of the rotated vector (Meeus 13.5 and 13.6).
  */
 function horizonMatrix(sidereal: number, latitude: number): Matrix {
   const theta = sidereal * RAD;
@@ -80,11 +80,11 @@ function apply(m: Matrix, v: readonly [number, number, number], out: Direction):
 }
 
 /**
- * Make the turn for a place and a moment: the same answer as `horizontal` in `/sky` for any position, as east, north and up, ready for a page that places thousands of stars or draws a view in perspective.
+ * Make the rotation for a place and a moment. It gives the same result as `horizontal` in `/sky`, as east, north and up, for a page that places thousands of stars or draws a perspective view.
  *
  * @param observer - Latitude north and longitude east in degrees.
  * @param when - The moment, a `Date` or milliseconds since 1970.
- * @returns The frame; make a new one when the moment moves on (a minute is about a quarter of a degree of sky).
+ * @returns The frame; make a new one as time passes (the sky moves about a quarter of a degree a minute).
  * @throws TypeError or RangeError for an observer or moment that is not valid.
  *
  * @example

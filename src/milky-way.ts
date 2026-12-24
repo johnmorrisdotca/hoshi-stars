@@ -112,12 +112,12 @@ function brightnessAt(longitude: number, latitude: number): number {
 
 /**
  * How bright the Milky Way is toward a point, as a display value from 0 (dark sky) to 1 (the brightest part of the core, in Sagittarius). It follows the band along the galactic equator, is brightest
- * toward the Galactic centre, and is dimmer where the dust lanes cross it (the Great Rift, the Coalsack, the Cygnus Rift). The grid is 0.5 degrees on a side near the plane and holds thirty-two levels, so
- * it is a smooth map for shading a chart or a texture, not a measurement; beyond 30 degrees of the plane it is 0. The values are already shaped for the eye (a gamma of about 0.45), so use them as a pixel's
- * brightness directly.
+ * toward the Galactic centre, and is dimmer where the dust lanes cross it (the Great Rift, the Coalsack, the Cygnus Rift). The grid is 0.5 degrees on a side near the plane and has thirty-two levels, so
+ * it is a smooth map for shading a chart or a texture, not a measurement; beyond 30 degrees of the plane it is 0. The values are already shaped for the eye (a gamma of about 0.45), so you can use them directly as
+ * pixel brightness.
  *
  * @param point - A right ascension and declination in degrees (J2000).
- * @param options - `detail`: 0 (the default) reads the grid in straight lines; above 0, up to 2, it is read sharper (see `MilkyWayDetailOptions`).
+ * @param options - `detail`: 0 (the default) interpolates linearly; above 0, up to 2, it is sharpened (see `MilkyWayDetailOptions`).
  * @returns A number from 0 to 1.
  * @throws TypeError if the right ascension, declination or detail is not a finite number. RangeError if `detail` is outside 0 to 2.
  *
@@ -214,7 +214,7 @@ function sharpAt(longitude: number, latitude: number, detail: number): number {
 
 /**
  * The package's ramp for a night sky: clear where there is no Milky Way, a faint blue glow, a grey-white band and a warm core, with the opacity rising with the brightness so that the texture can be
- * laid over a dark sky as it is. Made for this package (no photograph's colours were read).
+ * laid over a dark sky unchanged. Made for this package (no photograph's colours were read).
  *
  * @example
  * ```ts
@@ -253,8 +253,8 @@ function rampOf(ramp: readonly MilkyWayRampStop[]): readonly MilkyWayRampStop[] 
  * `detail` (1 by default, see `MilkyWayDetailOptions`), so the dust lanes (the Great Rift, the Coalsack, the Cygnus Rift) are sharper than the plain grid gives them. Made from the package's
  * numbers alone: no photograph is read. Pure: it returns new pixels and keeps nothing but the grid it unpacks once.
  *
- * Seen from inside a sphere, the sky runs the other way round from a map: give a sphere this texture with its across direction flipped (in three.js, `texture.wrapS = RepeatWrapping` and
- * `texture.repeat.x = -1`), or turn the sphere inside out by scaling it by -1 across.
+ * Seen from inside a sphere, the sky is mirrored compared with a map: give a sphere this texture with its across direction flipped (in three.js, `texture.wrapS = RepeatWrapping` and
+ * `texture.repeat.x = -1`), or turn the sphere inside out by scaling it by -1 horizontally.
  *
  * @param options - `width` (default 2048), `frame` (`equatorial`, the default, or `galactic`), `detail` (0 to 2, default 1) and `ramp` (default `MILKY_WAY_NIGHT_RAMP`).
  * @returns The pixels.
@@ -364,7 +364,7 @@ const overlaps = (a: Span, b: Span): boolean => a.low < b.high && b.low < a.high
 /**
  * The Milky Way cut at some brightness levels, as ribbons of sky points for drawing soft bands (a polygon per strip, filled with a low opacity so the levels build up). Each strip runs along
  * the galactic equator; a dust lane that splits the band ends the strips on either side of it, so the lane shows as a gap. The points are in right ascension and declination, ready for
- * `project` from `@johnmorrisdotca/hoshi-stars/projection`; a strip crossing a map's seam or the far side is the caller's to cut (compare the longitudes of neighbouring points).
+ * `project` from `@johnmorrisdotca/hoshi-stars/projection`; a strip crossing a map's seam or the far side is for the caller to cut (compare the longitudes of neighbouring points).
  *
  * @param levels - Levels from 0 to 1, as `milkyWayBrightness` measures them. Default `[0.2, 0.42, 0.68]`: the glow, the band and the core. Each must be a number above 0 and below 1.
  * @param options - `step`: degrees of longitude between points along a strip (a multiple of 0.5, default 1).

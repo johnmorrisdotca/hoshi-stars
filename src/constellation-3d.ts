@@ -41,22 +41,22 @@ export interface StarIn3D {
   star: Star;
   /** A key that stays the same: `hr-2061`. */
   id: string;
-  /** How well the distance is known. */
+  /** How accurate the distance is. */
   quality: DistanceQuality;
-  /** The parallax's error as a share of the parallax (0.05 is 5%), or `undefined` where the parallax has no stated error or there is no parallax. */
+  /** The parallax's error as a fraction of the parallax (0.05 is 5%), or `undefined` where the parallax has no stated error or there is no parallax. */
   relativeError: number | undefined;
   /** The Earth's line of sight to the star: it starts at the Earth and runs along `direction`, and the star lies somewhere on it. The distances below are measured along it from the Earth (`atLightYears`). */
   sight: { origin: Point3; direction: Point3; near: number | undefined; best: number | undefined; far: number | undefined };
-  /** The star's place: `undefined` for a star with no parallax, which is never put at a guessed distance. */
+  /** The star's position: `undefined` for a star with no parallax, which is never put at a guessed distance. */
   position: Point3 | undefined;
-  /** The nearest and the farthest place one standard error of the parallax allows; `undefined` where there is no error. The farthest is `undefined` too where the error reaches the parallax and the star could be any distance beyond. */
+  /** The nearest and farthest positions within one standard error of the parallax; `undefined` where there is no error. The farthest is also `undefined` where the error reaches the parallax and the star could be any distance beyond. */
   nearPosition: Point3 | undefined;
   farPosition: Point3 | undefined;
   /** The distance from the viewpoint in light-years, or `undefined` where there is no parallax. */
   lightYears: number | undefined;
   /** The nearest and farthest distance from the viewpoint within one standard error; `undefined` where there is no error. The farthest is `Infinity` where the error reaches the parallax. */
   range: readonly [near: number, far: number] | undefined;
-  /** True when the error bar is wider than the distance (the error is over 41% of the parallax, or reaches it): the star could be anywhere along a long stretch, so a picture shows the whole range and no point in the middle. */
+  /** True when the error bar is wider than the distance (the error is over 41% of the parallax, or reaches it): the star could be anywhere along a long stretch, so a picture should show the whole range rather than a point in the middle. */
   wide: boolean;
 }
 
@@ -76,15 +76,15 @@ export interface Constellation3D {
   constellation: Constellation;
   /** The viewpoint: its name where it is a star, and where the Earth is (`earth`), both relative to the viewpoint, which is the origin. */
   viewpoint: { name: string | undefined; earth: Point3 };
-  /** The stars of the figure, each once, in the figure's order (the viewpoint star itself is left out). */
+  /** The stars of the figure, each listed once, in the figure's order (without the viewpoint star). */
   stars: StarIn3D[];
   /** The lines of the figure as pairs of indexes into `stars`. */
   segments: Array<[number, number]>;
   /** How many stars have each quality of distance. */
   counts: Record<DistanceQuality, number>;
-  /** The direction from the viewpoint to the middle of the figure, and the direction of "up" (celestial north, turned square to it): a unit vector each. From the middle of the figure looking along `centre` with `up` up, east is on the left, as on a sky chart. */
+  /** The direction from the viewpoint to the middle of the figure, and the direction of "up" (celestial north, made perpendicular to it): a unit vector each. From the middle of the figure looking along `centre` with `up` up, east is on the left, as on a sky chart. */
   frame: { centre: Point3; up: Point3 };
-  /** How far the figure's stars lie from `centre`, in degrees, at the most: the figure's angular radius. */
+  /** The greatest angle between a star of the figure and `centre`, in degrees: the figure's angular radius. */
   radius: number;
 }
 
@@ -109,7 +109,7 @@ const dot = (a: Point3, b: Point3): number => a[0] * b[0] + a[1] * b[1] + a[2] *
 const unit = (v: Point3): Point3 => scaled(v, 1 / length(v));
 
 /**
- * The place in space of a direction and a distance: right ascension and declination in degrees, distance in light-years, on the J2000 equatorial axes with the viewpoint at the origin.
+ * The position in space for a direction and distance: right ascension and declination in degrees, distance in light-years, on the J2000 equatorial axes with the viewpoint at the origin.
  *
  * @param rightAscension - Degrees.
  * @param declination - Degrees, -90 to 90.
@@ -152,13 +152,13 @@ function viewpointOf(from: Viewpoint3D | undefined): { name: string | undefined;
 
 /**
  * A constellation's figure in space: each star of the figure placed from its right ascension, declination and parallax, with the nearest and farthest places its parallax error allows, and the Earth's line of sight to it.
- * The positions are the catalogue's, so they are as good as its parallaxes (see `distanceQuality`): the Yale catalogue's are ground-based and many carry errors larger than the parallax. A star with no parallax is never given a
+ * The positions are the catalogue's, so they are as good as its parallaxes (see `distanceQuality`): the Yale catalogue's are ground-based and many have errors larger than the parallax. A star with no parallax is never given a
  * guessed distance: it has no `position`, only its line of sight (`sight`). Seen from the Earth, the stars appear where the sky chart puts them, whatever their distances.
  *
- * With `from`, the viewpoint moves to another star or point: every position is relative to it, so the figure is seen from there. A star with no parallax has no place to be seen from there, but its Earth line of sight is still a line in space.
+ * With `from`, the viewpoint moves to another star or point: every position is relative to it, so the figure is seen from there. A star with no parallax has no position that could be viewed from there, but its Earth line of sight is still a line in space.
  *
  * @param text - The constellation, as the IAU abbreviation (`Ori`) or any other name `constellation` accepts.
- * @param options - `from`: a star (with a parallax), its name, or `{ x, y, z }` in parsecs (the Sun at the origin); the Earth when left out. The viewpoint is taken at its best distance, with no error.
+ * @param options - `from`: a star (with a parallax), its name, or `{ x, y, z }` in parsecs (the Sun at the origin); the Earth if omitted. The viewpoint is taken at its best distance, with no error.
  * @returns The figure in space.
  * @throws RangeError if `text` is not one of the 88 constellations, or `from` names no star or a star with no distance.
  *
@@ -237,7 +237,7 @@ export function constellationIn3D(text: string, options: { from?: Viewpoint3D } 
 }
 
 /**
- * How many stars of each figure have each quality of distance: the table that says which constellations are worth looking at in space today.
+ * How many stars of each figure have each quality of distance: which shows which constellations are currently worth viewing in 3D.
  *
  * @returns One row for each of the 88 constellations, in the order of `constellations()`.
  *

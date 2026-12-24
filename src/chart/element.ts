@@ -45,16 +45,16 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * The sky chart as an element: `<hoshi-chart constellation="Ori"></hoshi-chart>`. It fills its box (16 by 10 unless the page sizes it) and draws the bright stars with the layers asked for.
  *
  * Attributes: `projection`, `ra`, `dec`, `zoom`, `zoom-min` and `zoom-max`, `magnitude`, `layers` (`milky lines names grid` by default; also `boundaries`, `deep`, `holes`), `constellation`, `culture`
- * (`western`, `japanese` or `chinese`), `picked`, `lang` (its own, else the nearest above it, watched), `theme` (`light` or `dark`, for the focus ring: the sky is night in both) and `controls="none"`
- * (no hands, a still picture). A drag moves the sky, two fingers or Ctrl and the wheel zoom, the arrows look round, + and - zoom. It sends `hoshi-view` as the view changes and `hoshi-pick` when a tap
- * lands on something (or on nothing); `picked` and `constellation` set after a tap win again.
+ * (`western`, `japanese` or `chinese`), `picked`, `lang` (its own, or the nearest ancestor's, and watched for changes), `theme` (`light` or `dark`, for the focus ring: the sky is night in both) and `controls="none"`
+ * (no controls, a still picture). A drag moves the sky, two fingers or Ctrl and the wheel zoom, the arrow keys look around, + and - zoom. It sends `hoshi-view` as the view changes and `hoshi-pick` when a tap
+ * lands on something (or on nothing); setting `picked` or `constellation` after a tap overrides it.
  * A selected figure shown by its Japanese name has a caption with its catalogue reading.
  *
- * Star filters: `distance-min` and `distance-max` (light-years; a star with no known distance is hidden while either is set) and `magnitude-limit` (hide stars fainter than it, however far you zoom in) keep only the star dots and star names
- * that fit; the lines and names of the figures stay. `filter-bar` shows two bars for them (distance range, brightness) over the chart, with real range inputs in English and Japanese. A bar writes the attributes and sends
- * `hoshi-filter` (`StarFilterDetail`: the three limits and `final` once the hand lets go). The properties `distanceMin`, `distanceMax` and `magnitudeLimit` set the attributes.
+ * Star filters: `distance-min` and `distance-max` (light-years; a star with no known distance is hidden while either is set) and `magnitude-limit` (hide stars fainter than it, however far you zoom in) limit which star dots and star names are
+ * shown; the figures' lines and names always stay. `filter-bar` shows two bars for them (distance range, brightness) over the chart, with real range inputs in English and Japanese. A bar writes the attributes and sends
+ * `hoshi-filter` (`StarFilterDetail`: the three limits and `final` once the slider is released). The properties `distanceMin`, `distanceMax` and `magnitudeLimit` set the attributes.
  *
- * The zoom is the chart's own, not the family's "1 is Fit": 1 fits the projection's whole sky (or hemisphere) in the smaller side, and more is closer. Left out, `zoom` is the projection's opening
+ * The zoom is the chart's own, not the family's "1 is Fit": 1 fits the projection's whole sky (or hemisphere) in the smaller side, and more is closer. If omitted, `zoom` is the projection's opening
  * zoom for the element's size (about 90 degrees of sky across, 60 under 600 pixels wide: 3.86 for a 640 by 400 stereographic chart), which is where Home and 0 go. `zoom-min` and `zoom-max` bound it
  * in the same unit, 0.1 and 500 by default, `zoom-max` up to 8000.
  *
@@ -214,8 +214,8 @@ export class HoshiChartElement extends Base {
   }
 
   /**
-   * Draw the stars of grade C (a rough or missing distance, from `/accuracy`) dimmer, so the stars that are well known stand out. Off by default. The `show-uncertainty` attribute sets it (present, or any value but `false`); setting the property sets or removes the attribute.
-   * It changes only how a star is drawn: nothing is drawn at rest.
+   * Draw the stars of grade C (a rough or missing distance, from `/accuracy`) dimmer, so that well-measured stars stand out. Off by default. The `show-uncertainty` attribute sets it (present, or any value but `false`); setting the property sets or removes the attribute.
+   * It changes only how stars are drawn; nothing is redrawn while idle.
    */
   get showUncertainty(): boolean {
     const value = this.getAttribute("show-uncertainty");
@@ -228,8 +228,8 @@ export class HoshiChartElement extends Base {
   }
 
   /**
-   * The page's own points on the chart (`SkyMarker`: `ra`, `dec`, and if you like `date`, `label`, `color`, `size`, `group`, `id`). Set as a property (any array) or as the `markers` attribute (JSON text); the last one set wins.
-   * A marker whose `ra` or `dec` is not a finite number is not drawn. Their names are placed clear of the stars and of each other, and nothing is drawn at rest: it redraws when markers, range or view change.
+   * Your own points on the chart (`SkyMarker`: `ra`, `dec`, and optionally `date`, `label`, `color`, `size`, `group`, `id`). Set as a property (any array) or as the `markers` attribute (JSON text); the last one set wins.
+   * A marker whose `ra` or `dec` is not a finite number is not drawn. Their names are placed clear of the stars and of each other, and the chart redraws only when the markers, range or view change.
    */
   get markers(): readonly SkyMarker[] {
     return this.#markers;
@@ -241,9 +241,9 @@ export class HoshiChartElement extends Base {
   }
 
   /**
-   * Planets, the Moon and other bodies the page has worked out (`SkyBody`: `id`, `names` { en, ja }, `ra`, `dec`, `magnitude`, `phase` and, if you like, `brightLimb` and `size`). Set as a property (any array) or as the `bodies` attribute (JSON text); the last one set wins.
-   * Each is drawn by its magnitude, the Moon (`id` `moon`) as a disc with its phase, and named in the chart's language. A tap on one sends `hoshi-pick` with `kind` `body`, its `id` and its `names`. Nothing is drawn at rest. The chart computes no
-   * positions and imports no package that does: the page does the arithmetic and hands over the list.
+   * Planets, the Moon and other bodies the page has calculated (`SkyBody`: `id`, `names` { en, ja }, `ra`, `dec`, `magnitude`, `phase` and, optionally, `brightLimb` and `size`). Set as a property (any array) or as the `bodies` attribute (JSON text); the last one set wins.
+   * Each is drawn by its magnitude, the Moon (`id` `moon`) as a disc with its phase, and named in the chart's language. A tap on one sends `hoshi-pick` with `kind` `body`, its `id` and its `names`. The chart does not redraw while idle. It calculates no
+   * positions and imports no package that does: your page calculates the positions and passes in the list.
    */
   get bodies(): readonly SkyBody[] {
     return this.#bodies;
@@ -268,7 +268,7 @@ export class HoshiChartElement extends Base {
   }
 
   /**
-   * The moments to show: `{ from, to, fade? }` with ISO texts, milliseconds or `Date`s. A marker dated outside it is not drawn, one with no date always is; `fade` is the days over which a marker comes in from the edge
+   * The moments to show: `{ from, to, fade? }` with ISO texts, milliseconds or `Date`s. A marker dated outside it is not drawn; one with no date always is. `fade` is the number of days over which a marker fades in from each end
    * of the range. `undefined` shows every marker. The attributes `time-from`, `time-to` and `time-fade` set the same; the last one set wins.
    */
   get timeRange(): MarkerRange | undefined {
@@ -322,14 +322,14 @@ export class HoshiChartElement extends Base {
     return this.#view === undefined ? undefined : { ...this.#view };
   }
 
-  /** Move the chart: any of `ra`, `dec`, `zoom` and `projection` (the zoom kept inside `zoom-min` and `zoom-max`). Sends `hoshi-view` as final. */
+  /** Move the chart: any of `ra`, `dec`, `zoom` and `projection` (the zoom is kept within `zoom-min` and `zoom-max`). Sends `hoshi-view` with `final` set. */
   setView(change: Partial<View>): void {
     if (this.#view === undefined) return;
     this.#moved({ ...this.#view, ...change }, true);
     this.#hands?.sync();
   }
 
-  /** @internal How many times the chart has drawn, for the tests that nothing is drawn at rest. */
+  /** @internal How many times the chart has drawn, for the tests that check nothing redraws while idle. */
   get _stats(): { draws: number } {
     return { draws: this.#draws };
   }
@@ -442,7 +442,7 @@ export class HoshiChartElement extends Base {
     this.#draws += 1;
   }
 
-  /** Each marker drawn is a button for a keyboard and a screen reader: named, reachable with Tab (the first `TAB_STOPS`) and chosen with Enter or Space. */
+  /** Each marker drawn is a button for keyboard and screen reader users: named, reachable with Tab (the first `TAB_STOPS`) and chosen with Enter or Space. */
   #decorateMarkers(svg: SVGSVGElement, focused: string | undefined): void {
     let stops = 0;
     let again: SVGGElement | undefined;

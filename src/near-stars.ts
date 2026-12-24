@@ -1,4 +1,4 @@
-// The stars within 20 light-years, as systems: Proxima Centauri, Barnard's Star, Sirius and the rest, each with its name in English and Japanese where known, its place on the sky (J2000), its distance
+// The stars within 20 light-years, grouped into systems: Proxima Centauri, Barnard's Star, Sirius and the rest, each with its name in English and Japanese where known, its position (J2000), its distance
 // with the error and where each value comes from, and its companions. The near-stars tier (`@johnmorrisdotca/hoshi-stars/near-stars`): about 6 kB gzipped, from the two Yale tables and 2MASS, never from
 // Gaia, Hipparcos or Tycho. Pure: no DOM, no clock, no state beyond the parsed table.
 import { NEAR_STAR_ROWS, type NearStarMemberRow, type NearStarRow } from "./data/near-stars.ts";
@@ -6,7 +6,7 @@ import { luminosityClass, type LuminosityClass } from "./spectral.ts";
 
 /**
  * Where a value comes from: `"BSC"` the Yale Bright Star Catalogue, `"GCTP"` the Yale General Catalogue of Trigonometric Stellar Parallaxes, `"2MASS"` the Two Micron All Sky Survey, or `"typed"` a published value
- * typed into the package (the companions that neither Yale table holds).
+ * typed into the package (the companions that neither Yale table includes).
  *
  * @example
  * ```ts
@@ -43,7 +43,7 @@ export type NearStarDistanceSource = "GCTP" | "BSC" | "dynamical";
  * ```
  */
 export interface NearStarSources {
-  /** The right ascension and declination: `"BSC"`, `"2MASS"` (a modern position) or `"GCTP"` (the Yale catalogue's own, carried to J2000). */
+  /** The right ascension and declination: `"BSC"`, `"2MASS"` (a modern position) or `"GCTP"` (the Yale catalogue's own, converted to J2000). */
   position: NearStarSource;
   /** The parallax and the distance. */
   distance: NearStarDistanceSource;
@@ -56,7 +56,7 @@ export interface NearStarSources {
 }
 
 /**
- * What to be careful about for one system.
+ * Cautions about one system.
  *
  * @example
  * ```ts
@@ -67,7 +67,7 @@ export interface NearStarSources {
  * ```
  */
 export interface NearStarFlags {
-  /** The position is the Yale catalogue's, carried from 1900 to 2000, not a 2MASS position: see `positionErrorArcsec`. */
+  /** The position is the Yale catalogue's, converted from 1900 to 2000, not a 2MASS position: see `positionErrorArcsec`. */
   coarsePosition: boolean;
   /** The match to the source is not clear: the star may also be one of the bright stars, or several 2MASS sources fit it. */
   ambiguousMatch: boolean;
@@ -89,9 +89,9 @@ export interface NearStarMember {
   name: string;
   /** The name in Japanese where it has one, else `undefined`. */
   nameJa: string | undefined;
-  /** `"primary"` for the star the system's values are the values of (the brightest, or the one the table names), else `"companion"`. */
+  /** `"primary"` for the star whose values the system takes (the brightest, or the one the table names), else `"companion"`. */
   role: "primary" | "companion";
-  /** Right ascension in degrees at J2000, or `undefined` for a companion the Yale tables do not hold (it is close beside the primary). */
+  /** Right ascension in degrees at J2000, or `undefined` for a companion the Yale tables do not list (it is very close to the primary). */
   rightAscension: number | undefined;
   /** Declination in degrees at J2000, or `undefined` as above. */
   declination: number | undefined;
@@ -110,7 +110,7 @@ export interface NearStarMember {
 }
 
 /**
- * One star system within 20 light-years: a single star or a group, at a place on the sky, with its distance and where each value comes from. Positions are J2000.
+ * One star system within 20 light-years: a single star or a group, at a position on the sky, with its distance and where each value comes from. Positions are J2000.
  *
  * @example
  * ```ts
@@ -121,7 +121,7 @@ export interface NearStarMember {
  * ```
  */
 export interface NearStar {
-  /** A key that stays the same: `alpha-centauri`, `barnards-star`. */
+  /** A stable key: `alpha-centauri`, `barnards-star`. */
   id: string;
   /** The system's name (`Alpha Centauri`, `Barnard's Star`, `Wolf 359`). */
   name: string;
@@ -161,14 +161,14 @@ export interface NearStar {
   properMotionDecMas: number;
   /** The stars of the system, the primary first, then the companions the sources give; a companion typed in has no position of its own. */
   members: readonly NearStarMember[];
-  /** What to be careful about. */
+  /** Cautions. */
   flags: NearStarFlags;
   /** Where each value comes from. */
   sources: NearStarSources;
 }
 
 /**
- * The distance this table goes to, in light-years: a system whose primary is nearer than this, with its distance known to 10% or better, is in.
+ * The limit of this table, in light-years: a system whose primary is nearer than this, with its distance known to 10% or better, is included.
  *
  * @example
  * ```ts
@@ -212,8 +212,8 @@ function load(): void {
 /**
  * The star systems within 20 light-years, nearest first: 73 of them, from Alpha Centauri at 4.3 to a faint red dwarf at 19.8. The primary star's distance is known to 10% or better.
  *
- * @param options - `maxLightYears`: only systems nearer than this (a system at exactly that distance is in).
- * @returns A fresh array of the shared, frozen systems.
+ * @param options - `maxLightYears`: only systems nearer than this (a system at exactly that distance is included).
+ * @returns A new array of the shared, frozen systems.
  * @throws TypeError if `maxLightYears` is not a number.
  *
  * @example

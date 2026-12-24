@@ -287,7 +287,7 @@ export function faintTilesFor(field: FaintField, limit: number = FAINT_LIMIT): F
  * ```
  */
 export function decodeFaintTile(tile: FaintTileId, bytes: Uint8Array): FaintTile {
-  if (bytes.length % 6 !== 0) throw new RangeError(`A faint tile's length is a multiple of 6, not ${bytes.length}`);
+  if (bytes.length % 6 !== 0) throw new RangeError(`A faint tile's length must be a multiple of 6, not ${bytes.length}`);
   const count = bytes.length / 6;
   const { raFrom, raTo, decFrom, decTo } = faintTileBounds(tile);
   const rightAscension = new Float64Array(count);

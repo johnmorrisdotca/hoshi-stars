@@ -1,5 +1,5 @@
-// The names index: one row for each of the 5,080 bright stars and the 110 Messier objects, with their names in English and Japanese, every designation a reader might type, the constellation, a rank weight and where to point; a search box
-// can index it. Built from the tables the package already holds (no new data), as its own import so that a page pays only when it searches. The 11,788 other NGC and IC objects are the separate `/names/ngc-ic`. Pure: no DOM, no clock.
+// The names index: one row for each of the 5,080 bright stars and the 110 Messier objects, with their names in English and Japanese, every designation a reader might type, the constellation, a rank weight and coordinates; a search box
+// can index it. It is built from the package's existing tables (no new data) and is a separate import, so a page pays for it only when it searches. The 11,788 other NGC and IC objects are the separate `/names/ngc-ic`. Pure: no DOM, no clock.
 import type { TagSelection } from "./tags.ts";
 import { messier } from "./deep-sky.ts";
 import { constellationsByAbbreviation, deepSkyRow, nameIndex, starRow, starSlug, type NameIndex, type NameKind, type NameRow } from "./names-core.ts";
@@ -28,7 +28,7 @@ function build(): NameIndex {
 }
 
 /**
- * The rows of the index: the 5,080 bright stars and the 110 Messier objects, brightest and best-known first (by `weight`), as a fresh array of rows. For the NGC and IC objects see `/names/ngc-ic`.
+ * The rows of the index: the 5,080 bright stars and the 110 Messier objects, brightest and best-known first (by `weight`), as a new array of rows. For the NGC and IC objects see `/names/ngc-ic`.
  *
  * @param options - `kinds`: only rows of those kinds. `tag`: only rows with that kind tag, or any of a list.
  * @returns The rows.
@@ -46,7 +46,7 @@ export function nameRows(options: { kinds?: readonly NameKind[]; tag?: TagSelect
 }
 
 /**
- * One row by its id (`betelgeuse`, `alpha-orionis`, `hr-1234`, `m31`): the reverse of the id every row carries.
+ * One row by its id (`betelgeuse`, `alpha-orionis`, `hr-1234`, `m31`): the reverse of the id that every row has.
  *
  * @param id - The id.
  * @returns The row, or `undefined`.
@@ -63,7 +63,7 @@ export function nameRowById(id: string): NameRow | undefined {
 }
 
 /**
- * The row a name, a designation or an id names exactly, ignoring case, spacing, accents and the Greek letter's spelling: `Betelgeuse`, `alpha Ori`, `α Orionis`, `HR 2061`, `M31`, `Messier 31`, `NGC 224`, `Andromeda Galaxy`, `ベテルギウス`. A text that two rows share (`Alpha Centauri`) finds none: use `searchNames`.
+ * The row a name, a designation or an id names exactly, ignoring case, spacing, accents and the Greek letter's spelling: `Betelgeuse`, `alpha Ori`, `α Orionis`, `HR 2061`, `M31`, `Messier 31`, `NGC 224`, `Andromeda Galaxy`, `ベテルギウス`. A text shared by two rows (`Alpha Centauri`) matches neither: use `searchNames`.
  *
  * @param text - What was typed.
  * @returns The row, or `undefined`.
@@ -80,7 +80,7 @@ export function findName(text: string): NameRow | undefined {
 }
 
 /**
- * The rows whose names match what was typed: those with a name that starts with it first (an exact name before those), then those that contain it, each by weight (bright and well known first).
+ * The rows whose names match what was typed: those with a name that starts with it first (an exact name before those), then those that contain it, each sorted by weight (bright and well known first).
  *
  * @param text - What was typed.
  * @param options - `limit` (20 by default), `kinds`, and `tag` (one kind tag or any of a list; with it an empty text lists them all).

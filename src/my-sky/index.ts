@@ -1,5 +1,5 @@
-// "My sky": the sky as someone standing outside sees it, at a place and a moment: the maths (the turn from the stars to your horizon, the Sun, the Moon's place, shape, rise and set, the five bright planets, and the camera of a view that
-// looks round and up). Pure: no DOM and no clock. The element that draws it is `@johnmorrisdotca/hoshi-stars/my-sky/element` (`<hoshi-my-sky>`, defined by `/my-sky/define`).
+// "My sky": the sky as someone outdoors sees it at a given place and moment. This entry has the maths: the rotation from star coordinates to your horizon; the Sun; the Moon's position, phase, rise and set; the five bright planets; and the camera of a view that
+// looks around and up. Pure: no DOM and no clock. The element that draws it is `@johnmorrisdotca/hoshi-stars/my-sky/element` (`<hoshi-my-sky>`, defined by `/my-sky/define`).
 export { paintBackground, skyColours } from "./background.ts";
 export { altitudeAzimuth, localFrame, type Direction, type LocalFrame } from "./frame.ts";
 export { moonHorizontal, moonPhase, moonPosition, moonRiseSet, type MoonPhase, type MoonPhaseName, type MoonPosition } from "./moon.ts";

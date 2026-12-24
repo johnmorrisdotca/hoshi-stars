@@ -1,9 +1,9 @@
-// The words of `<hoshi-my-sky>`, in English and Japanese: the compass, the Moon's phases, the planets and the lines of its panel. Plain text with {name} gaps; `say` fills them. No DOM, no clock.
+// The text of `<hoshi-my-sky>` in English and Japanese: the compass, the Moon's phases, the planets and the lines of its panel. Plain text with {name} placeholders, which `say` fills. No DOM, no clock.
 import type { MoonPhaseName } from "./moon.ts";
 import type { NakedEyePlanet } from "./planets.ts";
 
 /**
- * The two languages the element speaks: `en` and `ja`.
+ * The element's two languages: `en` and `ja`.
  *
  * @example
  * ```ts
@@ -16,7 +16,7 @@ import type { NakedEyePlanet } from "./planets.ts";
 export type MySkyLanguage = "en" | "ja";
 
 /**
- * The compass points the horizon marks, from north round through east, every 45 degrees.
+ * The compass points the horizon marks, clockwise from north, every 45 degrees.
  *
  * @example
  * ```ts
@@ -40,7 +40,7 @@ export const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
 export type CompassPoint = (typeof COMPASS)[number];
 
 /**
- * The words of the element in one language.
+ * The element's text in one language.
  *
  * @example
  * ```ts
@@ -57,7 +57,7 @@ export interface MySkyWords {
   phase: Record<MoonPhaseName, string>;
   /** The horizon's letters, short. */
   compass: Record<CompassPoint, string>;
-  /** The direction in a sentence. */
+  /** The direction, as used in a sentence. */
   direction: Record<CompassPoint, string>;
   lit: string;
   rises: string;
@@ -84,12 +84,12 @@ export interface MySkyWords {
   needsPlace: string;
   /** What a target says when it is up: its name, its height and its direction. */
   targetUp: string;
-  /** When it is below the horizon: its name, how far down and the direction it is in. */
+  /** When it is below the horizon: its name, how far below and in which direction. */
   targetDown: string;
   /** Its next rise and set, with a time from `{time}`. */
   targetRises: string;
   targetSets: string;
-  /** A star that never rises at this place, a planet, the Moon or the Sun that does not in the next day, and a star that never sets. */
+  /** A star that never rises at this place; a planet, the Moon or the Sun that does not rise in the next day; and a star that never sets. */
   targetNeverRises: string;
   targetNoRise: string;
   targetAlwaysUp: string;
@@ -187,10 +187,10 @@ const WORDS: Record<MySkyLanguage, MySkyWords> = {
 };
 
 /**
- * The words of the element for a language, for a page that writes its own panel or label.
+ * The element's text in a language, for a page that writes its own panel or labels.
  *
  * @param language - `en` or `ja`; anything else is English.
- * @returns The table: the compass, the phases, the planets and the sentences with their {gaps}.
+ * @returns The table: the compass, the phases, the planets and the sentences with their {placeholders}.
  *
  * @example
  * ```ts
@@ -204,10 +204,10 @@ export function mySkyWords(language: string): Readonly<MySkyWords> {
 }
 
 /**
- * Fill the {gaps} of a sentence from a table of values; a gap with no value is left as it is.
+ * Fill the {placeholders} in a sentence from a table of values; one with no value is left unchanged.
  *
  * @param text - A sentence from `mySkyWords`.
- * @param values - What goes in each gap.
+ * @param values - The value for each placeholder.
  * @returns The sentence.
  *
  * @example
@@ -222,7 +222,7 @@ export function say(text: string, values: Record<string, string | number> = {}):
 }
 
 /**
- * The compass point nearest a heading: N for 337.5 up to 22.5, NE up to 67.5, and so on round.
+ * The compass point nearest a heading: N for 337.5 up to 22.5, NE up to 67.5, and so on around the compass.
  *
  * @param heading - Degrees from north through east, any number.
  * @returns `N`, `NE`, `E`, `SE`, `S`, `SW`, `W` or `NW`.

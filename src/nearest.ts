@@ -1,5 +1,5 @@
-// What is near a star, a deep-sky object or a point: by angle on the sky, or by distance in space, and which constellations touch which.
-// The nearest tier (`@johnmorrisdotca/hoshi-stars/nearest`): it reads the bright-star table and the Messier table, and the boundary rings for the neighbours. A query looks at every candidate (about a millisecond over all 5,080 stars). Pure: no DOM, no clock, no state beyond the cached neighbour table.
+// What is near a star, a deep-sky object or a point: by angle on the sky or by distance in space, and which constellations border which.
+// The nearest tier (`@johnmorrisdotca/hoshi-stars/nearest`): it reads the bright-star table and the Messier table, and the boundary rings for the neighbours. A query examines every candidate (about a millisecond over all 5,080 stars). Pure: no DOM, no clock, no state beyond the cached neighbour table.
 import { BOUNDARY_RINGS } from "./data/boundaries.ts";
 import { constellation, constellations, type Constellation } from "./constellations.ts";
 import { deepSkyObject, messier, type DeepSkyObject } from "./deep-sky.ts";
@@ -25,7 +25,7 @@ const LIGHT_YEARS_PER_PARSEC = 3.261563777;
 export type NearestTarget = Star | NearbyStar | DeepSkyObject | string | { rightAscension: number; declination: number; lightYears?: number } | { x: number; y: number; z: number };
 
 /**
- * Something a query can find: a bright star, a nearby star (from `/nearby`, passed in `among`) or a deep-sky object.
+ * An object a query can find: a bright star, a nearby star (from `/nearby`, passed in `among`) or a deep-sky object.
  *
  * @example
  * ```ts
@@ -38,7 +38,7 @@ export type NearestTarget = Star | NearbyStar | DeepSkyObject | string | { right
 export type NearestThing = Star | NearbyStar | DeepSkyObject;
 
 /**
- * One answer of a query by angle: the thing and its angle from the target, in degrees.
+ * One result of a query by angle: the object and its angle from the target, in degrees.
  *
  * @example
  * ```ts
@@ -56,7 +56,7 @@ export interface NearestInSky<T extends NearestThing = Star> {
 }
 
 /**
- * One answer of a query by distance in space.
+ * One result of a query by distance in space.
  *
  * @example
  * ```ts
@@ -73,16 +73,16 @@ export interface NearestInSpace<T extends Star | NearbyStar = Star> {
   distance: number;
   /** The same distance in parsecs. */
   parsecs: number;
-  /** The uncertainty of `distance` in light-years, or `undefined` where the star or the target has no parallax error (`parallaxErrorMas`): the 2,329 bright stars with a measured parallax have one, the Bright Star Catalogue's own parallaxes do not. A target that is a point is taken as exact. */
+  /** The uncertainty of `distance` in light-years, or `undefined` where the star or the target has no parallax error (`parallaxErrorMas`): the 2,329 bright stars with a measured parallax have one, the Bright Star Catalogue's own parallaxes have none. A point target is treated as exact. */
   error: number | undefined;
-  /** The nearest and the farthest the distance can be within one `error`, in light-years (the nearest is never below 0), or `undefined` where `error` is. */
+  /** The range of the distance within one `error`, in light-years (the nearest is never below 0), or `undefined` where `error` is. */
   range: readonly [number, number] | undefined;
-  /** `true` where this answer's `range` overlaps the range of the answer before it or after it in the full list: the order of the two is then not settled by the data, so call it a tie. `false` where there is no `error` to compare. */
+  /** `true` if this result's `range` overlaps that of the previous or next result in the full list: the data cannot settle their order, so treat them as tied. `false` if there is no `error` to compare. */
   tied: boolean;
 }
 
 /**
- * A list of answers, nearest first, with `skipped`: how many candidates had no usable distance and so were left out of a query `by: "space"` (a parallax of 0 or less, or a deep-sky object). It is 0 for a query by angle.
+ * A list of results, nearest first, with `skipped`: the number of candidates omitted from a query `by: "space"` for lack of a usable distance (a parallax of 0 or less, or a deep-sky object). It is 0 for a query by angle.
  *
  * @example
  * ```ts
@@ -106,21 +106,21 @@ export type NearestList<T> = T[] & { skipped: number };
  * ```
  */
 export interface NearestOptions {
-  /** How many to return, nearest first (default 10; `within` returns all it finds unless this is set). */
+  /** The maximum number of results, nearest first (default 10; `within` returns all it finds unless this is set). */
   count?: number;
-  /** Only answers this near: degrees by angle, light-years by space. */
+  /** The maximum distance of a result: degrees by angle, light-years by space. */
   within?: number;
-  /** What to look through: `"star"` (the default, the Yale bright stars) or `"deep-sky"` (the Messier objects). */
+  /** What to search: `"star"` (the default, the Yale bright stars) or `"deep-sky"` (the Messier objects). */
   kind?: "star" | "deep-sky";
   /** `"sky"` (the default) sorts by the angle on the sky; `"space"` sorts by the distance in space, from the parallaxes. */
   by?: "sky" | "space";
-  /** A moment: the stars are carried to it by their proper motion before the angles are measured. Precession turns every object the same way, so it does not change an angle. J2000 when left out. */
+  /** A date: stars are moved to it by their proper motion before angles are measured. Precession rotates every object equally, so it changes no angle. Defaults to J2000. */
   date?: When;
-  /** The faintest to include, as in `stars({ magnitude })`: a thing of exactly that magnitude is in. A thing with no magnitude is left out. */
+  /** The faintest to include, as in `stars({ magnitude })`: an object of exactly that magnitude is included. An object with no magnitude is omitted. */
   magnitude?: number;
-  /** Look through this list instead of the table that `kind` names, for example `deepSky()` from `/deep-sky/ngc-ic`, or `[...stars(), ...nearbyStars()]` to count the nearby stars with the bright ones. */
+  /** Search this list instead of the table chosen by `kind`, for example `deepSky()` from `/deep-sky/ngc-ic`, or `[...stars(), ...nearbyStars()]` to count the nearby stars with the bright ones. */
   among?: readonly NearestThing[];
-  /** Only stars of this grade or better (`"B"` keeps A and B; see `starAccuracy` in `/accuracy`). A deep-sky object has no grade and is left out; with `kind: "deep-sky"` it is an error. */
+  /** Only stars of this grade or better (`"B"` keeps A and B; see `starAccuracy` in `/accuracy`). Deep-sky objects have no grade and are omitted; with `kind: "deep-sky"` this option is an error. */
   minGrade?: StarGrade;
 }
 
@@ -182,7 +182,7 @@ function run(target: NearestTarget, options: NearestOptions, defaultCount: numbe
   const limit = options?.within === undefined ? Number.POSITIVE_INFINITY : number("within", options.within, 0);
   const faintest = magnitude === undefined ? Number.POSITIVE_INFINITY : number("magnitude", magnitude, Number.NEGATIVE_INFINITY);
   const minGrade = options?.minGrade === undefined ? undefined : checkGrade(options.minGrade, "minGrade");
-  if (minGrade !== undefined && kind === "deep-sky" && among === undefined) throw new RangeError("minGrade grades stars: a deep-sky object has no grade");
+  if (minGrade !== undefined && kind === "deep-sky" && among === undefined) throw new RangeError("minGrade applies only to stars: deep-sky objects have no grade");
   const when = date === undefined ? undefined : moment(date, "date");
   const from = resolve(target);
   const cartesian = "x" in from ? (from as Point3) : undefined;
@@ -202,7 +202,7 @@ function run(target: NearestTarget, options: NearestOptions, defaultCount: numbe
     const known = typeof (from as { lightYears?: unknown }).lightYears === "number" ? (from as { lightYears: number }).lightYears : isStar(from as NearestThing) ? starDistanceLightYears(from as Star) : undefined;
     if (isStar(from as NearestThing)) hereError = starDistance(from as Star)?.lightYearsError;
     else if (isNearby(from as NearestThing)) hereError = (from as NearbyStar).lightYearsError;
-    if (known === undefined || !(known > 0)) throw new RangeError("the target has no distance: a star with a parallax, a point with lightYears or a point { x, y, z } is needed for by: \"space\"");
+    if (known === undefined || !(known > 0)) throw new RangeError("the target has no distance: by: \"space\" needs a star with a parallax, a point with lightYears or a point { x, y, z }");
     hereLightYears = known;
   }
   const named = "hr" in from || "id" in from;
@@ -248,19 +248,19 @@ function run(target: NearestTarget, options: NearestOptions, defaultCount: numbe
 }
 
 /**
- * The things nearest a star, a deep-sky object or a point, nearest first. By angle (`by: "sky"`, the default) it measures the angle on the sky with the form `atan2(|a x b|, a . b)` of unit vectors,
- * which keeps its accuracy at 0 and at 180 degrees and across right ascension 0 and 360. By space (`by: "space"`) it places each star from its parallax and finds the straight-line distance, in
- * light-years and in parsecs; it needs a target with a distance and leaves out every candidate without one, counting them in `skipped`. The target itself is never in its own answer.
+ * The objects nearest a star, a deep-sky object or a point, nearest first. By angle (`by: "sky"`, the default) it measures the angle on the sky as `atan2(|a x b|, a . b)` of unit vectors,
+ * which keeps its accuracy at 0 and at 180 degrees and across right ascension 0 and 360. By space (`by: "space"`) it positions each star using its parallax and calculates the straight-line distance, in
+ * light-years and in parsecs; it needs a target with a distance and omits every candidate without one, counting them in `skipped`. The results never include the target itself.
  *
- * By default the three-dimensional answers cover only the bright stars: the 2,563 of the 5,080 Yale stars that have a positive parallax, so the neighbours are bright stars, not the nearest ones. Their parallaxes are
- * good to a tenth of a milliarcsecond at best, so a distance is good to a few per cent for a star within 100 light-years and not at all for a faint, far one; `error` is `undefined` for the ones whose parallax has no error. To include the stars of `/nearby` (Proxima
- * Centauri, Barnard's Star, the red dwarfs, with a parallax error each) pass `among: [...stars(), ...nearbyStars()]`; `error` is then worked out whenever both ends have a parallax error.
+ * By default, results in three dimensions cover only the bright stars: the 2,563 of the 5,080 Yale stars that have a positive parallax, so the neighbours are bright stars, not the nearest ones. Their parallaxes are
+ * good to a tenth of a milliarcsecond at best, so a distance is good to a few percent for a star within 100 light-years and unreliable for a faint, distant one; `error` is `undefined` for stars whose parallax has no error. To include the stars of `/nearby` (Proxima
+ * Centauri, Barnard's Star, the red dwarfs, with a parallax error each) pass `among: [...stars(), ...nearbyStars()]`; `error` is then calculated whenever both the target and the star have a parallax error.
  *
- * Every candidate is looked at (no index); one query over all the stars takes about a millisecond.
+ * Every candidate is examined (there is no index); one query over all the stars takes about a millisecond.
  *
  * @param target - A star, a deep-sky object, a name (`"Mizar"`, `"M31"`) or `{ rightAscension, declination }` in degrees (with `lightYears` for a query by space).
  * @param options - `count` (default 10), `within` (degrees by sky, light-years by space), `kind` (`"star"` or `"deep-sky"`), `by`, `date`, `magnitude` (the faintest to include), `among` and `minGrade` (only stars of this grade or better).
- * @returns A new list of `{ thing, angle }` or `{ thing, distance, parsecs, error, range, tied }` with a `skipped` count. By space, `range` is the distance within one `error` and `tied` says that it overlaps a neighbour's range, so the order of the two is not settled.
+ * @returns A new list of `{ thing, angle }` or `{ thing, distance, parsecs, error, range, tied }` with a `skipped` count. By space, `range` is the distance within one `error` and `tied` says that it overlaps a neighbour's range, so their order is uncertain.
  * @throws TypeError or RangeError, naming the argument, if the target, the name or an option is not valid, or the target has no distance for `by: "space"`.
  *
  * @example
@@ -348,8 +348,8 @@ function neighbourTable(): Map<string, Set<string>> {
 }
 
 /**
- * The constellations that share a piece of boundary with one constellation, in alphabetical order of their Latin names. Two constellations that meet only at a corner are not neighbours. The table is worked out from
- * the IAU boundaries the first time it is needed (a few milliseconds) and kept.
+ * The constellations that share a piece of boundary with one constellation, in alphabetical order of their Latin names. Two constellations that meet only at a corner are not neighbours. The table is calculated from
+ * the IAU boundaries the first time it is needed (which takes a few milliseconds) and cached.
  *
  * @param text - The constellation, as the IAU abbreviation (`Ori`) or any other name `constellation` accepts.
  * @returns A new list of the shared, frozen constellations.

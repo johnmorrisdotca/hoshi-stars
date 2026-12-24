@@ -1,7 +1,7 @@
-// The luminosity class of a spectral type: the Roman numeral that tells a supergiant from a giant from a dwarf. Pure: no data, no DOM, no state.
+// The luminosity class of a spectral type: the Roman numeral that distinguishes supergiants, giants and dwarfs. Pure: no data, no DOM, no state.
 
 /**
- * A luminosity class: `Ia`, `Iab` and `Ib` are supergiants (`I` where the type does not say which), `II` bright giants, `III` giants, `IV` subgiants, `V` dwarfs (main-sequence stars), `VI` subdwarfs and `D` white dwarfs.
+ * A luminosity class: `Ia`, `Iab` and `Ib` are supergiants (`I` where the type does not specify which), `II` bright giants, `III` giants, `IV` subgiants, `V` dwarfs (main-sequence stars), `VI` subdwarfs and `D` white dwarfs.
  *
  * @example
  * ```ts
@@ -16,7 +16,7 @@ export type LuminosityClass = "Ia" | "Iab" | "Ib" | "I" | "II" | "III" | "IV" | 
 const OLD_PREFIX: Readonly<Record<string, LuminosityClass>> = { c: "I", g: "III", d: "V", sd: "VI" };
 
 /**
- * The luminosity class a spectral type states: the first class in the string (`Ia` for `M1-2Ia-Iab`, `IV` for `F5IV-V`, `V` for `A0Va`, `III` for `gK2`, whose `g` is the old word for a giant). A white dwarf type
+ * The luminosity class stated in a spectral type: the first class in the string (`Ia` for `M1-2Ia-Iab`, `IV` for `F5IV-V`, `V` for `A0Va`, `III` for `gK2`, whose `g` is the old word for a giant). A white dwarf type
  * (`DA2`) is `D`. A type with no class, such as `Am` or `K0`, gives `undefined`.
  *
  * @param spectralType - A spectral type as a catalogue prints it (`K1.5IIIFe-0.5`, `M5.5eV`).

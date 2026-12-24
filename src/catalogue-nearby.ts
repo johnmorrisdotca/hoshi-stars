@@ -6,7 +6,7 @@ import { nearbyStars } from "./nearby.ts";
 let records: readonly CatalogueStar[] | undefined;
 
 /**
- * The nearby layer: hand it to `catalogueStars`, `catalogueStar` or `catalogueCounts` of `/catalogue` in `layers`. Its 5,593 stars are those of `nearbyStars()`, nearest first.
+ * The nearby layer: pass it to `catalogueStars`, `catalogueStar` or `catalogueCounts` of `/catalogue` in `layers`. Its 5,593 stars are those of `nearbyStars()`, nearest first.
  *
  * @example
  * ```ts

@@ -1,10 +1,10 @@
-// How a name on the sky looks, as one plain object and as CSS custom properties, so that a look is a setting and never new code.
+// How a name on the sky looks, as one plain object and as CSS custom properties, so that changing the look is a setting, not new code.
 // Pure: no DOM, no clock, no state. A page that draws with SVG, canvas or HTML text reads the same object.
 
 const MICROMA_JP_FONT = /^(?:"Microma JP"|'Microma JP'|Microma JP)(?:\s*,|$)/i;
 
 /**
- * The look of a name drawn on the sky. Every part is a plain value, so a page can keep one in its settings, in its address or in CSS custom properties (`labelStyleVars`, `labelStyleFrom`).
+ * The look of a name drawn on the sky. Every part is a plain value, so a page can keep a style in its settings, in its address or in CSS custom properties (`labelStyleVars`, `labelStyleFrom`).
  *
  * @example
  * ```ts
@@ -23,11 +23,11 @@ export interface LabelStyle {
   weight: number;
   /** The text colour, any CSS colour. A quiet white by default. */
   colour: string;
-  /** The colour of the outline round the letters that keeps them readable over stars, any CSS colour, or `none` for no outline. A dark blue by default. */
+  /** The colour of the outline around the letters that keeps them readable over stars, any CSS colour, or `none` for no outline. A dark blue by default. */
   halo: string;
   /** The width of that outline in pixels, 0 to 12. 3 by default. */
   haloWidth: number;
-  /** `small-caps` writes the name in small capitals (the page draws it with CSS `font-variant: small-caps`), `as-written` keeps it as it is, `upper` and `lower` change the case (Japanese is not changed by any). `small-caps` by default. */
+  /** `small-caps` writes the name in small capitals (the page draws it with CSS `font-variant: small-caps`), `as-written` keeps it as it is, `upper` and `lower` change the case (none of them changes Japanese). `small-caps` by default. */
   case: "small-caps" | "as-written" | "upper" | "lower";
   /** The space added between letters, in em, -0.1 to 1. 0.14 by default. */
   letterSpacing: number;
@@ -43,7 +43,7 @@ export interface LabelStyle {
   ringColour: string;
   /** The line width of the ring in pixels, 0.25 to 4. 0.75 by default. */
   ringWidth: number;
-  /** `below` writes the star's catalogue letter (`α Ori`) in small type under its name; `none` leaves it out. A star with no Bayer letter or Flamsteed number has none to write. `below` by default. */
+  /** `below` writes the star's catalogue letter (`α Ori`) in small type under its name; `none` leaves it out. A star with no Bayer letter or Flamsteed number has nothing to show. `below` by default. */
   designation: "below" | "none";
   /** The font family of that line. A small monospace by default. */
   designationFont: string;
@@ -54,7 +54,7 @@ export interface LabelStyle {
 }
 
 /**
- * The look a name has when nothing is asked for, chosen from several proposals, "Display with catalogue letters": the name in Microma JP in small capitals with wide letter spacing, a thin ring round the star, and the star's catalogue letter under it in small monospace. Every part can be changed by a setting.
+ * The default style, chosen from several proposals and called "Display with catalogue letters": the name in Microma JP in small capitals with wide letter spacing, a thin ring round the star, and the star's catalogue letter under it in small monospace. Every part can be changed by a setting.
  *
  * @example
  * ```ts
@@ -126,7 +126,7 @@ const clamp = (value: unknown, [low, high]: readonly [number, number], fallback:
 const text = (value: unknown, fallback: string): string => (typeof value === "string" && value.trim() !== "" ? value.trim() : fallback);
 
 /**
- * A complete look from a partial one: every part left out or not usable takes its default, and every number is held to its range, so a bad setting never breaks a label.
+ * Makes a complete style from a partial one: every missing or unusable part takes its default, and every number is clamped to its range, so a bad setting never breaks a label.
  *
  * @param part - Any of the parts of the look.
  * @returns A new, complete look.

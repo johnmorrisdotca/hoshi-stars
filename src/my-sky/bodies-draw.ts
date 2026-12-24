@@ -1,5 +1,5 @@
 // Drawing the Sun, the Moon and the planets of "my sky" on a canvas: the Moon as a disc with its real phase (the lit part is a half disc on the side facing the Sun, closed by the terminator, a half ellipse), the Sun as a glow with a bright disc,
-// the planets as coloured dots sized by brightness. They are drawn larger than the sky's own scale (the Moon is half a degree across, which is a few pixels), as every picture of the sky does. Canvas only; no state.
+// the planets as coloured dots sized by brightness. They are drawn larger than the sky's own scale (the Moon is half a degree across, which is a few pixels), as pictures of the sky usually do. Canvas only; no state.
 import type { PlanetInSky } from "./report.ts";
 
 type Context = CanvasRenderingContext2D;

@@ -30,9 +30,9 @@ export interface Constellation {
   japanese: string;
   /** The Japanese name written wholly in hiragana, 座 read as ざ (`おおいぬざ`, `おりおんざ`). The long-vowel mark ー stays. */
   reading: string;
-  /** Which drawing of its pictures this is: 1 for the first, and one more each time a release redraws them. Counted by `pnpm revisions`, never typed. `revisions.json` lists every revision. */
+  /** The revision of its pictures: 1 for the first, plus one each time a release redraws them. `pnpm revisions` counts it; it is never typed by hand. `revisions.json` lists every revision. */
   revision: number;
-  /** The package version this revision first shipped in. A constellation not yet released says "next". */
+  /** The package version that first shipped this revision, or "next" if it has not been released. */
   revisedIn: string;
 }
 
@@ -86,7 +86,7 @@ function load(): void {
 /**
  * All 88 constellations, alphabetical by Latin name (Andromeda first, Vulpecula last). Given a sky culture (`@johnmorrisdotca/hoshi-stars/cultures/chinese`, `.../japanese` or `.../western`), the culture's own figures instead.
  *
- * @param culture - A sky culture, or leave out for the 88 constellations of the IAU.
+ * @param culture - A sky culture. Omit it for the IAU's 88 constellations.
  * @returns A fresh array of the shared, frozen constellations; with a culture, its shared, frozen figures.
  *
  * @example
@@ -114,11 +114,11 @@ export function constellations(culture?: Culture): Constellation[] | readonly As
 
 /**
  * A constellation by any of its names, ignoring case and the accent on Boötes: the IAU abbreviation (`CMa`), the Latin name (`Canis Major`), the genitive (`Canis Majoris`), the English name
- * (`Great Dog`), the Japanese name with or without 座 (`おおいぬ座`, `おおいぬ`) in katakana or hiragana, or its hiragana reading (`おおいぬざ`). A text that would name two constellations finds
+ * (`Great Dog`), the Japanese name with or without 座 (`おおいぬ座`, `おおいぬ`) in katakana or hiragana, or its hiragana reading (`おおいぬざ`). A text that matches two constellations returns
  * neither.
  *
  * @param text - The name, in any of those forms.
- * @param culture - A sky culture (`@johnmorrisdotca/hoshi-stars/cultures/chinese`, `.../japanese` or `.../western`) whose figures to look in, by every name it gives them (`北斗`, `すばる`, `天龙座`, `Summer Triangle`); leave out for the 88 constellations of the IAU.
+ * @param culture - A sky culture (`@johnmorrisdotca/hoshi-stars/cultures/chinese`, `.../japanese` or `.../western`) whose figures to search, by any of their names (`北斗`, `すばる`, `天龙座`, `Summer Triangle`); omit it for the 88 constellations of the IAU.
  * @returns The constellation (with a culture, its figure), or `undefined` if the text is none of them.
  * @throws TypeError if `text` is not a string.
  *
@@ -147,7 +147,7 @@ export function constellation(text: string, culture?: Culture): Constellation | 
 }
 
 /**
- * The bright stars that lie in a constellation, brightest first: every star of the Yale Bright Star Catalogue (to magnitude 6.0) whose `constellation` is that abbreviation, with a Bayer
+ * The bright stars in a constellation, brightest first: every star of the Yale Bright Star Catalogue (to magnitude 6.0) whose `constellation` is that abbreviation, with a Bayer
  * letter or a Flamsteed number or without one.
  *
  * @param text - The constellation, as the IAU abbreviation (`Ori`) or any other name `constellation` accepts.

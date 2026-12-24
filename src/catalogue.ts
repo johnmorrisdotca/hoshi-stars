@@ -12,7 +12,7 @@ export { TAGS, type HoshiTag, type HoshiTagId, type TagSelection } from "./tags.
 export { CATALOGUE_LAYERS, catalogueId, type CatalogueCount, type CatalogueLayer, type CatalogueSource, type CatalogueStar };
 
 /**
- * The layers to read: `"bright"`, and the layers a page brought in, `nearbyLayer` from `/catalogue/nearby` and a `faintLayer(stars)` from `/catalogue/faint`.
+ * The layers to read: `"bright"`, and the layers a page has imported: `nearbyLayer` from `/catalogue/nearby` and a `faintLayer(stars)` from `/catalogue/faint`.
  *
  * @example
  * ```ts
@@ -28,11 +28,11 @@ let brightRecords: readonly CatalogueStar[] | undefined;
 const bright = { layer: "bright" as const, stars: (): readonly CatalogueStar[] => (brightRecords ??= Object.freeze(stars().map((star) => entryOf(star)))) };
 
 /**
- * The stars of the layers asked for as one list, each star once, brightest first (the few with no magnitude last). The bright stars alone unless `layers` says more.
+ * The stars of the layers asked for as one list, each star once, brightest first (the few with no magnitude last). Only the bright stars unless `layers` asks for more.
  *
- * @param options - `layers`: `"bright"` and the layers brought in (`["bright"]` where left out). `magnitude`: the faintest to include (a star with no magnitude is then left out). `minGrade`: the worst grade to include (`"B"` keeps grades A and B). `tag`: only stars with that kind tag, or any of a list.
+ * @param options - `layers`: `"bright"` and the imported layers (`["bright"]` if omitted). `magnitude`: the faintest to include (a star with no magnitude is then left out). `minGrade`: the worst grade to include (`"B"` keeps grades A and B). `tag`: only stars with that kind tag, or any of a list.
  * @returns A fresh array of the shared, frozen records.
- * @throws TypeError if `layers` is not an array or `magnitude` not a number; RangeError if `layers` holds anything else (the name `"nearby"` or `"faint"` too: those layers load on request) or one layer twice, or if `minGrade` is not `"A"`, `"B"` or `"C"`.
+ * @throws TypeError if `layers` is not an array or `magnitude` not a number; RangeError if `layers` contains anything else (the name `"nearby"` or `"faint"` too: those layers load on request) or one layer twice, or if `minGrade` is not `"A"`, `"B"` or `"C"`.
  *
  * @example
  * ```ts
@@ -49,11 +49,11 @@ export function catalogueStars(options: { layers?: CatalogueLayers; magnitude?: 
 }
 
 /**
- * A star of the catalogue by its id, ignoring case, among the layers asked for: `hr-2491` (Sirius) among the bright stars, `gctp-3278` (Proxima Centauri) once `nearbyLayer` is handed in.
+ * A star of the catalogue by its id, ignoring case, among the layers asked for: `hr-2491` (Sirius) among the bright stars, `gctp-3278` (Proxima Centauri) when `nearbyLayer` is passed in.
  *
  * @param id - The id, as `catalogueId` gives it.
- * @param options - `layers`, as for `catalogueStars` (`["bright"]` where left out).
- * @returns The star, or `undefined` where no star of those layers has that id.
+ * @param options - `layers`, as for `catalogueStars` (`["bright"]` if omitted).
+ * @returns The star, or `undefined` if no star in those layers has that id.
  * @throws TypeError or RangeError for a bad `layers`, as `catalogueStars`.
  *
  * @example
@@ -76,7 +76,7 @@ export function catalogueStar(id: string, options: { layers?: CatalogueLayers } 
 /**
  * The stars of each layer asked for, and of each grade: the headline counts. A faint star that is a nearby star is counted with the nearby layer when both are asked for.
  *
- * @param options - `layers`, as for `catalogueStars` (`["bright"]` where left out).
+ * @param options - `layers`, as for `catalogueStars` (`["bright"]` if omitted).
  * @returns One count for each layer, in the order of `layers`.
  * @throws TypeError or RangeError for a bad `layers`, as `catalogueStars`.
  *

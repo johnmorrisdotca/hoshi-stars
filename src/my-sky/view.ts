@@ -1,5 +1,5 @@
-// Standing outside and looking: the camera of "my sky". It looks along a heading (the compass direction, 0 north, 90 east) and a pitch (degrees above the horizon, 90 straight up), and draws the sky with the stereographic projection,
-// which keeps shapes true and can show a view of 130 degrees across without stretching the edges: the horizon is a curve, a line when you look level. The field of view is measured across the smaller side of the picture.
+// The camera of "my sky": the view of someone standing outdoors. It looks along a heading (the compass direction, 0 north, 90 east) and a pitch (degrees above the horizon, 90 straight up), and draws the sky with the stereographic projection,
+// which preserves shapes and can show 130 degrees without badly stretching the edges. The horizon appears curved, or straight when you look level. The field of view is measured across the smaller side of the picture.
 // Pure: no DOM; the page gives the size in pixels and draws what these functions place.
 import type { Direction } from "./frame.ts";
 
@@ -7,7 +7,7 @@ const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
 /**
- * The lowest pitch you can look: a little below the horizon, so the ground and the compass letters show. The highest, `PITCH_MAX`, is straight up.
+ * The lowest pitch: a little below the horizon, so that the ground and compass letters show. The highest, `PITCH_MAX`, is straight up.
  *
  * @example
  * ```ts
@@ -29,7 +29,7 @@ export const PITCH_MIN = -25;
  */
 export const PITCH_MAX = 90;
 /**
- * The narrowest field of view in degrees across the smaller side of the picture: a close look.
+ * The narrowest field of view in degrees across the smaller side of the picture: a close-up view.
  *
  * @example
  * ```ts
@@ -52,7 +52,7 @@ export const FOV_MIN = 20;
 export const FOV_MAX = 130;
 
 /**
- * Where the camera looks and how wide, and the size of the picture in pixels.
+ * The camera's direction and field of view, and the size of the picture in pixels.
  *
  * @example
  * ```ts
@@ -74,7 +74,7 @@ export interface SkyCamera {
 }
 
 /**
- * A point of the picture in pixels, from its top left corner.
+ * A point in the picture, in pixels from its top left corner.
  *
  * @example
  * ```ts
@@ -90,7 +90,7 @@ export interface ScreenSpot {
 }
 
 /**
- * Keep a view inside what can be shown: the heading wrapped to 0 up to 360, the pitch held to -25 up to 90 and the field of view to 20 up to 130.
+ * Limit a view to the supported ranges: the heading is wrapped to 0 up to 360, the pitch is limited to -25 to 90 and the field of view to 20 to 130.
  *
  * @param view - A heading (any number), a pitch and a field of view.
  * @returns The view with each in its range.
@@ -111,7 +111,7 @@ export function clampView(view: { heading: number; pitch: number; fov: number })
 }
 
 /**
- * The way to face when you step outside and nothing says otherwise: toward the equator, where most of the sky's bright things are (south in the north, north in the south).
+ * The default heading: toward the equator, where most of the bright objects are (south in the northern hemisphere, north in the southern).
  *
  * @param latitude - Degrees north of the equator, negative south.
  * @returns A heading in degrees: 180 for the northern hemisphere, 0 for the southern.
@@ -128,7 +128,7 @@ export function openingHeading(latitude: number): number {
 }
 
 /**
- * The camera's three axes, in east, north and up: the way it faces, the way its right side points and the way its top points.
+ * The camera's three axes in east, north and up: forward, right and up.
  *
  * @example
  * ```ts
@@ -171,7 +171,7 @@ export function cameraAxes(heading: number, pitch: number): CameraAxes {
 }
 
 /**
- * How many pixels one unit of the stereographic plane is: the scale that puts half the field of view at the edge of the smaller side.
+ * The number of pixels per unit of the stereographic plane: the scale that puts half the field of view at the edge of the smaller side.
  *
  * @param camera - The camera.
  * @returns Pixels per unit; at the middle of the picture one degree is this many pixels times pi over 180.
@@ -187,17 +187,17 @@ export function viewScale(camera: SkyCamera): number {
   return Math.min(camera.width, camera.height) / 2 / (2 * Math.tan((camera.fov * RAD) / 4));
 }
 
-/** The cosine of the farthest angle from the middle of the picture that is placed: beyond 150 degrees the projection runs off to infinity. */
+/** The cosine of the largest angle from the middle of the picture that is projected: beyond 150 degrees the projection runs off toward infinity. */
 const FARTHEST = Math.cos(150 * RAD);
 
 /**
- * Where a direction falls on the picture, or `false` when it is too far behind the camera to be placed (more than 150 degrees from the middle).
+ * Project a direction onto the picture; returns `false` when it is too far behind the camera to be placed (more than 150 degrees from the middle).
  *
  * @param camera - The camera.
  * @param axes - `cameraAxes(camera.heading, camera.pitch)`, made once for a draw.
- * @param direction - East, north and up of the thing.
+ * @param direction - East, north and up components of the direction.
  * @param out - Receives the pixel.
- * @returns Whether it was placed.
+ * @returns Whether it was projected.
  *
  * @example
  * ```ts
@@ -228,7 +228,7 @@ export function projectDirection(camera: SkyCamera, axes: CameraAxes, direction:
 }
 
 /**
- * The direction a pixel looks toward: the inverse of `projectDirection`, for shading the sky and the ground by what is under each pixel.
+ * The direction seen at a pixel: the inverse of `projectDirection`, for shading the sky and the ground by what is under each pixel.
  *
  * @param camera - The camera.
  * @param axes - `cameraAxes(camera.heading, camera.pitch)`.
@@ -261,7 +261,7 @@ export function directionAt(camera: SkyCamera, axes: CameraAxes, x: number, y: n
 }
 
 /**
- * The degrees of sky one pixel spans at the middle of the picture, for turning a drag in pixels into a turn in degrees.
+ * The angle one pixel spans at the middle of the picture, in degrees, for converting a drag into a rotation.
  *
  * @param camera - The camera.
  * @returns Degrees per pixel.

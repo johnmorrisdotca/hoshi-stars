@@ -1,7 +1,7 @@
 // The temperature a colour index implies and the colour a temperature has: the two small functions the stars and their profiles share. Pure: no data, no DOM, no state.
 
 /**
- * The surface temperature a colour index implies, in kelvin, by Ballesteros's relation between B-V and a black body. It is an estimate to a few hundred kelvin for most stars, and it runs cool for the hottest (about 16,600 K at -0.3).
+ * The surface temperature a colour index implies, in kelvin, by Ballesteros's relation between B-V and a black body. It is an estimate to a few hundred kelvin for most stars, and it comes out too cool for the hottest (about 16,600 K at -0.3).
  *
  * @param colourIndex - B-V in magnitudes.
  * @returns Kelvin.

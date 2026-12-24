@@ -16,7 +16,7 @@
 export type MarkerWhen = string | number | Date;
 
 /**
- * One point of your own on the chart. Only `ra` and `dec` are needed.
+ * One of your own points on the chart. Only `ra` and `dec` are needed.
  *
  * @example
  * ```ts
@@ -28,25 +28,25 @@ export type MarkerWhen = string | number | Date;
  * ```
  */
 export interface SkyMarker {
-  /** What a click says it was (`hoshi-marker`'s `id`); `m<position in the list>` when left out. */
+  /** The id a click reports (`hoshi-marker`'s `id`); `m<position in the list>` if omitted. */
   id?: string | undefined;
-  /** Where, in degrees: right ascension 0 to 360 and declination -90 to 90 (J2000). A marker with a number that is not finite is not drawn. */
+  /** The position in degrees: right ascension 0 to 360 and declination -90 to 90 (J2000). A marker whose position is not a finite number is not drawn. */
   ra: number;
   dec: number;
-  /** When. A marker with a date is shown by the time range and joined into a track in date order; one without is always shown and is never joined. */
+  /** The date. A marker with a date is shown by the time range and joined into a track in date order; one without is always shown and is never joined. */
   date?: MarkerWhen | undefined;
   /** The name written beside it, placed clear of the stars and of every other name. */
   label?: string | undefined;
-  /** Any CSS colour (`#ff8fb1` by default). */
+  /** Any CSS colour (`#ff8fb1` if omitted). */
   color?: string | undefined;
-  /** The dot's width in pixels (9 by default). */
+  /** The dot's width in pixels (9 if omitted). */
   size?: number | undefined;
   /** What it belongs to (`Observing log`, `Comet`): a track joins one group at a time. */
   group?: string | undefined;
 }
 
 /**
- * The moments to show: markers dated from `from` to `to`, both ends included. A marker with no date is always shown.
+ * The time range to show: markers dated from `from` to `to`, both ends included. A marker with no date is always shown.
  *
  * @example
  * ```ts
@@ -58,16 +58,16 @@ export interface SkyMarker {
  * ```
  */
 export interface MarkerRange {
-  /** The earliest moment shown; no limit when left out. */
+  /** The earliest moment shown; no limit if omitted. */
   from?: MarkerWhen | undefined;
-  /** The latest moment shown; no limit when left out. */
+  /** The latest moment shown; no limit if omitted. */
   to?: MarkerWhen | undefined;
-  /** Days over which a marker comes in from the edge of the range (and goes out at the other end): at the edge it is faint, `fade` days inside it is full. 0, a clean cut, by default. */
+  /** The number of days over which a marker fades in from the start of the range (and out at the end): faint at the edge, full strength `fade` days inside. The default, 0, is a sharp cut. */
   fade?: number | undefined;
 }
 
 /**
- * A marker the range lets through: the marker, its place in the list, the id it answers to, its moment in milliseconds and how strongly it is drawn.
+ * A marker within the range: the marker, its place in the list, the id it answers to, its moment in milliseconds and how strongly it is drawn.
  *
  * @example
  * ```ts
@@ -129,14 +129,14 @@ export function markerTime(when: MarkerWhen | undefined): number | undefined {
   return Number.isFinite(ms) ? ms : undefined;
 }
 
-/** Whether a marker can be drawn: its place is a pair of finite numbers. */
+/** Whether a marker can be drawn: its position is a pair of finite numbers. */
 const placed = (marker: SkyMarker): boolean => marker !== null && typeof marker === "object" && Number.isFinite(marker.ra) && Number.isFinite(marker.dec);
 
 /**
- * The markers a time range lets through, in the order given, each with how strongly it is drawn. Pure: the range is always the page's own.
+ * The markers within a time range, in the order given, each with how strongly to draw it. Pure: the range is always passed in.
  *
  * @param markers - The markers.
- * @param range - The moments to show; every marker when left out.
+ * @param range - The moments to show; every marker if omitted.
  * @returns The markers that can be drawn and are in the range.
  *
  * @example
@@ -174,7 +174,7 @@ export function visibleMarkers(markers: readonly SkyMarker[], range?: MarkerRang
 }
 
 /**
- * The groups to join, each in date order, from the markers a range let through. A group with fewer than two dated markers has nothing to join. Markers with the same moment keep the order given.
+ * The groups to join, each in date order, from the markers within a range. A group with fewer than two dated markers has nothing to join. Markers with the same moment keep the order given.
  *
  * @param visible - What `visibleMarkers` returned.
  * @param tracks - `true` joins every group (markers with no `group` are one group, named `""`); a list of names joins those groups; `false` or nothing joins none.
@@ -209,7 +209,7 @@ export function markerTracks(visible: readonly VisibleMarker[], tracks: boolean 
 }
 
 /**
- * The first and last moment among the markers: what a time slider spans.
+ * The first and last moment among the markers: the span of a time slider.
  *
  * @param markers - The markers.
  * @returns The earliest and latest date in milliseconds, or `undefined` when no marker has a date.
@@ -295,7 +295,7 @@ function csvRows(text: string): string[][] {
 }
 
 /**
- * Markers from a list: what `JSON.parse` gave, or any array. An entry with no finite `ra` and `dec` (numbers or numeric text) is dropped; right ascension is wrapped to 0 up to 360 and declination held to -90 to 90;
+ * Reads markers from a list: the result of `JSON.parse`, or any array. An entry with no finite `ra` and `dec` (numbers or numeric text) is dropped; right ascension is wrapped to 0 up to 360 and declination clamped to -90 to 90;
  * text fields are kept as text. A `date` is kept as given, when it is a text, a number or a `Date`.
  *
  * @param input - The list.
@@ -339,7 +339,7 @@ export function normaliseMarkers(input: unknown): SkyMarker[] {
 }
 
 /**
- * Markers from CSV text, the way `markersToCsv` writes it: a header row naming the columns (`ra` and `dec` are needed; `id`, `date`, `label`, `color`, `size` and `group` are used when present, in any order). A row that
+ * Markers from CSV text, in the format `markersToCsv` writes: a header row naming the columns (`ra` and `dec` are needed; `id`, `date`, `label`, `color`, `size` and `group` are used when present, in any order). A row that
  * cannot be read is dropped (see `normaliseMarkers`).
  *
  * @param text - The CSV.

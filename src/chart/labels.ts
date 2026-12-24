@@ -13,9 +13,9 @@ let pen: CanvasRenderingContext2D | null | undefined;
 const measured = new Map<string, TextMetrics>();
 
 /**
- * The room a text takes. From its length and size a letter of Latin text is about 0.6 of the size wide and a Japanese letter the whole size, and a line reaches 0.85 of the size
+ * The space a text takes. It is estimated from the length and font size: a Latin letter is about 0.6 of the size wide and a Japanese character the full size, and a line reaches 0.85 of the size
  * above its baseline and 0.3 below. In a browser the text is also measured in the chart's own font (system-ui), which is the reader's, and the larger of the two is taken: a
- * font that is wider or taller than the estimate (a Linux machine whose only sans-serif is a Chinese font draws a Latin line 1.26 of the size tall) still gets the room it draws in.
+ * font that is wider or taller than the estimate (a Linux machine whose only sans-serif is a Chinese font draws a Latin line 1.26 of the size tall) still gets the space it needs.
  *
  * @param text - The text.
  * @param size - The font size in pixels.
@@ -55,7 +55,7 @@ export function textSize(text: string, size: number, weight = 400): { w: number;
 let custom: ((text: string, font: string) => number) | undefined;
 
 /**
- * Runs `draw` with `measure` as the width of a text (in pixels, for a CSS `font`), instead of a canvas or the built-in table, so the same options give the same names everywhere.
+ * Runs `draw` with `measure` as the width of a text (in pixels, for a CSS `font`), instead of a canvas or the built-in table, so the same options place the same names everywhere.
  *
  * @param measure - The width of `text` in `font`, or `undefined` for the usual measure (a canvas where there is a document, else the table).
  * @param draw - What to run with it.
@@ -79,12 +79,12 @@ const CELL = 48;
 const BIG = 8;
 
 /**
- * Chooses a place for each label so that no two labels touch and none sits on an obstacle. Labels are taken in the order given, so the most important comes first; a label none of whose
- * places is free is left out.
+ * Chooses a place for each label so that no two labels touch and none covers an obstacle. Labels are taken in the order given, so the most important comes first; a label none of whose
+ * positions is free is left out.
  *
  * @param candidates - The labels, most important first, each with its places in order of liking.
- * @param obstacles - What labels must keep off: the stars and markers.
- * @returns For each label, the index of the place it takes, or `undefined` when it is left out.
+ * @param obstacles - What labels must not cover: the stars and markers.
+ * @returns For each label, the index of the position it takes, or `undefined` when it is left out.
  *
  * @example
  * ```ts

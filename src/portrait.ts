@@ -1,11 +1,11 @@
-// A star drawn from its numbers: a disc in the colour of its temperature, darker toward the edge as its atmosphere makes it, with a generic texture and its measured shape where it has one; and the star
+// A star drawn from its numbers: a disc in the colour of its temperature, with the limb darkening of its atmosphere, with a generic texture and its measured shape where it has one; and the star
 // beside the Sun (with Earth's orbit for the big ones). SVG text, our own drawing, no image copied from anywhere. The `/portrait` entry point. Pure: no DOM, no clock, no randomness
 // (the texture is placed by a fixed generator seeded by the star's number), no state.
 import { blackBodyColour } from "./colour.ts";
 import type { StarProfile } from "./profile.ts";
 
 /**
- * The look a star is drawn with: `"supergiant"` has a few huge convection cells, `"giant"` a dozen large ones, `"sun-like"` fine granulation, `"red-dwarf"` finer cells in a deeper red, `"hot"` a smooth disc (hot stars carry their
+ * The style a star is drawn in: `"supergiant"` has a few huge convection cells, `"giant"` a dozen large ones, `"sun-like"` fine granulation, `"red-dwarf"` finer cells in a deeper red, `"hot"` a smooth disc (hot stars transport their
  * energy by radiation and show no granulation we know of), and `"fast-rotator"` a smooth, flattened and gravity-darkened disc, drawn only for the stars with a measured shape.
  *
  * @example
@@ -19,7 +19,7 @@ import type { StarProfile } from "./profile.ts";
 export type PortraitLook = "supergiant" | "giant" | "sun-like" | "red-dwarf" | "hot" | "fast-rotator";
 
 /**
- * How a portrait or a comparison is drawn.
+ * Options for drawing a portrait or comparison.
  *
  * @example
  * ```ts
@@ -36,7 +36,7 @@ export interface PortraitOptions {
   lang?: "en" | "ja";
   /** The star's name, used in the picture's title and, in the comparison, as the star's label. */
   name?: string;
-  /** Draw the dark sky behind (`"space"`, the default) or leave the picture transparent (`"none"`). */
+  /** Draw a dark sky background (`"space"`, the default) or leave the picture transparent (`"none"`). */
   background?: "space" | "none";
   /** Print the lines "drawn from its numbers, not a photo" and "a generic look, not this star's surface" under the portrait. Default true. */
   captions?: boolean;
@@ -79,7 +79,7 @@ const escapeXml = (text: string): string => text.replace(/&/g, "&amp;").replace(
 const fill = (text: string, values: Record<string, string>): string => text.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole);
 const num = (value: number): string => (Math.round(value * 100) / 100).toString();
 
-/** A small fixed generator (mulberry32): the same star always gets the same texture. */
+/** A small seeded generator (mulberry32): the same star always gets the same texture. */
 function generator(seed: number): () => number {
   let a = seed >>> 0 || 1;
   return () => {
@@ -91,7 +91,7 @@ function generator(seed: number): () => number {
 }
 
 /**
- * The look a profile is drawn with, or `undefined` where it has no temperature to draw.
+ * The style for a profile, or `undefined` if it has no temperature.
  *
  * @param profile - A star's profile.
  * @returns The look, or `undefined` where the profile has no temperature.
@@ -119,7 +119,7 @@ export function portraitLook(profile: StarProfile): PortraitLook | undefined {
 /** The intensity of a limb-darkened disc at a radius `r` (0 centre, 1 edge) for a linear coefficient `u`. */
 const intensity = (u: number, r: number): number => 1 - u * (1 - Math.sqrt(Math.max(0, 1 - r * r)));
 
-/** The stops of a radial gradient that darkens the disc toward its edge: black with the alpha the limb darkening takes away. */
+/** The stops of a radial gradient that darkens the disc toward its edge: black whose alpha is the light removed by limb darkening. */
 function limbStops(u: number, extra: (r: number) => number = () => 0): string {
   let out = "";
   for (let i = 0; i <= 10; i++) {
@@ -132,7 +132,7 @@ function limbStops(u: number, extra: (r: number) => number = () => 0): string {
 
 /**
  * The texture: convection cells on a jittered hexagonal grid inside the unit disc, each a bright cell on a darker background (the dark lanes where cooler gas sinks), flattened toward the edge as a sphere
- * flattens them. The grid is as coarse as the star's cells are large: a few for a supergiant, many for a Sun-like star.
+ * flattens them. The coarseness of the grid follows the size of the star's cells: a few for a supergiant, many for a Sun-like star.
  */
 function cells(look: PortraitLook, seed: number, radius: number, cx: number, cy: number): string {
   const spec: Partial<Record<PortraitLook, { spacing: number; light: number }>> = {
@@ -169,9 +169,9 @@ function cells(look: PortraitLook, seed: number, radius: number, cx: number, cy:
 }
 
 /**
- * A star drawn from its numbers as SVG text: a disc in the colour of its temperature, darker toward the edge by its limb-darkening coefficient, with a generic surface texture of the right kind of
- * cells for its type, and, for Altair and Regulus, the flattened and gravity-darkened shape that interferometers measured, and for Vega the round face of a star seen over its pole. The picture says, in its
- * own words, that it is drawn from numbers and that the texture is generic. Nothing in it is a photograph or an artist's guess at one star's markings.
+ * A star drawn from its numbers as SVG text: a disc in the colour of its temperature, darker toward the edge by its limb-darkening coefficient, with a generic surface texture showing the kind of
+ * cells typical of its type, and, for Altair and Regulus, the flattened and gravity-darkened shape that interferometers measured, and for Vega the round face of a star seen over its pole. The picture states, in its
+ * captions, that it is drawn from numbers and that the texture is generic. Nothing in it is a photograph or an artist's impression of a particular star's surface.
  *
  * @param profile - A star's profile from `starProfile`.
  * @param options - Size, language, name, background and captions.
@@ -264,7 +264,7 @@ const AU_IN_SOLAR_RADII = 215.032;
 
 /**
  * The star beside the Sun at one scale, as SVG text. A star smaller than about a hundred Suns is drawn as a disc next to the Sun's disc. A bigger one fills the picture, with the Sun a dot at its centre and the
- * orbits of Earth (and Mars and Jupiter where they fit) drawn over it, so a supergiant's size can be read against the solar system. The picture says how many times the Sun's radius the star is.
+ * orbits of Earth (and Mars and Jupiter where they fit) drawn over it, so a supergiant's size can be compared with the solar system. The picture states the star's radius in solar radii.
  *
  * @param profile - A star's profile from `starProfile`.
  * @param options - Size, language, name and background.

@@ -1,5 +1,5 @@
-// A star's distance with its uncertainty, from its parallax and the parallax's error. Its own small file so that `/catalogue`'s layers can work out a distance without loading the bright-star table;
-// the main entry point exports it from `./stars.ts` as before. Pure: no DOM, no clock, no data.
+// A star's distance with its uncertainty, from its parallax and the parallax's error. Its own small file so that the layers of `/catalogue` can calculate a distance without loading the bright-star table;
+// the main entry point exports it from `./stars.ts` too. Pure: no DOM, no clock, no data.
 import type { Star } from "./stars.ts";
 
 /**
@@ -16,14 +16,14 @@ import type { Star } from "./stars.ts";
 export interface StarDistance {
   /** The distance in light-years: 3,261.56 divided by the parallax in milliarcseconds. */
   lightYears: number;
-  /** The error of `lightYears`: the distance times the parallax's relative error (a first-order figure, good while that is small), or `undefined` where the parallax has no error. */
+  /** The error of `lightYears`: the distance times the parallax's relative error (a first-order figure, accurate while that is small), or `undefined` where the parallax has no error. */
   lightYearsError: number | undefined;
-  /** The nearest and the farthest the distance can be within one standard error of the parallax, or `undefined` where the parallax has no error. The farthest is `Infinity` where the error is as large as the parallax (the distance has no upper limit). */
+  /** The range of the distance within one standard error of the parallax, or `undefined` where the parallax has no error. The farthest is `Infinity` where the error is as large as the parallax (the distance has no upper limit). */
   lightYearsRange: readonly [number, number] | undefined;
 }
 
 /**
- * A star's distance with its uncertainty, from the parallax and its error. Sirius is 8.5 light-years, to within 0.05; Betelgeuse's distance is a published paper's (168 parsecs, 548 light-years), so it is anywhere from 480 to 640 light-years. Rigel is rougher: from 590 to 1,480 light-years.
+ * A star's distance with its uncertainty, from the parallax and its error. Sirius is 8.5 light-years away, to within 0.05. Betelgeuse's distance comes from a published paper (168 parsecs, 548 light-years) and could be anywhere from 480 to 640 light-years. Rigel's is less certain: 590 to 1,480 light-years.
  *
  * @param star - A star, or anything with a parallax in milliarcseconds and its error (a nearby star from `/nearby`).
  * @returns The distance, its error and its range in light-years, or `undefined` where there is no parallax (or a non-positive one).

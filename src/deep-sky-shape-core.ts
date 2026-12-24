@@ -4,8 +4,8 @@ import type { DeepSkyObject } from "./deep-sky-core.ts";
 import { unproject, type SkyPoint } from "./projection.ts";
 
 /**
- * The place a size came from, as `deepSkyShape` names it: `RC3` (the Third Reference Catalogue of Bright Galaxies, for a galaxy's major axis, axis ratio and angle), `NED` (NASA/IPAC NED's
- * diameters table, for a galaxy RC3 does not give), or `Catalogue row` (the one diameter that the object's own row in the deep-sky table carries: Wikidata's, and for a Messier object what the table held already).
+ * The source of a size, as `deepSkyShape` names it: `RC3` (the Third Reference Catalogue of Bright Galaxies, for a galaxy's major axis, axis ratio and angle), `NED` (NASA/IPAC NED's
+ * diameters table, for a galaxy RC3 does not give), or `Catalogue row` (the single diameter in the object's own row of the deep-sky table: Wikidata's, and for a Messier object the value the table already had).
  *
  * @example
  * ```ts
@@ -18,8 +18,8 @@ import { unproject, type SkyPoint } from "./projection.ts";
 export type DeepSkyShapeSource = "RC3" | "NED" | "Catalogue row";
 
 /**
- * How big a deep-sky object is on the sky and which way it lies. Each part is a measurement or it is `undefined`: nothing is guessed. Where the minor axis or the angle is missing, the object is
- * known to be at least that large and no more.
+ * A deep-sky object's size on the sky and its orientation. Each value is a measurement or `undefined`; nothing is guessed. Where the minor axis or the angle is missing, the object is only
+ * known to have that major diameter.
  *
  * @example
  * ```ts
@@ -31,13 +31,13 @@ export type DeepSkyShapeSource = "RC3" | "NED" | "Catalogue row";
  * ```
  */
 export interface DeepSkyShape {
-  /** The longest way across, in arc-minutes, or `undefined` where no catalogue gives one. */
+  /** The largest diameter, in arc-minutes, or `undefined` where no catalogue gives one. */
   majorArcmin: number | undefined;
-  /** The shortest way across, in arc-minutes, or `undefined` where it is not measured (then the object is drawn round, at the major diameter). */
+  /** The smallest diameter, in arc-minutes, or `undefined` where it is not measured (then the object is drawn round, at the major diameter). */
   minorArcmin: number | undefined;
   /** The angle of the major axis in degrees, 0 up to 180, measured from north through east (90 is east-west), or `undefined` where it is not measured. */
   positionAngle: number | undefined;
-  /** The catalogue of the major axis, or `undefined` with it. */
+  /** The catalogue the major axis came from, or `undefined` if there is no major axis. */
   source: DeepSkyShapeSource | undefined;
 }
 
@@ -55,13 +55,13 @@ const SOURCES: Record<string, DeepSkyShapeSource> = { r: "RC3", d: "NED" };
  * ```
  */
 export interface ShapeTable {
-  /** The shape of an object, with every part `undefined` that is not known. */
+  /** The shape of an object; any value that is not known is `undefined`. */
   shapeOf(object: DeepSkyObject): DeepSkyShape;
 }
 
 const parsedRows = new Map<string, Map<string, DeepSkyShape>>();
 
-/** The shapes of a string of rows, parsed once however many tables use it. */
+/** The shapes in a string of rows, parsed only once however many tables use it. */
 function parsed(rows: string): Map<string, DeepSkyShape> {
   const found = parsedRows.get(rows);
   if (found !== undefined) return found;
@@ -110,8 +110,8 @@ export function shapeTable(rowSets: string[]): ShapeTable {
 const ARCMIN = Math.PI / 10800;
 
 /**
- * The sky position `east` and `north` arc-minutes from a centre, on the tangent plane there (the gnomonic projection, the one that sky photographs and the standard picture header use). Exact on
- * the sphere; for a few degrees it differs from adding the offsets to right ascension and declination by the shrinking of the meridians.
+ * The sky position `east` and `north` arc-minutes from a centre, measured on the tangent plane there (the gnomonic projection, the one that sky photographs and the standard picture header use). Exact on
+ * the sphere; over a few degrees it differs from simply adding the offsets to right ascension and declination, because the meridians converge.
  *
  * @param centre - The point the plane touches the sky at.
  * @param east - Arc-minutes toward increasing right ascension.
@@ -132,12 +132,12 @@ export function offsetOnSky(centre: SkyPoint, east: number, north: number): SkyP
 }
 
 /**
- * The outline of an object on the sky: a closed ring of points (the first repeated as the last) round an ellipse of the shape's major and minor axes at its angle. Where the minor axis or the
- * angle is not known the ring is a circle of the major diameter, because no other shape is measured. The points are on the sky, so any projection can draw them.
+ * The outline of an object on the sky: a closed ring of points (the first repeated as the last) tracing an ellipse with the shape's major and minor axes at its angle. Where the minor axis or the
+ * angle is not known the ring is a circle of the major diameter, because no other shape has been measured. The points are on the sky, so any projection can draw them.
  *
  * @param centre - The object's position.
  * @param shape - Its shape, from `deepSkyShape`.
- * @param points - How many points round it, at least 8 (default 48).
+ * @param points - How many points to use, at least 8 (default 48).
  * @returns The ring, or `undefined` where the shape has no size.
  * @throws RangeError if `points` is not a whole number of at least 8.
  *
@@ -169,7 +169,7 @@ export function deepSkyOutline(centre: SkyPoint, shape: DeepSkyShape, points = 4
 }
 
 /**
- * Which parts of an object's drawn shape are measured: the size, the axis ratio and the angle. An object whose axis ratio or angle is not measured is drawn round, so `oval` says whether the
+ * Which parts of an object's drawn shape are based on measurements: the size, the axis ratio and the angle. An object whose axis ratio or angle is not measured is drawn round, so `oval` says whether the
  * drawing is the measured ellipse.
  *
  * @param shape - The shape from `deepSkyShape`.

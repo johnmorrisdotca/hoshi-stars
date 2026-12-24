@@ -21,7 +21,7 @@ export interface SkyBodyNames {
 }
 
 /**
- * One body to draw over the stars: a planet, the Moon, a dwarf planet. Everything is given by the page (this package computes no positions).
+ * One body to draw over the stars: a planet, the Moon, a dwarf planet. The page supplies every value (this package calculates no positions).
  *
  * `phase` is the lit fraction of the disc, 0 (new, dark) to 1 (full, or a planet with no visible phase). A body drawn as a disc (the Moon, always; any other whose disc is 4 pixels wide or more) shows it:
  * the lit part is a crescent below 0.5 and gibbous above. `brightLimb` says on which side it is lit.
@@ -36,20 +36,20 @@ export interface SkyBodyNames {
  * ```
  */
 export interface SkyBody {
-  /** What a pick says it was (`hoshi-pick`'s `id`). The Moon is `moon`: it is drawn as a disc with its phase, a little larger than its true size so that the phase can be seen. */
+  /** The id a pick reports (`hoshi-pick`'s `id`). The Moon is `moon`: it is drawn as a disc with its phase, a little larger than its true size so that the phase can be seen. */
   id: string;
-  /** The name written beside it, in English and in Japanese; the chart's language chooses. */
+  /** The name written beside it, in English and in Japanese; the chart's language decides which. */
   names: SkyBodyNames;
-  /** Where, in degrees: right ascension 0 to 360 and declination -90 to 90 (J2000, the frame the stars are in). A body whose number is not finite is not drawn. */
+  /** The position in degrees: right ascension 0 to 360 and declination -90 to 90 (J2000, the frame the stars are in). A body whose position is not a finite number is not drawn. */
   ra: number;
   dec: number;
-  /** The apparent visual magnitude (the Moon's is about -12.7 when full, Venus's about -4, Mars's 1.8 at its faintest). A body fainter than the chart's magnitude setting (5), made fainter by 2.5 for each tenfold of zoom as a telescope does, is left out. */
+  /** The apparent visual magnitude (the Moon's is about -12.7 when full, Venus's about -4, Mars's 1.8 at its faintest). A body fainter than the chart's magnitude setting (5), raised by 2.5 for each tenfold zoom, as with a telescope, is left out. */
   magnitude: number;
-  /** The lit fraction of the disc, 0 to 1. A value outside it is held to it; one that is not a number counts as 1 (full). */
+  /** The lit fraction of the disc, 0 to 1. A value outside that range is clamped to it; one that is not a number counts as 1 (full). */
   phase: number;
-  /** Where the lit side is: the position angle of the middle of the bright limb in degrees, measured from celestial north through east (the Almanac's convention; 90 is east, the side of the next star to rise). When left out, the lit side is the right of the chart. */
+  /** Which side is lit: the position angle of the middle of the bright limb in degrees, measured from celestial north through east (the Almanac's convention; 90 is east, the side of the next star to rise). If omitted, the right side of the chart is lit. */
   brightLimb?: number | undefined;
-  /** The apparent diameter in arc-seconds. Left out, the body is a dot sized by its magnitude like a star; given, the disc is drawn at its true size where that is bigger than the dot. */
+  /** The apparent diameter in arc-seconds. Without it, the body is a dot sized by its magnitude like a star; with it, the disc is drawn at its true size when that is bigger than the dot. */
   size?: number | undefined;
 }
 
@@ -57,8 +57,8 @@ const object = (value: unknown): value is Record<string, unknown> => typeof valu
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
 /**
- * Cleans a list that came as text (the `bodies` attribute is JSON): an entry with no id, no place or no brightness is dropped; a missing name falls back to the other language, else the id; a bad phase counts as full;
- * a bad `size` or `brightLimb` is dropped; of two entries with the same id the first is kept. Anything that is not a list gives an empty one.
+ * Cleans a list parsed from text (the `bodies` attribute is JSON): an entry with no id, no place or no brightness is dropped; a missing name falls back to the other language, else the id; a bad phase counts as full;
+ * a bad `size` or `brightLimb` is dropped; of two entries with the same id the first is kept. Anything that is not a list gives an empty list.
  *
  * @param value - The parsed JSON, or anything.
  * @returns The bodies that can be drawn.
@@ -141,7 +141,7 @@ export function eclipticToEquatorial(longitude: number, latitude = 0): SkyPoint 
 }
 
 /**
- * The ecliptic as points of the equatorial sky, a degree of longitude apart by default, closed (the last is the first). The chart draws it as a dashed line when its `ecliptic` layer is on.
+ * The ecliptic as a closed series of equatorial positions, one degree of longitude apart by default (the last equals the first). The chart draws it as a dashed line when its `ecliptic` layer is on.
  *
  * @param step - The longitude step in degrees (1 when left out; at least 0.1).
  * @returns The points, from longitude 0 round to 360.
@@ -164,7 +164,7 @@ export function eclipticLine(step = 1): SkyPoint[] {
 }
 
 /**
- * How big a body's dot is drawn, in pixels: a star's rule (brighter is larger), carried to magnitude -4.6 so that Venus is larger than Sirius. A body with a true `size` is drawn as large as that when it is larger.
+ * The radius of a body's dot in pixels: the rule for stars (brighter is larger), extended to magnitude -4.6 so that Venus is larger than Sirius. A body with a true `size` is drawn as large as that when it is larger.
  *
  * @param magnitude - The body's magnitude.
  * @param limit - The chart's magnitude setting (the faintest star at the opening zoom).

@@ -4,7 +4,7 @@
 // The sky is a sphere seen from inside, so the default puts east on the LEFT (right ascension grows toward the left); `mirror: true` gives the map convention with east on the right.
 
 /**
- * The projections: the five that show a hemisphere or less, then the two that show the whole sky.
+ * The projections: five azimuthal and cylindrical ones, then the two equal-area ovals of the whole sky.
  *
  * @example
  * ```ts
@@ -18,13 +18,13 @@ export const PROJECTIONS = ["stereographic", "orthographic", "gnomonic", "equidi
 /**
  * The kinds of projection.
  *
- * - `stereographic`: keeps shapes (conformal); the whole sphere but the antipode, stretching to the edge. Radius 2 at 90 degrees from the centre.
+ * - `stereographic`: keeps shapes (conformal); the whole sphere except the antipode, with increasing stretch toward the edge. Radius 2 at 90 degrees from the centre.
  * - `orthographic`: the sky as a ball seen from far away; the near hemisphere only. Radius 1 at 90 degrees.
  * - `gnomonic`: great circles are straight lines; less than 90 degrees from the centre.
  * - `equidistant`: the azimuthal equidistant; distance from the centre is true, the whole sphere is a disc of radius pi.
- * - `equirectangular`: the plain right ascension and declination plot; the centre's declination moves the chart up or down.
- * - `mollweide`: an equal-area oval of the whole sky, turned so the centre is its middle.
- * - `hammer`: Hammer's equal-area oval of the whole sky (often called Hammer-Aitoff), turned so the centre is its middle.
+ * - `equirectangular`: a plain plot of right ascension against declination; the centre's declination moves the chart up or down.
+ * - `mollweide`: an equal-area oval of the whole sky, rotated so that the chosen centre is in the middle.
+ * - `hammer`: Hammer's equal-area oval of the whole sky (often called Hammer-Aitoff), rotated so that the chosen centre is in the middle.
  *
  * @example
  * ```ts
@@ -84,11 +84,11 @@ export interface MapPoint {
  * ```
  */
 export interface ProjectionOptions {
-  /** The point of the sky that lands at (0, 0). With north up, it is the middle of the chart. */
+  /** The point of the sky that is placed at (0, 0). With north up, it is the middle of the chart. */
   centre: SkyPoint;
   /** The radius of the celestial sphere in drawing units; default 1. `stereographic` puts 90 degrees from the centre at 2 times this, `orthographic` at exactly this. For `equirectangular` to give degrees, pass 180 / Math.PI. */
   scale?: number;
-  /** Turns the finished chart anticlockwise by this many degrees (as drawn with y up); default 0. */
+  /** Rotates the finished chart counterclockwise by this many degrees (as drawn with y up); default 0. */
   rotation?: number;
   /** True for the map convention, east to the right. Default false: the sky seen looking up, east to the left. */
   mirror?: boolean;
@@ -148,7 +148,7 @@ function setup(kind: Projection, options: ProjectionOptions): Setup {
   };
 }
 
-/** An angle in radians brought to -pi up to pi. */
+/** An angle in radians normalized to -pi up to pi. */
 function wrapPi(angle: number): number {
   return angle - TWO_PI * Math.round(angle / TWO_PI);
 }
@@ -170,14 +170,14 @@ function mollweideAngle(latitude: number): number {
 }
 
 /**
- * Where a point of the sky lands on the chart.
+ * The position of a sky point on the chart.
  *
  * With the default `mirror: false` the chart is the sky seen looking up: north is up and east is to the LEFT, so `x` grows toward decreasing right ascension. Set `mirror: true` for the map convention (east right).
  * `y` grows toward the north (up the chart).
  *
  * @param kind - The projection.
  * @param point - The sky position in degrees (`rightAscension` wraps at 360; `declination` is -90 to 90).
- * @param options - The `centre` that lands at (0, 0), and optionally `scale`, `rotation` and `mirror`.
+ * @param options - The `centre`, placed at (0, 0), and optionally `scale`, `rotation` and `mirror`.
  * @returns The point on the chart, or `undefined` when the sky position is not on the visible side: the far hemisphere of `orthographic` and `gnomonic` (90 degrees or more from the centre for `gnomonic`), and the antipode of the centre for `stereographic`.
  * @throws RangeError if `kind` is unknown, or a number is not finite, or a declination is outside -90 to 90, or `scale` is not above 0.
  *
@@ -195,11 +195,11 @@ export function project(kind: Projection, point: SkyPoint, options: ProjectionOp
 }
 
 /**
- * `project` for many points of one view: the projection and its options are checked and set up once, and the function returned places a point as `project(kind, point, options)` does, to the last digit.
+ * `project` for many points of one view: the projection and options are validated and set up once, and the returned function gives exactly the same result as `project(kind, point, options)`.
  *
  * @param kind - The projection.
  * @param options - The same options `project` takes.
- * @returns A function from a sky position to its place on the chart, or `undefined` where `project` gives none.
+ * @returns A function from a sky position to its position on the chart, or `undefined` where `project` returns none.
  * @throws RangeError if `kind` is unknown, or an option is not a finite number, or `scale` is not above 0. The returned function throws what `project` throws for a bad point.
  *
  * @example
@@ -275,7 +275,7 @@ function projectWith(kind: Projection, o: Setup, point: SkyPoint): MapPoint | un
   return finish(o, X, Y);
 }
 
-/** Scales, applies east-left or `mirror`, and turns the chart: from east-positive unit-sphere coordinates to the answer. */
+/** Scales, applies east-left or `mirror`, and rotates the chart: from east-positive unit-sphere coordinates to the result. */
 function finish(o: Setup, X: number, Y: number): MapPoint {
   const x = (o.mirror ? X : -X) * o.scale;
   const y = Y * o.scale;
@@ -285,10 +285,10 @@ function finish(o: Setup, X: number, Y: number): MapPoint {
 }
 
 /**
- * The sky position under a point of the chart: the inverse of `project`, with the same `options`.
+ * The sky position at a point on the chart: the inverse of `project`, with the same `options`.
  *
  * @param kind - The projection.
- * @param point - A point of the chart, in the same units and convention as `project` gives.
+ * @param point - A point of the chart, in the same units and convention as `project` returns.
  * @param options - The same options that drew the chart.
  * @returns Right ascension (0 up to 360) and declination in degrees, or `undefined` when the point is outside the map: beyond the edge of the orthographic disc, the equidistant disc (radius pi times `scale`), the Mollweide and Hammer ovals, or the equirectangular rectangle.
  * @throws RangeError if `kind` is unknown or a number is not finite.

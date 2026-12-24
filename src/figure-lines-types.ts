@@ -36,13 +36,13 @@ export interface Box {
  * ```
  */
 export interface FigureLinesSettings {
-  /** How strong the lines are when not under the pointer, 0 to 1. 0 draws nothing at all, and `DEFAULT_LINE_STRENGTH` (0.16) is used when left out. */
+  /** The strength of the lines that are not under the pointer, 0 to 1. 0 draws nothing at all; if omitted, `DEFAULT_LINE_STRENGTH` (0.16). */
   strength?: number;
   /** How near a line the pointer must be to pick its figure, in pixels. 14 by default; a finger may want more. */
   reach?: number;
   /** The radius in pixels of a star's dot, which a figure's name must not cover: 3 by default. */
   dotRadius?: number;
-  /** A line longer than this many pixels is left out: a page that draws the whole sky flat uses it to drop the lines that cross the seam. Left out, no line is dropped for its length. */
+  /** A line longer than this many pixels is left out: a page that draws the whole sky flat uses it to drop the lines that cross the seam. If omitted, no line is dropped for its length. */
   maxLength?: number;
   /**
    * The language of the figure's name when it is picked: `en` gives the Latin name (`Canis Major`), `ja` the Japanese (`おおいぬ座`). `en` by default. In a culture's sky a constellation is named the
@@ -51,10 +51,10 @@ export interface FigureLinesSettings {
   lang?: NameLanguage;
   /**
    * The sky culture whose figures are drawn (`japanese` or `chinese` from `@johnmorrisdotca/hoshi-stars/cultures/…`, or one made with `defineCulture`): its figures, in its order, each keyed by
-   * its id. Left out, the 88 constellations of the IAU. A new culture in `set` lets the picked figure go.
+   * its id. If omitted, the IAU's 88 constellations. Passing a new culture to `set` clears the selection.
    */
   culture?: Culture | undefined;
-  /** The look of the picked figure's name (`labelStyle`); a quiet plain default. */
+  /** The style of the selected figure's name (`labelStyle`); by default a plain, understated one. */
   style?: Partial<LabelStyle>;
 }
 
@@ -72,7 +72,7 @@ export interface FigureLinesSettings {
 export interface FigureOnScreen {
   /** The constellation's IAU abbreviation (`Ori`); in a culture's sky, the figure's id (`Ori` for a constellation, `subaru`, `bei3-dou3`). */
   abbreviation: string;
-  /** The figure's lines are the segments from `start` up to (not including) `end`; the same number means none are in view. */
+  /** The figure's lines are the segments from `start` up to (not including) `end`; if the two are equal, none are in view. */
   start: number;
   end: number;
   /** The box the figure's lines in view take: its left, top, right and bottom edges. */
@@ -85,7 +85,7 @@ export interface FigureOnScreen {
 }
 
 /**
- * The name of the picked figure and where to draw it, centred on `x`, with its baseline at `y`: clear above the figure, and never over a star's name.
+ * The name of the selected figure and where to draw it, centred on `x`, with its baseline at `y`: clear above the figure, and never over a star's name.
  *
  * @example
  * ```ts
@@ -98,14 +98,14 @@ export interface FigureOnScreen {
 export interface FigureName {
   /** The name with the look's case applied. */
   text: string;
-  /** The centre of the text and its baseline, in the page's pixels. It sits above the top of the figure; where the figure reaches the top of the view it goes below; and it steps clear of any box passed to `update` as `avoid`. */
+  /** The centre of the text and its baseline, in the page's pixels. It sits above the top of the figure; where the figure reaches the top of the view it goes below; and it moves to avoid any box passed to `update` as `avoid`. */
   x: number;
   y: number;
   anchor: "middle";
 }
 
 /**
- * The figures of one sky. `update` lays the lines out for the screen as it is, `point` picks the figure under the pointer.
+ * The figures of one sky. `update` lays out the lines for the current screen; `point` selects the figure under the pointer.
  *
  * @example
  * ```ts
@@ -116,11 +116,11 @@ export interface FigureName {
  * ```
  */
 export interface FigureLines {
-  /** The settings in force, with the strength held to 0 up to 1. */
+  /** The current settings, with the strength clamped to 0 to 1. */
   readonly settings: Readonly<FigureLinesSettings & { strength: number }>;
-  /** The look in force for the picked figure's name. */
+  /** The current style of the selected figure's name. */
   readonly style: Readonly<LabelStyle>;
-  /** The line ends laid out by the last `update`, four numbers for each line: x and y of one end, x and y of the other. Reused, until `set` takes a new culture; read only up to `4 * count`. */
+  /** The line endpoints from the last `update`, four numbers per line: x and y of one end, then of the other. The array is reused until `set` receives a new culture; read only up to `4 * count`. */
   readonly segments: Float32Array;
   /** How many lines the last `update` laid out. */
   readonly count: number;
@@ -128,39 +128,39 @@ export interface FigureLines {
   readonly figures: readonly FigureOnScreen[];
   /** The figure the pointer is on, or `undefined`. */
   readonly picked: FigureOnScreen | undefined;
-  /** The picked figure's name and where to draw it, or `undefined` when none is picked. */
+  /** The selected figure's name and where to draw it, or `undefined` when none is selected. */
   readonly name: FigureName | undefined;
   /**
-   * Change the settings; the next `update` uses them. Every setting is replaced, so `set({ strength })` alone goes back to the 88, in English, in the default look: keep the rest with
-   * `lines.set({ ...lines.settings, strength })`. A new `culture` makes the figures again: `segments` and `figures` are new objects after it.
+   * Change the settings; the next `update` uses them. Every setting is replaced, so `set({ strength })` on its own resets the rest (the 88 constellations, English, default style). To keep them, use
+   * `lines.set({ ...lines.settings, strength })`. A new `culture` rebuilds the figures, so `segments` and `figures` are new objects afterwards.
    */
   set(settings: FigureLinesSettings): void;
-  /** The opacity to draw a figure's lines at: the picked figure's is 1, every other is the strength. 0 for all when the strength is 0. */
+  /** The opacity for a figure's lines: 1 for the selected figure, the strength for every other, and 0 for all when the strength is 0. */
   opacityOf(figure: FigureOnScreen): number;
   /**
-   * Lay the lines out for the screen as it is now. Call it when the view, the size or the settings changed. A picked figure that is no longer in view is let go.
-   * A line with both ends behind `covered` is left out, and a line that crosses it is cut where it meets the body. A figure cannot be picked through the body, and its name is not placed on it.
+   * Lays out the lines for the current screen. Call it when the view, size or settings change. A selected figure that is no longer in view is deselected.
+   * A line with both ends behind `covered` is left out, and a line that crosses it is cut where it meets the body. A figure cannot be selected through the body, and no name is placed on the body.
    *
-   * @param project - Where a star is on the screen.
-   * @param view - The part of the screen the lines are drawn in.
-   * @param avoid - Optional: boxes the picked figure's name must stay clear of, such as `StarNames.labels` (the array may be the live one; it is read when a name is placed).
-   * @param covered - Optional: the same cover a star's name takes. True where a body hides the sky.
+   * @param project - Returns where a star is on the screen.
+   * @param view - The area of the screen the lines are drawn in.
+   * @param avoid - Optional: boxes the selected figure's name must avoid, such as `StarNames.labels` (the array may be the live one; it is read when a name is placed).
+   * @param covered - Optional: the same cover that star names use. It returns true where a body hides the sky.
    * @returns How many lines are in view.
    */
   update(project: SkyProjector, view: SkyView, avoid?: readonly Box[], covered?: CoverMask): number;
   /**
-   * Say where the pointer (or a finger) is, in the page's pixels, or call with nothing when it has left. The figure with a line or a star nearest the point, within `reach` pixels, is picked: on a star of the figure lights the whole figure, as on a line.
+   * Reports where the pointer (or a finger) is, in page pixels; call it with no arguments when the pointer has left. It selects the figure with the line or star nearest that point, within `reach` pixels. Pointing at one of a figure's stars selects the whole figure, just like pointing at a line.
    *
    * @param x - The pointer's x.
    * @param y - The pointer's y.
-   * @returns `true` when the picked figure changed, which is when the page should draw once more; `false` when nothing changed and nothing needs to be drawn.
+   * @returns `true` when the selection changed and the page should redraw; `false` when nothing needs redrawing.
    */
   point(x?: number, y?: number): boolean;
   /**
-   * Pick the next figure in view, or the one before (for the keyboard): in the catalogue's order, round from the last to the first, skipping figures with no line in view. With none picked, `1` starts at the first and `-1` at the last.
+   * Selects the next or previous figure in view (for keyboard use), in catalogue order, wrapping around and skipping figures with no line in view. With nothing selected, `1` starts at the first and `-1` at the last.
    *
    * @param direction - `1` for the next figure, `-1` for the one before.
-   * @returns `true` when the picked figure changed; `false` when no figure is in view or the strength is 0.
+   * @returns `true` when the selection changed; `false` when no figure is in view or the strength is 0.
    */
   step(direction: 1 | -1): boolean;
 }

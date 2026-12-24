@@ -1,6 +1,6 @@
-// The stars near the Sun that the 5,080 bright stars leave out: Proxima Centauri, Barnard's Star, Wolf 359 and the other red dwarfs, with a measured parallax and its error.
-// The nearby tier (`@johnmorrisdotca/hoshi-stars/nearby`): about 5,600 more stars from the Yale General Catalogue of Trigonometric Stellar Parallaxes, with a modern position from 2MASS where one could be found, else from UCAC4
-// where the faint tiles hold the star surely enough (`./data/nearby-ucac4.ts`). Nothing else imports it,
+// The stars near the Sun that are not among the 5,080 bright stars: Proxima Centauri, Barnard's Star, Wolf 359 and the other red dwarfs, with a measured parallax and its error.
+// The nearby tier (`@johnmorrisdotca/hoshi-stars/nearby`): about 5,600 more stars from the Yale General Catalogue of Trigonometric Stellar Parallaxes, with a modern position from 2MASS where one could be found, otherwise from UCAC4
+// where the faint tiles identify the star reliably (`./data/nearby-ucac4.ts`). Nothing else imports it,
 // so a page that never loads it pays nothing. Pure: no DOM, no clock, no state beyond the parsed table.
 import { NEARBY_ROWS } from "./data/nearby.ts";
 import { NEARBY_UCAC4_ROWS } from "./data/nearby-ucac4.ts";
@@ -9,7 +9,7 @@ import { checkGrade, gradeAtLeast, starGrade, type StarGrade } from "./accuracy.
 
 /**
  * Where a star's position comes from: a 2MASS source found for it (good to a fraction of an arc-second), a UCAC4 star found for it where 2MASS gave none (good to a fraction of an arc-second), or the Yale catalogue's own position
- * (taken to J2000 from 1900, good to arc-seconds at best, an arc-minute at worst).
+ * (converted from 1900 to J2000, good to arc-seconds at best, an arc-minute at worst).
  *
  * @example
  * ```ts
@@ -35,7 +35,7 @@ export type NearbyPositionSource = "2MASS" | "UCAC4" | "GCTP";
 export type NearbyMagnitudeKind = "photoelectric" | "visual" | "blue";
 
 /**
- * What to be careful about for one star.
+ * Cautions about one star.
  *
  * @example
  * ```ts
@@ -46,9 +46,9 @@ export type NearbyMagnitudeKind = "photoelectric" | "visual" | "blue";
  * ```
  */
 export interface NearbyFlags {
-  /** The position is the Yale catalogue's, carried from 1900 to 2000, not a 2MASS or UCAC4 position: see `positionErrorArcsec`. */
+  /** The position is the Yale catalogue's, converted from 1900 to 2000, not a 2MASS or UCAC4 position: see `positionErrorArcsec`. */
   coarsePosition: boolean;
-  /** The parallax is 0 or less, so the star has no distance and a query by space leaves it out. */
+  /** The parallax is 0 or less, so the star has no distance and is omitted from queries by space. */
   excludedFromSpace: boolean;
   /** The match is not clear: the star may also be one of the bright stars (a bright star lies within 30 arc-seconds), or several 2MASS sources fit it. */
   ambiguousMatch: boolean;
@@ -66,7 +66,7 @@ export interface NearbyFlags {
  * ```
  */
 export interface NearbyStar {
-  /** A key that stays the same: `gctp-` and the catalogue number (`gctp-3278`), with the component's letter for a companion the catalogue lists under its bright member's number (`gctp-5077b`, 61 Cygni B). */
+  /** A stable key: `gctp-` and the catalogue number (`gctp-3278`), with the component's letter for a companion the catalogue lists under its bright member's number (`gctp-5077b`, 61 Cygni B). */
   id: string;
   /** The common name for the few dozen well-known ones (`Proxima Centauri`), else `undefined`. */
   name: string | undefined;
@@ -74,7 +74,7 @@ export interface NearbyStar {
   designation: string | undefined;
   /** The catalogue's other names for it: Luyten, Giclas, Ross, variable-star and Durchmusterung names (`G 158-027`, `CD-68 2378`). */
   aliases: readonly string[];
-  /** The Yale catalogue number, as a text: `3278` for Proxima, `1810.10` for a component, `5077b` for a companion listed under its bright member's number (it takes that system's parallax). */
+  /** The Yale catalogue number, as a string: `3278` for Proxima, `1810.10` for a component, `5077b` for a companion listed under its bright member's number (it takes that system's parallax). */
   gctp: string;
   /** The Henry Draper number, or `undefined`. */
   hd: number | undefined;
@@ -90,7 +90,7 @@ export interface NearbyStar {
   declination: number;
   /** Where the position comes from. */
   positionSource: NearbyPositionSource;
-  /** The error of the position in arc-seconds: 2MASS's own error plus the motion over the gap to 2000; UCAC4's own error carried to 2000 by the error of its proper motion; or the catalogue's digits and a 3% error of its motion over a century. */
+  /** The error of the position in arc-seconds: 2MASS's own error plus the motion between its epoch and 2000; UCAC4's own error, carried to 2000 using the error of its proper motion; or, for a Yale position, the precision of the catalogue's digits plus 3% of the motion over a century. */
   positionErrorArcsec: number;
   /** For a 2MASS or UCAC4 position, the arc-seconds between it and where the Yale position and motion put the star (the star is where 2MASS or UCAC4 says); `undefined` for a Yale position. */
   gctpOffsetArcsec: number | undefined;
@@ -124,7 +124,7 @@ export interface NearbyStar {
   spectralType: string;
   /** The luminosity class in `spectralType` (`V` for Proxima Centauri), or `undefined` where the type states none or the catalogue gives no type. The type is the catalogue's ten characters, so a long one may be cut short. */
   luminosityClass: LuminosityClass | undefined;
-  /** What to be careful about. */
+  /** Cautions. */
   flags: NearbyFlags;
 }
 
@@ -187,10 +187,10 @@ function load(): void {
 }
 
 /**
- * The nearby stars, nearest first (the ones with no distance last). They are the stars of the Yale parallax catalogue that the 5,080 bright stars do not hold, so a star is never in both lists.
+ * The nearby stars, nearest first (the ones with no distance last). They are the stars of the Yale parallax catalogue that are not among the 5,080 bright stars, so a star is never in both lists.
  *
- * @param options - `magnitude`: the faintest V to include (a star of exactly that magnitude is in; a star with no magnitude is left out). `maxRelativeError`: only stars whose distance is known to this fraction or better (0.05 for under 5%, 0.2 for under 20%). `withDistance`: only stars with a distance. `minGrade`: the worst grade to include (`"B"` keeps grades A and B; see `starAccuracy` in `/accuracy`).
- * @returns A fresh array of the shared, frozen stars.
+ * @param options - `magnitude`: the faintest V to include (a star of exactly that magnitude is included; a star with no magnitude is omitted). `maxRelativeError`: only stars whose distance is known to this fraction or better (0.05 for under 5%, 0.2 for under 20%). `withDistance`: only stars with a distance. `minGrade`: the worst grade to include (`"B"` keeps grades A and B; see `starAccuracy` in `/accuracy`).
+ * @returns A new array of the shared, frozen stars.
  * @throws TypeError if an option is not a number (or a boolean for `withDistance`); RangeError if `minGrade` is not `"A"`, `"B"` or `"C"`.
  *
  * @example

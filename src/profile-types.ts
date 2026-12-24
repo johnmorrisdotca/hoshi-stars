@@ -1,4 +1,4 @@
-// The shapes a star's profile is given and gives back: an estimate with its uncertainty, the basis of each step, the shape, the rotation and the profile itself. Moved out of profile.ts as they were; profile.ts re-exports them.
+// The input and result types of a star's profile: an estimate with its uncertainty, the basis of each step, the shape, the rotation and the profile itself. profile.ts re-exports them.
 import type { LuminosityClass } from "./spectral.ts";
 import type { Star } from "./stars.ts";
 
@@ -15,11 +15,11 @@ import type { Star } from "./stars.ts";
  * ```
  */
 export interface Estimate {
-  /** The best figure. */
+  /** The best estimate. */
   value: number;
   /** One standard error, in the unit of `value`. First-order: it is the value times the combined relative error. */
   error: number;
-  /** The nearest and the farthest one standard error allows. The upper end is `Infinity` where the parallax's own error is as large as the parallax (the star could be any distance beyond a point). */
+  /** The range allowed by one standard error. The upper end is `Infinity` when the parallax's error is as large as the parallax (the distance then has no upper limit). */
   range: readonly [number, number];
 }
 
@@ -38,7 +38,7 @@ export interface Estimate {
 export type TemperatureBasis = "spectral type" | "colour" | "spectral type and colour";
 
 /**
- * Where the radius comes from: `"parallax"` is worked out for this star from its distance, brightness and temperature; `"type"` is the typical radius of stars of its spectral type, used when the star's own
+ * Where the radius comes from: `"parallax"` is calculated for this star from its distance, brightness and temperature; `"type"` is the typical radius of stars of its spectral type, used when the star's own
  * distance is missing or too uncertain to beat it.
  *
  * @example
@@ -52,8 +52,8 @@ export type TemperatureBasis = "spectral type" | "colour" | "spectral type and c
 export type RadiusBasis = "parallax" | "type";
 
 /**
- * Why a figure in a profile could not be worked out, so a page can say it plainly: `"no-colour-or-type"` the catalogue gives no colour and no usable type, `"no-parallax"` no parallax, `"poor-parallax"` a parallax whose error is
- * half of it or more, `"implausible-parallax"` a parallax that gives a size no star of that kind has, `"no-typical-radius"` no typical size is published for the type, `"no-class"` no luminosity class, `"odd-type"` a type
+ * Why a figure in a profile could not be calculated, so that a page can explain: `"no-colour-or-type"` the catalogue gives no colour and no usable type, `"no-parallax"` no parallax, `"poor-parallax"` a parallax whose error is
+ * half of it or more, `"implausible-parallax"` a parallax that gives an impossible size for a star of that kind, `"no-typical-radius"` no typical size is published for the type, `"no-class"` no luminosity class, `"odd-type"` a type
  * the scales do not cover (carbon, S, Wolf-Rayet, white dwarf).
  *
  * @example
@@ -68,7 +68,7 @@ export type RadiusBasis = "parallax" | "type";
 export type Unknown = "no-colour-or-type" | "no-parallax" | "poor-parallax" | "implausible-parallax" | "no-typical-radius" | "no-class" | "odd-type";
 
 /**
- * The shape of a star that was measured and is not a ball: Altair and Regulus are flattened by their spin, and Vega is seen from over its pole. Every number is a published measurement, named in `source`.
+ * The measured shape of a star that is not a sphere: Altair and Regulus are flattened by their spin, and Vega is seen from above its pole. Every number is a published measurement, named in `source`.
  *
  * @example
  * ```ts
@@ -100,7 +100,7 @@ export interface StarShape {
 }
 
 /**
- * How fast a star spins, as the Bright Star Catalogue gives it: the projected speed of its equator, v sin i. The true speed is that or more (the tilt of the axis is not known from it).
+ * How fast a star spins, as the Bright Star Catalogue gives it: the projected speed of its equator, v sin i. The true speed is at least this (it does not give the tilt of the axis).
  *
  * @example
  * ```ts
@@ -120,7 +120,7 @@ export interface StarRotation {
 }
 
 /**
- * What the catalogue and the published tables say about one star's body.
+ * What the catalogue and the published tables say about a star's physical properties.
  *
  * @example
  * ```ts
@@ -132,11 +132,11 @@ export interface StarRotation {
  * ```
  */
 export interface StarProfile {
-  /** The Bright Star Catalogue number the profile was made for, or `undefined` for something else (the Sun). */
+  /** The Bright Star Catalogue number of the profiled star, or `undefined` for anything else (such as the Sun). */
   hr: number | undefined;
   /** The surface (effective) temperature in kelvin, or `undefined` where the colour and type give none. */
   temperature: (Estimate & { basis: TemperatureBasis }) | undefined;
-  /** The colour of a black body at that temperature, `#rrggbb`: for drawing the star. `undefined` where the temperature is. */
+  /** The colour of a black body at that temperature, `#rrggbb`: for drawing the star. `undefined` if the temperature is. */
   colour: string | undefined;
   /** The luminosity in solar luminosities, from the magnitude, the distance and a bolometric correction. `undefined` where there is no distance. */
   luminosity: Estimate | undefined;
@@ -151,18 +151,18 @@ export interface StarProfile {
   limbDarkening: number | undefined;
   /** Published shape measurements, for the few stars that have them. */
   shape: StarShape | undefined;
-  /** The catalogue's projected rotation speed, for the stars it gives one (about 2,800 of the 5,080). */
+  /** The catalogue's projected rotation speed, for the stars that have one (about 2,800 of the 5,080). */
   rotation: StarRotation | undefined;
   /** The luminosity class the figures assumed, which may differ from the catalogue's where it states none. */
   luminosityClass: LuminosityClass | undefined;
-  /** The spectral type was a pair (`K0III+A0V`): the brightness is of both and the figures are the primary's, rough. */
+  /** The spectral type was a pair (`K0III+A0V`): the brightness is that of both, so the figures for the primary are rough. */
   composite: boolean;
-  /** What could not be worked out, and why. Empty for a star with everything. */
+  /** What could not be calculated, and why. Empty when everything could. */
   unknown: Partial<Record<"temperature" | "luminosity" | "radius", Unknown>>;
 }
 
 /**
- * What `starProfile` reads of a star: a `Star` has all of it, and so does anything built by hand (the Sun).
+ * The star fields that `starProfile` reads: a `Star` has all of them, and you can also build the object by hand (for the Sun).
  *
  * @example
  * ```ts

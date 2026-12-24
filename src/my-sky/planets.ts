@@ -1,7 +1,7 @@
-// The five planets you can see without a telescope, for "my sky": where each is among the stars and how bright, from E. M. Standish's approximate Keplerian elements of the planets for 1800 to 2050 ("Keplerian Elements for Approximate
-// Positions of the Major Planets", JPL Solar System Dynamics, https://ssd.jpl.nasa.gov/planets/approx_pos.html, Table 1: published numbers), solved with Kepler's equation. Good to a few arc-minutes, far finer than the eye.
+// The five planets you can see without a telescope, for "my sky": the position and brightness of each, from E. M. Standish's approximate Keplerian elements of the planets for 1800 to 2050 ("Keplerian Elements for Approximate
+// Positions of the Major Planets", JPL Solar System Dynamics, https://ssd.jpl.nasa.gov/planets/approx_pos.html, Table 1: published numbers), solved with Kepler's equation. Accurate to a few arc-minutes, far finer than the eye can see.
 // The brightness is the Astronomical Almanac's formula (the planet's magnitude at one au from both the Sun and the Earth, plus 5 log of the two distances and a term in the phase angle; Saturn's rings are not counted).
-// Light-time and aberration (under 30 arc-seconds) and the Earth-Moon barycentre's wobble (a few arc-seconds) are left out. Pure: no DOM, no clock reads.
+// Light-time and aberration (under 30 arc-seconds) and the Earth-Moon barycentre's wobble (a few arc-seconds) are ignored. Pure: no DOM, no clock reads.
 import { J2000_MS, moment, type When } from "../when.ts";
 
 const RAD = Math.PI / 180;
@@ -9,7 +9,7 @@ const DEG = 180 / Math.PI;
 const DAY_MS = 86_400_000;
 
 /**
- * The planets bright enough for the naked eye that move across the sky as wanderers: `mercury`, `venus`, `mars`, `jupiter` and `saturn`.
+ * The planets visible to the naked eye: `mercury`, `venus`, `mars`, `jupiter` and `saturn`.
  *
  * @example
  * ```ts
@@ -98,7 +98,7 @@ function heliocentric(planet: NakedEyePlanet | "earth", T: number): [number, num
  */
 export interface PlanetPlace {
   id: NakedEyePlanet;
-  /** Right ascension in degrees, 0 up to but not including 360, of the J2000 equinox (the stars' own frame: give it to `localFrame(...).fromJ2000`). */
+  /** Right ascension in degrees, 0 up to but not including 360, of the J2000 equinox (the same frame as the stars: give it to `localFrame(...).fromJ2000`). */
   rightAscension: number;
   /** Declination in degrees, J2000. */
   declination: number;

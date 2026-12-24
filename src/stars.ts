@@ -26,15 +26,15 @@ export { starDistance, type StarDistance } from "./star-distance.ts";
 export interface Star {
   /** The Bright Star Catalogue (Harvard Revised) number: stable, and the key for `starByHr`. */
   hr: number;
-  /** The Henry Draper catalogue number the Bright Star Catalogue gives (39801 for Betelgeuse), else `undefined`. */
+  /** The Henry Draper catalogue number given by the Bright Star Catalogue (39801 for Betelgeuse), otherwise `undefined`. */
   hd: number | undefined;
-  /** The common name where the star has one (the IAU Working Group on Star Names' spelling), else `undefined`. */
+  /** The common name where the star has one (the IAU Working Group on Star Names' spelling), otherwise `undefined`. */
   name: string | undefined;
-  /** The name in katakana (`シリウス`) for every star that has a `name`, else `undefined`. */
+  /** The name in katakana (`シリウス`) for every star that has a `name`, otherwise `undefined`. */
   nameJa: string | undefined;
-  /** The Bayer letter and constellation (`α CMa`), else the Flamsteed number and constellation (`9 CMa`), else `undefined`. */
+  /** The Bayer letter and constellation (`α CMa`), otherwise the Flamsteed number and constellation (`9 CMa`), otherwise `undefined`. */
   designation: string | undefined;
-  /** The IAU three-letter constellation abbreviation (`CMa`) the star lies in, for every star: the catalogue's where the star has a Bayer letter or Flamsteed number, else the one the boundaries give. */
+  /** The IAU three-letter constellation abbreviation (`CMa`) the star lies in, for every star: the catalogue's where the star has a Bayer letter or Flamsteed number, otherwise the one determined by the boundaries. */
   constellation: string;
   /** Right ascension in degrees at J2000, 0 up to 360. The catalogue gives it to a tenth of a second of time (1.5 arc-seconds at the equator). */
   rightAscension: number;
@@ -44,7 +44,7 @@ export interface Star {
   magnitude: number;
   /** The colour index B-V in magnitudes, or `undefined` where the catalogue has none. Hot blue stars are about -0.3, the Sun 0.65, cool red stars above 1.5. */
   colourIndex: number | undefined;
-  /** The spectral class and subclass (`A1`, `K1`), or an empty string where the catalogue gives none we read. The first two characters of `spectralType`. */
+  /** The spectral class and subclass (`A1`, `K1`), or an empty string where the catalogue gives none that we can parse. The first two characters of `spectralType`. */
   spectralClass: string;
   /** The spectral type as the catalogue gives it, whole (`M1-2Ia-Iab` for Betelgeuse, `A0Va` for Vega, `K1.5IIIFe-0.5`); never empty for these 5,080. */
   spectralType: string;
@@ -54,19 +54,19 @@ export interface Star {
   properMotionRaMas: number;
   /** Proper motion in declination, in milliarcseconds a year. */
   properMotionDecMas: number;
-  /** The annual parallax in milliarcseconds, to a tenth where `parallaxSource` is `"GCTP"` (to a hundredth where it is `"literature"`) and to a whole milliarcsecond otherwise; 0 where there is none (the distance is then unknown). */
+  /** The annual parallax in milliarcseconds, given to 0.1 where `parallaxSource` is `"GCTP"`, to 0.01 where it is `"literature"` and to a whole milliarcsecond otherwise; 0 where there is none (the distance is then unknown). */
   parallaxMas: number;
   /** The standard error of `parallaxMas` in milliarcseconds, or `undefined` where there is none: the Bright Star Catalogue states no error, so it is only given for a parallax from the Yale parallax catalogue or a published paper (`"literature"`). For the stars with a `parallaxNote` that says the error was widened, it is at least the parallax. */
   parallaxErrorMas: number | undefined;
   /** Where the parallax is from: `"GCTP"` the Yale General Catalogue of Trigonometric Stellar Parallaxes (a measurement with an error), `"BSC"` the Bright Star Catalogue's trigonometric one, `"dynamical"` the Bright Star Catalogue's dynamical one (from the orbit of a binary), `"literature"` a distance typed from a published paper for a star whose catalogue parallax is poor (Betelgeuse, Rigel, Polaris; `parallaxNote` names it); `undefined` where there is none. */
   parallaxSource: "GCTP" | "BSC" | "dynamical" | "literature" | undefined;
-  /** Said of the few stars whose catalogue parallax is poor: the paper the distance is typed from (`parallaxSource` is `"literature"`), or that the error was widened because no clear-licence figure replaces it; `undefined` for every other star. */
+  /** A note on the few stars whose catalogue parallax is poor: the paper their distance is taken from (`parallaxSource` is `"literature"`), or that the error was widened because no clearly licensed figure is available. `undefined` for all other stars. */
   parallaxNote: string | undefined;
 }
 
 const SOURCES: Readonly<Record<string, Star["parallaxSource"]>> = { g: "GCTP", b: "BSC", d: "dynamical" };
 
-/** The parallax, its error, its source and its note: the catalogue's, unless `STAR_DISTANCE_NOTES` holds the star. */
+/** The parallax, its error, its source and its note: the catalogue's, unless `STAR_DISTANCE_NOTES` includes the star. */
 function parallaxOf(hr: number, mas: number, error: number | undefined, source: Star["parallaxSource"]): Pick<Star, "parallaxMas" | "parallaxErrorMas" | "parallaxSource" | "parallaxNote"> {
   const note = STAR_DISTANCE_NOTES[hr];
   if (note === undefined) return { parallaxMas: mas, parallaxErrorMas: error, parallaxSource: source, parallaxNote: undefined };
@@ -115,8 +115,8 @@ function load(): void {
 /**
  * The stars to a magnitude, brightest first. The catalogue stops at magnitude 6.0, so the default is all 5,080.
  *
- * @param options - `magnitude`: the faintest to include (a star of exactly that magnitude is in). Brighter limits give shorter lists: 1 is 15 stars, 4 is 518, 5 is 1,630. `minGrade`: the worst grade to include (`"B"` keeps grades A and B; see `starAccuracy` in `/accuracy`).
- * @returns A fresh array of the shared, frozen stars.
+ * @param options - `magnitude`: the faintest to include (a star of exactly that magnitude is included). Lower limits give shorter lists: 1 is 15 stars, 4 is 518, 5 is 1,630. `minGrade`: the worst grade to include (`"B"` keeps grades A and B; see `starAccuracy` in `/accuracy`).
+ * @returns A new array of the shared, frozen stars.
  * @throws TypeError if `magnitude` is not a number; RangeError if `minGrade` is not `"A"`, `"B"` or `"C"`.
  *
  * @example
@@ -138,7 +138,7 @@ export function stars(options: { magnitude?: number; minGrade?: StarGrade } = {}
  * A star by its Bright Star Catalogue number.
  *
  * @param hr - The HR number (Sirius is 2491).
- * @returns The star, or `undefined` if that number is not in this table (the table holds the stars to magnitude 6.0 only).
+ * @returns The star, or `undefined` if that number is not in this table (the table only includes stars to magnitude 6.0).
  *
  * @example
  * ```ts
@@ -173,12 +173,12 @@ export function starByName(text: string): Star | undefined {
 const JULIAN_YEAR_MS = 365.25 * 86_400_000;
 
 /**
- * Where a star is at a moment: its J2000 position carried forward (or back) by its proper motion in a straight line. The frame stays J2000, so precession to the date is not applied: use
- * the result with J2000 coordinates, or convert it to the date with `/coordinates`. A straight line is good to a fraction of an arc-second for centuries for nearly every star here; it is
- * not good for the few with large motion over millennia.
+ * Where a star is at a moment: its J2000 position carried forward (or back) by its proper motion in a straight line. The frame remains J2000, with no precession to the date: use
+ * the result with J2000 coordinates, or convert it to the date with `/coordinates`. Linear motion is accurate to a fraction of an arc-second over centuries for nearly every star here; it is
+ * inaccurate over millennia for the few with large proper motions.
  *
  * @param star - A star, or anything with a J2000 position and a proper motion in milliarcseconds a year (a nearby star from `/nearby`).
- * @param when - The moment as a `Date` or milliseconds since 1970 (UTC); J2000 when left out.
+ * @param when - The moment as a `Date` or milliseconds since 1970 (UTC); Defaults to J2000.
  * @returns Right ascension and declination in degrees, J2000 frame, at that moment.
  *
  * @example
@@ -199,7 +199,7 @@ export function starPosition(star: Pick<Star, "rightAscension" | "declination" |
 }
 
 /**
- * A star's distance from its parallax, in light-years. `starDistance` gives the uncertainty with it.
+ * A star's distance from its parallax, in light-years. `starDistance` also returns the uncertainty.
  *
  * @param star - A star.
  * @returns Light-years, or `undefined` where the catalogue has no parallax (or a non-positive one).
@@ -216,10 +216,10 @@ export function starDistanceLightYears(star: Star): number | undefined {
 }
 
 /**
- * A star's absolute magnitude: how bright it would look from 10 parsecs (32.6 light-years), from its visual magnitude and its parallax (`M = V + 5 + 5 log10(parallax in arc-seconds)`). It is the brightness the Hertzsprung-Russell diagram plots against colour. The Sun is 4.83 and Sirius 1.45. The dimming of starlight by interstellar dust is not corrected, so a distant star is a little fainter than it is; the catalogue holds no figure for it.
+ * A star's absolute magnitude: how bright it would appear from 10 parsecs (32.6 light-years), from its visual magnitude and its parallax (`M = V + 5 + 5 log10(parallax in arc-seconds)`). It is the brightness the Hertzsprung-Russell diagram plots against colour. The Sun is 4.83 and Sirius 1.45. It is not corrected for dimming by interstellar dust (the catalogue has no figure for it), so a distant star appears slightly fainter than it is.
  *
  * @param star - A star, or anything with a visual magnitude and a parallax in milliarcseconds.
- * @returns The absolute magnitude, or `undefined` where there is no parallax (or a non-positive one). It carries the parallax's error: a star with a poor parallax has a poor absolute magnitude.
+ * @returns The absolute magnitude, or `undefined` where there is no parallax (or a non-positive one). It inherits the parallax's error: a poor parallax gives a poor absolute magnitude.
  *
  * @example
  * ```ts
@@ -234,7 +234,7 @@ export function absoluteMagnitude(star: Pick<Star, "magnitude" | "parallaxMas">)
 
 
 /**
- * The colour to draw a star: from its B-V index, or a plain white where the catalogue has none.
+ * The colour to draw a star: from its B-V index, or plain white where the catalogue has none.
  *
  * @param star - A star.
  * @returns A `#rrggbb` string.

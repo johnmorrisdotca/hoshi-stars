@@ -11,7 +11,7 @@ import type { Box, FigureLines, FigureLinesSettings, FigureName, FigureOnScreen 
 export type { Box, FigureLines, FigureLinesSettings, FigureName, FigureOnScreen };
 
 /**
- * The strength the lines have when a page asks for them and says no more: faint, so that most of the sky is seen without lines.
+ * The strength the lines have when a page asks for them without giving one: faint, so that most of the sky reads as if it had no lines.
  *
  * @example
  * ```ts
@@ -23,7 +23,7 @@ export type { Box, FigureLines, FigureLinesSettings, FigureName, FigureOnScreen 
 export const DEFAULT_LINE_STRENGTH = 0.16;
 
 /**
- * The attribute a page offers for the lines, as a settings panel sets it: `constellation-lines`, a strength from 0 to 1.
+ * The attribute a page offers for the lines, as set by a settings panel: `constellation-lines`, a strength from 0 to 1.
  *
  * @example
  * ```ts
@@ -35,10 +35,10 @@ export const DEFAULT_LINE_STRENGTH = 0.16;
 export const CONSTELLATION_LINES_ATTRIBUTE = "constellation-lines";
 
 /**
- * A strength held to 0 up to 1. A value that is not a number is the default.
+ * Clamps a strength to 0 to 1. A value that is not a number gives the default.
  *
  * @param value - Any number, or anything else.
- * @param fallback - What to answer for a value that is not a number; `DEFAULT_LINE_STRENGTH` by default.
+ * @param fallback - What to return for a value that is not a number; `DEFAULT_LINE_STRENGTH` by default.
  * @returns A number from 0 to 1.
  *
  * @example
@@ -53,7 +53,7 @@ export function clampStrength(value: unknown, fallback: number = DEFAULT_LINE_ST
 }
 
 /**
- * The strength from the attribute `constellation-lines`, read as text. Off (`undefined`) when the attribute is missing, `0`, `off` or `false`; `constellation-lines` with no value is the default strength (0.16); a number is the strength, held to 0 up to 1.
+ * The strength from the attribute `constellation-lines`, read as text. Off (`undefined`) when the attribute is missing, `0`, `off` or `false`; `constellation-lines` with no value is the default strength (0.16); a number is used as the strength, clamped to 0 to 1.
  *
  * @param value - The value of `constellation-lines`, or `null` when the attribute is missing.
  * @returns The strength, or `undefined` when the lines are off.
@@ -138,7 +138,7 @@ function layUncovered(x0: number, y0: number, x1: number, y1: number, covered: C
 }
 
 /**
- * The constellation figures as lines for a sky of your own, faint, with the figure under the pointer at full strength and its name. `strength` 0 draws nothing. The figures are the package's own, from the positions of the stars:
+ * The constellation figures as faint lines on your own sky view, with the figure under the pointer at full strength and named. `strength` 0 draws nothing. The figures are the package's own, from the positions of the stars:
  * the 88 of the IAU, or with `culture` a sky culture's (the Japanese sky's 昴, the Chinese sky's mansions and asterisms).
  *
  * After the first call nothing is allocated by `update` or `point` (a new culture in `set` makes its figures once).

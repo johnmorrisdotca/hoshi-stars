@@ -16,7 +16,7 @@
 export type NameLanguage = "la" | "en" | "ja" | "zh-Hans" | "zh-Hant";
 
 /**
- * What kind of thing a figure is: one of the 88 constellations, a smaller asterism, or one of the Twenty-Eight Mansions of the Chinese sky.
+ * The type of figure: one of the 88 constellations, a smaller asterism, or one of the Twenty-Eight Mansions of the Chinese sky.
  *
  * @example
  * ```ts
@@ -42,7 +42,7 @@ export type AsterismKind = "constellation" | "asterism" | "mansion";
  * ```
  */
 export interface Asterism {
-  /** A short ASCII key, stable between releases: the IAU abbreviation for a constellation (`Ori`), else a lower-case word (`hokuto-shichisei`, `bei3-dou3`). */
+  /** A short ASCII key that does not change between releases: the IAU abbreviation for a constellation (`Ori`), else a lower-case word (`hokuto-shichisei`, `bei3-dou3`). */
   readonly id: string;
   /** The name in the culture's own writing: the Latin name (`Orion`) for a Western constellation, the English name (`Big Dipper`) for a Western asterism, `昴` for a Japanese one, the Traditional characters (`北斗`) for a Chinese one. */
   readonly name: string;
@@ -50,7 +50,7 @@ export interface Asterism {
   readonly names: Readonly<Partial<Record<NameLanguage, string>>>;
   /** How the name is read: `ja` in hiragana (`すばる`), `zh` in pinyin with tone marks (`běi dǒu`). */
   readonly readings: Readonly<{ ja?: string; zh?: string }>;
-  /** Other names it is called by, accepted by `find` (`六連星` for 昴). Empty for most. */
+  /** Other names for it, accepted by `find` (`六連星` for 昴). Empty for most. */
   readonly aka: readonly string[];
   /** A few English words on what it is (`the Pleiades`, `Orion's belt`), or an empty string. */
   readonly about: string;
@@ -58,21 +58,21 @@ export interface Asterism {
   readonly kind: AsterismKind;
   /** For a Chinese mansion, the quarter of the sky it belongs to (`azure-dragon`, `black-tortoise`, `white-tiger`, `vermilion-bird`); `undefined` otherwise. */
   readonly group: string | undefined;
-  /** For a Chinese asterism, the enclosure (`purple-forbidden`, `supreme-palace`, `heavenly-market`) or the id of the mansion it is part of, where Wikidata states it; absent otherwise. */
+  /** For a Chinese asterism, the enclosure (`purple-forbidden`, `supreme-palace`, `heavenly-market`) or the id of the mansion it is part of, where Wikidata gives it; otherwise absent. */
   readonly partOf?: string;
   /**
-   * At least how many of its stars are not held: fainter than visual magnitude 6.0, which the catalogue does not hold, or (for a figure read from a source that names stars by number) not
-   * named with a catalogue number in that source, so we cannot tell which. The figure draws only the stars we have. 0 where all are held or none is known to be missing.
+   * The minimum number of its stars that are missing: fainter than visual magnitude 6.0, which the catalogue does not include, or (for a figure from a source that identifies stars by number) not
+   * named with a catalogue number in that source, so we cannot tell which. The figure draws only the stars we have. 0 where all are present or none is known to be missing.
    */
   readonly missing: number;
   /**
-   * Each held star's number in the figure, by Bright Star Catalogue number, where the culture numbers its stars: the Chinese sky's names do (角宿一 is star 1 of 角宿). `{ 5056: 1, 5107: 2 }` for 角宿;
-   * absent where the culture does not number them, and a star the source gives no number has none. The numbers are the source's, repeats and all: in the Chinese sky 斗宿 has two stars numbered 1
-   * and 天園 two numbered 4 (Wikidata names them so), and 三台's pairs share theirs by design; the stars known by a proper name (the Northern Dipper's, 天狼) are numbered by their place in the
+   * The number within the figure of each star we have, keyed by Bright Star Catalogue number, where the culture numbers its stars: the Chinese sky's names do (角宿一 is star 1 of 角宿). `{ 5056: 1, 5107: 2 }` for 角宿;
+   * absent where the culture does not number them, and a star with no number in the source has none. The numbers are the source's, repeats and all: in the Chinese sky 斗宿 has two stars numbered 1
+   * and 天園 two numbered 4 (Wikidata names them so), and 三台's pairs share theirs on purpose; the stars known by a proper name (the Northern Dipper's, 天狼) are numbered by their place in the
    * package's list. When there is exactly one star 1, the chart uses it as the mansion's determinative star unless `determinativeHr` is given.
    */
   readonly numbers?: Readonly<Record<number, number>>;
-  /** The Bright Star Catalogue number of the mansion's determinative star (距星) when supplied separately from the figure's numbering. */
+  /** The Bright Star Catalogue number of the mansion's determinative star (距星) when it is given separately from the figure's numbering. */
   readonly determinativeHr?: number;
   /** The stars as HR numbers: chains, each a run of stars joined one to the next; a chain of one is a single star. */
   readonly chains: ReadonlyArray<readonly number[]>;
@@ -95,7 +95,7 @@ export interface Culture {
   readonly names: Readonly<{ en: string; ja: string }>;
   /** The culture's figures, in a fixed order. Parsed once. */
   asterisms(): readonly Asterism[];
-  /** One figure by any of its names (ignoring case, accents, tone marks and katakana against hiragana), its reading or its id; `undefined` where there is none, or where the text names two figures. */
+  /** One figure by any of its names (ignoring case, accents, tone marks and the difference between katakana and hiragana), its reading or its id; `undefined` if there is none, or if the text matches two figures. */
   find(text: string): Asterism | undefined;
 }
 
@@ -103,7 +103,7 @@ const KATAKANA_FIRST = 0x30a1;
 const KATAKANA_LAST = 0x30f6;
 const KATAKANA_TO_HIRAGANA = 0x60;
 
-/** A name as a lookup key: accents and tone marks off, lower case, spaces and hyphens gone, katakana as hiragana. */
+/** A name as a lookup key: accents, tone marks, spaces and hyphens removed, lower case, katakana converted to hiragana. */
 function nameKey(text: string): string {
   let out = "";
   for (const ch of text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()) {

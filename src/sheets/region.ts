@@ -1,5 +1,5 @@
 // Which constellations suit a place: from its latitude, the ones that are always up, the ones that are never seen, and the ones in the evening sky each month (about 21:00 by the Sun, the 15th of the month).
-// Latitude decides most of it, the month the rest. Pure maths on the figures of `/lines`; no DOM, no clock.
+// Latitude determines most of this, and the month the rest. Pure maths on the figures of `/lines`; no DOM, no clock.
 import { constellations, type Constellation } from "../constellations.ts";
 import { figureOf } from "../lines.ts";
 import type { Lang } from "./common.ts";
@@ -8,7 +8,7 @@ const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
 /**
- * How a constellation stands at a latitude: `always` above the horizon (circumpolar), `never` seen from there, or `season` (up for part of the night and part of the year).
+ * How a constellation appears from a latitude: `always` above the horizon (circumpolar), `never` seen from there, or `season` (up for part of the night and part of the year).
  *
  * @example
  * ```ts
@@ -21,7 +21,7 @@ const DEG = 180 / Math.PI;
 export type Standing = "always" | "season" | "never";
 
 /**
- * One constellation as a place sees it.
+ * One constellation as seen from a place.
  *
  * @example
  * ```ts
@@ -34,11 +34,11 @@ export type Standing = "always" | "season" | "never";
 export interface RegionEntry {
   constellation: Constellation;
   standing: Standing;
-  /** How high the middle of its figure climbs at the meridian, in degrees (negative: it never rises). */
+  /** The altitude of the middle of its figure on the meridian, in degrees (negative: it never rises). */
   culmination: number;
   /** The month (1 to 12) in which it is highest in the evening sky, about 21:00 by the Sun; 0 when it never rises. */
   bestMonth: number;
-  /** How well known it is from here: the brightness of its stars and the size of its figure, less the more it hugs the horizon. Bigger is better known. */
+  /** How prominent it is from here: based on the brightness of its stars and the size of its figure, and reduced the closer it stays to the horizon. Larger is more prominent. */
   fame: number;
 }
 
@@ -78,7 +78,7 @@ function load(): Summary[] {
   return summaries;
 }
 
-/** The Sun's right ascension in degrees on the 15th of a month of 2026 (a mean-Sun formula, good to a fraction of a degree). */
+/** The Sun's right ascension in degrees on the 15th of a month of 2026 (a mean-Sun formula, accurate to a fraction of a degree). */
 export function sunRightAscension(month: number, day = 15): number {
   const d = (Date.UTC(2026, month - 1, day, 12) - Date.UTC(2000, 0, 1, 12)) / 86_400_000;
   const meanLongitude = (280.46 + 0.9856474 * d) % 360;
@@ -94,11 +94,11 @@ export function altitudeAt(latitude: number, declination: number, rightAscension
 }
 
 /**
- * Every constellation as a place at a latitude sees it, best known first: always up (every star of its figure above the horizon all night, all year), never seen (no star of its figure ever rises) or seasonal, with the month it is
- * highest in the evening sky (about 21:00 by the Sun on the 15th) and how high it climbs. Pass a `month` to keep only the ones above 15 degrees in the evening sky of that month and the ones always up.
+ * Every constellation as seen from a latitude, most prominent first: always up (every star of its figure above the horizon all night, all year), never seen (no star of its figure ever rises) or seasonal, with the month it is
+ * highest in the evening sky (about 21:00 by the Sun on the 15th) and its altitude. Pass a `month` to keep only those above 15 degrees in that month's evening sky, plus those always up.
  * @param latitude - Degrees north of the equator (negative south), -90 to 90.
- * @param month - 1 to 12, to list what is up in that evening; leave it out for all 88.
- * @returns The entries, best known first.
+ * @param month - 1 to 12, to list what is up in that evening; omit it for all 88.
+ * @returns The entries, most prominent first.
  * @throws RangeError if the latitude is not a number from -90 to 90 or the month is not 1 to 12.
  *
  * @example
@@ -162,7 +162,7 @@ const MONTHS = {
 export const monthName = (month: number, lang: Lang = "en"): string => MONTHS[lang][month - 1] ?? "";
 
 /**
- * A band of ten degrees of latitude as words: `40° to 50° N` or `きた 40〜50ど`.
+ * A ten-degree band of latitude as text: `40° to 50° N` or `きた 40〜50ど`.
  * @param latitude - Degrees north (negative south).
  * @param lang - `en` or `ja`.
  * @returns The band the latitude lies in.
@@ -180,7 +180,7 @@ export function latitudeBand(latitude: number, lang: Lang = "en"): string {
   return lang === "ja" ? `${side ? "きた" : "みなみ"} ${low}〜${low + 10}ど` : `${low}° to ${low + 10}° ${side ? "N" : "S"}`;
 }
 
-/** Why a constellation is special where it is seen: a short note, in plain words, for a few famous ones. */
+/** A short plain-language note on what makes a few famous constellations special. */
 const WHY: Record<string, { en: string; ja: string }> = {
   Cru: { en: "The Southern Cross is on the flags of Australia, New Zealand and Brazil.", ja: "みなみじゅうじ座は、オーストラリア、ニュージーランド、ブラジルの はたに あります。" },
   UMa: { en: "The Big Dipper helps you find the North Star.", ja: "きたしちせいは、ほっきょくせいを みつける ヒントです。" },
@@ -195,7 +195,7 @@ const WHY: Record<string, { en: string; ja: string }> = {
 };
 
 /**
- * A short reason a constellation is worth finding, for the few that have one, else `undefined`.
+ * A short reason to look for a constellation, for the few that have one, otherwise `undefined`.
  * @param abbreviation - The IAU abbreviation (`Cru`).
  * @param lang - `en` or `ja`.
  * @returns A sentence, or `undefined`.

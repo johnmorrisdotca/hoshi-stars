@@ -89,7 +89,7 @@ export interface FlightLeg {
   state: FlightState;
   /** True once the camera is at the stopping distance. */
   arrived: boolean;
-  /** How far the place still is, in parsecs. */
+  /** The remaining distance to the place, in parsecs. */
   remaining: number;
   /** How far the camera moved in this step, in parsecs: less than the speed allows while it slows to arrive. */
   moved: number;
@@ -183,7 +183,7 @@ export function flightStart(): FlightState {
 }
 
 /**
- * The next speed of the dial: the nearest of `FLIGHT_SPEEDS` above (or below) a speed, held at the ends.
+ * The next speed of the dial: the nearest of `FLIGHT_SPEEDS` above (or below) a speed, stopping at the ends of the list.
  *
  * @param speed - A speed in multiples of the speed of light.
  * @param direction - 1 for faster, -1 for slower.
@@ -227,13 +227,13 @@ export function flyStep(state: FlightState, seconds: number): FlightState {
 
 /**
  * One step of a flight to a place: the heading turns to the place, the camera moves toward it, and it stops at the stopping distance instead of passing it. Call it each frame until
- * `arrived`. The speed is kept, so a page chooses it (a far place wants a fast dial: `flightTime` says how long a leg takes).
+ * `arrived`. The speed is kept, so a page chooses it (a distant place needs a high speed: `flightTime` says how long a leg takes).
  *
  * @param state - The flight now. It is not changed.
  * @param target - The place to fly to.
  * @param seconds - How long the step lasts, 0 or more.
- * @param options - `stopAt`: how far from the place to stop, in parsecs (default 0: at the place itself). A star wants a little room. `easeSeconds`: slow down to arrive: a step covers no more
- *   than the share of what is left that `1 - exp(-seconds / easeSeconds)` is, so the last of the way is flown ever slower, whatever the frame rate, and a star grows from a point to a ball
+ * @param options - `stopAt`: how far from the place to stop, in parsecs (default 0: at the place itself). Leave a little room for a star. `easeSeconds`: slow down to arrive: a step covers no more
+ *   than `1 - exp(-seconds / easeSeconds)` of the remaining distance, so the final approach keeps slowing, whatever the frame rate, and a star grows from a point to a ball
  *   instead of jumping (default 0: full speed to the stop).
  * @returns The flight after the step, whether it has arrived, how far the place still is and how far the step moved.
  *
@@ -337,7 +337,7 @@ export function flightReadout(position: FlightPoint): FlightReadout {
 }
 
 /**
- * A place as the camera's scene sees it: the place less the camera's position, taken in whole (64-bit) numbers first and then divided by the scene's unit. A page hands these to its
+ * A place relative to the camera: the camera's position is subtracted first, at full 64-bit precision, and the result divided by the scene's unit. A page passes these to its
  * drawing, so the numbers it draws with are small near the camera however far the camera is from the Sun: a star 2 million light-years out, seen from a camera beside it, is a few units
  * away and keeps its place. (A drawing's own numbers are 32-bit and hold 7 digits; the flight's hold 15, which near the Sun is metres and at the Andromeda galaxy is thousands of kilometres.)
  *
@@ -364,7 +364,7 @@ const POINT_TEXT = /^pc_(-?[0-9.]+(?:e-?[0-9]+)?)_(-?[0-9.]+(?:e-?[0-9]+)?)_(-?[
 
 /**
  * A place as text for an address: `pc_<x>_<y>_<z>`, the three parsecs written as the shortest numbers that read back the same. It is the one form of a point: `flightPointOf` reads what
- * this writes and gives the same point, and every character is one a query string carries as it is. (A place with a name has its id instead: `flightAddress` of `/flight/places` reads both.)
+ * this writes and gives the same point, and every character can go in a query string unescaped. (A named place has its id instead: `flightAddress` of `/flight/places` reads both.)
  *
  * @param position - A place.
  * @returns The text.

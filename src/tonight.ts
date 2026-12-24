@@ -1,9 +1,9 @@
-// What can I see tonight: the stars that are above the horizon of a place at a moment, with the sky dark enough and the star bright enough once the air has dimmed it.
+// What can I see tonight: the stars above a place's horizon at a given moment, when the sky is dark enough and each star is bright enough after atmospheric dimming.
 // Pure maths on top of `horizontal` (./sky.ts): no DOM, no clock reads (the moment is passed in) and no dependencies. The tonight tier (`@johnmorrisdotca/hoshi-stars/tonight`) imports the star list, so it is as large as the
-// main entry; a page that does not import it does not pay for it.
+// main entry; a page that does not import it pays nothing.
 // The Sun: the low-precision formula of The Astronomical Almanac (U.S. Naval Observatory and HM Nautical Almanac Office, section C), good to 0.01 degree from 1950 to 2050, a position of the date.
 // The air: the airmass of Kasten and Young (1989), X = 1 / (sin h + 0.50572 (h + 6.07995)^-1.6364) with h the altitude in degrees, and an extinction of 0.20 magnitude per airmass in V (a clear, low-altitude site).
-// The sky's limit: round presets of our own, each near the naked-eye limits of the Bortle dark-sky scale's classes (see NOTICE.md); the twilight's limit is our own rough line through what an observer sees (see `TWILIGHT_LIMITS`), not a measurement.
+// The sky's limit: our own round-number presets, each close to the naked-eye limits of classes on the Bortle dark-sky scale (see NOTICE.md); the twilight's limit is our own rough approximation of what an observer sees (see `TWILIGHT_LIMITS`), not a measurement.
 import { moonHorizontal, moonPhase } from "./my-sky/moon.ts";
 import { horizontal, type Observer } from "./sky.ts";
 import { starPosition, stars, type Star } from "./stars.ts";
@@ -13,7 +13,7 @@ const DAY = 86_400_000;
 const RAD = Math.PI / 180;
 
 /**
- * The darkness of the site, as a preset or a limiting magnitude: the faintest star seen at the zenith in the dark.
+ * The darkness of a site, as a preset or a limiting magnitude (the faintest star visible at the zenith in the dark).
  *
  * @example
  * ```ts
@@ -26,7 +26,7 @@ const RAD = Math.PI / 180;
 export type SkyLimit = "city" | "suburb" | "rural" | "dark" | number;
 
 /**
- * The naked-eye limiting magnitude of each preset, at the zenith with the Sun well down: round figures of our own, each near the naked-eye limits of the Bortle classes it stands for: a city centre (classes 8 to 9), a suburb (6 to 7), a country site (4 to 5) and a dark site (2 to 3).
+ * The naked-eye limiting magnitude of each preset, at the zenith with the Sun well down: our own round figures, each close to the naked-eye limits of the Bortle classes it represents: a city centre (classes 8 to 9), a suburb (6 to 7), a country site (4 to 5) and a dark site (2 to 3).
  *
  * @example
  * ```ts
@@ -38,7 +38,7 @@ export type SkyLimit = "city" | "suburb" | "rural" | "dark" | number;
 export const SKY_LIMITS: Readonly<Record<"city" | "suburb" | "rural" | "dark", number>> = { city: 4, suburb: 5, rural: 6, dark: 6.5 };
 
 /**
- * How dark the sky is by the Sun's altitude: `"day"` (the Sun's upper edge up, -0.833 degrees or higher), `"civil"` twilight (down to -6), `"nautical"` (down to -12), `"astronomical"` (down to -18) and `"night"`.
+ * Sky darkness according to the Sun's altitude: `"day"` (the Sun's upper edge up, -0.833 degrees or higher), `"civil"` twilight (down to -6), `"nautical"` (down to -12), `"astronomical"` (down to -18) and `"night"`.
  *
  * @example
  * ```ts
@@ -51,7 +51,7 @@ export const SKY_LIMITS: Readonly<Record<"city" | "suburb" | "rural" | "dark", n
 export type Twilight = "day" | "civil" | "nautical" | "astronomical" | "night";
 
 /**
- * How easy a star is to see: `"easy"` (at least a magnitude brighter than the sky's limit), `"needs dark adaptation"` (within a magnitude of the limit: give the eyes twenty minutes without a light)
+ * How easy a star is to see: `"easy"` (at least a magnitude brighter than the sky's limit), `"needs dark adaptation"` (within a magnitude of the limit: let your eyes adapt for twenty minutes without lights)
  * or `"not tonight"` (above the horizon but fainter than the limit, or in the day).
  *
  * @example
@@ -65,7 +65,7 @@ export type Twilight = "day" | "civil" | "nautical" | "astronomical" | "night";
 export type Ease = "easy" | "needs dark adaptation" | "not tonight";
 
 /**
- * What the sky is like: all of it optional.
+ * Sky conditions; all optional.
  *
  * @example
  * ```ts
@@ -78,20 +78,20 @@ export type Ease = "easy" | "needs dark adaptation" | "not tonight";
 export interface TonightOptions {
   /** The site's darkness: `"city"`, `"suburb"`, `"rural"` (the default), `"dark"` or a limiting magnitude at the zenith. */
   limit?: SkyLimit;
-  /** The lowest altitude counted, in degrees (default 0, the horizon). Extinction takes the stars close to the horizon out whatever this is. */
+  /** The lowest altitude counted, in degrees (default 0, the horizon). Extinction removes stars close to the horizon regardless. */
   minAltitude?: number;
-  /** Magnitudes lost per airmass (default 0.2, the V band at a good low site; 0.3 to 0.4 in haze). Only the part above the zenith's one airmass is taken off, since a site's limit already holds the zenith's. */
+  /** Magnitudes lost per airmass (default 0.2, the V band at a good low site; 0.3 to 0.4 in haze). Only the airmass beyond the zenith's 1 is applied, since a site's limit already includes the zenith. */
   extinction?: number;
-  /** Magnitudes the limit falls by. Omit it and the Moon is worked out: 0 when it is down, otherwise twice the lit fraction of the disc (about 0.5 for a crescent, 2 when it is full and up). */
+  /** The reduction of the limit, in magnitudes, due to moonlight. If omitted, it is calculated from the Moon: 0 when it is down, otherwise twice the lit fraction of the disc (about 0.5 for a crescent, 2 when it is full and up). */
   moonPenalty?: number;
-  /** The Sun's altitude in degrees, if you already know it; otherwise it is worked out from the moment. */
+  /** The Sun's altitude in degrees, if you already know it; otherwise it is calculated from the moment. */
   sunAltitude?: number;
-  /** Return every star above the horizon, with `"not tonight"` for those you cannot see, instead of only the ones you can (default false). */
+  /** Return every star above the horizon, marking those you cannot see `"not tonight"`, instead of only the visible ones (default false). */
   all?: boolean;
 }
 
 /**
- * A star above the horizon and how it looks from there.
+ * A star above the horizon and how it appears.
  *
  * @example
  * ```ts
@@ -110,14 +110,14 @@ export interface VisibleStar {
   azimuth: number;
   /** The airmass along the line of sight: 1 at the zenith, about 38 at the horizon. */
   airmass: number;
-  /** The magnitude after the air has dimmed it: `star.magnitude` plus the extinction's share above the zenith's. */
+  /** The magnitude after atmospheric dimming: `star.magnitude` plus the extinction in excess of the zenith's. */
   apparentMagnitude: number;
   /** How easy it is to see. */
   ease: Ease;
 }
 
 /**
- * The answer to "what can I see from here, now".
+ * The answer to "what can I see from here now?".
  *
  * @example
  * ```ts
@@ -130,9 +130,9 @@ export interface VisibleStar {
 export interface TonightSky {
   /** The Sun's altitude in degrees, geometric. */
   sunAltitude: number;
-  /** The kind of darkness that gives. */
+  /** The resulting level of darkness. */
   twilight: Twilight;
-  /** The faintest apparent magnitude seen now: the site's limit lowered by twilight and the Moon. Below -5 when it is day, so nothing but Venus and the Moon would show. */
+  /** The faintest apparent magnitude seen now: the site's limit reduced by twilight and the Moon. Below -5 in daytime, when only Venus and the Moon would be visible. */
   limitingMagnitude: number;
   /** The stars, brightest first (by apparent magnitude). Only the visible ones unless `all` was asked for. */
   stars: VisibleStar[];
@@ -185,7 +185,7 @@ export function sunAltitude(observer: Observer, when: When): number {
 }
 
 /**
- * What `nightOf` can be asked: when in the night, and in which time zone the date and the clock are read.
+ * Options for `nightOf`: the time of night, and the time zone for the date and clock time.
  *
  * @example
  * ```ts
@@ -196,14 +196,14 @@ export function sunAltitude(observer: Observer, when: When): number {
  * ```
  */
 export interface NightOptions {
-  /** `"darkest"` (the default: solar midnight, the moment the Sun is lowest) or a local clock time `"HH:MM"` of the evening, such as `"22:00"`. A time before 12:00 is read as the small hours after that evening. */
+  /** `"darkest"` (the default: solar midnight, the moment the Sun is lowest) or a local clock time `"HH:MM"` of the evening, such as `"22:00"`. A time before 12:00 means the early hours following that evening. */
   at?: "darkest" | string;
-  /** An IANA time zone name such as `"Asia/Tokyo"`, for the date and the clock. The device's own zone when left out. */
+  /** An IANA time zone name such as `"Asia/Tokyo"`, for the date and the clock. Defaults to the device's time zone. */
   timeZone?: string;
 }
 
 /**
- * The moment `nightOf` chose, and how dark the sky is then.
+ * The moment chosen by `nightOf`, and the sky's darkness then.
  *
  * @example
  * ```ts
@@ -218,13 +218,13 @@ export interface Night {
   when: number;
   /** The Sun's altitude then, in degrees. */
   sunAltitude: number;
-  /** The kind of darkness that gives. */
+  /** The resulting level of darkness. */
   twilight: Twilight;
-  /** False when the Sun does not get down to -18 degrees at that moment: there is no true night there, and the moment is the darkest the sky gets, or the clock time asked for (midnight sun, or the white nights of the high latitudes). */
+  /** False when the Sun is not as low as -18 degrees at that moment: there is no true night (as with midnight sun or the white nights of high latitudes), and the moment is the darkest the sky gets, or the clock time requested. */
   dark: boolean;
 }
 
-/** The calendar date and clock of a moment in a zone, read as if they were UTC. */
+/** The calendar date and clock of a moment in a zone, expressed as if they were UTC. */
 function wallClock(ms: number, timeZone: string | undefined): { year: number; month: number; day: number; wall: number } {
   const part: Record<string, number> = {};
   for (const one of new Intl.DateTimeFormat("en-CA", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(ms)) part[one.type] = Number(one.value);
@@ -232,12 +232,12 @@ function wallClock(ms: number, timeZone: string | undefined): { year: number; mo
 }
 
 /**
- * The moment of the night that belongs to a date at a place: the darkest one, or an evening time such as 22:00 by the clock. The night of a date starts at local noon on it and ends at local noon the next day, so
- * the date is read in the zone you name (the device's own when left out) and daylight saving time is followed. The darkest moment is solar midnight, found by searching for the lowest Sun over those 24 hours (never the clock's midnight, which can be an hour or two off it), to the nearest minute.
- * Where the Sun does not get down to -18 degrees, the darkest moment is still returned, with `dark` false. No clock is read: the moment is passed in.
+ * A moment in the night of a given date at a place: the darkest one, or a clock time such as 22:00. The night of a date runs from local noon that day to local noon the next, with
+ * the date read in the given time zone (by default the device's) and daylight saving time observed. The darkest moment is solar midnight, found to the nearest minute by searching those 24 hours for the lowest Sun (it is not clock midnight, which can be an hour or two away).
+ * Where the Sun does not reach -18 degrees, the darkest moment is still returned, with `dark` false. No clock is read: the moment is passed in.
  *
  * @param observer - Latitude north and longitude east in degrees.
- * @param when - Any moment on the date wanted, a `Date` or milliseconds since 1970: its date in the zone is the date.
+ * @param when - Any moment on the wanted date, as a `Date` or milliseconds since 1970; its date in the time zone is used.
  * @param options - `at` (`"darkest"` or `"HH:MM"`) and `timeZone`.
  * @returns The moment, the Sun's altitude and twilight then, and whether it is really dark.
  * @throws TypeError or RangeError, as `sunAltitude` does, for a moment, place, time or zone that is not valid.
@@ -289,7 +289,7 @@ export function nightOf(observer: Observer, when: When, options: NightOptions = 
 }
 
 /**
- * A star below the horizon, for drawing it dimmed. It is not a star you can see.
+ * A star below the horizon, for drawing dimmed. It is not visible.
  *
  * @example
  * ```ts
@@ -309,7 +309,7 @@ export interface DimStar {
 }
 
 /**
- * Stars below the horizon of a place at a moment, down to `floor` degrees (default -18) and no fainter than `magnitude` (the catalogue magnitude). They are for drawing dimmed; none of them is a star you can see.
+ * Stars below the horizon of a place at a moment, down to `floor` degrees (default -18) and no fainter than `magnitude` (the catalogue magnitude). They are for drawing dimmed; none of them is visible.
  * @param query - `observer`, `when`, `magnitude`, and an optional `floor`.
  * @returns The stars, brightest first.
  * @throws RangeError when `magnitude` or `floor` is not a finite number, or `floor` is not below 0.
@@ -339,11 +339,11 @@ export function starsBelowHorizon(query: { observer: Observer; when: When; magni
 }
 
 /**
- * The Moon's glare in magnitudes when the caller does not pass one. Position and phase are `moonHorizontal` and `moonPhase`: the Astronomical Almanac's low-precision lunar series (section D) and Meeus, Astronomical Algorithms, 2nd ed., chapter 48, equation 48.3. The curve is our own estimate: 0 when the Moon is down, otherwise twice the lit fraction of the disc.
+ * The Moon's glare in magnitudes, used when the caller does not pass one. Position and phase are `moonHorizontal` and `moonPhase`: the Astronomical Almanac's low-precision lunar series (section D) and Meeus, Astronomical Algorithms, 2nd ed., chapter 48, equation 48.3. The curve is our own estimate: 0 when the Moon is down, otherwise twice the lit fraction of the disc.
  *
  * @param observer - The place: latitude and longitude in degrees.
  * @param when - The moment: a Date, or milliseconds since 1970 (UTC).
- * @returns The magnitudes the Moon takes off the faintest star you can see, from 0 (down) to 2 (full and up).
+ * @returns How many magnitudes the Moon takes off the limiting magnitude, from 0 (below the horizon) to 2 (full and up).
  *
  * @example
  * ```ts
@@ -382,7 +382,7 @@ export function twilightOf(altitude: number): Twilight {
 }
 
 /**
- * The airmass of the line of sight at an altitude, by Kasten and Young (1989): 1 at the zenith, 2 at 30 degrees, about 38 at the horizon. Good to the horizon, which a plane-parallel secant is not.
+ * The airmass of the line of sight at an altitude, by Kasten and Young (1989): 1 at the zenith, 2 at 30 degrees, about 38 at the horizon. Unlike a plane-parallel secant, it is accurate down to the horizon.
  *
  * @param altitude - Degrees above the horizon, 0 to 90.
  * @returns The airmass.
@@ -400,10 +400,10 @@ export function airmass(altitude: number): number {
   return 1 / (Math.sin(altitude * RAD) + 0.50572 * Math.pow(altitude + 6.07995, -1.6364));
 }
 
-/** The faintest magnitude seen, by the Sun's altitude: our own rough line through what a watcher sees (Venus in the day, the brightest stars in civil twilight, the Plough's stars in nautical, all in astronomical). Past the last point the sky is dark and the site's own limit rules. */
+/** The faintest magnitude seen, by the Sun's altitude: our own rough approximation of what an observer sees (Venus by day, the brightest stars in civil twilight, the stars of the Big Dipper in nautical, everything in astronomical). Beyond the last point the sky is dark and the site's own limit applies. */
 const TWILIGHT_LIMITS: readonly (readonly [number, number])[] = [[-0.833, -5], [-6, 1.5], [-12, 4.5], [-18, 7]];
 
-/** The limit twilight puts on the sky: -5 or lower in the day, rising to 7 (past any site's own limit) at -18 degrees. */
+/** The limit imposed by twilight: -5 or lower in the day, rising to 7 (beyond any site's limit) at -18 degrees. */
 function twilightLimit(sun: number): number {
   if (sun > -0.833) return -5.5;
   for (let i = 1; i < TWILIGHT_LIMITS.length; i += 1) {
@@ -420,9 +420,9 @@ function finite(name: string, value: number): number {
 }
 
 /**
- * The stars you can see from a place at a moment: above the horizon (or `minAltitude`), with the Sun low enough, and brighter than the sky's limit once the air has dimmed them (`airmass`, 0.2 magnitude an airmass above the zenith's one).
- * Each star carries its altitude, azimuth, airmass, apparent magnitude and how easy it is to see; the list is brightest first. The star's proper motion is added. Accurate to a few arc-minutes in position; the limit is an
- * approximation (see the guide), good for "will I see Orion", not for the faintest star at the threshold. No clock is read: the moment is passed in.
+ * The stars you can see from a place at a moment: above the horizon (or `minAltitude`), with the Sun low enough, and brighter than the sky's limit after atmospheric dimming (`airmass`; 0.2 magnitude per airmass beyond the zenith's 1).
+ * Each star carries its altitude, azimuth, airmass, apparent magnitude and how easy it is to see; the list is brightest first. Proper motion is applied. Positions are accurate to a few arc-minutes; the limit is an
+ * approximation (see the guide), good enough for "will I see Orion?", but not for the faintest star at the threshold. No clock is read: the moment is passed in.
  *
  * @param query - `observer` (latitude north, longitude east, degrees), `when` (a `Date` or milliseconds since 1970) and `sky` (`TonightOptions`, all optional).
  * @returns The Sun's altitude, the twilight, the limiting magnitude and the stars.
@@ -464,7 +464,7 @@ export function visibleStars(query: { observer: Observer; when: When; sky?: Toni
 }
 
 /**
- * The four seasons. Winter is January, spring April, summer July and autumn October, the middle month of each.
+ * The four seasons. Winter is January, spring April, summer July and autumn October, the middle month of each season.
  *
  * @example
  * ```ts
@@ -508,7 +508,7 @@ export interface SeasonStar {
 }
 
 /**
- * The brightest stars at least 30 degrees up at 21:00 local mean time on the 15th of the middle month, at the place you pass. Winter is 15 January, spring 15 April, summer 15 July, autumn 15 October, of `year` (2026 when left out). The southern hemisphere uses the same months. Six stars when `count` is left out.
+ * The brightest stars at least 30 degrees up at 21:00 local mean time on the 15th of the middle month, at the given place. Winter is 15 January, spring 15 April, summer 15 July, autumn 15 October, of `year` (default 2026). The southern hemisphere uses the same months. Returns six stars unless `count` is given.
  *
  * @param season - `winter`, `spring`, `summer` or `autumn`.
  * @param observer - Latitude north and longitude east, in degrees.

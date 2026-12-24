@@ -30,7 +30,7 @@ export interface PictureSource {
 }
 
 /**
- * A picture of one deep-sky object. It is a tangent-plane image about its centre with north at the top and east on the left (the way sky photographs are), turned by `rotation`, so its place on
+ * A picture of one deep-sky object. It is a tangent-plane image about its centre with north at the top and east on the left (as sky photographs are), turned by `rotation`, so its position on
  * the sky is exact and `pictureCorners` gives its corners.
  *
  * @example
@@ -52,7 +52,7 @@ export interface DeepSkyPicture {
   width: number;
   /** Height in pixels. */
   height: number;
-  /** The sky point at the middle of the picture (J2000, degrees). */
+  /** The sky position at the centre of the picture (J2000, degrees). */
   centre: SkyPoint;
   /** The angular size of a pixel in arc-seconds. */
   arcsecPerPixel: number;
@@ -62,7 +62,7 @@ export interface DeepSkyPicture {
   source: PictureSource;
   /** The credit line for this picture: the survey's, or the release's own for a picture from a space agency. */
   credit: string;
-  /** Where the picture was read from: the SkyView address the first band was cut from (the one that says exactly what was asked), or the page of the release. */
+  /** Where the picture came from: the SkyView request URL for the first band (which records exactly what was requested), or the release page. */
   address: string;
 }
 
@@ -118,8 +118,8 @@ export function deepSkyPictures(): DeepSkyPicture[] {
 }
 
 /**
- * The widest picture of an object by its designation (`M31`, `m 31`, `Messier 31`, `NGC 7000`), ignoring case and spacing: the survey picture, which shows the whole object and the sky round it. It is
- * found by the object's own id: `NGC 224` finds nothing, because the picture is filed as `M31`. For the finer pictures of part of an object, use `deepSkyPicturesOf`.
+ * The widest picture of an object by its designation (`M31`, `m 31`, `Messier 31`, `NGC 7000`), ignoring case and spacing: the survey picture, which shows the whole object and the sky around it. It is
+ * found by the object's own id: `NGC 224` finds nothing, because the picture is filed under `M31`. For the finer pictures of part of an object, use `deepSkyPicturesOf`.
  *
  * @param text - The object's id.
  * @returns The picture, or `undefined` where the object has none.
@@ -139,7 +139,7 @@ export function deepSkyPicture(text: string): DeepSkyPicture | undefined {
 }
 
 /**
- * Every picture of an object, the widest first and the finest last: draw them in that order and each finer one lies over the part of the coarser one it shows better. Found like `deepSkyPicture`.
+ * Every picture of an object, the widest first and the finest last: draw them in that order so that each finer picture covers the part of the coarser one that it shows better. The id works as in `deepSkyPicture`.
  *
  * @param text - The object's id.
  * @returns A fresh array of the shared, frozen pictures: empty where the object has none.
@@ -159,8 +159,8 @@ export function deepSkyPicturesOf(text: string): DeepSkyPicture[] {
 }
 
 /**
- * The four corners of a picture on the sky, from the top left round to the bottom left, as the tangent plane about its centre puts them (the way the survey cut it). A map in any projection can
- * lay the picture by pinning three of them.
+ * The four corners of a picture on the sky, clockwise from the top left to the bottom left, calculated on the tangent plane at its centre (as the survey cut it). A map in any projection can
+ * place the picture by pinning three of them.
  *
  * @param picture - A picture.
  * @returns The corners: top left, top right, bottom right, bottom left, each a sky point in degrees.
@@ -198,7 +198,7 @@ export const PICTURES_BASE = "https://johnmorrisdotca.github.io/hoshi-stars/";
  * The address of a picture's file: under the demo site by default, or under a folder of your own that holds a copy of the repository's `pictures/` (with or without a closing slash).
  *
  * @param picture - A picture.
- * @param base - The address the `pictures/` folder's parent is served from (`./`, `https://example.org/sky/`); left out, `PICTURES_BASE`.
+ * @param base - The address the `pictures/` folder's parent is served from (`./`, `https://example.org/sky/`); if omitted, `PICTURES_BASE`.
  * @returns The file's address.
  *
  * @example

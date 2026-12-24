@@ -1,6 +1,6 @@
 // A star's ball drawn from its numbers, as three.js objects: a ball (or, for a star with a measured shape, the spheroid interferometers measured, tipped and turned as they found it) in the colour of its temperature,
-// darker toward the edge by its limb-darkening coefficient (the linear law, I(mu) = 1 - u(1 - mu), with u from Claret and Bloemen 2011 through `/profile`), darker at the equator of a fast spinner as its cooler equator is
-// (the flux goes as the temperature to the fourth power), and covered in generic convection cells of the size its kind of star has. The cells are not this star's surface. The flight's ball and the demo's star pages share it.
+// darker toward the edge by its limb-darkening coefficient (the linear law, I(mu) = 1 - u(1 - mu), with u from Claret and Bloemen 2011 through `/profile`), darker at the cooler equator of a fast-spinning star
+// (flux varies as the fourth power of temperature), and covered in generic convection cells of a size typical of its kind of star. The cells are not this star's surface. The flight's ball and the demo's star pages share it.
 import type * as THREE from "three";
 import { blackBodyColour } from "./colour.ts";
 import type { PortraitLook } from "./portrait.ts";
@@ -9,7 +9,7 @@ import type { StarProfile } from "./profile.ts";
 /** The parts of three.js the ball is made of. */
 export type BodyThree = Pick<typeof THREE, "BufferAttribute" | "BufferGeometry" | "Group" | "LineBasicMaterial" | "LineSegments" | "Mesh" | "ShaderMaterial" | "SphereGeometry" | "Vector3">;
 
-/** The cell spacing (as a share of the radius) and how bright a cell is over its lanes, by look; the same sizes the SVG portrait uses. */
+/** The cell spacing (as a fraction of the radius) and the brightness of a cell relative to its lanes, by style; the same sizes the SVG portrait uses. */
 const CELLS: Partial<Record<PortraitLook, { spacing: number; light: number }>> = {
   supergiant: { spacing: 0.56, light: 0.3 },
   giant: { spacing: 0.3, light: 0.27 },
@@ -17,21 +17,21 @@ const CELLS: Partial<Record<PortraitLook, { spacing: number; light: number }>> =
   "red-dwarf": { spacing: 0.16, light: 0.24 },
 };
 
-/** What the scene draws, worked out from a profile and a look; `undefined` where the profile has no temperature. */
+/** What the scene draws, calculated from a profile and a style; `undefined` where the profile has no temperature. */
 export interface StarLook {
   /** The equator's and the pole's colours (the same for a star with no measured shape). */
   equator: string;
   pole: string;
-  /** The equator's brightness against the pole's, 0.45 to 1 (as the SVG portrait draws it). */
+  /** The equator's brightness relative to the pole's, 0.45 to 1 (as the SVG portrait draws it). */
   equatorDim: number;
   /** The linear limb-darkening coefficient. */
   limb: number;
-  /** The polar radius over the equatorial, 1 for a ball. */
+  /** The ratio of the polar to the equatorial radius; 1 for a sphere. */
   squash: number;
-  /** The angle between the spin axis and the line of sight, and the axis's direction on the sky from north through east, in degrees. */
+  /** The angle between the spin axis and the line of sight, and the direction of the axis on the sky from north through east, in degrees. */
   inclination: number;
   positionAngle: number;
-  /** The cell spacing as a share of the radius and their brightness, or `undefined` for a smooth star. */
+  /** The cell spacing as a fraction of the radius, and the cell brightness, or `undefined` for a smooth star. */
   cells: { spacing: number; light: number } | undefined;
 }
 
@@ -124,11 +124,11 @@ void main() {
 
 const rgb = (hex: string): [number, number, number] => [parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255];
 
-/** The star's body, made from a look: the ball (or spheroid) with its shader, tipped as its axis is, ready to add to a scene. Let it go with `dispose`. */
+/** The star's body built from a look: the sphere (or spheroid) with its shader, tilted to match its axis and ready to add to a scene. Release it with `dispose`. */
 export interface StarBody {
   /** The group to add to a scene; its scale is the star's radius (1 for the unit ball). */
   readonly group: InstanceType<BodyThree["Group"]>;
-  /** The ball itself, which the reader's turn rotates about its own axis. */
+  /** The ball itself, which rotates about its own axis when the reader turns it. */
   readonly ball: InstanceType<BodyThree["Mesh"]>;
   readonly material: InstanceType<BodyThree["ShaderMaterial"]>;
   /** The spin axis and its poles, a line the guide shows. */
@@ -136,7 +136,7 @@ export interface StarBody {
   dispose(): void;
 }
 
-/** Make the body: the same ball the star's own page draws and the constellation's close-up draws, so there is one look. `segments` is the sphere's detail (128 by 96 for a full-size star, fewer for a small one). */
+/** Make the body, the same one drawn on the star's page and in the constellation close-up, for a consistent look. `segments` is the sphere's detail (128 by 96 for a full-size star, fewer for a small one). */
 export function starBody(T: BodyThree, look: StarLook, seed: number, segments: [number, number] = [128, 96]): StarBody {
   const geometry = new T.SphereGeometry(1, segments[0], segments[1]);
   const material = new T.ShaderMaterial({

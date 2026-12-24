@@ -55,7 +55,7 @@ export const ALL_SKY_PROJECTIONS = ["mollweide", "hammer", "equirectangular"] as
 export type AllSkyProjection = (typeof ALL_SKY_PROJECTIONS)[number];
 
 /**
- * How to lay the whole sky out.
+ * How to lay out the whole sky.
  *
  * @example
  * ```ts
@@ -74,12 +74,12 @@ export interface AllSkyOptions {
   projection?: AllSkyProjection;
   /** The longitude of the frame (galactic longitude, or right ascension), in degrees, that lands in the middle; 0 for `galactic` and 180 (12 hours) for `equatorial` by default. The seam is half a turn from it. */
   centre?: number;
-  /** True for the map convention, longitude growing to the right. Default false: the sky seen looking up, longitude (east) growing to the LEFT, as the rest of the package draws it. */
+  /** True for the map convention, longitude growing to the right. Default false: the sky as seen looking up, with longitude (east) increasing to the LEFT, as everywhere else in the package. */
   mirror?: boolean;
 }
 
 /**
- * A point of the picture: `x` to the right and `y` DOWN from the top left corner, as a screen has it.
+ * A point of the picture: `x` to the right and `y` DOWN from the top left corner, as on a screen.
  *
  * @example
  * ```ts
@@ -144,7 +144,7 @@ function place(o: Layout, point: SkyPoint): AllSkyPoint {
 }
 
 /**
- * Where a point of the sky lands in the picture.
+ * Where a point on the sky falls in the picture.
  *
  * @param point - The sky position in degrees (J2000): right ascension and declination.
  * @param options - The picture: its `width`, and optionally the `frame`, the `projection`, the `centre` and `mirror`.
@@ -252,7 +252,7 @@ function along(a: SkyPoint, b: SkyPoint, step: number): SkyPoint[] {
 }
 
 /**
- * A line on the sky (a figure's segment, a boundary, a meridian) as runs of points of the picture. The line follows great circles between your points, cut every `step` degrees so a curve
+ * A line on the sky (a figure's segment, a boundary, a meridian) as runs of points of the picture. The line follows great circles between your points, cut every `step` degrees so that a curve
  * stays smooth, and a line that crosses the seam (the edge, half a turn from the centre) is cut there into two runs that end ON the edge, one at each side, so nothing is drawn across the picture.
  *
  * @param points - The sky positions in degrees, in order (a closed outline repeats its first point).

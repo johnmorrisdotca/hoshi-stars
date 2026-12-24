@@ -3,7 +3,7 @@ import { starAccuracy, starGrade, type StarGrade } from "../accuracy.ts";
 import { starDistance, type Star } from "../stars.ts";
 
 /**
- * The grade and the ± of a picked star: what `hoshi-pick` carries in `accuracy` for a star.
+ * The grade and margin of error of a selected star: what `hoshi-pick` sends in `accuracy` for a star.
  *
  * @example
  * ```ts
@@ -24,7 +24,7 @@ export interface PickAccuracy {
 }
 
 /**
- * The grade and the ± of a star, for a pick: the grade, the distance range and the position resolution.
+ * The grade and margin of error of a star, for a pick: the grade, the distance range and the position resolution.
  *
  * @param star - A bright star.
  * @returns The grade, the distance range in light-years (or `null`) and the position resolution in arc-seconds.
@@ -43,7 +43,7 @@ export function pickAccuracy(star: Star): PickAccuracy {
 }
 
 /**
- * How much of its own strength a grade C star is drawn at when the uncertainty is shown (its `fill-opacity`).
+ * The `fill-opacity` of a grade C star when uncertainty is shown.
  *
  * @example
  * ```ts

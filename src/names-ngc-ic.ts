@@ -1,4 +1,4 @@
-// The names index for the 11,788 NGC and IC objects that are not Messier objects: the same rows as `/names`, in a chunk of their own so that a page loads it only when it wants them (it holds the large deep-sky table, about 150 kB gzipped).
+// The names index for the 11,788 NGC and IC objects that are not Messier objects: the same rows as `/names`, in a separate chunk so that a page loads it only when needed (it contains the large deep-sky table, about 150 kB gzipped).
 // Pure: no DOM, no clock.
 import type { TagSelection } from "./tags.ts";
 import { constellations } from "./constellations.ts";
@@ -17,7 +17,7 @@ function build(): NameIndex {
 }
 
 /**
- * The rows of the NGC and IC objects that are not Messier objects (11,788), brightest first (an object with no magnitude comes after those with one), as a fresh array. The ids are `ngc7000`, `ic434`; the Messier objects are in `/names`.
+ * The rows of the NGC and IC objects that are not Messier objects (11,788), brightest first (objects with no magnitude come last), in a new array. The ids are `ngc7000`, `ic434`; the Messier objects are in `/names`.
  *
  * @param options - `kinds`: only rows of those kinds. `tag`: only rows with that kind tag, or any of a list.
  * @returns The rows.
@@ -51,7 +51,7 @@ export function ngcIcRowById(id: string): NameRow | undefined {
 }
 
 /**
- * The NGC or IC row a name or number names exactly (`NGC 7000`, `North America Nebula`, `ic 434`), or `undefined`.
+ * The NGC or IC row that a name or number matches exactly (`NGC 7000`, `North America Nebula`, `ic 434`), or `undefined`.
  *
  * @param text - What was typed.
  * @returns The row, or `undefined`.

@@ -15,8 +15,8 @@ const table = deepSkyTable([MESSIER_ROWS], [MESSIER_NEBULAE]);
 const distances = distanceTable([MESSIER_DISTANCES]);
 
 /**
- * The 110 Messier objects, M1 first and M110 last. M102 is the one the literature disagrees about: Messier's own description matches M101 (a repeat of it), and the modern lists take it for the
- * lenticular galaxy NGC 5866, which is what this table does (a note on M102 is in `NOTICE.md`). M40 (Winnecke 4, a double star) and M73 (four stars) are in the list as `other`, since Messier
+ * The 110 Messier objects, M1 first and M110 last. M102 is disputed in the literature: Messier's own description matches M101 (a repeat of it), and modern lists identify it with the
+ * lenticular galaxy NGC 5866, as this table does (a note on M102 is in `NOTICE.md`). M40 (Winnecke 4, a double star) and M73 (four stars) are in the list as `other`, since Messier
  * listed them.
  *
  * @returns A fresh array of the shared, frozen objects.
@@ -35,7 +35,7 @@ export function messier(): DeepSkyObject[] {
 /**
  * The Messier objects that meet the options, in Messier order. For the NGC and IC objects too, use `deepSky` from `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic`.
  *
- * @param options - `catalogue`: only objects with a number in `"messier"`, `"ngc"` or `"ic"` (here 110, 106 and 3: M24 and M25 have only an IC number, and M40 and M45 have none). `magnitude`: only objects as
+ * @param options - `catalogue`: only objects with a number in `"messier"`, `"ngc"` or `"ic"` (here 110, 106 and 3: M24 and M25 have only an IC number, and M40 and M45 have none). `magnitude`: only objects at least as
  * bright as that. `tag`: only objects with that kind tag, or any of a list. `type`: only that kind (`"galaxy"`, `"globular cluster"`, `"open cluster"`, `"nebula"`, `"planetary nebula"`, `"supernova remnant"` or `"other"`).
  * @returns A fresh array of the shared, frozen objects.
  * @throws RangeError if `catalogue` or `type` is not one of those. TypeError if `magnitude` is not a number.
@@ -53,7 +53,7 @@ export function deepSky(options: DeepSkyOptions = {}): DeepSkyObject[] {
 
 /**
  * A Messier object by any of its names, ignoring case, spacing and the accent on a letter: the Messier designation (`M31`, `m 31`, `Messier 31`), its NGC or IC designation (`NGC 224`, `ngc224`) or its
- * common name in English (`Andromeda Galaxy`, `Andromeda Nebula`). A name that two objects share finds neither, except that a Messier object keeps its name.
+ * common name in English (`Andromeda Galaxy`, `Andromeda Nebula`). A name shared by two objects matches neither, except that a Messier object keeps its name.
  *
  * @param text - The designation or name.
  * @returns The object, or `undefined` if the text names none of the Messier objects.

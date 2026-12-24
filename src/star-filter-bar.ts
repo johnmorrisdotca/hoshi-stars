@@ -1,9 +1,9 @@
-// The built-in filter bars of the sky elements: a distance range (nearest and farthest, light-years) and a brightness limit (faintest magnitude), as real range inputs with labels and spoken values, English and Japanese.
-// The bar reads and writes the host's attributes (`distance-min`, `distance-max`, `magnitude-limit`), so the attributes are the one state; it sends `hoshi-filter` as they move (`final` once the hand lets go).
+// The built-in filter bars of the sky elements: a distance range (nearest and farthest, light-years) and a brightness limit (faintest magnitude), using native range inputs with labels and spoken values, in English and Japanese.
+// The bar reads and writes the host's attributes (`distance-min`, `distance-max`, `magnitude-limit`), which are the only state; it sends `hoshi-filter` while a bar moves (with `final` when it is released).
 import { distanceOfStep, distanceStep, DISTANCE_STOPS, magnitudeOfStep, magnitudeStep, MAGNITUDE_STOPS, normaliseStarFilter, STAR_FILTER_ATTRIBUTES, starFilterFromText, starFilterToText, type StarFilter } from "./star-filter.ts";
 
 /**
- * What `hoshi-filter` says: the filter now, and `final` once the hand has let go of a bar (or the filter was set another way).
+ * The detail of `hoshi-filter`: the current filter, with `final` once a bar is released (or the filter was set another way).
  *
  * @example
  * ```ts no-run
@@ -20,7 +20,7 @@ export interface StarFilterDetail extends StarFilter {
 }
 
 /**
- * How many stars the filter keeps of how many the element has, for the line under the bars.
+ * The number of the element's stars that the filter keeps, for the line under the bars.
  *
  * @example
  * ```ts
@@ -33,7 +33,7 @@ export interface StarFilterDetail extends StarFilter {
 export interface StarFilterCount {
   shown: number;
   total: number;
-  /** How many have no known distance (hidden while the distance is narrowed). */
+  /** The number with no known distance (hidden while the distance is limited). */
   noDistance: number;
 }
 
@@ -69,7 +69,7 @@ const WORDS = {
 } as const;
 
 /**
- * The style of the bar, as one style sheet text for the element's shadow root.
+ * The bar's style sheet, as a string for the element's shadow root.
  *
  * @example
  * ```ts
@@ -104,7 +104,7 @@ const number = (n: number, lang: "en" | "ja"): string => n.toLocaleString(lang =
  *
  * @param filter - The filter.
  * @param lang - `en` or `ja`.
- * @returns The three texts the bars read aloud.
+ * @returns The three strings that screen readers announce for the bars.
  *
  * @example
  * ```ts
@@ -125,12 +125,12 @@ export function starFilterWords(filter: StarFilter, lang: "en" | "ja"): { neares
 }
 
 /**
- * The two sentences under the bars: how many stars match, and (only while the distance is narrowed and some stars have none) how many are hidden for having no known distance.
+ * The two sentences under the bars: how many stars match, and (only while the distance is limited and some stars have none) how many are hidden because their distance is unknown.
  *
  * @param filter - The filter.
- * @param count - What the filter keeps, or `undefined` where that is not known (both texts are then empty).
+ * @param count - The filter's counts, or `undefined` if unknown (both texts are then empty).
  * @param lang - `en` or `ja`.
- * @returns The texts; an empty text where there is nothing to say.
+ * @returns The texts; an empty string where there is nothing to say.
  *
  * @example
  * ```ts
@@ -148,7 +148,7 @@ export function starFilterSummary(filter: StarFilter, count: StarFilterCount | u
 }
 
 /**
- * What a mounted bar offers its element: `sync` reads the attributes, the language and the count again, `destroy` takes the bar away.
+ * The interface of a mounted bar: `sync` rereads the attributes, language and count, and `destroy` removes the bar.
  *
  * @example
  * ```ts no-run
@@ -158,14 +158,14 @@ export function starFilterSummary(filter: StarFilter, count: StarFilterCount | u
  * ```
  */
 export interface FilterBar {
-  /** Read the attributes again and write the language and the count: the element calls this when they may have changed. */
+  /** Reread the attributes and update the language and count. The element calls this when they may have changed. */
   sync(): void;
-  /** Take the bar away. */
+  /** Remove the bar. */
   destroy(): void;
 }
 
 /**
- * What the element gives the bar: its language, and how many stars the filter keeps.
+ * What the element provides to the bar: its language, and the number of stars the filter keeps.
  *
  * @example
  * ```ts no-run
@@ -176,15 +176,15 @@ export interface FilterBar {
  */
 export interface FilterBarOptions {
   lang: () => "en" | "ja";
-  /** How many stars the filter keeps, or `undefined` while the element does not know. */
+  /** How many stars the filter keeps, or `undefined` while the element does not know it. */
   count: () => StarFilterCount | undefined;
 }
 
 /**
- * The filter the host's attributes hold.
+ * The filter set by the host's attributes.
  *
  * @param host - An element with the filter's attributes.
- * @returns The filter, made well.
+ * @returns The normalized filter.
  *
  * @example
  * ```ts no-run
@@ -198,10 +198,10 @@ export function filterOf(host: Element): StarFilter {
 }
 
 /**
- * Put a filter in the host's attributes: a limit that is not set takes its attribute off. Setting an attribute is what moves the element, so this is the one way the bars, the properties and a page's own code all change it.
+ * Write a filter to the host's attributes, removing the attribute of any limit that is not set. The element responds to attribute changes, so the bars, properties and page code all change the filter this way.
  *
  * @param host - An element with the filter's attributes.
- * @param filter - The filter to keep; limits left out are taken off.
+ * @param filter - The filter to keep; attributes for omitted limits are removed.
  *
  * @example
  * ```ts no-run
@@ -218,18 +218,18 @@ export function setFilterOf(host: Element, filter: StarFilter): void {
   }
 }
 
-/** Events a press on the bar must not pass to the sky under it: they would turn or zoom the sky. */
+/** Events on the bar that must not reach the sky underneath, where they would turn or zoom it. */
 const KEPT = ["pointerdown", "pointermove", "pointerup", "pointercancel", "wheel", "keydown", "dblclick", "touchstart", "touchmove", "mousedown", "click"];
 
 let counter = 0;
 
 /**
- * Put the bars in `parent` (the element's shadow root) over the sky. Real range inputs: arrow keys, Home and End move them, each has a label and says its value aloud; the line under them says how many stars match. The bar writes the host's attributes and sends `hoshi-filter`.
+ * Put the bars in `parent` (the element's shadow root) over the sky. They are native range inputs: arrow keys, Home and End move them, and each has a label and a spoken value; the line under them says how many stars match. The bars write the host's attributes and send `hoshi-filter`.
  *
  * @param host - The sky element.
  * @param parent - Where the bar goes.
- * @param options - The language, and how many stars the filter keeps.
- * @returns The bar to sync and to take away.
+ * @param options - The language, and the number of stars the filter keeps.
+ * @returns The mounted bar, which can be synced and removed.
  *
  * @example
  * ```ts no-run

@@ -1,4 +1,4 @@
-// The sky's own style sheet, as one string. Moved out of element.ts as it was.
+// The element's style sheet, as one string.
 
 export const FONT = '"Hiragino Sans", "Noto Sans JP", system-ui, sans-serif';
 

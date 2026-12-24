@@ -20,14 +20,14 @@ import type { Asterism, Culture } from "./culture.ts";
 export interface Figure {
   /** The constellation the figure is drawn in. */
   constellation: Constellation;
-  /** The stars the figure uses, each once, in the order the figure first reaches them. */
+  /** The stars the figure uses, each listed once, in the order the figure first reaches them. */
   stars: Star[];
-  /** The lines to draw, each a pair of stars of the constellation, no pair twice. Empty where the figure is one star. */
+  /** The lines to draw, each a pair of stars of the constellation, with no duplicates. Empty if the figure is a single star. */
   segments: Array<[Star, Star]>;
 }
 
 /**
- * One figure of a sky culture, as stars and lines: the stars of the culture's figure that the catalogue holds.
+ * One figure of a sky culture, as stars and lines: the figure's stars that are in the catalogue.
  *
  * @example
  * ```ts
@@ -39,11 +39,11 @@ export interface Figure {
  * ```
  */
 export interface CultureFigure {
-  /** The figure: its names, reading, kind and how many of its stars we do not hold (`missing`: fainter than the catalogue goes, or not numbered in the source). */
+  /** The figure: its names, reading, kind and how many of its stars are missing (`missing`: fainter than the catalogue goes, or not numbered in the source). */
   asterism: Asterism;
   /** The stars the figure uses, each once, in the order the figure first reaches them. */
   stars: Star[];
-  /** The lines to draw, each a pair of stars, no pair twice. Empty where the figure is one star. */
+  /** The lines to draw, each a pair of stars, with no duplicates. Empty if the figure is a single star. */
   segments: Array<[Star, Star]>;
 }
 
@@ -97,7 +97,7 @@ function load(): void {
 /**
  * The stick figures of all 88 constellations, in the order of `constellations()` (alphabetical by Latin name). Given a sky culture, the culture's figures instead, in its order.
  *
- * @param culture - A sky culture (`@johnmorrisdotca/hoshi-stars/cultures/chinese`, `.../japanese` or `.../western`), or leave out for the 88 constellations of the IAU.
+ * @param culture - A sky culture (`@johnmorrisdotca/hoshi-stars/cultures/chinese`, `.../japanese` or `.../western`), or omit it for the 88 constellations of the IAU.
  * @returns A fresh array of the shared, frozen figures.
  *
  * @example
@@ -127,7 +127,7 @@ export function figures(culture?: Culture): Figure[] | CultureFigure[] {
  * The stick figure of one constellation: the bright stars to join, as pairs. Every star of a pair lies inside the constellation, so a chart can draw one figure without crossing into another.
  *
  * @param text - The constellation, as the IAU abbreviation (`Ori`) or any other name `constellation` accepts.
- * @param culture - A sky culture whose figure of that name to return, found by any of its names in any language; leave out for the 88 constellations of the IAU.
+ * @param culture - A sky culture whose figure of that name to return, found by any of its names in any language; omit it for the 88 constellations of the IAU.
  * @returns The shared, frozen figure.
  * @throws TypeError if `text` is not a string. RangeError if it is not one of the 88 constellations (or a figure of the culture).
  *

@@ -1,4 +1,4 @@
-// The colour of the sky and of the ground under each pixel of a view: the blue of day, the red and orange of the Sun low down, the dusk and the black-blue of a dark night above the horizon, and a dark ground below it that is not empty
+// The colour of the sky and of the ground under each pixel of a view: the blue of day, the red and orange of the Sun low down, the dusk and the black-blue of a dark night above the horizon, and a dark ground below it that is not plain black
 // (it takes a little of the sky's colour at the horizon and darkens toward your feet). It fills a small picture of pixels (`cell` screen pixels each) that the element stretches over its canvas; the horizon itself is drawn crisp on top.
 // Pure: it writes numbers into an array. No DOM.
 import type { Direction } from "./frame.ts";
@@ -48,7 +48,7 @@ export function skyColours(sunAltitude: number): { zenith: [number, number, numb
 }
 
 /**
- * Fill a small picture with the colour of what each pixel looks at: sky above the horizon, ground below it. The picture is `columns` by `rows` pixels, each standing for `cell` pixels of the view.
+ * Fill a small picture with the colour of what each pixel looks at: sky above the horizon, ground below it. The picture is `columns` by `rows` pixels, each representing `cell` pixels of the view.
  *
  * @param data - The picture's pixels as `ImageData.data` (`columns * rows * 4` numbers).
  * @param columns - Pixels across.

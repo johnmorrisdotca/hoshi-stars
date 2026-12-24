@@ -32,7 +32,7 @@ import { STAR_FILTER_ATTRIBUTES, starFilterActive, starFilterKey, starPasses } f
 export const FLIGHT_TAG = "hoshi-flight";
 
 /**
- * Where the flight is: `status` on the element, and what `hoshi-flight` carries beside its `change`.
+ * Where the flight is: `status` on the element, and what `hoshi-flight` sends along with `change`.
  *
  * @example
  * ```ts no-run
@@ -43,7 +43,7 @@ export const FLIGHT_TAG = "hoshi-flight";
  * ```
  */
 export interface FlightStatus {
-  /** Where the camera is, as an address carries it: the id of the place it rests at, else `pc_<x>_<y>_<z>`. */
+  /** Where the camera is, as written in an address: the id of the place it rests at, otherwise `pc_<x>_<y>_<z>`. */
   at: string;
   /** The place it rests at. */
   place: FlightPlace | undefined;
@@ -53,16 +53,16 @@ export interface FlightStatus {
   moving: boolean;
   /** Parsecs from the Sun, on the equatorial axes. */
   position: FlightPoint;
-  /** The speed it is moving at now, in multiples of the speed of light: under the dial's while it leaves and arrives, 0 at rest. */
+  /** The current speed, in multiples of the speed of light: below the dial's speed while leaving and arriving, and 0 at rest. */
   speed: number;
   /** The dial's speed. */
   dial: number;
-  /** How far the stop beside the target still is, in parsecs. */
+  /** The distance remaining to the stopping point beside the target, in parsecs. */
   remaining: number | undefined;
 }
 
 /**
- * What `hoshi-flight` says: the status, and `change`: `moving` at each step of a flight or a turn, `arrived` when it stops at a place, `home` when it stops at the Sun, and `rest` for any other change at rest
+ * The detail of `hoshi-flight`: the status, and `change`: `moving` at each step of a flight or a turn, `arrived` when it stops at a place, `home` when it stops at the Sun, and `rest` for any other change at rest
  * (a turn that ended, the dial, a point given as `at`).
  *
  * @example
@@ -85,7 +85,7 @@ const SUN_RADIUS = 695_700 / 3.085677581491367e13;
 const ASTRONOMICAL_UNIT = 149_597_870.7 / 3.085677581491367e13;
 /** The Sun as the profile reads a star: its magnitude from the Earth, its colour and its class. */
 const SUN: ProfileInput = { magnitude: -26.74, colourIndex: 0.65, spectralType: "G2V", luminosityClass: "V", parallaxMas: 206_264_806.2, parallaxErrorMas: 1, parallaxSource: "GCTP" };
-/** The camera stops this many radii from a star's middle: the ball fills about a third of the view's height. */
+/** The camera stops this many radii from a star's centre: the ball fills about a third of the view's height. */
 const RADII_AWAY = 6;
 /** A flight to a place takes about this long at the speed chosen for it, before its slow start and stop. */
 const LEG_SECONDS = 4;
@@ -97,7 +97,7 @@ const TURN = 0.18;
 const FIELD = 60;
 const FIELD_MIN = 10;
 const FIELD_MAX = 120;
-/** The reason on a change of the hands that the flight made itself. */
+/** The reason reported for a view change that the flight made itself. */
 const OWN = "flight";
 const DEGREES = 180 / Math.PI;
 
@@ -139,7 +139,7 @@ interface Ball {
 }
 
 const balls = new Map<string, Ball | undefined>();
-/** The ball a place is drawn as beside it: the Sun and a bright star with a temperature and a radius. A nearby star or a galaxy has none here and stays a point. */
+/** The ball drawn for a place when the camera is beside it: the Sun, or a bright star with a temperature and radius. A nearby star or a galaxy has none and stays a point. */
 function ballOf(place: FlightPlace): Ball | undefined {
   if (balls.has(place.id)) return balls.get(place.id);
   const hr = /^hr-(\d+)$/.exec(place.id);
@@ -152,7 +152,7 @@ function ballOf(place: FlightPlace): Ball | undefined {
   return ball;
 }
 
-/** How far from a place the camera stops by itself, in parsecs: a few radii from a star with a ball, an astronomical unit from a star without one, a fiftieth of the way out from a galaxy or a cluster. */
+/** How far from a place the camera stops by itself, in parsecs: a few radii from a star with a ball, one astronomical unit from a star without one, a fiftieth of the way out from a galaxy or a cluster. */
 function stopBeside(place: FlightPlace): number {
   const ball = ballOf(place);
   if (ball !== undefined) return ball.radius * RADII_AWAY;
@@ -181,8 +181,8 @@ function giveRendererBack(): void {
 }
 
 /**
- * Where three.js comes from, if the page wants to hand it over itself (before the first `<hoshi-flight>` goes live). A module that re-exports only the parts the flight draws with ships a few hundred kilobytes of
- * three.js instead of all of it. Left alone, it is `import("three")`, the package's optional peer.
+ * Supplies three.js, if the page wants to load it itself (before the first `<hoshi-flight>` goes live). A module that re-exports only the parts the flight draws with ships a few hundred kilobytes of
+ * three.js instead of all of it. By default it is `import("three")`, the package's optional peer.
  *
  * @param load - Returns the three.js module, as a promise.
  *
@@ -201,16 +201,16 @@ export function setThreeLoader(load: () => Promise<FlightThree>): void {
 const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
 
 /**
- * The flight through the stars, as an element: `<hoshi-flight at="sun"></hoshi-flight>`. It fills its box (16 by 10 unless the page sizes it) with the sky seen from where the camera is, the stars put around it
+ * The flight through the stars, as an element: `<hoshi-flight at="sun"></hoshi-flight>`. It fills its box (16 by 10 unless the page sizes it) with the sky seen from where the camera is, with the stars placed around it
  * again at each step, the Sun a named star from afar and a ball nearby, and a bright star a ball when the flight stops beside it. A drag looks around; a pinch, or Ctrl and the wheel, narrows and widens the view.
  *
  * Attributes: `at` (where it is: a place's id, `sun`, `hr-7001`, `gctp-3278`, `M31`, or a point in parsecs, `pc_1.5_-2_0.25`; written back in its one form at each stop, and setting it puts the camera there
- * without a flight), `lang` (`en` or `ja`, else the nearest above it), `ra` and `dec` (the direction it opens facing, in degrees on the equatorial axes; left out, it faces the place it is at, or the Sun from a point),
- * `fov` (the view's height in degrees at Fit, 10 to 120, 60 by default) and `sun-stop` (how far from the Sun's middle it stops, in astronomical units; six of the Sun's radii, about 0.028, by default).
+ * without flying there), `lang` (`en` or `ja`, otherwise the nearest ancestor's), `ra` and `dec` (the direction it opens facing, in degrees on the equatorial axes; if omitted, it faces the place it is at, or the Sun from a point),
+ * `fov` (the view's height in degrees at Fit, 10 to 120, 60 by default) and `sun-stop` (how far from the Sun's centre it stops, in astronomical units; six of the Sun's radii, about 0.028, by default).
  *
- * Star filters: `distance-min` and `distance-max` (light-years from where the camera is now) and `magnitude-limit` (the apparent magnitude seen from there) keep only the stars that fit; the sky is filtered once for a place, not at each frame.
+ * Star filters: `distance-min` and `distance-max` (light-years from where the camera is now) and `magnitude-limit` (the apparent magnitude seen from there) show only the matching stars; the sky is filtered once per place, not every frame.
  * `filter-bar` shows two bars for them over the view (folded on a narrow box; `filter-bar="open"` keeps them open); a bar writes the attributes and sends `hoshi-filter` (`StarFilterDetail`, with `final`). The flying sky holds only stars
- * with a distance, so none is hidden for lacking one.
+ * with a distance, so no star is hidden for lacking one.
  *
  * Properties: `status` (`FlightStatus`), `sunStop`, `live` (true while it draws in 3D) and `stats`; methods `goTo(id)` (fly to a place), `lookAt(id)` (turn to face one) and `stepSpeed(1 or -1)` (the dial). It sends
  * `hoshi-flight` (`FlightChange`) as it moves and when it stops: `moving`, `arrived`, `home` at the Sun, or `rest`.
@@ -377,7 +377,7 @@ export class HoshiFlightElement extends Base {
     return { at: this.#place?.id ?? flightPointText(this.#position), place: this.#place, target: this.#target, moving: this.#target !== undefined || this.#aim !== undefined, position: this.#position, speed: this.#speed, dial: this.#dial, remaining: this.#remaining };
   }
 
-  /** How far from the Sun's middle the flight stops, in astronomical units: the `sun-stop` attribute, else six of the Sun's radii. */
+  /** How far from the Sun's centre the flight stops, in astronomical units: the `sun-stop` attribute, otherwise six of the Sun's radii. */
   get sunStop(): number {
     return this.#stopOf(this.#sun) / ASTRONOMICAL_UNIT;
   }
@@ -391,13 +391,13 @@ export class HoshiFlightElement extends Base {
     return this.#live;
   }
 
-  /** What a test or a status line reads: whether it is live, the stars drawn as points, the star drawn as a ball, and the renderer's own counts. */
+  /** Data for tests or a status line: whether it is live, the stars drawn as points, the star drawn as a ball, and the renderer's own counts. */
   get stats(): { live: boolean; points: number; ball: string | undefined; renderer: RendererStats | undefined } {
     const scene = this.#view?.scene as FlightScene | undefined;
     return { live: this.#live, points: scene?.points ?? 0, ball: scene?.ball, renderer: this.#renderer?.stats };
   }
 
-  /** Fly to a place by its id (`sun`, `hr-7001`, `gctp-3278`, `M31`); with reduced motion, be there at once. False where nothing has that id. */
+  /** Fly to a place by its id (`sun`, `hr-7001`, `gctp-3278`, `M31`); with reduced motion, jump there at once. Returns false if nothing has that id. */
   goTo(id: string): boolean {
     const to = flightPlaceById(id);
     if (to === undefined) return false;
@@ -416,7 +416,7 @@ export class HoshiFlightElement extends Base {
     return true;
   }
 
-  /** Turn to face a place without moving; with reduced motion, at once. False where nothing has that id. */
+  /** Turn to face a place without moving; with reduced motion, do it at once. Returns false if nothing has that id. */
   lookAt(id: string): boolean {
     const to = flightPlaceById(id);
     if (to === undefined) return false;
@@ -450,7 +450,7 @@ export class HoshiFlightElement extends Base {
     return this.#sunStop;
   }
 
-  /** The field at Fit from `fov`, keeping the hand's zoom. */
+  /** The field at Fit from `fov`, keeping the user's zoom. */
   #readField(): void {
     const fov = number(this.getAttribute("fov"));
     const zoom = this.#fit / this.#field;
@@ -558,7 +558,7 @@ export class HoshiFlightElement extends Base {
     return el;
   }
 
-  /** The Sun, the place the flight goes to and the place it rests at get a name while they are far enough off to be points. */
+  /** The Sun, the place the flight goes to and the place it rests at get a name while they are far enough away to be drawn as points. */
   #marks(): FlightMark[] {
     const out: FlightMark[] = [];
     for (const marked of [this.#sun, this.#target, this.#place]) {

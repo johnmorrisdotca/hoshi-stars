@@ -7,8 +7,8 @@ import { stars, type Star } from "./stars.ts";
 const found = new Map<string, Star[]>();
 
 /**
- * The catalogue stars (magnitude 6.0 and brighter) that lie inside the circle of an object's major diameter, brightest first. This says where a star is, not what it belongs to: a star in front
- * of a cluster or far behind it is in the list too, because the catalogue gives no cluster distance to tell them apart. Draw them as "inside the outline", not as proven members.
+ * The catalogue stars (magnitude 6.0 and brighter) that lie inside the circle of an object's major diameter, brightest first. This tells you where a star appears, not whether it belongs to the object: a star in front
+ * of a cluster or far behind it is in the list too, because the catalogue has no cluster distances to tell them apart. Draw them as "inside the outline", not as proven members.
  *
  * @param object - The deep-sky object (a cluster, usually).
  * @param shape - Its shape from `deepSkyShape`; with no major axis the list is empty.

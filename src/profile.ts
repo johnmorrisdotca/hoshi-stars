@@ -1,5 +1,5 @@
-// A star's physical profile: temperature, luminosity, size, angular size and limb darkening, worked out from what the catalogue holds (V magnitude, B-V, spectral type, parallax) with
-// the uncertainty each step adds. The `/profile` entry point: it pulls in a few kilobytes of published tables and not the star table, so a page that draws one star pays for one star.
+// A star's physical profile: temperature, luminosity, size, angular size and limb darkening, calculated from the catalogue data (V magnitude, B-V, spectral type, parallax) with
+// the uncertainty each step adds. The `/profile` entry point: it loads a few kilobytes of published tables but not the star table, so a page that draws one star stays small.
 // Pure: no DOM, no clock, no randomness, no state beyond the parsed tables. Sources, their terms and the day each was read: NOTICE.md, "Stellar profiles".
 import { blackBodyColour, starTemperatureK } from "./colour.ts";
 import type { LuminosityClass } from "./spectral.ts";
@@ -32,7 +32,7 @@ function load(): Rows {
   return tables;
 }
 
-/** Linear interpolation through points sorted by x, held flat beyond the ends. */
+/** Linear interpolation through points sorted by x, constant beyond the ends. */
 function through(points: readonly (readonly [number, number])[], x: number): number {
   if (x <= points[0]![0]) return points[0]![1];
   const last = points[points.length - 1]!;
@@ -100,7 +100,7 @@ function supergiantTemperature(index: number): { teff: number; slope: number } {
   return { teff: through(points, index), slope: Math.abs(through(points, index + 0.5) - through(points, index - 0.5)) };
 }
 
-/** The temperature and its error: from a published scale for the type where one fits the class (the colour joins it for a dwarf), else from the colour alone, else nothing. */
+/** The temperature and its error: from a published scale for the type where one fits the class (combined with the colour for a dwarf), otherwise from the colour alone, otherwise none. */
 function chooseTemperature(input: ProfileInput, parsed: Parsed, cls: LuminosityClass | undefined): Chosen | undefined {
   const { letter } = parsed;
   const standard = letter !== "" && LETTERS.includes(letter);
@@ -207,7 +207,7 @@ const SHAPES: Readonly<Record<number, StarShape>> = {
 };
 
 /**
- * The published shape measurement of a star, if it has one: Altair (HR 7557) and Regulus (HR 3982) are flattened by their spin, Vega (HR 7001) is seen nearly pole-on. Others return `undefined`.
+ * The published shape measurement of a star, if it has one: Altair (HR 7557) and Regulus (HR 3982) are flattened by their spin, Vega (HR 7001) is seen nearly pole-on. Other stars return `undefined`.
  *
  * @param hr - The Bright Star Catalogue number.
  * @returns The measured shape, or `undefined`.
@@ -252,7 +252,7 @@ export function starRotation(hr: number): StarRotation | undefined {
 // ----- the profile -----
 const ln = Math.log;
 
-/** Photometric floor on the V magnitude, with a larger one for the stars that vary: red and supergiant stars change by tenths of a magnitude. */
+/** Photometric floor on the V magnitude, with a larger one for variable stars: red and supergiant stars change by tenths of a magnitude. */
 function magnitudeError(parsed: Parsed, cls: LuminosityClass | undefined, composite: boolean): number {
   const variable = cls === "Ia" || cls === "Iab" || cls === "Ib" || cls === "I" || parsed.letter === "M" || parsed.letter === "S" || parsed.letter === "C";
   const base = variable ? 0.15 : cls === "III" && parsed.letter === "K" ? 0.05 : 0.03;
@@ -260,15 +260,15 @@ function magnitudeError(parsed: Parsed, cls: LuminosityClass | undefined, compos
 }
 
 /**
- * A star's profile: how hot, how big, how bright, and how dark its edge. The temperature comes from a published scale for its spectral type and luminosity class (or its colour), the luminosity from its
- * brightness, distance and a bolometric correction, the radius from `R = sqrt(L) / T²` in solar units, and every figure carries its uncertainty. The error of each step is added: the parallax's own error (as the
- * catalogue gives it: a whole milliarcsecond for the Bright Star Catalogue's own parallaxes, 5% for dynamical ones), the temperature scale's scatter and the star's subtype, the bolometric correction, the
- * V magnitude (0.03 mag, more for variable and composite stars), and a guess at unseen dimming by dust (0.3 mag a kiloparsec). The magnitude and colour are not corrected for that dust: a distant star reads a little too faint and too red.
+ * A star's profile: its temperature, size, brightness and limb darkening. The temperature comes from a published scale for its spectral type and luminosity class (or its colour), the luminosity from its
+ * brightness, distance and a bolometric correction, the radius from `R = sqrt(L) / T²` in solar units, and every figure comes with its uncertainty. The errors of all the steps are combined: the parallax's own error (as the
+ * catalogue gives it: a whole milliarcsecond for the Bright Star Catalogue's own parallaxes, 5% for dynamical ones), the scatter of the temperature scale and the star's subtype, the bolometric correction, the
+ * V magnitude (0.03 mag, more for variable and composite stars), and an allowance for dimming by dust (0.3 mag per kiloparsec). The magnitude and colour are not corrected for that dust: a distant star appears slightly too faint and too red.
  *
- * The apparent size of the disc needs no distance, so it is known for every star with a temperature. The radius needs a distance, or falls back on the typical radius of stars of the same type (`basis: "type"`) where
- * the distance is missing or poorer than that. Where neither works the figure is `undefined` and `unknown` says why. Nothing is guessed silently.
+ * The apparent size of the disc needs no distance, so it is known for every star with a temperature. The radius needs a distance, or falls back to the typical radius of stars of the same type (`basis: "type"`) where
+ * the distance is missing or gives a worse estimate. If neither works, the figure is `undefined` and `unknown` says why. Nothing is guessed silently.
  *
- * @param star - A star, or anything with the same fields (build the Sun from its magnitude -26.74 and parallax 206,264,806 mas).
+ * @param star - A star, or any object with the same fields (build the Sun from its magnitude -26.74 and parallax 206,264,806 mas).
  * @returns The profile.
  *
  * @example

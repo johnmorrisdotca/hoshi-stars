@@ -1,5 +1,5 @@
-// Turning "my sky" to one thing: what a target is (a star, a planet, the Moon, the Sun, a constellation or a point a page gives), where it stands over a place, whether it is up, when it rises and sets next, and the view that puts it
-// in the middle (a single thing centred, a constellation framed whole). Pure: no DOM, no clock reads and no star table; `target-stars.ts` turns a star's or a constellation's id into a position and this file does the rest.
+// Turning "my sky" to one object: what a target is (a star, a planet, the Moon, the Sun, a constellation or a point the page supplies), where it is in a place's sky, whether it is up, when it next rises and sets, and the view that puts it
+// in the middle (a single object centred, a constellation framed whole). Pure: no DOM, no clock reads and no star table; `target-stars.ts` resolves a star's or constellation's id to a position, and this file does the rest.
 import type { Observer } from "../sky.ts";
 import { moment, type When } from "../when.ts";
 import { altitudeAzimuth, localFrame, type Direction } from "./frame.ts";
@@ -12,8 +12,8 @@ const DEG = 180 / Math.PI;
 const HOUR_MS = 3_600_000;
 
 /**
- * A point a page gives the sky as it stands over the place: a direction as an azimuth (degrees from north through east) and an altitude (degrees above the horizon), and the words to say beside it. A satellite's place, the way a page's own
- * thing is turned to.
+ * A point the page supplies, fixed relative to the place: an azimuth (degrees from north through east), an altitude (degrees above the horizon) and a label. Use it to turn the view to something the page tracks itself,
+ * such as a satellite.
  *
  * @example
  * ```ts
@@ -28,12 +28,12 @@ export interface SkyPoint {
   azimuth: number;
   /** Degrees above the horizon, negative below it. */
   altitude: number;
-  /** What to call it: shown in the ring. Left out, the ring has no name. */
+  /** Its name, shown by the ring. Without it, the ring has no name. */
   label?: string;
 }
 
 /**
- * What `target` takes: a text (a star's id such as `betelgeuse`, `alpha-orionis` or `hr-2061`; `planet:mars`; `moon`; `sun`; `constellation:Ori`) or, as a property only, a `SkyPoint`.
+ * What `target` accepts: a string (a star's id such as `betelgeuse`, `alpha-orionis` or `hr-2061`; `planet:mars`; `moon`; `sun`; `constellation:Ori`) or, as a property only, a `SkyPoint`.
  *
  * @example
  * ```ts
@@ -46,7 +46,7 @@ export interface SkyPoint {
 export type SkyTarget = string | SkyPoint;
 
 /**
- * What a target is, read from its text: a planet, the Moon, the Sun, a constellation (its abbreviation or name), a star or deep-sky object by id, or a point a page gave.
+ * A parsed target: a planet, the Moon, the Sun, a constellation (its abbreviation or name), a star or deep-sky object by id, or a point the page supplied.
  *
  * @example
  * ```ts
@@ -65,8 +65,8 @@ export type ParsedTarget =
   | { kind: "point"; point: SkyPoint };
 
 /**
- * Read a target: `planet:mars` (or `planet:Mars`), `moon`, `sun`, `constellation:Ori` (the abbreviation or any name a constellation has), a point `{ azimuth, altitude, label }`, and anything else as the id of a star
- * (`betelgeuse`, `alpha-orionis`, `hr-2061`; a Messier object such as `m31` works as well). Spaces round the text and the case of the kind are ignored. Nothing is looked up here, so an id that names nothing still parses as a star.
+ * Parse a target: `planet:mars` (or `planet:Mars`), `moon`, `sun`, `constellation:Ori` (the abbreviation or any name a constellation has), a point `{ azimuth, altitude, label }`, and anything else as the id of a star
+ * (`betelgeuse`, `alpha-orionis`, `hr-2061`; a Messier object such as `m31` works as well). Surrounding spaces and the case of the prefix are ignored. Nothing is looked up here, so an id that names nothing still parses as a star.
  *
  * @param target - The text or the point.
  * @returns What it is, or `undefined` for an empty text, a planet that is not one of the five, a point with a number that is not finite or anything that is not a text or a point.
@@ -104,7 +104,7 @@ export function parseTarget(target: unknown): ParsedTarget | undefined {
 }
 
 /**
- * Where a target is in the sky, as the maths needs it: a planet (by name), the Moon, the Sun, a fixed place among the stars (a star's or a constellation's middle, at J2000) or a fixed direction over the place.
+ * What the maths needs to locate a target: a planet (by name), the Moon, the Sun, a fixed position among the stars (a star, or the middle of a constellation, at J2000) or a fixed direction relative to the observer.
  *
  * @example
  * ```ts
@@ -121,18 +121,18 @@ export type SkyLocator =
   | { kind: "star"; rightAscension: number; declination: number }
   | { kind: "point"; azimuth: number; altitude: number };
 
-/** The altitude of the middle of a star or a planet when it touches the horizon: the air bends the light up by 34 arc-minutes. */
+/** The altitude of a star's or planet's centre when it appears on the horizon: refraction raises it by 34 arc-minutes. */
 const STAR_HORIZON = -34 / 60;
-/** The Sun's and the Moon's: the air's 34 arc-minutes and a disc's radius of about 16 more (the Moon's altitude is already the one seen from the place). */
+/** The same for the Sun and Moon: 34 arc-minutes of refraction plus about 16 for the radius of the disc (the Moon's altitude is already the one seen from the place). */
 const DISC_HORIZON = -50 / 60;
 
-/** The altitude at which a locator counts as having risen or set. */
+/** The altitude at which a target counts as having risen or set. */
 function horizonOf(locator: SkyLocator): number {
   return locator.kind === "star" || locator.kind === "planet" ? STAR_HORIZON : locator.kind === "point" ? 0 : DISC_HORIZON;
 }
 
 /**
- * Where a target stands over a place at a moment.
+ * The position of a target in a place's sky at a moment.
  *
  * @param locator - What to find.
  * @param observer - Latitude north and longitude east in degrees.
@@ -167,7 +167,7 @@ export function locate(locator: SkyLocator, observer: Observer, when: When): { a
 }
 
 /**
- * When a target rises and sets next, and whether it never does.
+ * The next rise and set of a target, and whether it never rises or sets.
  *
  * @example
  * ```ts
@@ -183,17 +183,17 @@ export interface RiseAndSet {
   /** The next rise and the next set after the moment, in milliseconds since 1970, or `null` for none in the window. */
   rise: number | null;
   set: number | null;
-  /** Up at the moment and neither rising nor setting in the window: for a star, always above the horizon here (circumpolar). */
+  /** Up at the moment, with no rise or set in the window: for a star, always above the horizon here (circumpolar). */
   always: boolean;
-  /** Down at the moment and neither rising nor setting in the window: for a star, never above the horizon here. */
+  /** Down at the moment, with no rise or set in the window: for a star, never above the horizon here. */
   never: boolean;
 }
 
 /**
  * The next rise and set of a target after a moment. A star, a constellation's middle, a planet or the Sun is followed for 26 hours in steps of six minutes and each crossing found to the second (a star or a planet at the altitude where its light
- * is bent by the air, the Sun at its upper edge); the Moon is `moonRiseSet`'s. A star that crosses nothing in a whole turn of the Earth is `always` up or `never` up there. A point has no rise or set.
+ * is refracted, the Sun at its upper edge); for the Moon, `moonRiseSet` is used. A star with no crossing in a full rotation of the Earth is `always` or `never` up there. A point has no rise or set.
  *
- * @param locator - What to follow.
+ * @param locator - What to track.
  * @param observer - Latitude north and longitude east in degrees.
  * @param when - The moment, a `Date` or milliseconds since 1970.
  * @returns The times and the two flags.
@@ -250,7 +250,7 @@ export function riseAndSet(locator: SkyLocator, observer: Observer, when: When):
 }
 
 /**
- * A target in the sky of a place: where it stands, whether it is up, and its next rise and set.
+ * A target in a place's sky: its position, whether it is up, and its next rise and set.
  *
  * @example
  * ```ts
@@ -267,12 +267,12 @@ export interface TargetInSky extends RiseAndSet {
 }
 
 /**
- * Where a target is and when it rises and sets, in one answer. `up` is whether it is above its horizon (the one a rise and set mean), so it agrees with `rise` and `set`.
+ * Where a target is and when it rises and sets, in one answer. `up` says whether it is above the horizon used for rise and set, so it agrees with `rise` and `set`.
  *
  * @param locator - What to find.
  * @param observer - Latitude north and longitude east in degrees.
  * @param when - The moment, a `Date` or milliseconds since 1970.
- * @param times - The rise and set already worked out for a moment not long before (a page that asks every ten seconds keeps them, since a rise stays the same until it has passed); left out, they are worked out.
+ * @param times - Rise and set times already calculated for a recent moment (a page that asks every ten seconds can keep them, since they stay valid until they pass); if omitted, they are calculated.
  * @returns The place and the times. With `times` given, `up` is still read from the place at `when`.
  * @throws TypeError or RangeError for an observer or moment that is not valid.
  *
@@ -296,8 +296,8 @@ export function targetInSky(locator: SkyLocator, observer: Observer, when: When,
 }
 
 /**
- * The view that puts one thing in the middle: facing its azimuth and tipped up to its altitude. A thing that is just under the horizon is centred on it too; one far under it is faced at the horizon with the head tipped 10 degrees up, so the ground and the compass show
- * which way it is. The field of view stays as it is (narrowed to 90 degrees if it was wider).
+ * The view that centres one object, facing its azimuth and tilted to its altitude. An object just below the horizon is centred too; for one far below, the view faces its direction tilted 10 degrees up, so the ground and compass show
+ * which way it is. The field of view is unchanged, except that one wider than 90 degrees is narrowed to 90.
  *
  * @param altitude - Degrees above the horizon.
  * @param azimuth - Degrees from north through east.
@@ -316,7 +316,7 @@ export function viewOfObject(altitude: number, azimuth: number, fov: number): { 
 }
 
 /**
- * The view that frames a whole group of directions (a constellation's stars): faced at the middle of them, tipped to its altitude, and wide enough that the farthest is inside with a margin, held to 20 up to 130 degrees across the smaller side.
+ * The view that frames a group of directions (a constellation's stars): facing their middle, tilted to its altitude and wide enough to include the farthest with a margin, limited to 20 to 130 degrees across the smaller side.
  *
  * @param directions - The group's directions (east, north, up), above the horizon or not.
  * @returns A heading, a pitch and a field of view; the sky's own view when there are none.
@@ -349,15 +349,15 @@ export function viewOfGroup(directions: readonly Direction[]): { heading: number
   return clampView({ heading: azimuth, pitch: altitude > -8 ? altitude : 10, fov });
 }
 
-/** How far a glide has gone for a fraction of its time: slow at both ends. */
+/** The progress of a glide after a fraction of its duration, eased at both ends. */
 const ease = (t: number): number => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 /**
- * The view part of the way along a glide from one view to another: the heading goes the short way round (350 to 10 passes through north), the pitch and the field of view in a straight line, slowly at both ends.
+ * An intermediate view in a glide between two views: the heading takes the shorter way around (350 to 10 passes through north), and pitch and field of view change linearly, all eased at both ends.
  *
  * @param from - The view the glide starts from.
  * @param to - The view it ends at.
- * @param fraction - How much of the time has passed, 0 to 1 (held to that).
+ * @param fraction - How much of the time has passed, 0 to 1 (limited to that range).
  * @returns The view then, in range.
  *
  * @example

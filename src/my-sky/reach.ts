@@ -1,4 +1,4 @@
-// Which drawn thing a press lands on (`pickBody`) and where a planet's name goes so it does not print over another (`nameSpot`). Pure: numbers in, numbers out, so both are tested without a canvas.
+// Which drawn object a press hits (`pickBody`) and where to put a planet's name so that it does not overlap another (`nameSpot`). Pure: numbers in, numbers out, so both are tested without a canvas.
 import type { DrawnBody } from "./draw.ts";
 
 /** A rectangle in CSS pixels. */
@@ -16,13 +16,13 @@ export const PLANET_REACH = 18;
 export const MARK_REACH = 18;
 
 /**
- * The thing a press at (`x`, `y`) lands on. The Sun, the Moon and the planets come first: one whose reach, or whose name, holds the press wins over any mark of the page's, the nearest of them if there are several.
- * Else the nearest mark whose reach holds the press. The ring round the target is never picked.
+ * The object that a press at (`x`, `y`) hits. The Sun, Moon and planets come first: if the press is within reach of one or on its name, it wins over any of the page's marks; if there are several, the nearest wins.
+ * Otherwise it is the nearest mark within reach. The ring around the target is never selected.
  *
  * @param bodies - What the last draw returned.
  * @param x - The press, in CSS pixels across.
  * @param y - The press, in CSS pixels down.
- * @returns The body, or `undefined` for the open sky.
+ * @returns The body, or `undefined` for empty sky.
  *
  * @example
  * ```ts
@@ -59,8 +59,8 @@ export interface NameSpot {
 }
 
 /**
- * Where to write a planet's name beside its dot: to the right, else the left, else one line down or up on either side, the first place that touches no box in `taken`. When none is free the right is used.
- * The box found is added to `taken`.
+ * Where to write a planet's name beside its dot: to the right, else the left, else one line down or up on either side, taking the first position that overlaps no box in `taken`. When none is free, the name goes on the right.
+ * The chosen box is added to `taken`.
  *
  * @param taken - The boxes already used by planets and their names.
  * @param x - The dot's centre across.

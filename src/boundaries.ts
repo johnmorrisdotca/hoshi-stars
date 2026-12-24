@@ -101,9 +101,9 @@ function load(): void {
 /**
  * The constellation a point on the sky is in. The position is precessed to the equator and equinox of B1875.0, where the IAU's boundaries (Delporte 1930) are defined, and looked up in
  * N. G. Roman's table of them (1987, PASP 99, 695). Coordinates are J2000, the frame of this package's stars, unless `when` says the position is of date. The constellations tile the
- * sky, so every point is in exactly one; Serpens is one constellation (`Ser`) although it is in two pieces.
+ * sky, so every point is in exactly one; Serpens is one constellation (`Ser`) even though it has two pieces.
  *
- * A point within a few arc-seconds of a boundary can fall either side of it: Roman's table has the boundaries to a hundredth of a second of time and the precession here is IAU 1976, not the
+ * A point within a few arc-seconds of a boundary can fall on either side of it: Roman's table has the boundaries to a hundredth of a second of time and the precession here is IAU 1976, not the
  * Newcomb-based one of 1930.
  *
  * @param position - `rightAscension` in degrees (any real number, taken modulo 360) and `declination` in degrees, -90 to 90.
@@ -167,7 +167,7 @@ function checkStep(options: { step?: number }): number {
  * The boundary of one constellation as closed outlines in J2000 degrees, ready to draw. The edges of the IAU boundaries run along lines of constant right ascension and constant declination
  * on B1875.0; after precession those lines are slightly tilted curves, so each edge is cut into pieces no longer than `step` (1 degree of arc by default, measured along the edge: a
  * parallel of declination is shorter than its span in right ascension by cos(declination)) and every piece end is precessed. Joining the points with straight lines then follows the
- * curve to well under a pixel on a chart a few hundred pixels across. A constellation that holds a celestial pole (Ursa Minor, Octans) has one outline that goes round the pole.
+ * curve to well within a pixel on a chart a few hundred pixels across. A constellation that includes a celestial pole (Ursa Minor, Octans) has one outline that goes around the pole.
  *
  * A point's `rightAscension` runs from 0 up to 360, so an outline that crosses 0 jumps from near 360 to near 0: project each point, then draw, rather than drawing degrees directly.
  *

@@ -97,8 +97,8 @@ export function onPicture(picture: DeepSkyPicture, point: SkyPoint): boolean {
 }
 
 /**
- * The most a view may zoom in about the sky under (`x`, `y`) so that no picture there is drawn bigger than its own pixels: one pixel of the finest picture covering that sky is at most one pixel of the chart.
- * Where no picture covers it the answer is `ZOOM_MAX`. It is a limit on zooming in, never a push out: a view already past it stays where it is.
+ * The most a view may zoom in about the sky under (`x`, `y`) so that no picture there is enlarged beyond its own resolution: one pixel of the finest picture covering that sky is at most one pixel of the chart.
+ * Where no picture covers it the answer is `ZOOM_MAX`. It only limits zooming in: a view already past it stays where it is.
  */
 export function pictureZoomCap(view: View, width: number, height: number, x: number, y: number): number {
   const at = fromScreen(view, width, height, x, y);
@@ -114,7 +114,7 @@ export function pictureZoomCap(view: View, width: number, height: number, x: num
   return perArcmin === 0 ? ZOOM_MAX : Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (view.zoom * (60 / finest)) / perArcmin));
 }
 
-/** The view zoomed by `factor` with the sky under (`x`, `y`) kept under it, no further in than `most` (`ZOOM_MAX` where left out): a view already past `most` is not zoomed further in, nor pushed out. */
+/** The view zoomed by `factor` with the sky under (`x`, `y`) kept under it, no further in than `most` (`ZOOM_MAX` if omitted): a view already past `most` is not zoomed further in, nor zoomed out. */
 export function zoomedAbout(view: View, width: number, height: number, factor: number, x: number, y: number, most: number = ZOOM_MAX): View {
   const zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, view.zoom * factor, Math.max(most, view.zoom)));
   const under = fromScreen(view, width, height, x, y);

@@ -1,5 +1,5 @@
 // A sky map for a month: the evening sky (about 21:00 by the Sun on the 15th) over a latitude, as a circle with the horizon at the edge and the zenith in the middle, with the brightest stars and the figures, to print.
-// North is at the top and east to the left, as when you lie back and look up; turn the page until the direction you face is at the bottom. Pure maths on the star table and the figures; strings out.
+// North is at the top and east to the left, as when you lie on your back and look up; turn the page until the direction you face is at the bottom. Pure maths on the star table and the figures; returns strings.
 import { constellations } from "../constellations.ts";
 import { figureOf } from "../lines.ts";
 import { stars as allStars, type Star } from "../stars.ts";
@@ -33,13 +33,13 @@ const HOW = {
 };
 
 /**
- * The evening sky of a month over a latitude as an SVG string measured in millimetres: the stars to magnitude 3.2 (kid) or 4.5 (normal) above the horizon, the figures, the names of the best known constellations that are up, N, E, S and W
- * round the horizon, and the words that say how to hold it. It is the sky at about 21:00 by the Sun on the 15th of the month, the same all along a line of latitude.
+ * The evening sky of a month over a latitude as an SVG string measured in millimetres: the stars to magnitude 3.2 (kid) or 4.5 (normal) above the horizon, the figures, the names of the best-known constellations that are up, N, E, S and W
+ * around the horizon, and instructions for holding it. It shows the sky at about 21:00 solar time on the 15th of the month, which is the same everywhere on a line of latitude.
  * @param latitude - Degrees north of the equator (negative south), -90 to 90.
  * @param month - 1 to 12.
- * @param options - `widthMm` and `heightMm` (the room of the page's body), `lang` and `type` (`kid` or `normal`).
+ * @param options - `widthMm` and `heightMm` (the space in the page's body), `lang` and `type` (`kid` or `normal`).
  * @returns The `<svg>` markup.
- * @throws RangeError if the latitude is not from -90 to 90 or the month not 1 to 12.
+ * @throws RangeError if the latitude is not from -90 to 90 or the month is not 1 to 12.
  *
  * @example
  * ```ts

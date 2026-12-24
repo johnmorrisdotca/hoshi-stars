@@ -12,7 +12,7 @@ const table = shapeTable([MESSIER_SHAPES, NGC_IC_SHAPES]);
 /**
  * The size, axis ratio and angle of a Messier, NGC or IC object on the sky. For a galaxy they are RC3's (the major axis at the 25th magnitude isophote, the axis ratio and the angle) or, where RC3 has
  * none, NASA/IPAC NED's; for any other object, and for a galaxy with neither, the one diameter that the object's own row carries (`sizeArcmin`, from Wikidata, and for a Messier object what the Messier
- * table gave), with no ratio and no angle. Every part is a measurement or `undefined`: no object is given an angle that a catalogue does not, and an object with no size at all has `undefined`. The
+ * table gave), with no ratio and no angle. Every part is a measurement or `undefined`: no object is given an angle that no catalogue gives, and an object with no size at all has `undefined`. The
  * sources are in `NOTICE.md`.
  *
  * @param object - A deep-sky object from `deep-sky` or `deep-sky/ngc-ic`.

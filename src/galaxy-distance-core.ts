@@ -22,7 +22,7 @@ export interface DistanceValue {
 }
 
 /**
- * Where a galaxy's distance was read: a database, its licence, the items of it that were read and how many statements they held.
+ * Where a galaxy's distance came from: a database, its licence, the items read from it and how many statements they had.
  *
  * @example
  * ```ts
@@ -44,7 +44,7 @@ export interface GalaxyDistanceSource {
 }
 
 /**
- * The distance to a galaxy, with what is known of where it came from. The headline is the median of the distances the source gives; no value is averaged with a different method's, because none states a method.
+ * The distance to a galaxy, with its source. The main value is the median of the distances the source gives; no value is averaged with a different method's, because none states a method.
  *
  * @example
  * ```ts
@@ -59,17 +59,17 @@ export interface GalaxyDistance {
   lightYears: number;
   /** The distance in parsecs (the median of the statements). */
   parsecs: number;
-  /** The error, or `null` where no statement states one. It is the half-width of the bounds the source gives, not a total error: the values that disagree with each other (see `spread`) often differ by more. */
+  /** The error, or `null` where no statement states one. It is half the width of the bounds the source gives, not a total error: conflicting values (see `disagree`) often differ by more. */
   error: DistanceValue | null;
   /** How the distance was measured. For every distance here it is `"compiled, method not stated"`: the source gathers published values and names no method. */
   method: string;
-  /** Where the values were read, for the credit line and the trace back. */
+  /** Where the values were read, for the credit line and for tracing it. */
   sources: GalaxyDistanceSource[];
   /** The number of statements the distance is the median of. */
   count: number;
-  /** The lowest and highest of the statements. The same value twice where there is one statement. */
+  /** The lowest and highest of the statements. They are equal when there is only one statement. */
   spread: { low: DistanceValue; high: DistanceValue };
-  /** True where the highest statement is more than 1.2 times the lowest: the sources disagree and the distance is good to less than the headline's digits. */
+  /** True where the highest statement is more than 1.2 times the lowest: the sources disagree, and the distance is less precise than its digits suggest. */
   disagree: boolean;
 }
 
@@ -120,7 +120,7 @@ function shortId(object: DeepSkyObject): string {
 /**
  * Make a lookup from rows of the data, as `scripts/make-galaxy-distances.py` writes them: `id | Wikidata item numbers | median parsecs | lowest | highest | count | median error or empty`.
  *
- * @param rowSets - One or more strings of rows, one galaxy a line.
+ * @param rowSets - One or more strings of rows, one galaxy per line.
  * @returns The lookup, and the list of the galaxies it holds in the order of the rows.
  *
  * @example

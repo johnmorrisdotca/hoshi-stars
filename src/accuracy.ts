@@ -50,7 +50,7 @@ export type StarGrade = "A" | "B" | "C";
 export const STAR_GRADES: readonly StarGrade[] = ["A", "B", "C"];
 
 /**
- * The numbers the grade is decided by: a distance is `good` under `distance.good` of the parallax and `fair` up to `distance.fair` (the same bands as `distanceQuality`), and a position is modern when its error, or its resolution where it has no stated error, is at most `modernPositionArcsec`.
+ * The thresholds that decide the grade: a distance is `good` under `distance.good` of the parallax and `fair` up to `distance.fair` (the same bands as `distanceQuality`), and a position is modern when its error, or its resolution where it has no stated error, is at most `modernPositionArcsec`.
  *
  * @example
  * ```ts
@@ -82,12 +82,12 @@ export interface FieldAccuracy {
   resolution: number | undefined;
   /** The unit of `error` and `resolution`: `arcsec`, `mag`, `mas` or `mas/yr`. */
   unit: "arcsec" | "mag" | "mas" | "mas/yr";
-  /** One plain sentence on what to be careful about, or `undefined` where there is nothing to add. */
+  /** A sentence saying what to be careful about, or `undefined` if there is nothing to add. */
   note: string | undefined;
 }
 
 /**
- * The distance of a star in numbers: what the parallax's error makes of it.
+ * How accurate a star's distance is, judged from the parallax's error.
  *
  * @example
  * ```ts
@@ -106,7 +106,7 @@ export interface DistanceAccuracy {
 }
 
 /**
- * Everything `starAccuracy` says of one star.
+ * Everything `starAccuracy` returns for one star.
  *
  * @example
  * ```ts
@@ -138,7 +138,7 @@ export interface StarAccuracy {
   properMotion: FieldAccuracy;
 }
 
-/** The sky-angle step of a right ascension printed to a tenth of a second of time, at a declination: 1.5 arc-seconds at the equator, less toward the poles. */
+/** The angle on the sky between two right ascensions printed 0.1 seconds of time apart, at a given declination: 1.5 arc-seconds at the equator, less toward the poles. */
 function raStepArcsec(declination: number): number {
   return 1.5 * Math.cos((declination * Math.PI) / 180);
 }
@@ -199,7 +199,7 @@ const isModern = (size: number | undefined): boolean => (size ?? Number.POSITIVE
 const gradeOf = (quality: DistanceQuality, modernPosition: boolean): StarGrade => (quality === "good" && modernPosition ? "A" : quality === "good" || quality === "fair" ? "B" : "C");
 
 /**
- * A star's grade alone, worked out without building the whole record: the same answer as `starAccuracy(star).grade`, cheap enough to filter thousands of stars with.
+ * A star's grade, calculated without building the whole record. It is the same as `starAccuracy(star).grade`, and fast enough to filter thousands of stars.
  *
  * @param star - A bright star, a nearby star, or a faint star (`/faint`), which has no parallax and is always `"C"`.
  * @returns `"A"`, `"B"` or `"C"` by `GRADE_RULES`.
@@ -219,11 +219,11 @@ export function starGrade(star: Star | NearbyStar | FaintStar): StarGrade {
 }
 
 /**
- * Whether a value is a grade: `"A"`, `"B"` or `"C"`. Throws a `RangeError` that names the option when it is not, which is what `minGrade` does with a bad value.
+ * Whether a value is a grade: `"A"`, `"B"` or `"C"`. If it is not, throws a `RangeError` that names the option, as `minGrade` does.
  *
  * @param value - Anything.
  * @param name - The option's name, for the message.
- * @returns The grade, typed.
+ * @returns The value, typed as a grade.
  * @throws RangeError if `value` is not `"A"`, `"B"` or `"C"`.
  *
  * @example
@@ -239,7 +239,7 @@ export function checkGrade(value: unknown, name: string): StarGrade {
 }
 
 /**
- * How well each value of a star is known, and its grade. The grade is a rule on the stated figures, not a verdict on the star: **A** a distance known to under 5% and a modern position (an error, or where none is stated a resolution, of 2 arc-seconds or less),
+ * How accurately each value of a star is known, and its grade. The grade applies a rule to the stated figures; it is not a judgment of the star. **A** a distance known to under 5% and a modern position (an error, or where none is stated a resolution, of 2 arc-seconds or less),
  * **B** a distance known to 20% or better, **C** anything else (a position and a rough distance, or no distance). A parallax with no stated error is never better than rough, except a dynamical one, which is fair. Sirius is grade A, Betelgeuse (a paper's distance, known to about 14%) is grade B and Rigel (a range of 590 to 1,480 light-years) is grade C.
  *
  * @param star - A bright star (from `stars()`) or a nearby star (from `/nearby`).

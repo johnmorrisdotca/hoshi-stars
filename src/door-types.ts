@@ -4,7 +4,7 @@ import type { DeepSkyObject } from "./deep-sky-core.ts";
 import type { FaintField, FaintStar, FaintTile } from "./faint-core.ts";
 
 /**
- * A source of stars in tiles: the place is a round patch of sky (`FaintField`), the detail is the faintest magnitude wanted, and a tile is the decoded `FaintTile` (parallel arrays of right ascension, declination, magnitude and B-V).
+ * A source of stars in tiles: a request is a circular patch of sky (`FaintField`) and the faintest magnitude wanted, and a tile is the decoded `FaintTile` (parallel arrays of right ascension, declination, magnitude and B-V).
  *
  * @example
  * ```ts
@@ -30,8 +30,8 @@ export type StarSource = TileSource<FaintField, number, FaintTile>;
 export type ObjectSource = RecordSource<DeepSkyObject>;
 
 /**
- * A source of a picture of the sky in tiles (a survey, an all-sky photograph): a map source, which uses the family's one map shape. The place is a `MapPlace` in right ascension and declination, the detail is the pixels across the whole circle
- * of right ascension, and a tile is an `ImageTile`. The package draws no all-sky picture yet; the type is the door the picture will come through, and a source of it already works with `createTileStore`.
+ * A source of a picture of the sky in tiles (a survey, an all-sky photograph): a map source using the family's shared map types. A position is a `MapPlace` in right ascension and declination, the resolution is in pixels across the whole circle
+ * of right ascension, and a tile is an `ImageTile`. The package draws no all-sky picture yet; the type is ready for one, and such a source already works with `createTileStore`.
  *
  * @example
  * ```ts
@@ -44,7 +44,7 @@ export type ObjectSource = RecordSource<DeepSkyObject>;
 export type SkyPictureSource = TileSource<MapPlace, number, ImageTile> & { layer: "sky" };
 
 /**
- * A `fetch` as the loaders use it: the address and, for a stop, a signal. A function that takes only the address fits too.
+ * The `fetch` the loaders use: it receives the URL and an abort signal. A function that takes only the URL also works.
  *
  * @example
  * ```ts
@@ -68,9 +68,9 @@ export type TileFetch = (url: string, init?: { signal?: AbortSignal }) => Promis
  * ```
  */
 export interface Ucac4Options {
-  /** The folder the tiles are in, with a closing slash: `FAINT_TILES_URL` where left out. */
+  /** The folder the tiles are in, with a closing slash: `FAINT_TILES_URL` if omitted. */
   baseUrl?: string;
-  /** The `fetch` to use: the global one where left out. */
+  /** The `fetch` to use: the global one if omitted. */
   fetch?: TileFetch;
 }
 
@@ -88,20 +88,20 @@ export interface Ucac4Options {
 export interface StarSkyOptions {
   /** The sources to start with. Each is checked by `validateSource` at once. */
   sources?: readonly StarSource[];
-  /** The bytes of decoded tiles held, all sources together: 48 MB where left out. */
+  /** The maximum bytes of decoded tiles kept, across all sources: 48 MB if omitted. */
   budgetBytes?: number;
-  /** The most tiles held, all sources together: no limit where left out. */
+  /** The maximum number of tiles kept, across all sources: no limit if omitted. */
   maxTiles?: number;
-  /** The most loads in flight for one source: 6 where left out. */
+  /** The maximum concurrent loads per source: 6 if omitted. */
   maxInFlight?: number;
-  /** Called when tiles have arrived, failed, or a source was added, removed or switched, so that the page draws again. */
+  /** Called when tiles have arrived, failed, or a source was added, removed or switched on or off, so that the page can redraw. */
   onChange?: () => void;
-  /** Called when the set of sources that contributed to the last drawn stars changes (not at each draw), with the new credits. */
+  /** Called when the set of sources that contributed to the last drawn stars changes (not on every draw), with the new credits. */
   onCredits?: (credits: Credit[]) => void;
 }
 
 /**
- * The faint stars of a page from any number of sources: loads the tiles a patch needs from each and answers from the ones it has. With only `ucac4Source` it is `faintSky`.
+ * The faint stars of a page from any number of sources: loads the tiles a patch needs from each and answers from those already loaded. With only `ucac4Source` it is `faintSky`.
  *
  * @example
  * ```ts no-run
@@ -118,23 +118,23 @@ export interface StarSkyOptions {
 export interface StarSky {
   /** The sources now in the view, in the order added. */
   readonly sources: readonly StarSource[];
-  /** Adds a source. It throws a `TypeError` at once for a source `validateSource` refuses, an id already in the view or a source that is not a tile source. Returns the function that removes it. */
+  /** Adds a source. It throws a `TypeError` at once for a source `validateSource` rejects, an id already in the view or a source that is not a tile source. Returns the function that removes it. */
   addSource(source: StarSource): () => void;
-  /** Removes a source by id: aborts its loads, frees its tiles, drops its credit. Returns whether there was one. */
+  /** Removes a source by id: aborts its loads, frees its tiles, drops its credit. Returns whether it was there. */
   removeSource(id: string): boolean;
   /** Switches a source off (`false`) or on: off aborts its loads, frees its tiles and drops its credit, and the source stays in the view. */
   enable(id: string, on: boolean): void;
-  /** `true` ignores every source that is not the package's own, at once (the same as `data="own"` on an element). */
+  /** `true` immediately ignores every source that is not the package's own (like `data="own"` on an element). */
   ownOnly(on: boolean): void;
-  /** Fetch the tiles the patch needs for stars to `limit` from every source in use. Resolves when they are all here or refused for room, and rejects with the first error if a tile could not be fetched (the others stay). Asking again tries what is missing once more. */
+  /** Fetch the tiles the patch needs for stars to `limit` from every source in use. Resolves when each is loaded or has been rejected for lack of room, and rejects with the first error if a tile could not be fetched (the others stay). Calling it again retries the missing tiles. */
   load(field: FaintField, limit?: number): Promise<void>;
-  /** The stars of the patch from the tiles that are here, brightest first, from all sources together (see `faintStarsIn`), and `loaded`: whether every tile the patch needs is here. Sends nothing. */
+  /** The stars of the patch from the loaded tiles, brightest first, from all sources together (see `faintStarsIn`), and `loaded`: whether every tile the patch needs is loaded. It makes no requests. */
   stars(field: FaintField, limit?: number, max?: number): { stars: FaintStar[]; depth: number; loaded: boolean };
   /** The sources that gave at least one star to the last `stars` call, the package's own first (`creditLine` writes them). */
   credits(): Credit[];
-  /** How many tiles are here. */
+  /** The number of tiles loaded. */
   readonly size: number;
-  /** What the store has done (loads started, failed, refused, held bytes), and `skipped`: the stars the last `stars` call left out for a number that is not finite. */
+  /** The store's statistics (loads started, failed and rejected, bytes held), and `skipped`: the number of stars the last `stars` call skipped because a value was not a finite number. */
   stats(): TileStats & { skipped: number };
 }
 
@@ -150,7 +150,7 @@ export interface StarSky {
  * ```
  */
 export interface ObjectsRead {
-  /** The objects: the page's own first, then each source's, none with an id already used, none with a position that is not on the sky. */
+  /** The objects: the page's own first, then each source's, without duplicate ids or positions that are not on the sky. */
   objects: DeepSkyObject[];
   /** The credits, the package's own first: one for each source that gave at least one object. */
   credits: Credit[];

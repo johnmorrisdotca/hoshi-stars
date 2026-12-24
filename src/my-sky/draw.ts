@@ -58,9 +58,9 @@ export function placeStars(frame: LocalFrame): PlacedStars {
   return placed;
 }
 
-/** Something drawn that a tap can pick: where it is and how far a tap may be from it. */
+/** Something drawn that a tap can pick: where it is and how close a tap must be to it. */
 export interface DrawnBody {
-  /** `mark` is one of the page's own marks (its `id` is the mark's) and `target` is the ring round the target; neither is a body of the sky. */
+  /** `mark` is one of your own marks (its `id` is the mark's) and `target` is the ring round the target; neither is a body of the sky. */
   kind: "sun" | "moon" | "planet" | "mark" | "target";
   id: string;
   x: number;
@@ -84,15 +84,15 @@ export interface Scene {
   names: StarNames;
   /** Show the stars (and lines) in daylight too, as if the Sun were not up. */
   daylight: boolean;
-  /** Only the stars this keeps are drawn and named (a distance range and a faintest magnitude); the figures' lines stay. Every star when left out. */
+  /** Only stars that pass this filter (a distance range and a faintest magnitude) are drawn and named; the figures' lines stay. All stars if omitted. */
   filter?: StarFilter;
-  /** The fonts of the canvas text. `label` is the family of every name (stars, constellations, the Moon and planets, the target, your marks) and `labelSize` and `labelWeight` are the star names' and constellation names' when the page set them; `sky` is the family of the other text (the compass letters). The package's own font when left out. */
+  /** The fonts of the canvas text. `label` is the family of every name (stars, constellations, the Moon and planets, the target, your marks) and `labelSize` and `labelWeight` are the star names' and constellation names' if the page set them; `sky` is the family of the other text (the compass letters). The package's own font if omitted. */
   fonts?: { label?: string | undefined; labelSize?: number | undefined; labelWeight?: string | undefined; sky?: string | undefined };
   /** The body a tap picked, to ring. */
   picked: string | undefined;
-  /** What a page asked the sky to turn to, to ring and name. */
+  /** The target the page asked the sky to turn to, ring and name. */
   target?: SceneTarget;
-  /** The page's own points. */
+  /** Your own points. */
   marks?: readonly SkyMark[];
   /** A rectangle (a panel over the picture) that names keep clear of, in pixels. */
   keepClear?: { x0: number; y0: number; x1: number; y1: number };

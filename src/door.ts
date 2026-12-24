@@ -20,8 +20,8 @@ function freeze<T>(value: T): T {
 }
 
 /**
- * The package's own data, as sources, written from the rows of `NOTICE.md`: the Yale Bright Star Catalogue, UCAC4 and the deep-sky list from Wikidata. A test holds that none is non-commercial or share-alike, so the package can pass all of it on under
- * the MIT licence. The credit of what a view draws is written from these.
+ * The package's own data, as sources, written from the rows of `NOTICE.md`: the Yale Bright Star Catalogue, UCAC4 and the deep-sky list from Wikidata. A test checks that none is non-commercial or share-alike, so the package can pass all of it on under
+ * the MIT licence. The credit line for what a view draws is built from these.
  *
  * @example
  * ```ts
@@ -93,7 +93,7 @@ const tileBytes = (tile: FaintTile): number =>
 
 /**
  * The package's own faint stars, UCAC4 to magnitude 12 in sky tiles, as a source: what `faintSky` has always loaded, through the door. The tiles are files served beside the page (by default from the package's Pages site), so a page that never
- * asks for them pays nothing. A tile that cannot be fetched is an `Error` naming it.
+ * requests them downloads nothing. A tile that cannot be fetched throws an `Error` that names it.
  *
  * @param options - Where the tiles are, and the `fetch` to use.
  * @returns The source: its `id` is `ucac4`, and `starSky` counts it as the package's own.
@@ -137,13 +137,13 @@ const isFaintTile = (tile: unknown): tile is FaintTile => {
 };
 
 /**
- * The faint stars of a page, from any number of tile sources: the door's view of the sky. Each source is checked when it is added; tiles load only when the view asks (`load`), under one byte budget, at most six at a time per source, and
- * nothing is sent at rest; a source switched off or removed has its loads aborted and its tiles freed; a tile that fails, is not a faint tile or holds a number that is not finite is counted and never drawn; and `credits()` names the sources
+ * The faint stars of a page, from any number of tile sources. Each source is checked when it is added; tiles load only when the view asks (`load`), under one byte budget, at most six at a time per source, and
+ * no requests are made while idle; a source switched off or removed has its loads aborted and its tiles freed; a tile that fails, is not a faint tile or has a number that is not finite is counted and never drawn; and `credits()` names the sources
  * that drew something in the last `stars` call.
  *
- * @param options - The sources to start with, the budget, and the two callbacks.
+ * @param options - The sources to start with, the memory budget, and the two callbacks.
  * @returns The sky.
- * @throws TypeError at once for a starting source that `validateSource` refuses.
+ * @throws TypeError at once for a starting source that `validateSource` rejects.
  *
  * @example
  * ```ts no-run
@@ -184,7 +184,7 @@ export function starSky(options: StarSkyOptions = {}): StarSky {
         async load(key, signal) {
           try {
             const tile = await source.load(key, signal);
-            if (!isFaintTile(tile)) throw new TypeError(`Source "${id}" gave a tile "${key}" that is not a faint tile`);
+            if (!isFaintTile(tile)) throw new TypeError(`Source "${id}" returned a tile "${key}" that is not a faint tile`);
             errors.delete(keyOf(id, key));
             return tile;
           } catch (error) {
@@ -318,13 +318,13 @@ export function starSky(options: StarSkyOptions = {}): StarSky {
 
 /**
  * Adds the deep-sky objects of outside sources to the page's own. Each source is checked by `validateSource` (a `TypeError` at once for an empty credit, no licence or a clashing id), read once, and every record is checked: a position that is not on
- * the sky, a number that is not finite, no id, an unknown kind or an id that is taken is left out and counted, never returned. A source that throws or holds more than 200,000 records is `failed` and adds nothing.
+ * the sky, a number that is not finite, no id, an unknown kind or a duplicate id is left out and counted, never returned. A source that throws or has more than 200,000 records is reported in `failed` and adds nothing.
  * To switch a source off, leave it out of the next call.
  *
  * @param sources - The object sources.
  * @param options - `own`: the objects the page already draws (for example `messier()`), which come first and keep their ids; `signal`: stops the reads.
  * @returns The objects, their credits, and what was left out.
- * @throws TypeError for a source that `validateSource` refuses.
+ * @throws TypeError for a source that `validateSource` rejects.
  *
  * @example
  * ```ts no-run

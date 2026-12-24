@@ -1,7 +1,7 @@
-// Ids that were renamed, and the types of revisions.json. A constellation's id (its IAU abbreviation) is permanent: it is never removed, and never renamed so that it stops working.
+// Renamed ids, and the types of revisions.json. A constellation's id (its IAU abbreviation) is permanent: it is never removed, and a renamed one keeps working.
 
 /**
- * The constellations that were renamed, each old id (an IAU abbreviation) with the id it became. An old id keeps working: `constellation()`, `starsIn()` and `constellationThumbnail()`
+ * The constellations that were renamed, mapping each old id (an IAU abbreviation) to its new id. An old id keeps working: `constellation()`, `starsIn()` and `constellationThumbnail()`
  * find the new constellation by it, and the picture files are written under both. Empty until a constellation is renamed.
  *
  * @example
@@ -26,16 +26,16 @@ export const RENAMED_IDS: Readonly<Record<string, string>> = {};
  * ```
  */
 export interface ConstellationRevision {
-  /** 1 for the first drawing, then 2, 3 and on. */
+  /** 1 for the first drawing, then 2, 3 and so on. */
   revision: number;
   /** The package version this drawing first shipped in. */
   version: string;
-  /** A fingerprint of the constellation's light and dark pictures (the first 16 hex digits of the SHA-256 of the two SVGs): it changes when a picture does, and for nothing else. */
+  /** A fingerprint of the constellation's light and dark pictures (the first 16 hex digits of the SHA-256 of the two SVGs): it changes when a picture changes, and only then. */
   hash: string;
 }
 
 /**
- * The file `@johnmorrisdotca/hoshi-stars/revisions.json`: for every constellation, the revision it is at now, the version that revision first shipped in, and every revision it has had.
+ * The file `@johnmorrisdotca/hoshi-stars/revisions.json`: for every constellation, its current revision, the version that first shipped it, and all its past revisions.
  * A release that redraws a constellation's pictures adds a revision, and the changelog names the constellation.
  *
  * @example

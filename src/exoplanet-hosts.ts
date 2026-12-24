@@ -19,7 +19,7 @@ import { luminosityClass, type LuminosityClass } from "./spectral.ts";
 export type ExoplanetHostSource = "BSC" | "GCTP" | "2MASS" | "typed";
 
 /**
- * Why a host is in the table: `"near"` (within 50 light-years), `"named"` (a star with an IAU proper name, farther) or `"typed"` (TRAPPIST-1, whose distance is typed from its papers).
+ * Why a host is in the table: `"near"` (within 50 light-years), `"named"` (a star with an IAU proper name, farther) or `"typed"` (TRAPPIST-1, whose distance is typed in from its papers).
  *
  * @example
  * ```ts
@@ -58,7 +58,7 @@ export interface Exoplanet {
 }
 
 /**
- * One host star with its planets.
+ * One host star and its planets.
  *
  * @example
  * ```ts
@@ -69,7 +69,7 @@ export interface Exoplanet {
  * ```
  */
 export interface ExoplanetHost {
-  /** A key that stays the same: `proxima-cen`, `trappist-1`. */
+  /** A key that does not change: `proxima-cen`, `trappist-1`. */
   id: string;
   /** The star's name (`Proxima Centauri`, `Helvetios`, `GJ 876`). */
   name: string;
@@ -99,7 +99,7 @@ export interface ExoplanetHost {
   luminosityClass: LuminosityClass | undefined;
   /** The V magnitude, or `undefined`. */
   magnitude: number | undefined;
-  /** The id of the system in `@johnmorrisdotca/hoshi-stars/near-stars` that holds this star, where it is within 20 light-years, else `undefined`. */
+  /** The id of the system in `@johnmorrisdotca/hoshi-stars/near-stars` that contains this star, if it is within 20 light-years, else `undefined`. */
   nearStarId: string | undefined;
   /** Why the star is in the table. */
   selection: ExoplanetHostSelection;
@@ -166,7 +166,7 @@ function load(): void {
 }
 
 /**
- * The host stars of confirmed exoplanets, nearest first: the stars within 50 light-years whose distance the Yale tables give to 10% or better, the stars with an IAU proper name among those, and TRAPPIST-1.
+ * The host stars of confirmed exoplanets, nearest first: the stars within 50 light-years whose distance the Yale tables give to within 10%, the stars with an IAU proper name among those, and TRAPPIST-1.
  *
  * @param options - `maxLightYears`: only hosts nearer than this. `minPlanets`: only hosts with at least this many confirmed planets.
  * @returns A fresh array of the shared, frozen hosts.

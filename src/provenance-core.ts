@@ -1,8 +1,8 @@
-// Where each object and name comes from (MODULES-665): who found a Messier, NGC or IC object and when, which catalogue its number is from, the day the IAU approved a star's name and the language the name comes from. Every fact says which
+// Where each object and name comes from: who found a Messier, NGC or IC object and when, which catalogue its number is from, the day the IAU approved a star's name and the language the name comes from. Every fact says which
 // source it was read from. The shared parts: the sources, the catalogues, and the reading of the rows. Pure: no DOM, no clock, no state beyond the parsed tables.
 
 /**
- * A source of a fact: its name, its address, the day it was read, and its licence.
+ * A source of a fact: its name, URL, the date it was read and its licence.
  *
  * @example
  * ```ts
@@ -67,7 +67,7 @@ export interface CatalogueOrigin {
   compiler: string;
   /** The years it was published: Messier's in 1774 (a preliminary version, 45 objects) and 1781 (103), Dreyer's NGC in 1888, and the Index Catalogue in 1895 and 1908. */
   years: readonly number[];
-  /** How many objects it holds as the compiler left it. */
+  /** How many objects it holds when the compiler finished it. */
   objects: number;
   note: string;
   source: ProvenanceSourceKey;
@@ -111,7 +111,7 @@ export const CATALOGUE_ORIGINS = {
 } as const satisfies Readonly<Record<string, CatalogueOrigin>>;
 
 /**
- * A person Wikidata names as a discoverer: the name as its English label has it, and the Wikidata item (`Q` and its number).
+ * A person Wikidata names as a discoverer: the name from its English label, and the Wikidata item (`Q` and its number).
  *
  * @example
  * ```ts
@@ -127,7 +127,7 @@ export interface Discoverer {
 }
 
 /**
- * When an object was found, as Wikidata gives it: the date as text (`1731`, `1779-01-31`, or `-0259` for 259 BC), the finest unit it names, and its year as a number.
+ * When an object was found, as Wikidata gives it: the date as text (`1731`, `1779-01-31`, or `-0259` for 259 BC), its precision (the smallest unit given) and its year as a number.
  *
  * @example
  * ```ts
@@ -144,7 +144,7 @@ export interface DiscoveryDate {
 }
 
 /**
- * Who found a Messier, NGC or IC object and when, with the catalogue its number comes from and the notes where a source gives more than one answer or an unlikely one. `discoverers` and `date` are as empty as the source is: most of the
+ * Who found a Messier, NGC or IC object and when, with the catalogue its number comes from and the notes where a source gives more than one answer or an unlikely one. `discoverers` and `date` are empty where the source is: most of the
  * objects have a discoverer, about two in three have both, and some have neither (they are not listed).
  *
  * @example
@@ -161,7 +161,7 @@ export interface ObjectDiscovery {
   date: DiscoveryDate | null;
   /** The catalogue of the object's own number: Messier's for a Messier object, else the NGC's or the IC's. */
   catalogue: CatalogueOrigin;
-  /** Where Wikidata gives more than one date, or a date that cannot be right, and what the package did with it. */
+  /** Where Wikidata gives more than one date, or an impossible date, and how the package handled it. */
   notes: readonly string[];
   source: "wikidata";
 }
@@ -172,7 +172,7 @@ export const TEXT_OF_FLAGS = {
   x: "The date is later than the catalogue the object is in, so it cannot be its discovery; it is shown as Wikidata gives it, and no other source was read to correct it.",
 } as const;
 
-/** The short id of a deep-sky object (`M31`, `N7000`, `I434`) as the rows write it, from its id (`M31`, `NGC 7000`, `IC 434`). */
+/** The short id of a deep-sky object (`M31`, `N7000`, `I434`) as written in the data rows, from its id (`M31`, `NGC 7000`, `IC 434`). */
 export const shortOf = (id: string): string => id.replace(/^NGC ?/i, "N").replace(/^IC ?/i, "I").replace(/\s+/g, "").toUpperCase();
 
 /** The rows of a table, one object a line, by short id: the discoverer indexes, the date and the flags. */
@@ -185,7 +185,7 @@ export function rowTable(text: string): Map<string, readonly [string, string, st
   return out;
 }
 
-/** Read a row into the fact. */
+/** Parse a row into a fact. */
 export function discoveryFrom(id: string, row: readonly [string, string, string], people: readonly (readonly [string, number])[]): ObjectDiscovery {
   const [who, when, flags] = row;
   const catalogue = /^M\d/.test(shortOf(id)) ? CATALOGUE_ORIGINS.messier : shortOf(id).startsWith("N") ? CATALOGUE_ORIGINS.ngc : CATALOGUE_ORIGINS.ic;

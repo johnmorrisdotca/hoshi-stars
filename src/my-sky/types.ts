@@ -1,11 +1,11 @@
-// What the sky says and is asked: the view, pick, target, mark and report details of <hoshi-my-sky>. Moved out of element.ts as they were; element.ts re-exports them.
+// The types of <hoshi-my-sky>'s event details (view, pick, target and mark) and of its report. element.ts re-exports them.
 import type { ResolvedTarget } from "./target-stars.ts";
 import type { SkyView } from "./hands.ts";
 import type { SkyReport } from "./report.ts";
 import type { SkyTarget, TargetInSky } from "./target.ts";
 
 /**
- * What `hoshi-sky-view` says: which way the sky faces now, and `final` once the hand has settled.
+ * The detail of `hoshi-sky-view`: which way the view faces now, with `final` once the movement has ended.
  *
  * @example
  * ```ts no-run
@@ -22,7 +22,7 @@ export interface MySkyViewDetail extends SkyView {
 }
 
 /**
- * What `hoshi-sky-pick` says: a tap landed on the Sun (`kind` `sun`), the Moon (`moon`), a planet (`planet`, `id` its name in lower case), a constellation (`figure`, `id` its three-letter abbreviation) or nothing (`none`).
+ * The detail of `hoshi-sky-pick`: a tap hit the Sun (`kind` `sun`), the Moon (`moon`), a planet (`planet`, `id` its name in lower case), a constellation (`figure`, `id` its three-letter abbreviation) or nothing (`none`).
  *
  * @example
  * ```ts no-run
@@ -40,7 +40,7 @@ export interface MySkyPick {
 }
 
 /**
- * What `hoshi-sky-target` says once the view has turned to the target (`reached` true), or was turned away by the reader or the page before it got there (`reached` false): the target as it was set, its name in the language shown, where it stands and whether it is up.
+ * The detail of `hoshi-sky-target`, sent when the view reaches the target (`reached` true), or when the reader or page turns it away first (`reached` false): the target as set, its name in the displayed language, its position and whether it is up.
  *
  * @example
  * ```ts no-run
@@ -53,22 +53,22 @@ export interface MySkyPick {
  * ```
  */
 export interface MySkyTargetDetail {
-  /** The target as it was set: the text, or the point. */
+  /** The target as set: the string or the point. */
   target: SkyTarget;
   /** What it is: `star`, `constellation`, `planet`, `moon`, `sun` or `point`. */
   kind: ResolvedTarget["kind"];
-  /** Its name in the language shown. */
+  /** Its name in the displayed language. */
   label: string;
-  /** Whether the view got to it. */
+  /** Whether the view reached it. */
   reached: boolean;
-  /** Where it stands now, and whether it is up. */
+  /** Its current position, and whether it is up. */
   altitude: number;
   azimuth: number;
   up: boolean;
 }
 
 /**
- * What `hoshi-sky-mark` says when a mark of the page's is pressed (with a tap, or Enter or Space on its button for a keyboard): the mark's own numbers.
+ * The detail of `hoshi-sky-mark`, sent when one of the page's marks is pressed (by tap, or with Enter or Space on its button): the mark's data.
  *
  * @example
  * ```ts no-run
@@ -88,7 +88,7 @@ export interface MySkyMarkDetail {
 }
 
 /**
- * The target in `sky`: where it stands over the place, whether it is up (`up`), its next `rise` and `set` and whether it is `always` or `never` up there, with what it is and its name in each language.
+ * The target in `sky`: its position, whether it is up (`up`), its next `rise` and `set`, whether it is `always` or `never` up there, its kind and its name in each language.
  *
  * @example
  * ```ts no-run
@@ -104,7 +104,7 @@ export interface MySkyTargetReport extends TargetInSky {
 }
 
 /**
- * What the element's `sky` property gives: the Sun, the Moon and the planets (`SkyReport`) and the target, or `null` while there is none (or it names nothing).
+ * What the element's `sky` property gives: the Sun, the Moon and the planets (`SkyReport`) and the target, or `null` when there is no target (or it matches nothing).
  *
  * @example
  * ```ts no-run

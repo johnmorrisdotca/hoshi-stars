@@ -1,4 +1,4 @@
-// The constellations for a place, as a sheet: the ones always up there, the best of the evening sky in a month, and the ones that are never seen, each as a small figure with its name. Latitude decides it (`skyForLatitude`).
+// The constellations for a place, as a sheet: those always up at your latitude, the best in the evening sky in a given month, and those never visible, each as a small figure with its name. Latitude decides it (`skyForLatitude`).
 // Pure: a string of SVG measured in millimetres.
 import type { Constellation } from "../constellations.ts";
 import { figureOf } from "../lines.ts";
@@ -71,9 +71,9 @@ const SAY = {
   },
 } as const;
 
-/** How many named stars the evening line has when there is room: the six brightest. When the sheet is out of room for the rest it has fewer (`FEWER_STARS`), then none. */
+/** The number of named stars on the evening line when there is room: the six brightest. When space runs short it lists fewer (`FEWER_STARS`), then none. */
 const EVENING_STARS = 6;
-/** The counts the evening line falls back to when even the smallest figures and the fewest rows do not fit the page, as the lists of the other two parts are capped. */
+/** The smaller counts used for the evening line when even the smallest figures and fewest rows do not fit the page, like the caps on the other two lists. */
 const FEWER_STARS: readonly number[] = [4, 2, 1, 0];
 
 /** The brightest named stars above the horizon at about 21:00 by the Sun on the 15th, name and magnitude, brightest first. */
@@ -91,9 +91,9 @@ function brightestEvening(latitude: number, month: number, lang: Lang, count = E
  * The sheet "constellations for where you live" as an SVG string measured in millimetres: the constellations always up at a latitude, the best of the evening sky in a month (about 21:00 by the Sun) with the brightest named stars then up (name and magnitude), and the ones never seen, each figure with its name, and a note on the most famous.
  * @param latitude - Degrees north of the equator (negative south), -90 to 90.
  * @param month - 1 to 12.
- * @param options - `widthMm` and `heightMm` (the room of the page's body), `lang` and `type` (`kid` or `normal`).
+ * @param options - `widthMm` and `heightMm` (the space in the page's body), `lang` and `type` (`kid` or `normal`).
  * @returns The `<svg>` markup.
- * @throws RangeError if the latitude is not from -90 to 90 or the month not 1 to 12.
+ * @throws RangeError if the latitude is not from -90 to 90 or the month is not 1 to 12.
  *
  * @example
  * ```ts

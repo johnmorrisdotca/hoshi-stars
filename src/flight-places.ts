@@ -20,21 +20,21 @@ import type { DeepSkyObject } from "./deep-sky-core.ts";
  * ```
  */
 export interface FlightPlace {
-  /** A key that stays the same: `hr-2491` for a bright star, `gctp-3278` for a nearby star, `M31` for a deep-sky object, `sun` for the Sun. */
+  /** A key that does not change: `hr-2491` for a bright star, `gctp-3278` for a nearby star, `M31` for a deep-sky object, `sun` for the Sun. */
   id: string;
   /** The English name, where there is one. */
   name: string | undefined;
   /** What it is. */
   kind: "star" | "nearby" | "deep-sky";
-  /** Where it is, in parsecs, the Sun at the origin. */
+  /** Its position in parsecs, the Sun at the origin. */
   position: FlightPoint;
   /** Its distance from the Sun in light-years. */
   lightYears: number;
-  /** The distance's error in light-years, or `undefined` where the source states none. */
+  /** The distance's error in light-years, or `undefined` if the source states none. */
   lightYearsError: number | undefined;
   /** How well the distance is known: good under 5%, fair to 20%, rough above that or with no error (the `/distance` tier's rule). */
   certainty: Certainty;
-  /** Set where the distance is another thing's: the Pleiades take the distance of their brightest star, because the tables have no distance for a cluster. */
+  /** Set when the distance belongs to another object: the Pleiades take the distance of their brightest star, because the tables have no distance for a cluster. */
   distanceOf?: string;
 }
 
@@ -42,7 +42,7 @@ export interface FlightPlace {
  * A star, a nearby star or a Messier galaxy as a place of the flight.
  *
  * @param thing - A bright star, a nearby star (from `/nearby`) or a deep-sky object.
- * @returns The place, or `undefined` where the package has no distance for it (a star with no parallax; a cluster, a nebula, or a galaxy outside the Messier list).
+ * @returns The place, or `undefined` if the package has no distance for it (a star with no parallax; a cluster, a nebula, or a galaxy outside the Messier list).
  *
  * @example
  * ```ts
@@ -75,8 +75,8 @@ export function flightPlace(thing: Star | NearbyStar | DeepSkyObject): FlightPla
 }
 
 /**
- * A short list of places to fly to, nearest first: Proxima Centauri, Sirius, the Pleiades, Betelgeuse and the Andromeda galaxy. Every distance is the package's own. The Pleiades are
- * placed in the cluster's direction at the distance of Alcyone, their brightest star, whose parallax here is poor: the place is marked `rough` and says whose distance it is.
+ * A short list of places to fly to, nearest first: Proxima Centauri, Sirius, the Pleiades, Betelgeuse and the Andromeda galaxy. Every distance comes from the package's own data. The Pleiades are
+ * placed in the cluster's direction at the distance of Alcyone, their brightest star, whose parallax here is poor: the place is marked `rough` and records which star's distance it uses.
  *
  * @returns New places, nearest first.
  *
@@ -114,7 +114,7 @@ export function flightPlaces(): FlightPlace[] {
  * `gctp-3278` is a nearby star; `M31` is a deep-sky object. Upper and lower case are the same.
  *
  * @param id - The id.
- * @returns The place, or `undefined` where nothing has that id or the package has no distance for it.
+ * @returns The place, or `undefined` if nothing has that id or the package has no distance for it.
  *
  * @example
  * ```ts
@@ -154,7 +154,7 @@ export function flightPlaceById(id: string): FlightPlace | undefined {
  * ```
  */
 export interface FlightAddress {
-  /** The one way to write it: the place's id as `FlightPlace` has it, or `pc_<x>_<y>_<z>` for a point with no name. */
+  /** The canonical text: the place's id as `FlightPlace` has it, or `pc_<x>_<y>_<z>` for a point with no name. */
   at: string;
   /** The place, where the text is an id. A view puts the camera at its own stopping distance from it. */
   place: FlightPlace | undefined;
@@ -164,10 +164,10 @@ export interface FlightAddress {
 
 /**
  * Read where a camera is from the text of an address: a place's id (`sun`, `hr-7001`, `gctp-3278`, `M31`) or a point in parsecs (`pc_1.5_-2_0.25`, what `flightPointText` writes).
- * `at` is the one form to write back, so two addresses of the same place are the same text.
+ * `at` is the canonical form to write back, so two addresses for the same place have the same text.
  *
  * @param text - The id or the point.
- * @returns The address, or `undefined` where the text is neither.
+ * @returns The address, or `undefined` if the text is neither.
  *
  * @example
  * ```ts

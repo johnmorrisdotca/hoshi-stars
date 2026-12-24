@@ -1,4 +1,4 @@
-// Names for the brightest stars and faint constellation lines, for a sky a page draws itself (a three.js scene, a canvas, an SVG): the page says where a star is on its screen, this chooses and lays out, and the page draws.
+// Names for the brightest stars and faint constellation lines, for a sky that a page draws itself (a three.js scene, canvas or SVG): the page supplies each star's screen position, this module chooses and lays out the labels, and the page draws them.
 // The sky-labels tier (`@johnmorrisdotca/hoshi-stars/sky-labels`). Pure: no DOM, no clock; after the first call `update` and `point` allocate nothing.
 export { DEFAULT_LABEL_STYLE, designationWidth, LABEL_STYLE_PROPERTIES, labelHeight, labelStyle, labelStyleFrom, labelStyleVars, labelText, labelWidth, type LabelStyle } from "./label-style.ts";
 export {

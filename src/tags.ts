@@ -1,8 +1,8 @@
-// The kinds a star or a deep-sky object can be searched by: the vocabulary, how a record gets its kinds, and the matching of a typed text against them. Pure: no data tables, no DOM, no clock.
+// The kind tags that stars and deep-sky objects can be searched by: the vocabulary, how a record gets its tags, and matching typed text against them. Pure: no data tables, no DOM, no clock.
 import { luminosityClass } from "./spectral.ts";
 
 /**
- * The ID of a kind, the same in every release once published.
+ * The ID of a kind tag; once published it never changes.
  *
  * @example
  * ```ts
@@ -15,7 +15,7 @@ import { luminosityClass } from "./spectral.ts";
 export type HoshiTagId = "star" | "main-sequence-star" | "subgiant" | "giant" | "red-giant" | "supergiant" | "red-supergiant" | "white-dwarf" | "red-dwarf" | "deep-sky-object" | "cluster" | "open-cluster" | "globular-cluster" | "galaxy" | "nebula" | "emission-nebula" | "reflection-nebula" | "planetary-nebula" | "supernova-remnant";
 
 /**
- * One kind: its name in English and Japanese, the Japanese reading, the broader kind it belongs to, and other words that find it.
+ * One kind: its name in English and Japanese, the Japanese reading, the broader kind it belongs to, and other words that match it.
  *
  * @example
  * ```ts
@@ -36,12 +36,12 @@ export interface HoshiTag {
   readonly reading: string;
   /** The broader kind, which a record of this kind carries too. */
   readonly parent?: HoshiTagId;
-  /** Other words that find the kind, by language. */
+  /** Other search words for the kind, by language. */
   readonly search: Readonly<Record<"en" | "ja", readonly string[]>>;
 }
 
 /**
- * Which kinds to keep: one ID, or a list that keeps a record with any of them.
+ * Which kinds to keep: one ID, or a list (a record with any of them is kept).
  *
  * @example
  * ```ts
@@ -54,7 +54,7 @@ export interface HoshiTag {
 export type TagSelection = HoshiTagId | readonly HoshiTagId[];
 
 /**
- * Every kind, broader kinds before the narrower ones of the same group.
+ * Every kind, with broader kinds before narrower ones in each group.
  *
  * @example
  * ```ts
@@ -86,7 +86,7 @@ export const TAGS: readonly HoshiTag[] = [
 ];
 
 let parents: Map<HoshiTagId, HoshiTagId | undefined> | undefined;
-/** The kinds and every broader kind of each, sorted, once each. */
+/** The kinds plus all their broader kinds, sorted and without duplicates. */
 export function tagIds(...kinds: HoshiTagId[]): readonly HoshiTagId[] {
   parents ??= new Map(TAGS.map((tag) => [tag.id, tag.parent]));
   const all = new Set(kinds);
@@ -99,7 +99,7 @@ export function tagIds(...kinds: HoshiTagId[]): readonly HoshiTagId[] {
 
 const made = new Map<string, readonly HoshiTagId[]>();
 /**
- * The kinds of a star, from the luminosity class its spectral type states. A type with no class, or no type at all, gives `star` alone. "Red" is a star of class M.
+ * The kinds of a star, from the luminosity class in its spectral type. A type with no class, or no type at all, gives only `star`. "Red" means spectral class M.
  *
  * @param spectralType - The spectral type as the catalogue prints it (`M1-2Ia-Iab`), or `undefined`.
  * @returns The IDs, sorted, broader kinds included.
@@ -129,7 +129,7 @@ export function starTags(spectralType: string | undefined): readonly HoshiTagId[
   return tags;
 }
 
-/** Whether a record's kinds meet a selection; every record meets none. */
+/** Whether a record's kinds match a selection; an empty selection matches every record. */
 export function matchesTagSelection(tags: readonly HoshiTagId[], selection: TagSelection | undefined): boolean {
   if (selection === undefined) return true;
   return typeof selection === "string" ? tags.includes(selection) : selection.some((id) => tags.includes(id));
@@ -138,7 +138,7 @@ export function matchesTagSelection(tags: readonly HoshiTagId[], selection: TagS
 const words = (text: string): string[] => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").toLowerCase().match(/[\p{L}\p{M}\p{N}ー]+/gu) ?? [];
 
 let terms: Map<string, HoshiTagId[]> | undefined;
-/** A matcher for a typed text: the text must split into whole names or search words of kinds the record has, and words of its names, with at least one kind. */
+/** A matcher for typed text: the text must consist of whole names or search words of the record's kinds, plus words from the record's names, with at least one kind. */
 export function tagMatcher(query: string): (tags: readonly HoshiTagId[], names: () => readonly string[]) => boolean {
   if (terms === undefined) {
     terms = new Map();

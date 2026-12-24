@@ -1,4 +1,4 @@
-// The part of a target that needs the star tables: a star's or a constellation's id turned into where it is among the stars (and, for a constellation, its stick figure), with its name in both languages. The element reads this; the rest of
+// The part of a target that needs the star tables: resolving a star's or constellation's id to its position among the stars (and, for a constellation, its stick figure), with its name in both languages. The element reads this; the rest of
 // the target maths (`target.ts`) needs no table. A star by id is looked up in the names index, which is loaded the first time one is needed and not before.
 import { constellation, starsIn } from "../constellations.ts";
 import { figureOf } from "../lines.ts";
@@ -7,7 +7,7 @@ import { parseTarget, type SkyLocator, type SkyTarget } from "./target.ts";
 import { mySkyWords } from "./words.ts";
 
 /**
- * A target worked out: where to find it, its name in English and Japanese and, for a constellation, its stars and the lines of its figure.
+ * A resolved target: where to find it, its name in English and Japanese and, for a constellation, its stars and the lines of its figure.
  *
  * @example
  * ```ts
@@ -22,7 +22,7 @@ export interface ResolvedTarget {
   kind: "star" | "constellation" | "planet" | "moon" | "sun" | "point";
   /** Its name to show, in each language (a point's label is the same in both). */
   label: { en: string; ja: string };
-  /** Where to find it. A constellation's is the middle of its stars. */
+  /** Where to find it. For a constellation, the middle of its stars. */
   locator: SkyLocator;
   /** A constellation's stars (J2000 right ascension and declination) and the lines of its figure, each line as the right ascension and declination of both ends. */
   figure?: { stars: Array<{ rightAscension: number; declination: number }>; lines: Array<[number, number, number, number]> };
@@ -31,7 +31,7 @@ export interface ResolvedTarget {
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
-/** The middle of some places on the sphere, as a right ascension and a declination. */
+/** The centre of a set of positions on the sphere, as a right ascension and a declination. */
 function middleOf(places: ReadonlyArray<{ rightAscension: number; declination: number }>): { rightAscension: number; declination: number } {
   let x = 0;
   let y = 0;
@@ -70,10 +70,10 @@ function ofCatalogueNumber(match: RegExpExecArray): ResolvedTarget | undefined {
 }
 
 /**
- * Work out a target that needs nothing loaded: a planet, the Moon, the Sun, a point, a constellation and a star by catalogue number (`hr-2061`). Any other text is a star's or an object's id, which waits for the names index: `"later"`.
+ * Resolve a target without loading anything: a planet, the Moon, the Sun, a point, a constellation or a star by catalogue number (`hr-2061`). Any other text is taken as the id of a star or object, which needs the names index, so the result is `"later"`.
  *
  * @param target - The text or the point.
- * @returns The target worked out; `"later"` for an id that `resolveStarId` has to look up; `undefined` for a target that is nothing (an empty text, a planet that does not exist, a constellation that is not one of the 88, a catalogue number that is not in the catalogue).
+ * @returns The resolved target; `"later"` for an id that `resolveStarId` has to look up; `undefined` for a target that matches nothing (an empty text, a planet that does not exist, a constellation that is not one of the 88, a catalogue number that is not in the catalogue).
  *
  * @example
  * ```ts
@@ -105,7 +105,7 @@ export function resolveTarget(target: SkyTarget): ResolvedTarget | "later" | und
 }
 
 /**
- * Look up a star's or an object's id in the names index (`betelgeuse`, `hr-2061`, `m31`; the same ids `nameRows` gives, and any name or designation `findName` finds by that text: `alpha-orionis`, `sirius`). The index is loaded the first time this is called.
+ * Look up a star's or an object's id in the names index (`betelgeuse`, `hr-2061`, `m31`; the same ids that `nameRows` returns, or any name or designation that `findName` matches: `alpha-orionis`, `sirius`). The index is loaded the first time this is called.
  *
  * @param id - The id.
  * @returns The target, or `undefined` when no star or object has that id.

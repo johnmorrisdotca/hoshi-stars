@@ -1,5 +1,5 @@
-// The sky as seen from another star, or from any point in space: every star with a distance moved to where it would appear, with the brightness it would have, and the Sun among them.
-// The sky-from tier (`@johnmorrisdotca/hoshi-stars/sky-from`): it reads the bright-star table and nothing else, so it adds no data of its own. Pure: no DOM, no clock, no state.
+// The sky as seen from another star, or from any point in space: every star with a distance, repositioned to where it would appear and with the brightness it would have, plus the Sun.
+// The sky-from tier (`@johnmorrisdotca/hoshi-stars/sky-from`): it reads only the bright-star table, so it adds no data of its own. Pure: no DOM, no clock, no state.
 import type { NearbyStar } from "./nearby.ts";
 import { starByName, starDistance, stars, type Star } from "./stars.ts";
 
@@ -12,7 +12,7 @@ const SUN_ABSOLUTE_MAGNITUDE = 4.83;
 const SUN_COLOUR_INDEX = 0.65;
 
 /**
- * Where a sky is seen from: a bright star, a nearby star (from `/nearby`), a name `starByName` finds, or a point `{ x, y, z }` in parsecs on the J2000 equatorial axes with the Sun at the origin (x toward right ascension 0, z toward the north pole). A star must have a distance (a parallax above 0).
+ * The viewpoint a sky is seen from: a bright star, a nearby star (from `/nearby`), a name `starByName` finds, or a point `{ x, y, z }` in parsecs on the J2000 equatorial axes with the Sun at the origin (x toward right ascension 0, z toward the north pole). A star must have a distance (a parallax above 0).
  *
  * @example
  * ```ts
@@ -36,11 +36,11 @@ export type SkyFromViewpoint = Star | NearbyStar | string | { x: number; y: numb
  * ```
  */
 export interface SeenStar {
-  /** A key that stays the same: `hr-2491` for a bright star, `gctp-3278` for a nearby star, `sun` for the Sun. */
+  /** A stable key: `hr-2491` for a bright star, `gctp-3278` for a nearby star, `sun` for the Sun. */
   id: string;
-  /** The common name, `Sun` for the Sun, else `undefined`. */
+  /** The common name (`Sun` for the Sun), otherwise `undefined`. */
   name: string | undefined;
-  /** The Bayer letter or Flamsteed number and constellation (`α CMa`) where there is one, else `undefined`. */
+  /** The Bayer letter or Flamsteed number and constellation (`α CMa`) where there is one, otherwise `undefined`. */
   designation: string | undefined;
   /** Right ascension in degrees seen from the viewpoint, 0 up to 360, on the same J2000 equatorial axes as the Earth's sky. */
   rightAscension: number;
@@ -52,7 +52,7 @@ export interface SeenStar {
   parsecs: number;
   /** The apparent visual magnitude from the viewpoint: smaller is brighter. It is the absolute magnitude plus 5 log10(distance / 10 parsecs). */
   magnitude: number;
-  /** The visual magnitude the star would have at 10 parsecs, worked out from its magnitude and distance from the Sun. */
+  /** The visual magnitude the star would have at 10 parsecs, calculated from its magnitude and distance from the Sun. */
   absoluteMagnitude: number;
   /** The colour index B-V, or `undefined` where the catalogue has none. Colour does not change with distance. */
   colourIndex: number | undefined;
@@ -61,7 +61,7 @@ export interface SeenStar {
 }
 
 /**
- * A list of seen stars, brightest first, with `skipped`: how many stars of the table could not be moved: they have no distance (a parallax of 0 or less) or, for a nearby star, no magnitude, or they lie nearer to the viewpoint than the error of its distance. They are left out.
+ * A list of the stars seen, brightest first, with `skipped`: the number of stars in the table that were omitted because they have no distance (a parallax of 0 or less), are nearby stars with no magnitude, or lie closer to the viewpoint than the error of its distance.
  *
  * @example
  * ```ts
@@ -85,9 +85,9 @@ export type SeenSky = SeenStar[] & { skipped: number };
  * ```
  */
 export interface SkyFromOptions {
-  /** The faintest apparent magnitude from the viewpoint to include (a star of exactly that magnitude is in). All of them when left out. */
+  /** The faintest apparent magnitude from the viewpoint to include (a star of exactly that magnitude is included). By default, all are included. */
   magnitude?: number;
-  /** Move this list instead of the 5,080 bright stars, for example `[...stars(), ...nearbyStars()]`. The Sun is added either way. */
+  /** Use this list instead of the 5,080 bright stars, for example `[...stars(), ...nearbyStars()]`. The Sun is added either way. */
   among?: readonly (Star | NearbyStar)[];
 }
 
@@ -104,16 +104,16 @@ function toVector(rightAscension: number, declination: number, length: number): 
 }
 
 /**
- * The sky as seen from another star or point in space. Each star with a distance is placed in three dimensions from its position and parallax, the viewpoint is subtracted, and what is left is its direction and distance from there; its
+ * The sky as seen from another star or point in space. Each star with a distance is placed in three dimensions from its position and parallax, the viewpoint is subtracted, giving its direction and distance from there; its
  * apparent magnitude is `m' = M + 5 log10(d' / 10 parsecs)` from its absolute magnitude `M`. The Sun is among the stars (absolute magnitude 4.83, colour index 0.65): from Alpha Centauri it is a star of magnitude 0.5 in Cassiopeia.
- * The directions are on the same J2000 axes as the Earth's sky, so a chart from there can use the same projections.
+ * Directions use the same J2000 axes as the Earth's sky, so a chart from there can use the same projections.
  *
- * Only a star with a distance can be moved, so the 2,517 of the 5,080 bright stars with no parallax are left out and counted in `skipped`, and a star too faint to be in the table from the Sun is missing even if it would be bright from the viewpoint.
- * The viewpoint star itself is left out, and so is a star nearer to the viewpoint than the error of the viewpoint's own distance (the other star of Alpha Centauri is 0.00004 light-years away by the positions, and the distance is good to 0.03: where it is from there is not known); it is counted in `skipped`. Distances from the parallaxes have errors (`starDistance` gives them): a star near the viewpoint, with a distance no better than its own error, can be anywhere. Positions are J2000 and are not carried by proper motion.
+ * Only stars with a distance can be repositioned, so the 2,517 of the 5,080 bright stars with no parallax are omitted and counted in `skipped`. A star too faint from the Sun to be in the table is also missing, even if it would be bright from the viewpoint.
+ * The viewpoint star itself is omitted, as is a star closer to the viewpoint than the error of the viewpoint's own distance (the other star of Alpha Centauri is 0.00004 light-years away by the positions, and the distance is good to 0.03, so its direction from there is unknown); it is counted in `skipped`. Distances from parallaxes have errors (`starDistance` returns them): the position of a star near the viewpoint, with a distance no better than its error, is very uncertain. Positions are J2000 and are not adjusted for proper motion.
  *
  * @param viewpoint - A star, a nearby star, a name `starByName` finds, or `{ x, y, z }` in parsecs (Sun at the origin). From `{ x: 0, y: 0, z: 0 }` the sky is the Earth's, without the Sun.
- * @param options - `magnitude` (the faintest apparent magnitude to include) and `among` (the stars to move).
- * @returns A new list of seen stars, brightest first, with a `skipped` count.
+ * @param options - `magnitude` (the faintest apparent magnitude to include) and `among` (the stars to use).
+ * @returns A new list of the stars seen, brightest first, with a `skipped` count.
  * @throws TypeError or RangeError, naming the argument, if the viewpoint is not valid, is a name no star has, or is a star with no distance.
  *
  * @example

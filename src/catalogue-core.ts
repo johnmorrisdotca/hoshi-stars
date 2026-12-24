@@ -33,7 +33,7 @@ export type CatalogueLayer = "bright" | "nearby" | "faint";
 export const CATALOGUE_LAYERS: readonly CatalogueLayer[] = Object.freeze(["bright", "nearby", "faint"]);
 
 /**
- * One star of the catalogue: the same few values for a star of any tier, its grade, its distance, and the tier's own record in `star` for everything else.
+ * One star of the catalogue: the same few values for a star of any tier, its grade, its distance, and, in `star`, the tier's own record with everything else.
  *
  * @example
  * ```ts
@@ -45,7 +45,7 @@ export const CATALOGUE_LAYERS: readonly CatalogueLayer[] = Object.freeze(["brigh
  */
 export interface CatalogueStar {
   /** The id that stays the same: `hr-` and the HR number for a bright star (`hr-2491`, Sirius), `gctp-` and the catalogue number for a nearby star (`gctp-3278`, Proxima Centauri; `gctp-5077b` for a companion listed under a bright star's number), the same ids `/distance`, `/names` and `/sky-from` use.
-   * A faint star's is `faint-` and its position as the tile gives it, to a millionth of a degree (`faint-154.901115_19.869993`, the faint copy of AD Leonis): it holds while the tiles are not rebuilt. */
+   * A faint star's is `faint-` and its position as the tile gives it, to a millionth of a degree (`faint-154.901115_19.869993`, the faint copy of AD Leonis): it stays the same until the tiles are rebuilt. */
   id: string;
   /** The tier the star is from. */
   layer: CatalogueLayer;
@@ -65,16 +65,16 @@ export interface CatalogueStar {
   grade: StarGrade;
   /** The distance, its error and its range in light-years (`starDistance`), or `undefined` where there is no parallax or it is 0 or less. */
   distance: StarDistance | undefined;
-  /** The id of the same star in another layer, where one holds it too (a faint star that is a nearby star: `gctp-…`), else `undefined`. A list that holds that layer leaves this record out, so the star is counted once. */
+  /** The id of the same star in another layer, if another layer has it too (a faint star that is a nearby star: `gctp-…`), else `undefined`. A list that includes that layer leaves this record out, so the star is counted only once. */
   sameAs: string | undefined;
-  /** The kinds it can be searched by, from the luminosity class of its spectral type; a faint star, which has none, is just `star`. */
+  /** The kind tags it can be searched by, taken from the luminosity class of its spectral type; a faint star, which has none, is just `star`. */
   tags: readonly HoshiTagId[];
   /** The tier's own record: a `Star`, a `NearbyStar` or a `FaintStar`. `starAccuracy(star)` gives the source and error of each value of a bright or nearby star. */
   star: Star | NearbyStar | FaintStar;
 }
 
 /**
- * A layer handed to the catalogue: `nearbyLayer` of `/catalogue/nearby`, or what `faintLayer` of `/catalogue/faint` makes. A page imports one when it needs it, so `/catalogue` alone loads only the bright stars.
+ * A layer passed to the catalogue: `nearbyLayer` of `/catalogue/nearby`, or the result of `faintLayer` of `/catalogue/faint`. A page imports one when it needs it, so `/catalogue` alone loads only the bright stars.
  *
  * @example
  * ```ts
@@ -93,7 +93,7 @@ export interface CatalogueSource {
 }
 
 /**
- * How many stars a tier holds in a list, and how many of them have each grade.
+ * How many stars of a tier are in a list, and how many have each grade.
  *
  * @example
  * ```ts
@@ -106,11 +106,11 @@ export interface CatalogueSource {
 export interface CatalogueCount {
   /** The tier. */
   layer: CatalogueLayer;
-  /** The stars it holds. */
+  /** The number of stars. */
   stars: number;
-  /** The stars of each grade. */
+  /** The number of stars of each grade. */
   grades: Readonly<Record<StarGrade, number>>;
-  /** The stars of each kind tag the tier holds, broader kinds included. */
+  /** The number of stars with each kind tag in the tier, broader kinds included. */
   tags: Readonly<Partial<Record<HoshiTagId, number>>>;
 }
 
@@ -164,7 +164,7 @@ export function entryOf(star: Star | NearbyStar | FaintStar, sameAs?: string): C
   return entry;
 }
 
-/** The layers of an option: `"bright"` (the default) and the sources handed in, each once. */
+/** The layers of an option: `"bright"` (the default) and the sources passed in, each once. */
 export function layersOf(layers: unknown, bright: CatalogueSource | { readonly layer: "bright"; stars(): readonly CatalogueStar[] }): Array<{ layer: CatalogueLayer; stars(): readonly CatalogueStar[] }> {
   if (layers === undefined) return [bright];
   if (!Array.isArray(layers)) throw new TypeError(`layers must be an array, got ${String(layers)}`);
@@ -173,10 +173,10 @@ export function layersOf(layers: unknown, bright: CatalogueSource | { readonly l
     if (layer === "bright") out.push(bright);
     else if (layer === "nearby" || layer === "faint") throw new RangeError(`the ${layer} layer loads on request: pass ${layer}Layer${layer === "faint" ? "(stars)" : ""} from @johnmorrisdotca/hoshi-stars/catalogue/${layer} in layers`);
     else if (typeof layer === "object" && layer !== null && (layer.layer === "nearby" || layer.layer === "faint") && typeof layer.stars === "function") out.push(layer);
-    else throw new RangeError(`layers must hold "bright", nearbyLayer or a faintLayer, got ${String(layer)}`);
+    else throw new RangeError(`layers must contain "bright", nearbyLayer or a faintLayer, got ${String(layer)}`);
   }
   const names = out.map((one) => one.layer);
-  if (new Set(names).size !== names.length) throw new RangeError(`layers holds the ${names.find((name, i) => names.indexOf(name) !== i)} layer twice`);
+  if (new Set(names).size !== names.length) throw new RangeError(`layers contains the ${names.find((name, i) => names.indexOf(name) !== i)} layer twice`);
   return out;
 }
 

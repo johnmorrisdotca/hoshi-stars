@@ -85,15 +85,15 @@ export interface MilkyWayBandsOptions {
  */
 export interface MilkyWayDetailOptions {
   /**
-   * 0 reads the grid in straight lines between its points (the default for `milkyWayBrightness`). Above 0 the grid is read along smooth curves and each value is pushed away from the mean of the
-   * degree or two round it, by this much: the dust lanes come out narrower and darker and the star clouds beside them brighter, the way the eye sees them. It sharpens what the grid holds and adds
+   * 0 interpolates linearly between grid points (the default for `milkyWayBrightness`). Above 0, the grid is interpolated with smooth curves and each value is pushed away from the mean of the
+   * degree or two around it, by this much: the dust lanes come out narrower and darker and the star clouds beside them brighter, as the eye sees them. It sharpens what is in the grid and adds
    * no detail of its own (no noise, nothing made up). From 0 to 2; 1 is the default for `milkyWayTexture`.
    */
   detail?: number;
 }
 
 /**
- * One stop of a colour ramp: at a brightness level, a colour and an opacity. Between stops the colour runs in a straight line.
+ * One stop of a colour ramp: at a brightness level, a colour and an opacity. Colours between stops are interpolated linearly.
  *
  * @example
  * ```ts
@@ -130,7 +130,7 @@ export interface MilkyWayTextureOptions extends MilkyWayDetailOptions {
   width?: number;
   /**
    * `equatorial` (the default): across is right ascension, 0 at the left edge rising to 360 at the right, and down is declination, +90 at the top to -90 at the bottom, the way a sky sphere in
-   * equatorial coordinates is mapped. `galactic`: across is galactic longitude and down galactic latitude, the same way round, with the Galactic centre at the left edge.
+   * equatorial coordinates is mapped. `galactic`: across is galactic longitude and down galactic latitude, in the same direction, with the Galactic centre at the left edge.
    */
   frame?: "equatorial" | "galactic";
   /** The colours, at least two stops in rising order of level, the first at 0 and the last at 1. Default `MILKY_WAY_NIGHT_RAMP`. */

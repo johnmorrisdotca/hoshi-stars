@@ -1,4 +1,4 @@
-// The filter applied to the Bright Star Catalogue table, once per filter and not once per star per frame: a mask over the table in its own order, kept for the last few filters asked for.
+// The filter applied to the Bright Star Catalogue table, once per filter rather than once per star per frame: a mask over the table in its own order, cached for the last few filters requested.
 // Its own file so that `/star-filter` itself loads no table. Pure: no DOM, no clock.
 import { starDistance } from "./star-distance.ts";
 import type { StarFilterCount } from "./star-filter-bar.ts";
@@ -31,7 +31,7 @@ let noDistance = 0;
 const kept = new Map<string, BrightShown>();
 const KEEP = 6;
 
-/** Each star's distance in light-years, 0 for none, worked out once. */
+/** Each star's distance in light-years (0 for none), calculated once. */
 function lightYears(): Float32Array {
   if (distances === undefined) {
     const list = stars();
@@ -46,7 +46,7 @@ function lightYears(): Float32Array {
 }
 
 /**
- * How many bright stars have no known distance, and so are hidden while the distance is narrowed.
+ * How many bright stars have no known distance, and so are hidden while the distance is limited.
  *
  * @returns The count.
  *
@@ -64,10 +64,10 @@ export function brightWithoutDistance(): number {
 }
 
 /**
- * The bright stars a filter keeps, as a mask over the table; the answer for a filter is kept, so asking again for the same one (every frame) costs a lookup.
+ * The bright stars a filter keeps, as a mask over the table; results are cached, so asking again for the same filter (as every frame does) costs only a lookup.
  *
- * @param filter - The filter (made well: `normaliseStarFilter`).
- * @returns The stars kept, or `undefined` where the filter takes nothing out (draw every star).
+ * @param filter - The filter (normalized with `normaliseStarFilter`).
+ * @returns The stars kept, or `undefined` if the filter removes nothing (draw every star).
  *
  * @example
  * ```ts
@@ -104,7 +104,7 @@ export function brightShown(filter: StarFilter): BrightShown | undefined {
 /**
  * How many bright stars a filter keeps, of how many, and how many have no known distance: the line under the filter bars.
  *
- * @param filter - The filter (made well: `normaliseStarFilter`).
+ * @param filter - The filter (normalized with `normaliseStarFilter`).
  * @returns The three counts.
  *
  * @example

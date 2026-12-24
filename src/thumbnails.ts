@@ -1,6 +1,6 @@
-// A picture of each constellation, drawn from this package's own stars, lines and boundaries: the constellation framed in a square with its neighbours faint around it, in a light and a dark look.
-// The thumbnails tier (`@johnmorrisdotca/hoshi-stars/thumbnails`): the drawing code only, no picture files and nothing in the main entry. Pure: strings in, strings out; no DOM, no clock, no state beyond a cache of outlines.
-// `thumbnailSvg` draws any figure from outlines, line segments and an ownership test, so another set of figures (the Japanese and Chinese ones) can use the same drawing; `constellationThumbnail` is the IAU case.
+// A picture of each constellation, drawn from this package's own stars, lines and boundaries: the constellation framed in a square, with its neighbours drawn faintly around it, in light and dark styles.
+// The thumbnails tier (`@johnmorrisdotca/hoshi-stars/thumbnails`): drawing code only, with no picture files, and nothing in the main entry. Pure: strings in, strings out; no DOM, no clock, no state beyond a cache of outlines.
+// `thumbnailSvg` draws any figure from outlines, line segments and an ownership test, so that other sets of figures (such as the Japanese and Chinese ones) can use the same drawing code; `constellationThumbnail` uses it for the IAU constellations.
 import { boundaries } from "./boundaries.ts";
 import { constellation, type Constellation } from "./constellations.ts";
 import { figureOf } from "./lines.ts";
@@ -8,7 +8,7 @@ import { project, unproject, type SkyPoint } from "./projection.ts";
 import { starColour, stars, type Star } from "./stars.ts";
 
 /**
- * The two looks of a picture: `dark` is a night sky, `light` is ink on paper.
+ * The two picture styles: `dark` is a night sky, `light` is ink on paper.
  *
  * @example
  * ```ts
@@ -21,7 +21,7 @@ import { starColour, stars, type Star } from "./stars.ts";
 export type ThumbnailTheme = "light" | "dark";
 
 /**
- * What to draw: the region to frame, the lines of the figure, and which stars belong to it. The IAU constellations come from `constellationThumbnail`; this is the shape another set of figures fills in.
+ * What to draw: the region to frame, the lines of the figure, and which stars belong to it. The IAU constellations come from `constellationThumbnail`; other sets of figures supply this structure themselves.
  *
  * @example
  * ```ts
@@ -39,21 +39,21 @@ export type ThumbnailTheme = "light" | "dark";
 export interface ThumbnailInput {
   /** The name for the picture's `<title>` and `aria-label`. */
   title: string;
-  /** The closed outlines of the region to frame (degrees, J2000), each with its first point repeated as the last. Their extent decides the frame; they are drawn with a faint wash inside. Leave empty, and give `frame`, for a figure that has no boundary (a Chinese asterism). */
+  /** The closed outlines of the region to frame (degrees, J2000), each with its first point repeated as the last. Their extent determines the frame; they are drawn with a faint wash inside. Leave empty, and give `frame`, for a figure that has no boundary (a Chinese asterism). */
   outlines: ReadonlyArray<ReadonlyArray<SkyPoint>>;
-  /** Positions to frame when the figure has no outline: the picture is framed round them (with the same room, and a least width of 4 degrees) and no boundary or wash is drawn. Ignored where `outlines` has points. */
+  /** Positions to frame when the figure has no outline: the picture is framed around them (with the same margin and a minimum width of 4 degrees) and no boundary or wash is drawn. Ignored where `outlines` has points. */
   frame?: ReadonlyArray<SkyPoint>;
-  /** The outlines of the neighbouring regions, drawn faint round the frame; leave out for none. */
+  /** The outlines of the neighbouring regions, drawn faintly around the frame; omit for none. */
   neighbourOutlines?: ReadonlyArray<ReadonlyArray<SkyPoint>>;
   /** The lines of the figure, each between two positions on the sky (the stars it joins). */
   segments: ReadonlyArray<readonly [SkyPoint, SkyPoint]>;
-  /** True for a star that belongs to the figure: it is drawn in full and carries its `data-hr`. Every other star in the frame is drawn faint. */
+  /** Returns true for a star that belongs to the figure: it is drawn in full and carries its `data-hr`. Every other star in the frame is drawn faintly. */
   owns: (star: Star) => boolean;
-  /** The least width of the picture in degrees where it has outlines (default 13, so a small constellation still shows its neighbours). */
+  /** The minimum width of the picture in degrees where it has outlines (default 13, so a small constellation still shows its neighbours). */
   leastSpan?: number;
-  /** True to widen the picture, a little at a time and no further than a constellation's 13 degrees, until a neighbouring boundary crosses it, so the faint boundary lines show in every picture (default false). */
+  /** True to widen the picture gradually (to no more than 13 degrees, the constellation minimum) until a neighbouring boundary crosses it, so that every picture shows some boundary lines (default false). */
   seeNeighbours?: boolean;
-  /** Bright Star Catalogue (HR) numbers of stars to draw with a ring round them in the accent colour: a single named star inside its constellation's figure. */
+  /** Bright Star Catalogue (HR) numbers of stars to circle in the accent colour, such as a single named star within its constellation's figure. */
   ringed?: ReadonlyArray<number>;
 }
 
@@ -71,14 +71,14 @@ export interface ThumbnailInput {
 export interface ThumbnailOptions {
   /** `dark` (the default) or `light`. */
   theme?: ThumbnailTheme;
-  /** The width and height in pixels. Left out, the picture has only a viewBox and takes the size of its box. */
+  /** The width and height in pixels. If omitted, the picture has only a viewBox and scales to its container. */
   size?: number;
-  /** False to leave out the neighbours' boundaries and stars (default true). */
+  /** False to omit the neighbouring boundaries and stars (default true). */
   neighbours?: boolean;
 }
 
 /**
- * The side of the drawing in its own units; every picture is square.
+ * The side of the drawing in drawing units; every picture is square.
  *
  * @example
  * ```ts
@@ -129,7 +129,7 @@ function unit(point: SkyPoint): [number, number, number] {
   return [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
 }
 
-/** The direction in the middle of some points: the mean of their unit vectors. */
+/** The central direction of a set of points: the mean of their unit vectors. */
 function middleOf(points: readonly SkyPoint[]): SkyPoint {
   let x = 0;
   let y = 0;
@@ -150,7 +150,7 @@ interface Frame {
   side: number;
 }
 
-/** The centre and size of the square that holds the outlines: start at their mean direction, then re-centre on the middle of what lands on the chart, a few times. */
+/** The centre and size of the square that holds the outlines: start at their mean direction, then repeatedly re-centre on the middle of the projected points. */
 function frameOf(outlines: ReadonlyArray<ReadonlyArray<SkyPoint>>, leastDegrees: number): Frame {
   const all = outlines.flat();
   let centre = middleOf(all);
@@ -178,7 +178,7 @@ function frameOf(outlines: ReadonlyArray<ReadonlyArray<SkyPoint>>, leastDegrees:
   return { centre, side: Math.max(side * (1 + 2 * ROOM), least) };
 }
 
-/** The frame widened by a sixth at a time, to no more than the widest a figure's picture is allowed (24 degrees), until a line of `rings` runs through it: some point or middle of a 2-degree piece of a boundary is inside the square. */
+/** Widen the frame by a sixth at a time, up to the maximum figure width (24 degrees), until a line from `rings` crosses it: that is, until an end or midpoint of a 2-degree boundary segment is inside the square. */
 function widenToSeeLines(start: Frame, rings: ReadonlyArray<ReadonlyArray<SkyPoint>>): Frame {
   const widest = SCALE * 2 * Math.tan((WIDEST_FIGURE_SPAN_DEGREES * RAD) / 2);
   const crossed = (side: number): boolean => {
@@ -201,12 +201,12 @@ function widenToSeeLines(start: Frame, rings: ReadonlyArray<ReadonlyArray<SkyPoi
 }
 
 /**
- * One picture, drawn from outlines, lines and stars you supply: the outlines are framed in a square with room round them, the stars that belong to the figure are drawn in full and every other star
- * in the frame faint, with the faint boundaries of the neighbours behind them. North is up and east is to the left, as the sky looks, and the stereographic projection keeps shapes. Each star of
+ * One picture, drawn from outlines, lines and stars you supply: the outlines are framed in a square with a margin, the figure's stars are drawn in full and every other star
+ * in the frame is faint, with the neighbouring boundaries faintly behind them. North is up and east is left, as seen in the sky, and the stereographic projection preserves shapes. Each star of
  * the figure is a `<circle>` with its `data-hr`, so a program can check it is inside the picture. There is no text in the drawing apart from its `<title>`.
  *
  * @param input - What to draw.
- * @param options - The look, the size and whether the neighbours are drawn.
+ * @param options - The style, size and whether the neighbours are drawn.
  * @returns A standalone SVG document as a string, a square of `THUMBNAIL_UNITS` units.
  * @throws RangeError if the outlines and `frame` are both empty, or `size` is not above 0.
  *
@@ -226,7 +226,7 @@ export function thumbnailSvg(input: ThumbnailInput, options: ThumbnailOptions = 
   const size = options.size;
   if (size !== undefined && !(size > 0)) throw new RangeError(`size must be above 0 pixels, got ${String(size)}`);
   const bounded = input.outlines.some((outline) => outline.length > 0);
-  if (!bounded && (input.frame === undefined || input.frame.length === 0)) throw new RangeError("outlines must hold at least one point (or give `frame` some)");
+  if (!bounded && (input.frame === undefined || input.frame.length === 0)) throw new RangeError("outlines must contain at least one point (or `frame` must)");
   let frame = bounded ? frameOf(input.outlines, input.leastSpan ?? MIN_SPAN_DEGREES) : frameOf([input.frame!], MIN_FIGURE_SPAN_DEGREES);
   if (input.seeNeighbours === true && options.neighbours !== false && input.neighbourOutlines !== undefined) frame = widenToSeeLines(frame, input.neighbourOutlines);
   const k = THUMBNAIL_UNITS / frame.side;
@@ -243,7 +243,7 @@ export function thumbnailSvg(input: ThumbnailInput, options: ThumbnailOptions = 
   };
   const inside = (x: number, y: number, room: number): boolean => x >= -room && x <= THUMBNAIL_UNITS + room && y >= -room && y <= THUMBNAIL_UNITS + room;
 
-  /** Outlines as one path, left alone where a point is off the chart or far outside the frame. */
+  /** Outlines as a single path, skipping points that are off the chart or far outside the frame. */
   const pathOf = (rings: ReadonlyArray<ReadonlyArray<SkyPoint>>, closed: boolean): string => {
     let d = "";
     for (const ring of rings) {
@@ -325,15 +325,15 @@ function constellationInput(found: Constellation): ThumbnailInput {
   };
 }
 
-/** The boundaries of every constellation except `leaveOut`, as the faint lines round a picture. */
+/** The boundaries of every constellation except `leaveOut`, for the faint lines around a picture. */
 const neighbourRings = (leaveOut?: string): Array<Array<SkyPoint>> => [...outlinesOf()].filter(([abbreviation]) => abbreviation !== leaveOut).flatMap(([, rings]) => rings);
 
 /**
- * The picture of one IAU constellation: its boundary (dashed, with a faint wash), its stick figure, its bright stars, and the neighbouring constellations' boundaries and stars faint round it. Every
- * constellation fills a square the same way, so the 88 make a tidy grid. `thumbnailSvg` is the same drawing for any other figure.
+ * The picture of one IAU constellation: its boundary (dashed, with a faint wash), its stick figure, its bright stars, and the neighbouring constellations' boundaries and stars drawn faintly around it. Every
+ * constellation fills a square the same way, so the 88 form a uniform grid. `thumbnailSvg` is the same drawing for any other figure.
  *
  * @param text - The constellation, as the IAU abbreviation (`Ori`) or any other name `constellation` accepts.
- * @param options - The look, the size and whether the neighbours are drawn.
+ * @param options - The style, size and whether the neighbours are drawn.
  * @returns A standalone SVG document as a string.
  * @throws TypeError if `text` is not a string. RangeError if it is not one of the 88 constellations, or `size` is not above 0.
  *
@@ -379,15 +379,15 @@ const PAD_FRACTION = 0.08;
 const PAD_STEPS = 20;
 // A figure's picture is never narrower than this (a constellation's is 13), so the Pleiades are not a dot. It is widened from there, only until a neighbouring boundary line crosses it and never past the second number, so every picture has its faint lines: a figure deep inside a big constellation (Virgo, Bootes) needs the room.
 const FIGURE_LEAST_SPAN_DEGREES = 5;
-/** The width in degrees of the picture of a figure of one star: a constellation's least, so it shows the sky round it. */
+/** The width in degrees of the picture of a figure of one star: the constellation minimum, so that it shows the surrounding sky. */
 const LONE_STAR_SPAN_DEGREES = 13;
 
 /**
- * A soft outline round some stars: their convex hull grown by a margin with rounded corners, as a closed ring of positions. It is what a figure with no official boundary is drawn with, in the same
+ * A soft outline around some stars: their convex hull, expanded by a margin and with rounded corners, as a closed ring of positions. Figures with no official boundary are drawn with it, using the same
  * dashed line and wash as the boundary of a constellation. Only the 88 constellations have official boundaries; this outline is a drawing aid, not a border.
  *
  * @param points - The positions of the stars (degrees, J2000). At least one.
- * @param padDegrees - How far the outline stands off the stars. Left out, 0.8 degree or 8 per cent of the figure's width, whichever is more.
+ * @param padDegrees - The margin between the outline and the stars. Defaults to 0.8 degree or 8 percent of the figure's width, whichever is greater.
  * @returns One closed ring (the first position repeated as the last), ready for `ThumbnailInput.outlines`.
  * @throws RangeError if `points` is empty, or `padDegrees` is not above 0.
  *
@@ -402,7 +402,7 @@ const LONE_STAR_SPAN_DEGREES = 13;
  * ```
  */
 export function paddedOutline(points: readonly SkyPoint[], padDegrees?: number): SkyPoint[] {
-  if (points.length === 0) throw new RangeError("points must hold at least one position");
+  if (points.length === 0) throw new RangeError("points must contain at least one position");
   if (padDegrees !== undefined && !(padDegrees > 0)) throw new RangeError(`padDegrees must be above 0, got ${String(padDegrees)}`);
   const centre = middleOf(points);
   const flat: Plane[] = [];
@@ -426,7 +426,7 @@ export function paddedOutline(points: readonly SkyPoint[], padDegrees?: number):
 }
 
 /**
- * What to draw for a figure of a sky culture: its name for the picture's `<title>`, the stars it joins and the lines between them.
+ * The input for a figure from a sky culture: its name for the picture's `<title>`, the stars it joins and the lines between them.
  *
  * @example
  * ```ts
@@ -442,21 +442,21 @@ export function paddedOutline(points: readonly SkyPoint[], padDegrees?: number):
 export interface FigureThumbnailInput {
   /** The name for the picture's `<title>` and `aria-label`. */
   title: string;
-  /** The stars of the figure, drawn inside a soft outline round them; one star is also ringed. */
+  /** The stars of the figure, drawn inside a soft outline; a single star is also circled. */
   stars: ReadonlyArray<Star>;
   /** The lines of the figure, each a pair of its stars. */
   segments: ReadonlyArray<readonly [Star, Star]>;
 }
 
 /**
- * The picture of a figure of a sky culture (a Chinese asterism, a traditional Japanese figure), drawn the way a constellation's is, so every sky makes one set: the same square, the same room round the
- * figure, the neighbouring constellations' boundaries and stars faint behind it, the same line and star sizes. A figure of two stars or more stands in a soft dashed outline with a faint wash (it has
- * no official boundary: only the 88 constellations do, and the outline is a drawing aid), its stars in full. A figure of one star (Rigel as 源氏星, Sirius as 天狼, or an asterism of which the catalogue
- * holds one star) stands in the same dashed outline round that star, ringed in the accent colour, with the neighbouring boundaries and stars faint behind it: no other figure's lines, so the
- * picture shows only what the figure has.
+ * The picture of a figure from a sky culture (such as a Chinese asterism or a traditional Japanese figure), drawn like a constellation's picture so that all skies form one set: the same square, the same margin around the
+ * figure, the neighbouring constellations' boundaries and stars faintly behind it, and the same line and star sizes. A figure of two or more stars is drawn inside a soft dashed outline with a faint wash (it has
+ * no official boundary: only the 88 constellations do, and the outline is a drawing aid), with its stars in full. A figure of one star (Rigel as 源氏星, Sirius as 天狼, or an asterism of which the catalogue
+ * holds only one star) is drawn as that star, circled in the accent colour, inside the same dashed outline, with the neighbouring boundaries and stars faintly behind it and no other figure's lines, so the
+ * picture shows only what belongs to the figure.
  *
  * @param input - The title, the stars and the lines.
- * @param options - The look, the size and whether the neighbours are drawn.
+ * @param options - The style, size and whether the neighbours are drawn.
  * @returns A standalone SVG document as a string, a square of `THUMBNAIL_UNITS` units.
  * @throws RangeError if there are no stars, or `size` is not above 0.
  *
@@ -473,7 +473,7 @@ export interface FigureThumbnailInput {
  * ```
  */
 export function figureThumbnail(input: FigureThumbnailInput, options: ThumbnailOptions = {}): string {
-  if (input.stars.length === 0) throw new RangeError("stars must hold at least one star");
+  if (input.stars.length === 0) throw new RangeError("stars must contain at least one star");
   if (input.stars.length === 1) {
     // the same card as any figure, a soft dashed outline round its stars, here round the one star, as wide as a constellation's least picture so the sky round it says where it is
     const star = input.stars[0]!;

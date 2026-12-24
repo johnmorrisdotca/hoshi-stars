@@ -1,5 +1,5 @@
-// Drawing what a page asked "my sky" to show: the ring round the target with its name (a constellation's figure lit whole), the marker on the horizon for a target that is below it, and the page's own marks. Canvas 2D only; nothing is kept
-// here. Both draw from numbers made when the target or the marks changed (or the clock ticked) and the camera, so a turn of the view does not recompute anything.
+// Draws what a page asked "my sky" to show: the ring around the target with its name (or a whole constellation figure highlighted), the horizon marker for a target that is below it, and the page's own marks. Canvas 2D only; no state is kept
+// here. Drawing uses the camera and numbers calculated when the target or marks changed (or the clock ticked), so turning the view recalculates nothing.
 import { halo } from "./bodies-draw.ts";
 import type { DrawnBody } from "./draw.ts";
 import type { Direction, LocalFrame } from "./frame.ts";
@@ -19,7 +19,7 @@ export interface SceneTarget {
   altitude: number;
   azimuth: number;
   up: boolean;
-  /** A constellation: its lines, each the right ascension and declination of both ends (J2000), drawn lit. A constellation has a name but no ring. */
+  /** A constellation: its lines, each the right ascension and declination of both ends (J2000), drawn highlighted. A constellation has a name but no ring. */
   lines?: ReadonlyArray<readonly [number, number, number, number]>;
 }
 
@@ -35,7 +35,7 @@ function writeBeside(ctx: CanvasRenderingContext2D, text: string, x: number, y: 
 }
 
 /**
- * Draw the target: a constellation's lines lit and its name, or a ring with the name beside it. A target below the horizon is a dashed ring where it is (if that is in the picture) and a marker on the horizon in its direction with its name and
+ * Draw the target: a constellation's lines highlighted with its name, or a ring with the name beside it. A target below the horizon is a dashed ring where it is (if that is in the picture) and a marker on the horizon in its direction with its name and
  * "below the horizon". Returns the ring as drawn (for a test and for the page), or `undefined` when none is in the picture.
  *
  * @param ctx - A 2D context, scaled so one unit is one CSS pixel.
@@ -43,7 +43,7 @@ function writeBeside(ctx: CanvasRenderingContext2D, text: string, x: number, y: 
  * @param axes - `cameraAxes(camera.heading, camera.pitch)`.
  * @param frame - The sky's turn for the place and moment, for a constellation's stars.
  * @param target - What to draw.
- * @returns Where the ring or the name was drawn, and how far it reaches; or `undefined`.
+ * @returns Where the ring or the name was drawn, and its extent; or `undefined`.
  *
  * @example
  * ```ts no-run
@@ -138,12 +138,12 @@ export function drawTarget(ctx: CanvasRenderingContext2D, camera: SkyCamera, axe
 }
 
 /**
- * Draw a page's marks: a dot (a diamond for a `satellite`) with the label beside it, dimmed when it is below the horizon. Returns each mark that was drawn with how far a press may be from it, for picking.
+ * Draw a page's marks: a dot (a diamond for a `satellite`) with the label beside it, dimmed when it is below the horizon. Returns each mark that was drawn with the distance from it at which a press still counts, for picking.
  *
  * @param ctx - A 2D context, scaled so one unit is one CSS pixel.
  * @param camera - The camera.
  * @param axes - `cameraAxes(camera.heading, camera.pitch)`.
- * @param marks - The marks, cleaned.
+ * @param marks - The sanitized marks.
  * @returns The marks that fall in the picture, as `kind: "mark"` with the mark's `id`.
  *
  * @example

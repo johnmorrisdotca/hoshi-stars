@@ -1,11 +1,11 @@
-// The names of the brightest stars on a sky of the page's own: which to name, from a count or a magnitude, and where each name goes, in English or Japanese.
-// The page owns the camera and the drawing. It gives a function that says where a star is on its screen and, if something covers part of the sky (the Earth, a planet), a function that says whether a spot is covered.
-// Pure: no DOM, no clock; after the first call nothing is allocated, so a page may call `update` every frame it moves and none at rest.
+// The names of the brightest stars on a sky that the page draws: which stars to name (by count or magnitude) and where each name goes, in English or Japanese.
+// The page owns the camera and the drawing. It supplies a function that gives a star's position on screen and, if something covers part of the sky (the Earth or a planet), a function that says whether a point is covered.
+// Pure: no DOM, no clock; after the first call nothing is allocated, so a page may call `update` on every frame while moving, and not at all at rest.
 import { stars, type Star } from "./stars.ts";
 import { DEFAULT_LABEL_STYLE, designationWidth, labelHeight, labelStyle, labelText, labelWidth, type LabelStyle } from "./label-style.ts";
 
 /**
- * A place on the page's screen, in pixels from its top left corner. The page's projection writes into one of these so that nothing is allocated for each star.
+ * A point on the page's screen, in pixels from its top left corner. The page's projection writes into one of these so that nothing is allocated for each star.
  *
  * @example
  * ```ts
@@ -21,7 +21,7 @@ export interface ScreenPoint {
 }
 
 /**
- * How a page says where a star is: it gets the star's right ascension and declination in degrees and writes the spot on its screen into `out`. It answers `false` when the star is not in front of the camera (behind it, or beyond the horizon of the view).
+ * A page's function for locating a star: it receives the right ascension and declination in degrees and writes the screen position into `out`. It returns `false` when the star is not in front of the camera (behind it, or beyond the horizon of the view).
  *
  * @example
  * ```ts
@@ -40,7 +40,7 @@ export interface ScreenPoint {
 export type SkyProjector = (rightAscension: number, declination: number, out: ScreenPoint) => boolean;
 
 /**
- * How a page says that a spot of its screen is covered by a body in front of the sky (the Earth, a planet, a panel): `true` where a star would not be seen.
+ * A page's function for reporting whether a point on screen is covered by something in front of the sky (the Earth, a planet or a panel): `true` where a star would be hidden.
  *
  * @example
  * ```ts
@@ -53,7 +53,7 @@ export type SkyProjector = (rightAscension: number, declination: number, out: Sc
 export type CoverMask = (x: number, y: number) => boolean;
 
 /**
- * A mask for a round body, such as the Earth seen from space: every spot within `radius` pixels of its centre is covered.
+ * A mask for a round body, such as the Earth seen from space: every point within `radius` pixels of its centre is covered.
  *
  * @param x - The centre's x in pixels.
  * @param y - The centre's y in pixels.
@@ -74,7 +74,7 @@ export function discCover(x: number, y: number, radius: number): CoverMask {
 }
 
 /**
- * The part of the screen names may use, in pixels. A name is kept only when the whole of it lies inside, `margin` pixels from each edge.
+ * The part of the screen names may use, in pixels. A name is kept only if all of it lies inside, `margin` pixels from each edge.
  *
  * @example
  * ```ts
@@ -92,7 +92,7 @@ export interface SkyView {
 }
 
 /**
- * The language of the names: `en` for the IAU spelling (`Sirius`), `ja` for the katakana (`シリウス`, English where a star has no katakana).
+ * The language of the names: `en` for the IAU spelling (`Sirius`), `ja` for the katakana (`シリウス`, English where a star has no katakana name).
  *
  * @example
  * ```ts
@@ -116,24 +116,24 @@ export type NameLanguage = "en" | "ja";
  * ```
  */
 export interface StarNamesSettings {
-  /** The most names to show at once, the brightest first, counting only the stars that are in view and not covered. 0 or left out for no limit by count. */
+  /** The most names to show at once, the brightest first, counting only the stars that are in view and not covered. Omit, or set to 0, for no limit by count. */
   count?: number;
-  /** Only stars at least this bright (a magnitude: Sirius is -1.46, so 1.5 names the 22 brightest stars). Left out for no limit by magnitude. */
+  /** Only stars at least this bright (a magnitude: Sirius is -1.46, so 1.5 names the 22 brightest stars). Omit for no limit by magnitude. */
   magnitude?: number;
-  /** Which stars may be named and may keep a name clear of their dot: a star it says no to is neither named nor counted. Left out for every star. */
+  /** Which stars may be named: a star for which it returns `false` is neither named nor counted, and names need not avoid its dot. Omit to include every star. */
   include?: (star: Star) => boolean;
   /** The language of the names; `en` by default. */
   lang?: NameLanguage;
-  /** Which stars' dots a name must not cover: every star brighter than this magnitude, 3 by default (about 170 stars). Lower it for a page that draws only the brightest. */
+  /** Names must not cover the dot of any star brighter than this magnitude, 3 by default (about 170 stars). Lower it for a page that draws only the brightest. */
   dotMagnitude?: number;
   /** The radius in pixels of a star's dot, which a name must not cover, 3 by default. */
   dotRadius?: number;
-  /** The look of the names (`labelStyle`); a quiet plain default. */
+  /** The style of the names (`labelStyle`); the default is plain and subdued. */
   style?: Partial<LabelStyle>;
 }
 
 /**
- * One name to draw: the star, the text with the look's case applied, and where everything goes, in the page's pixels. The objects are reused by the next `update`; copy what you keep.
+ * One name to draw: the star, the text with the style's case applied, and the position of every part, in page pixels. The objects are reused by the next `update`; copy what you keep.
  *
  * @example
  * ```ts
@@ -146,7 +146,7 @@ export interface StarNamesSettings {
 export interface StarNameLabel {
   /** The star's Bright Star Catalogue number. */
   hr: number;
-  /** The name to draw, with the look's case applied. */
+  /** The name to draw, with the style's case applied. */
   text: string;
   /** The star's visual magnitude. */
   magnitude: number;
@@ -157,18 +157,18 @@ export interface StarNameLabel {
   textX: number;
   textY: number;
   anchor: "start" | "end" | "middle";
-  /** The catalogue letter to write under the name (`α Ori`), or an empty text when the look leaves it out or the star has none; where its baseline starts (`anchor` as for the name). */
+  /** The catalogue letter to write under the name (`α Ori`), or an empty string when the style omits it or the star has none; where its baseline starts (`anchor` as for the name). */
   designation: string;
   designationX: number;
   designationY: number;
   /** The radius of the ring to draw round the star; 0 for none. */
   ring: number;
-  /** The box the name and its catalogue letter take together. */
+  /** The box the name and its catalogue letter occupy together. */
   x0: number;
   y0: number;
   x1: number;
   y1: number;
-  /** The short line from the star to the text, from (`leaderX0`, `leaderY0`) to (`leaderX1`, `leaderY1`); `leader` is false when the look has none. */
+  /** The short line from the star to the text, from (`leaderX0`, `leaderY0`) to (`leaderX1`, `leaderY1`); `leader` is false when the style has none. */
   leader: boolean;
   leaderX0: number;
   leaderY0: number;
@@ -177,7 +177,7 @@ export interface StarNameLabel {
 }
 
 /**
- * The stars' names for one sky. `update` picks them for the screen as it is; `labels` is the answer.
+ * The stars' names for one sky. `update` chooses them for the current screen, and `labels` holds the result.
  *
  * @example
  * ```ts
@@ -190,18 +190,18 @@ export interface StarNameLabel {
 export interface StarNames {
   /** The settings in force. */
   readonly settings: Readonly<StarNamesSettings>;
-  /** The look in force: complete, with every part in range. */
+  /** The style in force, complete and with every value in range. */
   readonly style: Readonly<LabelStyle>;
   /** The names to draw now, brightest first. The array and the objects in it are reused by the next `update`. */
   readonly labels: readonly StarNameLabel[];
-  /** Change what is named or how it looks; the next `update` uses it. */
+  /** Change which stars are named or how the names look; the next `update` uses it. */
   set(settings: StarNamesSettings): void;
   /**
-   * Choose the names for the screen as it is now. Call it when the view, the size or the settings changed; at rest there is nothing to call.
+   * Choose the names for the current screen. Call it when the view, size or settings change; there is no need to call it at rest.
    *
-   * @param project - Where a star is on the screen.
+   * @param project - The function that locates a star on screen.
    * @param view - The part of the screen names may use.
-   * @param covered - Optional: whether a spot is behind a body in front of the sky.
+   * @param covered - Optional: whether a point is hidden behind a body.
    * @returns How many names are shown.
    */
   update(project: SkyProjector, view: SkyView, covered?: CoverMask): number;
@@ -221,11 +221,11 @@ export const STAR_NAMES_ATTRIBUTES = Object.freeze({ count: "star-names", magnit
 
 /** The number of names `star-names` with no value asks for. */
 const DEFAULT_COUNT = 10;
-/** The most stars that carry a name in the 5,080: the 335 names of the IAU Working Group on Star Names (and three traditional ones) that the catalogue holds. A test holds it to the catalogue. */
+/** The most stars that carry a name in the 5,080: the 335 names of the IAU Working Group on Star Names (and three traditional ones) that the catalogue holds. A test checks it against the catalogue. */
 const MOST = 335;
 
 /**
- * Settings from the two attributes a page offers, `star-names` (a count) and `star-names-magnitude` (a limit), read as text. Off when neither is there: names are never on unless asked. `star-names` with no value (`""`) asks for 10; a count of 0, a negative or text that is not a number asks for none.
+ * Settings from the two attributes a page offers, `star-names` (a count) and `star-names-magnitude` (a limit), read as text. Names are off unless one of them is present. `star-names` with no value (`""`) asks for 10; a count of 0, a negative or text that is not a number asks for none.
  *
  * @param count - The value of `star-names`, or `null` when the attribute is missing.
  * @param magnitude - The value of `star-names-magnitude`, or `null` when it is missing.
@@ -258,7 +258,7 @@ function newLabel(): StarNameLabel {
 }
 
 /**
- * The places a name may take, in the order they are tried: right of its star, left, above, below.
+ * The positions a name may take, in the order tried: right of its star, left, above, below.
  *
  * @example
  * ```ts
@@ -270,7 +270,7 @@ function newLabel(): StarNameLabel {
 export const LABEL_SIDES = ["right", "left", "above", "below"] as const;
 
 /**
- * A place for a name.
+ * A position for a name.
  *
  * @example
  * ```ts
@@ -283,15 +283,15 @@ export const LABEL_SIDES = ["right", "left", "above", "below"] as const;
 export type LabelSide = (typeof LABEL_SIDES)[number];
 
 /**
- * Put a name on one side of a star: right, left, above (centred over it) or below (centred under it), with the star's catalogue letter under the name when `designation` is true. Writes into `out` and answers whether the whole block, and its line, are inside the view.
- * `createStarNames` tries the four sides in order and takes the first that covers no other name and no star.
+ * Put a name on one side of a star: right, left, above (centred over it) or below (centred under it), with the star's catalogue letter under the name when `designation` is true. Writes into `out` and returns whether the whole block, including its leader line, is inside the view.
+ * `createStarNames` tries the four sides in order and takes the first that overlaps no other name or star.
  *
  * @param x - The star's x on the screen.
  * @param y - The star's y on the screen.
  * @param width - The widest line's width in pixels (`labelWidth`, and `designationWidth` for the line under it).
  * @param style - A complete look.
  * @param view - The part of the screen names may use.
- * @param out - Where the answer is written.
+ * @param out - Receives the result.
  * @param designation - True when a line for the catalogue letter goes under the name.
  * @param side - Which side; `right` by default. A leader line (the look's `leader`) goes with `right` and `left` only.
  * @returns `true` when it fits.
@@ -358,10 +358,10 @@ const reaches = (x0: number, y0: number, x1: number, y1: number, cx: number, cy:
 };
 
 /**
- * The names of the brightest stars for a sky of your own. It names only stars that have a name (the 335 of the IAU Working Group on Star Names that the catalogue holds), only those inside the view and not behind a body that covers them, never two names on each other, and
- * never a name that runs off the view. `count` and `magnitude` limit it: with both, the stars must be bright enough and no more than `count` are shown. With neither it names nothing.
+ * The names of the brightest stars for a sky of your own. It names only stars that have a name (the 335 IAU Working Group on Star Names entries in the catalogue) and are visible in the view. Names never overlap,
+ * and none runs off the view. `count` and `magnitude` limit it: with both, the stars must be bright enough and no more than `count` are shown. With neither it names nothing.
  *
- * After the first call nothing is allocated by `update`, so a page may call it on every frame it moves. At rest there is nothing to call: the labels stay as they are.
+ * After the first call nothing is allocated by `update`, so a page may call it on every frame while moving. At rest there is no need to call it: the labels stay as they are.
  *
  * @param settings - What to name and how it looks.
  * @returns The names for this sky.

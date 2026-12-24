@@ -37,13 +37,13 @@ export function figuresOfCulture(culture: Culture): Figures {
   return found;
 }
 
-/** The figures of a culture (the Western sky when left out), for a page that lists them. */
+/** The figures of a culture (the Western sky if omitted), for a page that lists them. */
 export const figuresOf = (culture: Culture = western): readonly CultureFigure[] => figuresOfCulture(culture).list;
 
 /** The figure of a culture by its id. */
 export const figureById = (id: string, culture: Culture = western): CultureFigure | undefined => figuresOfCulture(culture).list.find((f) => f.asterism.id === id);
 
-/** What a figure is called on the chart: a constellation by its Latin name (its Japanese one in Japanese); a figure of the Japanese or Chinese sky in its own characters; a Western asterism by its English name (its Japanese one, if it has one, in Japanese). */
+/** The name of a figure on the chart: a constellation by its Latin name (its Japanese one in Japanese); a figure of the Japanese or Chinese sky in its own characters; a Western asterism by its English name (its Japanese one, if it has one, in Japanese). */
 export function labelOf(figure: CultureFigure, culture: Culture, lang: Language): string {
   const a = figure.asterism;
   if (a.kind === "constellation") return lang === "ja" ? a.names.ja ?? a.name : a.names.la ?? a.name;
@@ -55,7 +55,7 @@ export function centroidOf(id: string, culture: Culture): SkyPoint | undefined {
   return figuresOfCulture(culture).centroids.get(id);
 }
 
-/** The middle of each figure as the stars of the sky seen from another star put it, from the figure's stars that sky holds (two at least). */
+/** The middle of each figure as seen from another star, from the figure's stars that sky holds (two at least). */
 export function centroidsSeen(sky: SeenSky, culture: Culture): Map<string, SkyPoint> {
   const seen = new Map(sky.map((star) => [star.id, star]));
   const found = new Map<string, SkyPoint>();

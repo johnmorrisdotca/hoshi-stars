@@ -5,7 +5,7 @@ import type { SkyMarker } from "./markers.ts";
 import type { PickAccuracy } from "./uncertainty.ts";
 
 /**
- * What `hoshi-pick` says: a body of the page's `bodies` (`kind` `body`, `id` its own, with `names`), a star (`id` its HR number, with `accuracy`: its grade, the distance range and the position resolution), a deep-sky object (`M42`), a black hole (`cygnus-x-1`), a figure (`id` the figure's, with `abbreviation` for a constellation), or nothing (`kind` `none`).
+ * The detail of `hoshi-pick`: a body of the page's `bodies` (`kind` `body`, `id` its own, with `names`), a star (`id` its HR number, with `accuracy`: its grade, the distance range and the position resolution), a deep-sky object (`M42`), a black hole (`cygnus-x-1`), a figure (`id` the figure's, with `abbreviation` for a constellation), or nothing (`kind` `none`).
  *
  * @example
  * ```ts no-run
@@ -28,7 +28,7 @@ export interface ChartPick {
 }
 
 /**
- * What `hoshi-view` says: where the chart looks now, and `final` once the hand has settled.
+ * The detail of `hoshi-view`: where the chart is looking now, and `final` once the movement has stopped.
  *
  * @example
  * ```ts no-run
@@ -49,7 +49,7 @@ export interface ChartViewDetail {
 }
 
 /**
- * What `hoshi-marker` says: a marker was clicked, tapped, or chosen with Enter or Space while it had the focus.
+ * The detail of `hoshi-marker`: a marker was clicked, tapped, or chosen with Enter or Space while it had focus.
  *
  * @example
  * ```ts no-run

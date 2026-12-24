@@ -1,5 +1,5 @@
-// The small first chunk of the names index: the 335 stars that have a common name and the 110 Messier objects, as the same rows `/names` gives (the same ids, names, designations and position), for a search box that should load in about 26 kB gzipped.
-// It holds no bright-star table: the 335 stars come from a small table of their own that `scripts/make-names-named.ts` writes. The other 4,745 bright stars are `/names`, the NGC and IC objects `/names/ngc-ic`. Pure: no DOM, no clock.
+// The small first chunk of the names index: the 335 stars that have a common name and the 110 Messier objects, as the same rows `/names` gives (the same ids, names, designations and position), for a search box that loads in about 26 kB gzipped.
+// It has no bright-star table: the 335 stars come from a small table of their own, written by `scripts/make-names-named.ts`. The other 4,745 bright stars are in `/names`, and the NGC and IC objects in `/names/ngc-ic`. Pure: no DOM, no clock.
 import type { TagSelection } from "./tags.ts";
 import { messier } from "./deep-sky.ts";
 import { NAMED_STAR_ROWS } from "./data/names-named.ts";
@@ -36,7 +36,7 @@ function build(): NameIndex {
 }
 
 /**
- * The rows of the small chunk: the 335 stars with a common name and the 110 Messier objects (445), brightest and best-known first (by `weight`), as a fresh array. Each equals the row of the same id in `/names`. For the other bright stars see `/names`, for the NGC and IC objects `/names/ngc-ic`.
+ * The rows of the small chunk: the 335 stars with a common name and the 110 Messier objects (445), brightest and best-known first (by `weight`), in a new array. Each equals the row of the same id in `/names`. For the other bright stars see `/names`, for the NGC and IC objects `/names/ngc-ic`.
  *
  * @param options - `kinds`: only rows of those kinds. `tag`: only rows with that kind tag, or any of a list.
  * @returns The rows.
@@ -54,7 +54,7 @@ export function nameRows(options: { kinds?: readonly NameKind[]; tag?: TagSelect
 }
 
 /**
- * One row of the small chunk by its id (`betelgeuse`, `m31`): the same row `/names` gives for that id; `undefined` for a star without a common name (`alpha-centauri`, `hr-1234`), which is in `/names`.
+ * One row of the small chunk by its id (`betelgeuse`, `m31`): the same row `/names` gives for that id; `undefined` for a star without a common name (`alpha-centauri`, `hr-1234`); those are in `/names`.
  *
  * @param id - The id.
  * @returns The row, or `undefined`.
@@ -71,7 +71,7 @@ export function nameRowById(id: string): NameRow | undefined {
 }
 
 /**
- * The row of the small chunk that a name, a designation or an id names exactly, ignoring case, spacing, accents and the Greek letter's spelling (`Betelgeuse`, `alpha Ori`, `HR 2061`, `M31`, `NGC 224`, `ベテルギウス`), or `undefined`. A text that two rows share finds none.
+ * The row of the small chunk that a name, a designation or an id names exactly, ignoring case, spacing, accents and the Greek letter's spelling (`Betelgeuse`, `alpha Ori`, `HR 2061`, `M31`, `NGC 224`, `ベテルギウス`), or `undefined`. A text shared by two rows matches neither.
  *
  * @param text - What was typed.
  * @returns The row, or `undefined`.
@@ -88,7 +88,7 @@ export function findName(text: string): NameRow | undefined {
 }
 
 /**
- * The rows of the small chunk whose names match what was typed: those with a name that starts with it first (an exact name before those), then those that contain it, each by weight. A star without a common name is not here: a page that wants it loads `/names` after this.
+ * The rows of the small chunk whose names match what was typed: those with a name that starts with it first (an exact name before those), then those that contain it, each by weight. Stars without a common name are not included: load `/names` to search them.
  *
  * @param text - What was typed.
  * @param options - `limit` (20 by default), `kinds`, and `tag` (one kind tag or any of a list; with it an empty text lists them all).

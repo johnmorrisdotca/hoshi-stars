@@ -1,5 +1,5 @@
-// The Sun for "my sky": where it stands among the stars and how far the Earth is from it, from the low-precision formulae of The Astronomical Almanac (section C, "Low precision formulae for the Sun's coordinates"),
-// good to about 0.01 degree from 1950 to 2050. Pure: no DOM, no clock; the moment is passed in. It is here, small, so the Moon's phase needs no star table.
+// The Sun for "my sky": its position among the stars and its distance from the Earth, from the low-precision formulae of The Astronomical Almanac (section C, "Low precision formulae for the Sun's coordinates"),
+// good to about 0.01 degree from 1950 to 2050. Pure: no DOM, no clock; the moment is passed in. This small module is separate so that the Moon's phase needs no star table.
 import { J2000_MS, moment, type When } from "../when.ts";
 
 const RAD = Math.PI / 180;
@@ -7,14 +7,14 @@ const DEG = 180 / Math.PI;
 const DAY_MS = 86_400_000;
 const AU_KM = 149_597_870.7;
 
-/** An angle in degrees brought to 0 up to but not including 360. */
+/** An angle in degrees normalized to 0 up to but not including 360. */
 export function wrap360(angle: number): number {
   const a = angle % 360;
   const r = a < 0 ? a + 360 : a;
   return r >= 360 ? 0 : r;
 }
 
-/** The Julian centuries since J2000.0 of a moment (UT taken for the dynamical time: the minute's difference is far below these formulae's reach). */
+/** The Julian centuries since J2000.0 of a moment (UT is used as dynamical time: the difference of about a minute is far below the precision of these formulae). */
 export function centuriesSince2000(ms: number): number {
   return (ms - J2000_MS) / (DAY_MS * 36525);
 }

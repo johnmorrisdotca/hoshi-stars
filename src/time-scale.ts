@@ -1,5 +1,5 @@
-// From UTC (as JavaScript counts it) to Terrestrial Time, the scale the IAU rotation rates of the planets are in. TT runs ahead of UTC by the leap seconds (TAI - UTC) plus 32.184 s.
-// Before 1972, when UTC had no leap seconds, TT - UT is delta T, from the polynomial fits of F. Espenak and J. Meeus (NASA, "Polynomial Expressions for Delta T", 2006), which are formulas, written out here.
+// Converts UTC (as JavaScript counts it) to Terrestrial Time, the time scale of the IAU planetary rotation rates. TT runs ahead of UTC by the leap seconds (TAI - UTC) plus 32.184 s.
+// Before 1972, when UTC had no leap seconds, TT - UT is delta T, from the polynomial fits of F. Espenak and J. Meeus (NASA, "Polynomial Expressions for Delta T", 2006), which are implemented here.
 // After the last leap second in the table (2017) the offset stays at 37 s + 32.184 s until a new leap second is announced: add a row below. TDB - TT, under 2 milliseconds, is ignored.
 // Pure: no DOM, no clock. Not an entry point of the package; `horizontalFrom` in `/sky` uses it.
 
@@ -14,7 +14,7 @@ const LEAPS: ReadonlyArray<readonly [number, number]> = [
 
 const TT_MINUS_TAI = 32.184;
 
-/** The first moment of a year (UTC), for any year: `Date.UTC` reads 0 to 99 as 1900 to 1999. */
+/** The first moment of a year (UTC), for any year (`Date.UTC` reads 0 to 99 as 1900 to 1999). */
 function startOf(year: number): number {
   const date = new Date(0);
   date.setUTCFullYear(year, 0, 1);

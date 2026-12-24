@@ -1,5 +1,5 @@
-// What is where in my sky right now, as plain numbers: the Sun, the Moon (with its shape and its next rise and set) and the five bright planets, each with its altitude and azimuth, and how faint a star can be and still be seen
-// against the sky the Sun leaves. The element reads this to draw and to write its panel; a page that draws a sky of its own can too. Pure: no DOM, no clock reads.
+// The current positions in "my sky", as numbers: the Sun, the Moon (with its shape and its next rise and set) and the five bright planets, each with its altitude and azimuth, and the faintest star magnitude visible
+// given the daylight. The element uses this to draw the sky and fill its panel; a page that draws its own sky can use it too. Pure: no DOM, no clock reads.
 import type { Observer } from "../sky.ts";
 import { moment, type When } from "../when.ts";
 import { altitudeAzimuth, localFrame } from "./frame.ts";
@@ -23,7 +23,7 @@ export interface MoonInSky {
   altitude: number;
   /** Degrees from north through east. */
   azimuth: number;
-  /** Whether the Moon is above the standard horizon, which is what a rise and a set mean. */
+  /** Whether the Moon is above the standard horizon, the horizon used for rise and set. */
   up: boolean;
   /** Its shape: the lit part, the phase angle, waxing or waning and the name. */
   phase: MoonPhase;
@@ -37,7 +37,7 @@ export interface MoonInSky {
 }
 
 /**
- * One planet in this sky: where it is among the stars and where it stands over the place.
+ * One planet in this sky: its position among the stars and above the place.
  *
  * @example
  * ```ts
@@ -74,8 +74,8 @@ export interface SkyReport {
 }
 
 /**
- * How faint a star can be and still be seen when the Sun is at a given altitude: 6 in the dark (the Sun 18 degrees or more below the horizon), falling in a straight line to -3 as the Sun rises to the horizon, so that
- * by civil twilight (-6 degrees) only the brightest stars show (magnitude 0), by nautical twilight (-12) the moderately bright (3) and in daylight none. A simple line of our own through what an observer sees, not a measurement.
+ * The faintest star magnitude visible with the Sun at a given altitude: 6 in the dark (the Sun 18 degrees or more below the horizon), falling in a straight line to -3 as the Sun rises to the horizon, so that
+ * by civil twilight (-6 degrees) only the brightest stars show (magnitude 0), by nautical twilight (-12) moderately bright ones (3), and in daylight none. This is our own straight-line approximation of what an observer sees, not a measurement.
  *
  * @param sunAltitude - The Sun's altitude in degrees.
  * @returns A limiting magnitude from 6 down to -3.

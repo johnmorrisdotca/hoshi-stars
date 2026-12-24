@@ -1,5 +1,5 @@
 // Connect-the-dots constellations: the stars of a stick figure as big dots, numbered in the order the lines are drawn, sized by brightness, to print for a child; with an answer page that has the lines.
-// The figure and the numbers come from the package's own data (`/lines`); the stars are placed with a stereographic chart (`/projection`). Pure: strings in, strings out.
+// The figure and numbers come from the package's own data (`/lines`); the stars are placed with a stereographic chart (`/projection`). Pure: strings in, strings out.
 import { constellation, type Constellation } from "../constellations.ts";
 import { figureOf } from "../lines.ts";
 import { project } from "../projection.ts";
@@ -7,7 +7,7 @@ import type { Star } from "../stars.ts";
 import { TYPES, footer, n, svgOpen, text as write, textWidth, type Lang } from "./common.ts";
 
 /**
- * How hard a sheet is: `easy` joins only the brightest 5 to 10 stars of the figure, `medium` joins every star of its lines, and `hard` has the same dots with no numbers to find.
+ * The difficulty of a sheet: `easy` joins only the brightest 5 to 10 stars of the figure, `medium` joins every star of its lines, and `hard` has the same dots without numbers.
  *
  * @example
  * ```ts
@@ -31,7 +31,7 @@ export const DOT_LEVELS = ["easy", "medium", "hard"] as const;
 export type DotLevel = (typeof DOT_LEVELS)[number];
 
 /**
- * One dot of a sheet: a star, where it is on the page and the numbers it carries (a star the lines pass again has more than one).
+ * One dot of a sheet: a star, where it is on the page and its numbers (a star that the lines revisit has more than one).
  *
  * @example
  * ```ts
@@ -56,7 +56,7 @@ export interface Dot {
 }
 
 /**
- * A figure laid out on a page of a given room.
+ * A figure laid out in a given space on a page.
  *
  * @example
  * ```ts
@@ -78,7 +78,7 @@ export interface DotsFigure {
   strokes: number;
 }
 
-/** The sky's strokes: runs of the figure's segments that continue from the star before. */
+/** The strokes of a figure: runs of segments, each continuing from the previous star. */
 function strokesOf(segments: readonly (readonly [Star, Star])[]): Star[][] {
   const out: Star[][] = [];
   for (const [a, b] of segments) {
@@ -90,8 +90,8 @@ function strokesOf(segments: readonly (readonly [Star, Star])[]): Star[][] {
 }
 
 /**
- * The smallest and largest radius, in millimetres, a dot of a sheet can have: the floor still prints and can be seen, the ceiling is what the brightest star gets when nothing is near it. A dot is also never larger than a third of the distance to
- * its nearest neighbour on the page (down to the floor), so close dots stay apart.
+ * The smallest and largest radius, in millimetres, a dot of a sheet can have: the minimum still prints visibly, the maximum is the radius of the brightest star when nothing is near it. A dot is also never larger than a third of the distance to
+ * its nearest neighbour on the page (but not below the minimum), so close dots stay apart.
  *
  * @example
  * ```ts
@@ -104,10 +104,10 @@ export const DOT_LIMITS: Readonly<Record<"kid" | "normal", { floor: number; ceil
   kid: { floor: 1, ceiling: 5 },
   normal: { floor: 0.6, ceiling: 2 },
 };
-/** The thickest a line of an answer page is, in millimetres: the sheet type's own line, but no more than 1 mm so that close dots stay apart. */
+/** The maximum line width on an answer page, in millimetres: the sheet type's own line, but no more than 1 mm so that close dots stay apart. */
 const ANSWER_LINE_MAX_MM = 1;
 
-/** The radius a star's brightness asks for, between the limits; the nearest neighbour may lower it (see `fit`). */
+/** The radius from a star's brightness, within the limits; a close neighbour may reduce it (see `fit`). */
 const radiusOf = (magnitude: number, type: "kid" | "normal"): number => {
   const { floor, ceiling } = DOT_LIMITS[type];
   return Math.max(floor, Math.min(ceiling, type === "kid" ? 2 + (4.2 - magnitude) * 0.7 : 0.7 + (4.2 - magnitude) * 0.3));
@@ -133,8 +133,8 @@ interface Box {
 const gap = (a: Box, b: Box): number => Math.max(0, Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w)), Math.max(a.y - (b.y + b.h), b.y - (a.y + a.h)));
 
 /**
- * A constellation laid out as numbered dots on a page `widthMm` by `heightMm`: the stars placed by a stereographic chart, east to the left as in the sky, made as large as fits; the dots sized by brightness and never more than a third of the distance to the nearest dot (`DOT_LIMITS`), and two stars too close for the smallest dots moved apart to the distance they need; every visit numbered along the lines in drawing order
- * (one number for each time the pencil reaches a star, a star met again carrying both numbers); each number put where it touches no dot, line or other number.
+ * A constellation laid out as numbered dots on a page `widthMm` by `heightMm`: the stars are placed by a stereographic chart, east to the left as in the sky, as large as fits; the dots sized by brightness and never more than a third of the distance to the nearest dot (`DOT_LIMITS`), and two stars too close even for the smallest dots are moved apart as far as needed; every visit numbered along the lines in drawing order
+ * (one number each time the pencil reaches a star, so a revisited star has several), and each number is placed where it touches no dot, line or other number.
  * @param text - The constellation, as `constellation` takes it (`Ori`, `Orion`, `オリオン座`).
  * @param options - `level`, `widthMm`, `heightMm` and `type` (`kid` or `normal`).
  * @returns The dots, the lines of the answer and the counts.
@@ -202,7 +202,7 @@ export function dotsFigure(text: string, options: { level?: DotLevel; widthMm: n
   return { constellation: found, level, dots, lines, visits: visit, strokes: strokes.length };
 }
 
-/** Moves dots that are closer than `least` millimetres apart until none is, each pair half and half along the line between them. Stops after 400 rounds, which the figures of the sky never need. */
+/** Moves dots that are closer than `least` millimetres apart until none are, each of a pair by half, along the line between them. Stops after 400 rounds, which no real constellation needs. */
 function separate(dots: Dot[], least: number): void {
   for (let round = 0; round < 400; round += 1) {
     let moved = false;
@@ -235,7 +235,7 @@ function toSegment(px: number, py: number, ax: number, ay: number, bx: number, b
   const along = dx === 0 && dy === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(px - (ax + along * dx), py - (ay + along * dy));
 }
-/** The distance from a segment to a box: 0 where they meet, else the nearest of the segment's ends to the box and the box's corners to the segment. */
+/** The distance from a segment to a box: 0 where they meet, otherwise the smallest of the segment's ends to the box and the box's corners to the segment. */
 function segmentToBox(ax: number, ay: number, bx: number, by: number, box: Box): number {
   // where the segment runs inside the box (clipped against its four sides)
   let low = 0;
@@ -254,7 +254,7 @@ function segmentToBox(ax: number, ay: number, bx: number, by: number, box: Box):
   return Math.min(toBox(ax, ay), toBox(bx, by), ...[[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h]].map(([x, y]) => toSegment(x!, y!, ax, ay, bx, by)));
 }
 
-/** Put each number where it touches no dot, no ring, no line of the answer and no other number, and stays inside the page: the best of 24 directions at five distances from its dot (up to 8 mm beyond it), nearest first. The numbers are placed the most crowded dot first, then each is placed again with all the others in place, until nothing moves. */
+/** Put each number where it touches no dot, no ring, no line of the answer and no other number, and stays inside the page: the best of 24 directions at five distances from its dot (up to 8 mm beyond it), nearest first. Numbers are placed for the most crowded dots first, then each is placed again with all the others in place, until nothing moves. */
 function placeLabels(dots: Dot[], lines: readonly (readonly [number, number])[], width: number, height: number, type: "kid" | "normal"): void {
   const size = TYPES[type].bodyMm;
   const lineHalf = Math.min(TYPES[type].lineMm, ANSWER_LINE_MAX_MM) / 2;
@@ -327,7 +327,7 @@ function words(figure: DotsFigure, lang: Lang, answer: boolean): string {
 export const dotsSubtitle = (c: Constellation, lang: Lang): string => (lang === "ja" ? `${c.reading}` : `${c.name}: the ${c.english}`);
 
 /**
- * One page of a connect-the-dots sheet as an SVG string measured in millimetres: the dots (and the numbers, unless the level is `hard`), the words that say what to do, and on an answer page the lines too, 1 mm thick for the `kid` type (0.4 mm for `normal`).
+ * One page of a connect-the-dots sheet as an SVG string measured in millimetres: the dots (and the numbers, unless the level is `hard`), the words that say what to do, and, on an answer page, the lines, 1 mm thick for the `kid` type (0.4 mm for `normal`).
  * @param text - The constellation.
  * @param options - `level`, `widthMm` and `heightMm` (the room the page's body has), `lang`, `answer` (draw the lines) and `type`.
  * @returns The `<svg>` markup.

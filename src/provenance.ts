@@ -1,4 +1,4 @@
-// Where the Messier objects and the named stars come from (MODULES-665): who found a Messier object and when, the day the IAU approved a star's name and the language it comes from. The small tier (`@johnmorrisdotca/hoshi-stars/provenance`):
+// The history of the Messier objects and the named stars: who found a Messier object and when, the day the IAU approved a star's name and the language it comes from. The small tier (`@johnmorrisdotca/hoshi-stars/provenance`):
 // about 10 kB; the NGC and IC objects are `provenance/ngc-ic`. Pure: no DOM, no clock, no state beyond the parsed tables.
 import { DISCOVERERS, MESSIER_DISCOVERY } from "./data/discovery-messier.ts";
 import { STAR_NAME_FACTS } from "./data/star-name-facts.ts";
@@ -11,7 +11,7 @@ const messier = rowTable(MESSIER_DISCOVERY);
 
 /**
  * Who found a Messier object and when, from Wikidata, with the catalogue it is from and a note where the date is doubtful. For the NGC and IC objects, import `provenance/ngc-ic`. `undefined` for an id that is no Messier object or that
- * Wikidata gives no discoverer or date.
+ * Wikidata gives no discoverer or date for.
  *
  * @param id - The object's id: `M1`, or `m1`, in any case.
  * @returns The fact, or `undefined`.
@@ -31,8 +31,8 @@ export function objectDiscovery(id: string): ObjectDiscovery | undefined {
 }
 
 /**
- * What is known of where a star's name comes from: the day the IAU Working Group on Star Names approved it and the language or culture it comes from. Each is `null` where its source has none, and `notes` says when the IAU-CSN does not
- * hold the name.
+ * The origin of a star's name: the day the IAU Working Group on Star Names approved it and the language or culture it comes from. Each is `null` where its source has none, and `notes` says when the IAU-CSN does not
+ * include the name.
  *
  * @example
  * ```ts
@@ -58,7 +58,7 @@ for (const line of STAR_NAME_FACTS.split("\n")) {
 }
 
 /**
- * The facts of a named star's name, by HR number or by the name (any case, ignoring spaces): `starNameFacts(2061)` and `starNameFacts("betelgeuse")`. `undefined` for a star the package gives no common name.
+ * The facts about a star's name, looked up by HR number or by name (any case, ignoring spaces): `starNameFacts(2061)` and `starNameFacts("betelgeuse")`. `undefined` for a star the package gives no common name.
  *
  * @param star - The star's HR number, or its common name.
  * @returns The facts, or `undefined`.
@@ -92,7 +92,7 @@ export function starNameFacts(star: number | string): StarNameFacts | undefined 
 }
 
 /**
- * The HR numbers of the stars whose names have facts: all of the package's named stars.
+ * The HR numbers of the stars that have name facts: all the package's named stars.
  *
  * @example
  * ```ts

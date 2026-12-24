@@ -5,7 +5,7 @@ import type { NearbyStar } from "./nearby.ts";
 import type { GalaxyDistance } from "./galaxy-distance-core.ts";
 import type { Star } from "./stars.ts";
 
-/** Light-years in a parsec's thousand-milliarcsecond share: the distance is this divided by the parallax in milliarcseconds. */
+/** Divide this by the parallax in milliarcseconds to get the distance in light-years. */
 const LY_MAS = 3261.563777;
 
 /**
@@ -33,7 +33,7 @@ export const DISTANCE_LIMITS: readonly number[] = Object.freeze([10, 50, 100, 50
 export const CERTAINTY_LIMITS = Object.freeze({ good: 0.05, rough: 0.2 });
 
 /**
- * How well a distance is known: `good` (under 5%), `fair` (5% to 20%) or `rough` (over 20%, or no error stated). A rough distance is never drawn at its best value: it is in the `uncertain` band, with its range.
+ * How well a distance is known: `good` (under 5%), `fair` (5% to 20%) or `rough` (over 20%, or no error stated). A rough distance is never drawn at its best value: it goes in the `uncertain` band, with its range.
  *
  * @example
  * ```ts
@@ -59,7 +59,7 @@ export type Certainty = "good" | "fair" | "rough";
 export type LayerKind = "star" | "nearby" | "deep-sky";
 
 /**
- * Something with a place on the sky and perhaps a distance, as `layersByDistance` takes it. Make one with `starInput`, `nearbyInput` or `deepSkyInput`, or write one for your own data.
+ * Something with a position on the sky and possibly a distance: the input to `layersByDistance`. Make one with `starInput`, `nearbyInput` or `deepSkyInput`, or write one for your own data.
  *
  * @example
  * ```ts
@@ -70,7 +70,7 @@ export type LayerKind = "star" | "nearby" | "deep-sky";
  * ```
  */
 export interface DistanceInput {
-  /** A key that stays the same: `hr-2491` for a bright star, `gctp-3278` for a nearby star, `M31` for a deep-sky object. */
+  /** A key that does not change: `hr-2491` for a bright star, `gctp-3278` for a nearby star, `M31` for a deep-sky object. */
   id: string;
   kind: LayerKind;
   name: string | undefined;
@@ -79,7 +79,7 @@ export interface DistanceInput {
   declination: number;
   /** Visual magnitude, or `undefined`. */
   magnitude: number | undefined;
-  /** The best distance in light-years, or `undefined` where there is none: the thing is then counted as having no distance, and never placed. */
+  /** The best distance in light-years, or `undefined` where there is none: the thing is then counted as having no distance and is never drawn. */
   lightYears: number | undefined;
   /** The nearest and farthest the distance can be within one standard error, in light-years; `Infinity` for no upper limit. The distance itself where no error is stated. */
   low: number | undefined;
@@ -99,20 +99,20 @@ export interface DistanceInput {
  * ```
  */
 export interface LayeredThing extends Omit<DistanceInput, "lightYears" | "low" | "high" | "certainty"> {
-  /** The best distance in light-years. For an `uncertain` thing it is the catalogue's value, not a place to draw it at. */
+  /** The best distance in light-years. For an `uncertain` thing it is the catalogue's value, not a position to draw it at. */
   lightYears: number;
   /** The nearest and the farthest it can be, in light-years. */
   low: number;
   high: number;
   certainty: Certainty;
-  /** The band of `lightYears`: 0 under 10 light-years, 1 under 50, 2 under 100, 3 under 500, 4 under 1,000, 5 beyond. */
+  /** The band of `lightYears`: 0 up to 10 light-years, 1 under 50, 2 under 100, 3 under 500, 4 under 1,000, 5 beyond. */
   band: number;
-  /** True when the distance is rough (`certainty`): the thing belongs to the `uncertain` band, not to `band`, and is drawn as a mark with no exact place, or as a streak along its line of sight from `low` to `high`. */
+  /** True when the distance is rough (`certainty`): the thing belongs to the `uncertain` band, not to `band`, and is drawn as a mark with no exact position, or as a streak along its line of sight from `low` to `high`. */
   uncertain: boolean;
 }
 
 /**
- * What `layersByDistance` gives back.
+ * What `layersByDistance` returns.
  *
  * @example
  * ```ts
@@ -129,9 +129,9 @@ export interface DistanceLayers {
   things: LayeredThing[];
   /** How many certain things are in each of the six bands. */
   counts: number[];
-  /** How many things are in the `uncertain` band: those whose distance is rough and whose range reaches inside the limit. */
+  /** How many things are in the `uncertain` band: those whose distance is rough and whose range overlaps the limit. */
   uncertain: number;
-  /** How many things were given with no distance at all. They are never drawn once a limit is set. */
+  /** How many things had no distance at all. They are never drawn once a limit is set. */
   unknown: number;
 }
 
@@ -240,11 +240,11 @@ export function deepSkyInput(object: { id: string; name: string | undefined; rig
 }
 
 /**
- * The things out to a limit, each in the band of its distance. With no limit (or `Infinity`) every thing that has a distance is kept. A thing with no distance is counted and never placed. A thing whose distance is rough is kept apart as `uncertain` when
+ * The things within a limit, each in its distance band. With no limit (or `Infinity`) every thing that has a distance is kept. A thing with no distance is counted and never drawn. A thing whose distance is rough is set apart as `uncertain` if
  * the nearest its error allows is inside the limit, and is counted in `uncertain`, not in a band.
  *
  * @param inputs - The things: from `starInput`, `nearbyInput` and `deepSkyInput`, in any mix.
- * @param options - `limit`: the farthest in light-years; left out for all.
+ * @param options - `limit`: the farthest in light-years; omit it for all.
  * @returns The things within the limit, nearest first, with the counts.
  *
  * @example
@@ -279,9 +279,9 @@ export function layersByDistance(inputs: readonly DistanceInput[], options: { li
 }
 
 /**
- * The next limit up or down the steps (10, 50, 100, 500, 1,000, then all). From `all` a step down is 1,000; from 10 a step down stays at 10; a limit between two steps goes to the nearer step in that direction.
+ * The next limit up or down the list (10, 50, 100, 500, 1,000, then all). From `all` a step down is 1,000; from 10 a step down stays at 10; a limit between two steps goes to the nearer step in that direction.
  *
- * @param limit - The limit now, in light-years (`Infinity` for all).
+ * @param limit - The current limit, in light-years (`Infinity` for all).
  * @param direction - 1 for farther, -1 for nearer.
  * @returns The new limit.
  *
@@ -299,7 +299,7 @@ export function stepLimit(limit: number, direction: 1 | -1): number {
 }
 
 /**
- * The nearest and farthest limits a free slider reaches, in light-years: from Alpha Centauri's neighbourhood to past the Andromeda Galaxy; beyond the last is `all`.
+ * The smallest and largest limits of a continuous slider, in light-years: from about the distance of Alpha Centauri to beyond the Andromeda Galaxy; beyond the last is `all`.
  *
  * @example
  * ```ts
@@ -311,7 +311,7 @@ export function stepLimit(limit: number, direction: 1 | -1): number {
 export const SLIDER_RANGE: readonly [number, number] = Object.freeze([4, 3_000_000]);
 
 /**
- * The limit at a slider's position, 0 to 1, on a scale where each step is the same ratio (4 light-years to 3 million). Position 1 is `all` (`Infinity`).
+ * The limit at a slider's position, 0 to 1, on a logarithmic scale (4 light-years to 3 million). Position 1 is `all` (`Infinity`).
  *
  * @param position - 0 to 1.
  * @returns The limit in light-years.
@@ -330,7 +330,7 @@ export function limitAtSlider(position: number): number {
 }
 
 /**
- * Where a limit sits on the slider, 0 to 1; `all` is 1 and a limit under the slider's start is 0. The inverse of `limitAtSlider`.
+ * The slider position, 0 to 1, for a limit: `all` is 1, and a limit below the slider's minimum is 0. The inverse of `limitAtSlider`.
  *
  * @param limit - The limit in light-years.
  * @returns A position from 0 to 1.
@@ -349,7 +349,7 @@ export function sliderOfLimit(limit: number): number {
 }
 
 /**
- * The attribute a page offers for the limit, as a settings panel sets it: `distance-limit`.
+ * The attribute a page offers for the limit, as set by a settings panel: `distance-limit`.
  *
  * @example
  * ```ts
@@ -361,7 +361,7 @@ export function sliderOfLimit(limit: number): number {
 export const DISTANCE_ATTRIBUTE = "distance-limit";
 
 /**
- * The limit from the attribute `distance-limit` (and the address's `dist`), read as text: a number of light-years, or `all`. Off (`undefined`) when the attribute is missing, `off`, or not a number: nothing is limited and the sky is as it was, drawn with no layers.
+ * The limit from the attribute `distance-limit` (and the address's `dist`), read as text: a number of light-years, or `all`. Returns `undefined` (off) when the attribute is missing, `off` or not a number: there is no limit and the sky is drawn without distance bands.
  *
  * @param value - The text, or `null` when the attribute is missing.
  * @returns The limit in light-years (`Infinity` for `all`), or `undefined` for no layers.
@@ -383,7 +383,7 @@ export function limitFromText(value: string | null | undefined): number | undefi
 }
 
 /**
- * A limit as the text the address keeps: `all`, or the light-years rounded (to the step where it is a step, else to 2 significant figures).
+ * A limit as the text stored in the address: `all`, or the number of light-years (unchanged if it is one of the steps, otherwise rounded to 2 significant figures).
  *
  * @param limit - The limit in light-years, `Infinity` for all.
  * @returns The text.

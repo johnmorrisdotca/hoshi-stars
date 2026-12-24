@@ -40,15 +40,15 @@ export type DeepSkyType = (typeof DEEP_SKY_TYPES)[number];
  * ```
  */
 export interface DeepSkyObject {
-  /** The Messier designation (`M31`) if the object has one, else the NGC (`NGC 7000`), else the IC (`IC 434`). Unique, and a name `deepSkyObject` finds. */
+  /** The Messier designation (`M31`) if the object has one, else the NGC (`NGC 7000`), else the IC (`IC 434`). It is unique, and `deepSkyObject` accepts it. */
   id: string;
   /** The Messier designation (`M31`), or `undefined`. */
   messier: string | undefined;
-  /** The New General Catalogue designation (`NGC 224`), or `undefined`. Where an object has several (a duplicate entry, a component), the lowest plain number. */
+  /** The New General Catalogue designation (`NGC 224`), or `undefined`. Where an object has several (a duplicate entry, a component), this is the lowest number without a suffix. */
   ngc: string | undefined;
   /** The Index Catalogue designation (`IC 434`), or `undefined`. */
   ic: string | undefined;
-  /** The object's other NGC and IC designations (`NGC 978A`, `NGC 1051` for the object that is also `NGC 961`), each one found by `deepSkyObject` too. Usually empty. */
+  /** The object's other NGC and IC designations (`NGC 978A`, `NGC 1051` for the object that is also `NGC 961`), all accepted by `deepSkyObject` too. Usually empty. */
   otherIds: string[];
   /** The common name where Wikidata's English label is one (`Andromeda Galaxy`, `Crab Nebula`), else `undefined`. */
   name: string | undefined;
@@ -64,7 +64,7 @@ export interface DeepSkyObject {
   magnitude: number | undefined;
   /** The major axis in arc-minutes, or `undefined` where it is not known (most NGC and IC objects). */
   sizeArcmin: number | undefined;
-  /** The kinds it can be searched by, broader ones included (`deep-sky-object`, `nebula`, `emission-nebula`). Set on every object of this package; an outside source may leave it out. */
+  /** The kind tags it can be searched by, including broader ones (`deep-sky-object`, `nebula`, `emission-nebula`). Set on every object of this package; an outside source may omit it. */
   tags?: readonly HoshiTagId[];
 }
 
@@ -94,7 +94,7 @@ export const DEEP_SKY_CATALOGUES = ["messier", "ngc", "ic"] as const;
 export interface DeepSkyOptions {
   /** Only objects that have a number in that catalogue: `"messier"`, `"ngc"` or `"ic"`. */
   catalogue?: (typeof DEEP_SKY_CATALOGUES)[number];
-  /** Only objects as bright as this magnitude (an object of exactly that magnitude is in). An object with no magnitude is never in. */
+  /** Only objects as bright as this magnitude (including an object of exactly that magnitude). An object with no magnitude is never included. */
   magnitude?: number;
   /** Only objects of that kind. */
   type?: DeepSkyType;
@@ -103,7 +103,7 @@ export interface DeepSkyOptions {
 }
 
 /**
- * What a table of objects offers: the list, a filtered list and a lookup. Each entry point makes one from its data.
+ * What a table of objects provides: the list, a filtered list and a lookup. Each entry point makes one from its data.
  *
  * @example
  * ```ts
@@ -125,7 +125,7 @@ function fold(text: string): string {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-/** The lookup key of a text: `M 31`, `m31` and `Messier 31` all give `m31`; `ngc 0224` gives `ngc224`; any other text is its folded self. */
+/** The lookup key of a text: `M 31`, `m31` and `Messier 31` all give `m31`; `ngc 0224` gives `ngc224`; any other text is returned normalised. */
 function key(text: string): string {
   const folded = fold(text);
   const designation = /^(m|messier|ngc|ic) ?0*(\d+) ?([a-z]?)$/.exec(folded);
@@ -146,13 +146,13 @@ export function deepSkyAliases(object: DeepSkyObject): string[] {
 
 const TYPE_TAGS: Readonly<Record<DeepSkyType, HoshiTagId>> = { galaxy: "galaxy", "globular cluster": "globular-cluster", "open cluster": "open-cluster", nebula: "nebula", "planetary nebula": "planetary-nebula", "supernova remnant": "supernova-remnant", other: "deep-sky-object" };
 
-/** The kinds of an object that has none of its own: the ones its type gives. */
+/** The kind tags for an object that has none of its own, taken from its type. */
 export const typeTags = (type: DeepSkyType): readonly HoshiTagId[] => tagIds(TYPE_TAGS[type]);
 
 /** The nebulae of one kind, from the lists of `data/nebula-kinds.ts`. */
 export type NebulaKinds = readonly [emission: string, reflection: string];
 
-/** The objects of a string of rows, parsed once however many tables use it (the large table's Messier objects are the small table's). */
+/** The objects in a string of rows, parsed only once however many tables use it (the large table's Messier objects are the small table's). */
 function parsed(rows: string, emission: ReadonlySet<string>, reflection: ReadonlySet<string>): DeepSkyObject[] {
   const found = parsedRows.get(rows);
   if (found !== undefined) return found;
@@ -192,7 +192,7 @@ function parsed(rows: string, emission: ReadonlySet<string>, reflection: Readonl
 /**
  * Parse rows of the data into a table. A row is `Messier | NGC numbers | IC numbers | type | RA | Dec | magnitude | size | constellation | name | other names`, as `scripts/make-deep-sky-data.py` writes them.
  *
- * @param rowSets - One or more strings of rows, one object a line, in catalogue order.
+ * @param rowSets - One or more strings of rows, one object per line, in catalogue order.
  * @param nebulae - Which of the objects are emission and which reflection nebulae, as lists of ids.
  * @returns The table.
  *
