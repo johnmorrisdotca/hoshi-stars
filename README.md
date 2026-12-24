@@ -179,6 +179,13 @@ The bright stars come from the Yale Bright Star Catalogue (Hoffleit and Warren 1
 
 Yale Bright Star Catalogue（Hoffleit と Warren、1991年）を使い、[NOTICE.md](NOTICE.md) に出典を示しています。近くの星は Yale General Catalogue of Trigonometric Stellar Parallaxes（van Altena、Lee、Hoffleit、1995年。ライセンスの記載はなく、出典を示して使い、求められれば取り除きます）で、位置は 2MASS です（IPAC への謝辞は NOTICE.md）。より大きなカタログ（Hipparcos、Tycho、Gaia）は ESA のもので、非営利の利用に限られるため、MIT のパッケージでは配れません。`/faint` のタイルにある12等までの暗い星2,461,864個は、米国海軍天文台の UCAC4 と APASS の等級で（無料、引用が必要。文は NOTICE.md）、NASA/IPAC の IRSA を通じて読みました。ディープスカイ天体は Wikidata（CC0）で、NASA HEASARC のメシエ表と NED で確認しています。Yale の視差（CDS I/238A）、星座の境界（Roman 1987、VI/42）、RC3 の銀河の形（de Vaucouleurs ほか 1991、VII/155）は CDS の VizieR サービスから読みました。CDS の求めに従い、元の著者とあわせて次のように示します：このパッケージは VizieR catalogue access tool, CDS, Strasbourg, France のデータを利用しています（https://doi.org/10.26093/cds/vizier）。VizieR サービスの原典は F. Ochsenbein, P. Bauer and J. Marcout (2000)「The VizieR database of astronomical catalogues」Astronomy and Astrophysics Supplement Series 143, 23 です。天の川の明るさは、SAO の恒星の数（NASA HEASARC。ライセンスの記載はなく、出典を示して使い、求められれば取り除きます）と、NASA の IRAS と COBE の塵の地図から作っています。
 
+<a name="the-name"></a>
+## The name / 名前について
+
+Hoshi (星) is the Japanese word for a star.
+
+Hoshi（星）は、日本語で「星」を意味します。
+
 ## The family / ファミリー
 
 <!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
