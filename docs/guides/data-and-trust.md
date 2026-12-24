@@ -2,14 +2,20 @@
 title: Accuracy, outside data and versions
 section: explanation
 order: 34
-description: How well a star is known, outside data, the data in other languages, versions, limits and development checks.
+description: How well each star is known, outside data, the data in other languages, versioning, limitations and development checks.
 ---
 
 [日本語](ja/data-and-trust.md)
 
 ## How well a star is known
 
-`@johnmorrisdotca/hoshi-stars/accuracy` says, for every bright star and every nearby star, which catalogue each of its position, magnitude, colour, parallax and proper motion is from, the error that catalogue states (or the size of its last printed digit where it states none, never a guessed error) and a grade: **A** a distance known to under 5% with a modern position, **B** a distance known to 20% or better, **C** anything else. It loads no data. `stars`, `nearbyStars` and `nearest` take `minGrade`, and a query by space gives each answer its `range` and says where two answers are `tied`. The [guide](accuracy.md) has the rules and the counts by grade.
+For every bright and nearby star, `@johnmorrisdotca/hoshi-stars/accuracy` reports the catalogue behind its position, magnitude, colour, parallax and proper motion, the error that the catalogue states (or, where it states none, the size of its last printed digit, never an estimated error) and a grade:
+
+- **A**: distance error under 5% and a modern position;
+- **B**: distance error of 20% or less;
+- **C**: anything else.
+
+It loads no data. `stars`, `nearbyStars` and `nearest` accept `minGrade`, and a query by distance in space gives each result its `range` and marks pairs as `tied` when their ranges overlap. The [guide](accuracy.md) has the rules and counts by grade.
 
 ```ts
 import { starByName, stars } from "@johnmorrisdotca/hoshi-stars";
@@ -21,7 +27,7 @@ console.log(starAccuracy(starByName("Rigel")!).grade);                       // 
 console.log(stars({ minGrade: "A" }).length, stars().length);                 // 68 5080
 ```
 
-`@johnmorrisdotca/hoshi-stars/catalogue` joins the tiers into one list, each star once, under an id that stays the same (`hr-2491` for Sirius, `gctp-3278` for Proxima Centauri), with its grade and its distance's range. It loads only the bright stars (147 kB gzipped); the nearby stars (`nearbyLayer` from `/catalogue/nearby`, 246 kB more) and the faint stars a page loaded (`faintLayer(stars)` from `/catalogue/faint`, 35 kB more) are layers handed in through `layers`. The headline counts, by tier and grade:
+`@johnmorrisdotca/hoshi-stars/catalogue` combines the tiers into one list with each star once, under a stable id (`hr-2491` for Sirius, `gctp-3278` for Proxima Centauri), with its grade and distance range. It loads only the bright stars (147 kB gzipped). The nearby stars (`nearbyLayer` from `/catalogue/nearby`, 246 kB more) and the faint stars your page has loaded (`faintLayer(stars)` from `/catalogue/faint`, 35 kB more) are passed in as `layers`. Counts by tier and grade:
 
 | Tier | Stars | Grade A | Grade B | Grade C | Source | Licence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -30,7 +36,7 @@ console.log(stars({ minGrade: "A" }).length, stars().length);                 //
 | Faint (`/faint`) | 2,461,864 | 0 | 0 | 2,461,864 | UCAC4, APASS magnitudes | free of charge, cited (`NOTICE.md`) |
 | **All three, each star once** | **2,470,355** | **307** | **1,740** | **2,468,308** | | |
 
-A faint star has no parallax, so it is grade C; the 2,182 faint stars that are also nearby stars are counted once. The [guide](accuracy.md) has the typical errors, what each layer costs and how a star is counted once.
+A faint star has no parallax, so it is grade C. The 2,182 faint stars that are also nearby stars are counted once. The [guide](accuracy.md) has the typical errors, the size of each layer and how duplicates are removed.
 
 ```js
 import { catalogueCounts, catalogueStar, catalogueStars } from "@johnmorrisdotca/hoshi-stars/catalogue";
@@ -51,7 +57,7 @@ console.log(`${sure.length} grade A stars to magnitude 9, the faintest ${sure.at
 
 ## Outside data
 
-The package draws; you bring the data. `@johnmorrisdotca/hoshi-stars/door` takes outside stars (and deep-sky objects) as a **source**: a small object that carries its own licence and credit, so the page can always say whose data is on the screen. Without a source the package draws exactly what it did before, from its own Yale and UCAC4 data. A source of yours may be non-commercial or share-alike; the credit line says so beside the licence, and the package never bundles one.
+The package draws, and you can supply more data. `@johnmorrisdotca/hoshi-stars/door` accepts outside stars (and deep-sky objects) as a **source**: a small object with its own licence and credit, so the page can always show whose data is on screen. Without a source, the package draws only its own Yale and UCAC4 data. Your source may have a non-commercial or share-alike licence, and the credit line shows the licence. The package never bundles such a source.
 
 ```js
 import { creditLine, starSky } from "@johnmorrisdotca/hoshi-stars/door";
@@ -87,25 +93,35 @@ sky.enable("my-stars", false);
 console.log(`${sky.stars(orion, 12).stars.length} stars with the source off`);
 ```
 
-`starSky` loads the tiles of a patch of sky from every source, under one 48 MB budget, six loads at a time per source, and sends nothing at rest. `remove()`, `enable(id, false)` and `ownOnly(true)` switch outside sources off, abort their loads and free their tiles. `ucac4Source` is the package's own faint stars as a source, `faintSky` is `starSky` with that one source, `withObjects` adds deep-sky objects from your records, `ownCredit` and `OWN_SOURCES` give the package's own credits, and `SkyPictureSource` is the shape of a sky picture in tiles. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the shapes and the rules.
+`starSky` loads the tiles for a patch of sky from every source, within a shared 48 MB budget and with at most six loads at a time per source, and makes no requests while at rest. `remove()`, `enable(id, false)` and `ownOnly(true)` turn outside sources off, abort their loads and free their tiles.
+
+| Export | What it is |
+|---|---|
+| `ucac4Source` | the package's faint stars as a source |
+| `faintSky` | `starSky` with only that source |
+| `withObjects` | adds deep-sky objects from your records |
+| `ownCredit`, `OWN_SOURCES` | the package's own credits |
+| `SkyPictureSource` | the type of a tiled sky picture |
+
+The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) describes the data formats and rules.
 
 ## The data in other languages
 
-Every release attaches the data as CSV and Parquet files with a schema, checksums and a note on which credit each table needs, so Python, R or Rust can load it without this package: [data files](data-files.md). To answer queries from your own server, see [serve it yourself](serve-it-yourself.md); we host nothing.
+Every release attaches the data as CSV and Parquet files, with a schema, checksums and a note on the credit each table requires, so you can load it from Python, R or Rust without this package: see [data files](data-files.md). To answer queries from your own server, see [serve it yourself](serve-it-yourself.md). The project hosts no query service.
 
 ## Versions
 
 From 1.0.0 the package follows [semantic versioning](https://semver.org/):
 
-| Version | What changes in it |
+| Version | Changes |
 | --- | --- |
 | Patch (1.0.**1**) | Fixes that do not change any drawing. |
-| Minor (1.**1**.0) | New stars, constellations and objects, pictures redrawn, and new options. A redrawn constellation is always named in the [changelog](../../CHANGELOG.md), and its `revision` goes up in `revisions.json`. |
-| Major (**2**.0.0) | Removing an id or an export, or a breaking change to the API. |
+| Minor (1.**1**.0) | New stars, constellations and objects, redrawn pictures and new options. A redrawn constellation is always listed in the [changelog](../../CHANGELOG.md), and its `revision` goes up in `revisions.json`. |
+| Major (**2**.0.0) | Removal of an id or export, or a breaking API change. |
 
-An id is a promise: a constellation's IAU abbreviation, a star's catalogue number and a deep-sky object's name are never removed, and never renamed so that they stop working. If a constellation is renamed, the old abbreviation still finds the same constellation, and `RENAMED_IDS` (in `/constellations`) lists it.
+Ids are permanent: a constellation's IAU abbreviation, a star's catalogue number and a deep-sky object's name are never removed or changed in a way that stops them working. If a constellation is renamed, the old abbreviation still finds it, and `RENAMED_IDS` (in `/constellations`) lists the change.
 
-Each constellation has a `revision` (1, 2, 3 and on) and `revisedIn`, the version where its current pictures first shipped. Both are on the constellation's record, and `@johnmorrisdotca/hoshi-stars/revisions.json` holds the whole history. A revision follows the constellation's two pictures, the light and the dark one, as `thumbnails/svg/<look>/<abbreviation>.svg` has them. The star portraits and the sky culture pictures are not counted.
+Each constellation has a `revision` (1, 2, 3 and so on) and `revisedIn`, the version in which its current pictures first shipped. Both are on the constellation's record, and `@johnmorrisdotca/hoshi-stars/revisions.json` has the whole history. A revision tracks the constellation's two pictures, light and dark, as in `thumbnails/svg/<look>/<abbreviation>.svg`. Star portraits and sky culture pictures are not tracked.
 
 ```ts
 import { constellation } from "@johnmorrisdotca/hoshi-stars/constellations";
@@ -114,20 +130,20 @@ const orion = constellation("Ori");
 console.log(orion?.revision, orion?.revisedIn); // 1 0.10.0
 ```
 
-If your pages need a picture to look exactly as it does today, pin an exact version (`"@johnmorrisdotca/hoshi-stars": "1.0.0"`, or `hoshi-stars@1.0.0` in a CDN address) rather than a range or `@1`. Old versions stay on npm and on the CDN. The package does not keep old drawings inside itself.
+If your pages need the pictures to stay exactly as they are, pin an exact version (`"@johnmorrisdotca/hoshi-stars": "1.0.0"`, or `hoshi-stars@1.0.0` in a CDN address) rather than a range or `@1`. Old versions stay on npm and on the CDN. The package does not include old drawings.
 
 ## Limits
 
-Hoshi Stars is made for learning, teaching, comparing and drawing charts. It is not made for pointing a telescope, for navigation or for any work that needs positions better than an arc-minute, and it says where each number stops:
+Hoshi Stars is for learning, teaching, comparing and drawing charts. It is not for pointing a telescope, navigation or any work that needs positions more precise than an arc-minute. These are its limits:
 
-- **Bright stars only, by default.** The main import holds the 5,080 stars of the Yale Bright Star Catalogue to visual magnitude 6.0. Fainter stars, to magnitude 12 from UCAC4, are a separate tiled import.
-- **Positions.** `/sky` gives a star's altitude and azimuth to about an arc-minute; nutation, aberration and parallax are left out, and a star's own proper motion is added only if you ask (`starPosition(star, when)`).
-- **Distances and sizes.** A distance is worked out from the parallax and comes with its error; for many far stars the error is as large as the parallax. A star's size, temperature and luminosity are estimates with their uncertainty, and the one-standard-error range holds the measured disc for 33 of 43 stars the CHARA Array resolved, so about one in four is off (the [star profile guide](star-profile.md) says which).
-- **Sky cultures.** The lines of the Chinese figures are our own joins, not the traditional drawings; a figure with stars not in our data (fainter than magnitude 6.0, or given no catalogue number in Wikidata) is drawn short, and `missing` says how many are lacking; the Chinese asterisms are read from Wikidata. They are for learning and comparing, not an authority on any tradition.
-- **Data terms.** [NOTICE.md](../../NOTICE.md) gives the terms of every source. A few state no licence; NOTICE.md says which, that their owners were asked on 2026-11-10 to confirm the terms, and what is used until they answer.
+- **Only bright stars by default.** The main import has the 5,080 stars of the Yale Bright Star Catalogue to visual magnitude 6.0. Fainter stars, to magnitude 12 from UCAC4, are a separate tiled import.
+- **Positions.** `/sky` gives a star's altitude and azimuth to about an arc-minute. Nutation, aberration and parallax are ignored, and a star's proper motion is applied only if you ask (`starPosition(star, when)`).
+- **Distances and sizes.** A distance is calculated from the parallax and comes with its error, which for many distant stars is as large as the parallax. A star's size, temperature and luminosity are estimates with uncertainties. The one-standard-error range includes the measured disc size for 33 of 43 stars measured with the CHARA Array, so about one in four falls outside it (see the [star profile guide](star-profile.md)).
+- **Sky cultures.** The lines of the Chinese figures are the package's own, not the traditional drawings. A figure with stars that are not in the data (fainter than magnitude 6.0, or with no catalogue number in Wikidata) is drawn incomplete, and `missing` says how many are absent. The Chinese asterisms are read from Wikidata. The figures are for learning and comparing and are not authoritative for any tradition.
+- **Data terms.** [NOTICE.md](../../NOTICE.md) gives the terms of every source. A few state no licence. NOTICE.md identifies them, records that their owners were asked on 2026-11-10 to confirm the terms and says what is used until they answer.
 
 ## Development checks
 
-Run `pnpm check` to lint with Biome, check types with strict TypeScript, build the package, enforce the Vitest coverage floor, and verify the packed package. Run `pnpm lint` or `pnpm typecheck` to run those checks individually. Use `pnpm test` for unit tests or `pnpm test:coverage` for the coverage report in `coverage/`.
+Run `pnpm check` to lint with Biome, type-check with strict TypeScript, build the package, enforce the Vitest coverage thresholds and verify the packed package. `pnpm lint` and `pnpm typecheck` run those checks on their own. Use `pnpm test` for unit tests, or `pnpm test:coverage` for a coverage report in `coverage/`.
 
-Run `pnpm test:demo` for Playwright in Chromium and WebKit. Chromium checks accessibility with axe at desktop and phone widths. The Linux x64 Chromium job also compares screenshots of the Orion chart and the whole-sky map. The [contributor guide](../../CONTRIBUTING.md) lists the rest of the checks and how to refresh baselines.
+`pnpm test:demo` runs Playwright in Chromium and WebKit. Chromium checks accessibility with axe at desktop and phone widths, and the Linux x64 Chromium job also compares screenshots of the Orion chart and the whole-sky map. The [contributor guide](../../CONTRIBUTING.md) lists the other checks and how to update the baseline screenshots.
