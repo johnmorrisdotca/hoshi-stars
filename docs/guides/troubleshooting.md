@@ -2,43 +2,43 @@
 title: Troubleshooting and FAQ
 section: troubleshooting
 order: 30
-description: Fixes for a chart that is empty or upside down, a line across the whole chart, a missing star, a constellation that is not what a book shows, and other questions.
+description: Fixes for an empty or upside-down chart, a line across the whole chart, a missing star, a constellation that does not look as it does in your book, and other problems.
 ---
 
 [日本語](ja/troubleshooting.md)
 
 ## The chart is empty
 
-`project` gives `undefined` for a point on the far side, and the far side of `orthographic` and `gnomonic` is half the sky. Check the centre: the stars you want must be within 90 degrees of it. With `scale` too small, every star lands in the middle; with it too big, the stars are off the page. For `stereographic`, a scale of about a quarter of the smaller side shows a hemisphere.
+`project` returns `undefined` for a point on the far side, and with `orthographic` and `gnomonic` the far side is half the sky. Check the centre: the stars you want must be within 90 degrees of it. If `scale` is too small, every star lands in the middle; if it is too large, the stars are off the page. For `stereographic`, a scale of about a quarter of the shorter side shows a hemisphere.
 
-## The chart is upside down, or the wrong way round
+## The chart is upside down or mirrored
 
-On purpose, it is the sky seen looking up: north is up, east is to the left. For the map convention pass `mirror: true`. An SVG screen's y runs down while the chart's `y` runs up: draw at `centreY - at.y`.
+This is on purpose: you see the sky as you do looking up, with north up and east to the left. For the map convention, pass `mirror: true`. Also, `y` on an SVG or screen runs down while the chart's `y` runs up, so draw at `centreY - at.y`.
 
 ## A line runs across the whole chart
 
-On the three whole-sky projections the chart has a seam at the edge. A segment between a star on one side and a star on the other is a long line across it. Skip a segment whose ends are more than half the chart apart. A boundary ring that crosses 0 h has the same trouble: lift your pen between two points that land far apart.
+On the three whole-sky projections the chart has a seam at its edge. A segment from a star on one side to a star on the other becomes a long line across the chart. Skip any segment whose ends are more than half the chart apart. A boundary ring that crosses 0 h has the same problem: lift the pen between two points that land far apart.
 
 ## `starByName("sirius")` works but `starByName("alpha Canis Majoris")` does not
 
-A name is a common name (`Sirius`) or a designation as the package writes it (`α CMa`), in any case. Spelled-out letters and genitives are not read. To find stars of a constellation, use `starsIn`.
+A name must be a common name (`Sirius`) or a designation as the package writes it (`α CMa`), in any case. Spelled-out Greek letters and Latin genitives are not recognised. To find the stars of a constellation, use `starsIn`.
 
 ## A star I can see is not in the table
 
-The table is the stars of magnitude 6.0 and brighter. A fainter one is not in it, and the package never guesses a star.
+The table has the stars of magnitude 6.0 and brighter (a smaller number is brighter). Fainter stars are not in it, and the package never invents one. The [faint stars](faint-stars.md) go to magnitude 12.
 
-## The constellation is not the shape in my book
+## A constellation does not look as it does in my book
 
-The lines are our own. A figure only joins stars inside its constellation, so a shape that crosses a border (the Great Square of Pegasus) is open. Nothing stops you drawing your own lines from the stars: `starByHr` and `starByName` find them.
+The lines are our own. A figure only joins stars inside its constellation, so a shape that crosses a boundary (the Great Square of Pegasus) is left open. You can draw your own lines between stars: find them with `starByHr` and `starByName`.
 
 ## The star names are in English letters on the Japanese page
 
-The package has no Japanese names for stars: it has them for constellations (`おおいぬ座`). A name like `Sirius` is the IAU's spelling.
+Named stars have a Japanese name in katakana in `nameJa` (`シリウス`), so use that on a Japanese page. `name` is the IAU's English spelling.
 
 ## `RangeError: ... declination must be between -90 and 90`
 
-The projections check what they are given. A declination outside -90 to 90, or a scale of 0 or less, is a `RangeError`, and a non-number is a `TypeError`, both naming the argument.
+The projections check their arguments. A declination outside -90 to 90, or a scale of 0 or less, throws a `RangeError`, and a value that is not a number throws a `TypeError`. Both name the argument.
 
 ## The chart is slow with many stars
 
-Every star is one element. 1,600 (magnitude 5) draws in a few milliseconds; all 5,080 is fine on a desk and slower on an old phone. Draw to a canvas instead, or lower the limit as the chart shrinks.
+Every star is one SVG element. 1,600 stars (magnitude 5) draw in a few milliseconds; all 5,080 are fine on a desktop computer and slower on an old phone. Draw to a canvas instead, or lower the magnitude limit as the chart gets smaller.

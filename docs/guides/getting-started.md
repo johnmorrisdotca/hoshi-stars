@@ -2,12 +2,12 @@
 title: Getting started
 section: tutorial
 order: 1
-description: Look up a star, find its constellation and draw a small sky chart with its lines, in a few minutes and with no dependency.
+description: Look up a star, find its constellation and draw a small sky chart with lines, in a few minutes and with no dependencies.
 ---
 
 [日本語](ja/getting-started.md)
 
-Hoshi Stars is the stars you can see without a telescope, as data you can draw: 5,080 stars with names, positions, distance and colour; the 88 constellations with their lines and boundaries; the Messier objects; and seven map projections. It draws nothing itself. You get numbers, and put them on a page, a canvas, an SVG or a printout as you like. It has no dependency, and it never reads the clock: a moment is always your argument.
+Hoshi Stars is the stars you can see without a telescope, as data you can draw: 5,080 stars with names, positions, distances and colours; the 88 constellations with their lines and boundaries; the Messier objects; and seven map projections. It draws nothing itself: you get numbers, to put on a page, a canvas, an SVG or a printout as you like. The package has no dependencies and never reads the clock: you always pass in the time.
 
 ## Install
 
@@ -15,7 +15,7 @@ Hoshi Stars is the stars you can see without a telescope, as data you can draw: 
 npm install @johnmorrisdotca/hoshi-stars
 ```
 
-It needs Node 22 or later, or any current browser. Everything is an ES module with its types, and each part is its own import, so a page pays only for what it uses.
+It needs Node 22 or later, or any current browser. It is all ES modules with types, and each part is a separate import, so your page includes only what it uses.
 
 ## A star
 
@@ -29,7 +29,7 @@ console.log(starDistanceLightYears(sirius).toFixed(1), "light-years");
 // 8.5 light-years
 ```
 
-A smaller magnitude is a brighter star. Sirius, the brightest, is -1.46. [The stars](stars.md) says what every field is.
+A smaller magnitude means a brighter star. Sirius, the brightest, is -1.46. [The stars](stars.md) explains every field.
 
 ## Its constellation, and its lines
 
@@ -50,7 +50,7 @@ The constellations are in [English and Japanese](constellations-and-lines.md), a
 
 ## A chart
 
-A star's place on a page comes from a map projection. Put the centre of the chart where you want to look, and ask where each star lands:
+To place a star on a page you use a map projection. Choose the centre of the chart, then ask where each star lands:
 
 ```js
 import { stars } from "@johnmorrisdotca/hoshi-stars";
@@ -64,4 +64,4 @@ const seen = stars({ magnitude: 4 }).filter((star) => {
 console.log(seen.length, "stars within 200 units of Orion's belt");
 ```
 
-[Sky charts](sky-charts.md) turns this into a picture, and the demo is one: https://johnmorrisdotca.github.io/hoshi-stars/ . To put a chart in a page, see [Plain HTML and a CDN](html-and-cdn.md), [Bundlers](bundlers.md), [Frameworks](frameworks.md) or [an iframe](embed-in-an-iframe.md).
+[Sky charts](sky-charts.md) turns this into a picture, and the [demo](https://johnmorrisdotca.github.io/hoshi-stars/) is one. To put a chart in a page, see [Plain HTML and a CDN](html-and-cdn.md), [Bundlers](bundlers.md), [Frameworks](frameworks.md) or [Embed a chart in an iframe](embed-in-an-iframe.md).

@@ -2,12 +2,12 @@
 title: TypeScript and Node
 section: how-to
 order: 13
-description: The types the package ships, how a wrong projection or a missing star is caught, and drawing the sky on a server.
+description: The types the package includes, how the compiler catches an invalid projection or a missing star, and how to draw the sky on a server.
 ---
 
 [日本語](ja/typescript-and-node.md)
 
-Every entry point ships its own `.d.ts`. Nothing needs `@types`, and the types are strict: `Projection` is the seven names, not a string.
+Every entry point has its own `.d.ts`, so you need nothing from `@types`. The types are strict: `Projection` is one of the seven projection names, not any string.
 
 ```ts
 import { starByName, starDistanceLightYears, type Star } from "@johnmorrisdotca/hoshi-stars";
@@ -28,11 +28,11 @@ export function refused(): void {
 }
 ```
 
-The `@ts-expect-error` line is the check that the compiler refuses a projection that does not exist. A name looked up (`starByName`, `constellation`) gives `T | undefined`, so you decide what a missing one means; the `!` above says "I know Sirius is there".
+The `@ts-expect-error` line checks that the compiler rejects a projection that does not exist. A lookup by name (`starByName`, `constellation`) returns `T | undefined`, so you decide what a missing result means; the `!` above says "I know Sirius is there".
 
 ## On a server
 
-Everything is pure: no DOM, no clock, no network. A script can draw the sky to a file, or compute positions, in Node 22 or later:
+All of these functions are pure: no DOM, no clock, no network. In Node 22 or later, a script can calculate positions or draw the sky to a file:
 
 ```js
 import { writeFileSync } from "node:fs";
@@ -58,8 +58,8 @@ writeFileSync(join(tmpdir(), "hoshi-sky.svg"), svg + "</svg>");
 console.log("hoshi-sky.svg", figureOf("UMa").segments.length, "lines in the Great Bear");
 ```
 
-That is a Hammer oval of the whole sky, with the stars as bright as magnitude 5. Open the file in a browser, or turn it into a PNG with any SVG tool.
+This draws the whole sky as a Hammer oval, with the stars of magnitude 5 and brighter. Open the file in a browser, or convert it to PNG with any SVG tool.
 
 ## Node 22 and `require`
 
-The package is ES modules. `require("@johnmorrisdotca/hoshi-stars")` works on Node 22.12 and later, which can require an ES module that has no top-level await; on an older Node, use `import()`.
+The package is ES modules. `require("@johnmorrisdotca/hoshi-stars")` works on Node 22.12 and later, which can `require` an ES module without top-level await. On an older Node, use `import()`.

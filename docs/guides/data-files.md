@@ -8,7 +8,7 @@ description: Download the tables as CSV or Parquet and use them in other languag
 [日本語](ja/data-files.md)
 
 
-Download `hoshi-stars-data-v<version>.zip` or the individual files from a GitHub Release. Each table has a UTF-8 CSV, a Parquet file and a `<table>.schema.json`. `SHA256SUMS` lists SHA-256 hashes; `LICENCE-DATA.md` gives the complete credits and source terms. The package code is MIT; the data keeps each source's own terms. The Yale GCTP and Roman boundary notices say no licence is stated: do not mistake that for an explicit permission. See `LICENCE-DATA.md` before redistribution.
+Download `hoshi-stars-data-v<version>.zip`, or individual files, from a GitHub release. Each table comes as a UTF-8 CSV file, a Parquet file and a `<table>.schema.json`. `SHA256SUMS` has SHA-256 hashes, and `LICENCE-DATA.md` has the full credits and source terms. The package's code is MIT; the data keeps each source's own terms. The notices for the Yale GCTP and Roman's boundaries say that no licence is stated, which is not the same as permission. Read `LICENCE-DATA.md` before you redistribute anything.
 
 | Table | Contents |
 | --- | --- |
@@ -21,13 +21,13 @@ Download `hoshi-stars-data-v<version>.zip` or the individual files from a GitHub
 | `messier`, `ngc-ic` | Catalogue identifiers and aliases, name, type, constellation, J2000 coordinates, visual magnitude and angular size. |
 | `star-names` | HR number and English and Japanese names. |
 
-`tags` in `stars`, `nearby-stars`, `messier` and `ngc-ic` is a JSON array of sorted kind IDs, broader kinds included.
+In `stars`, `nearby-stars`, `messier` and `ngc-ic`, `tags` is a JSON array of sorted type IDs, including the broader types.
 
-The zip also holds the 88 constellation pictures as SVG, in `thumbnails/svg/light/` and `thumbnails/svg/dark/`, named by abbreviation ([pictures](constellation-pictures.md)).
+The zip also has the 88 constellation pictures as SVG, in `thumbnails/svg/light/` and `thumbnails/svg/dark/`, named by abbreviation ([pictures](constellation-pictures.md)).
 
-The schema lists every column's type, unit, meaning and source. Positions are degrees unless a schema says otherwise; proper motion is milliarcseconds per year. CSV uses `\N` for missing values. The `aliases` and `otherIds` fields are JSON arrays encoded as strings. A missing value is not zero. Nearby-star uncertainties and flags should be retained when using distances.
+The schema gives every column's type, unit, meaning and source. Positions are in degrees unless the schema says otherwise; proper motion is in milliarcseconds per year. CSV uses `\N` for a missing value, which is not the same as zero. The `aliases` and `otherIds` fields are JSON arrays encoded as strings. When you use distances, keep the nearby stars' uncertainties and flags with them.
 
-The following non-JavaScript examples are **untested**; run them from the folder containing the downloaded files.
+The examples below in other languages are **untested**. Run them in the folder with the downloaded files.
 
 Python with pandas:
 

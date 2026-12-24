@@ -2,13 +2,13 @@
 title: Serve it yourself
 section: how-to
 order: 30
-description: Run your own small HTTP query service.
+description: Run your own small HTTP query service for stars and constellations.
 ---
 
 [日本語](ja/serve-it-yourself.md)
 
 
-The example is a small Node HTTP service that you run and host yourself. We do not host a query service. It listens on `127.0.0.1:8262` by default; set `PORT` to choose another local port.
+This example is a small Node HTTP service that you run and host yourself; we do not host one. It listens on `127.0.0.1:8262` by default. Set `PORT` to use another port.
 
 ```js no-run
 import { createServer } from "node:http";
@@ -45,7 +45,7 @@ createServer((request, response) => {
 }).listen(port, "127.0.0.1", () => console.log(`Listening on http://127.0.0.1:${port}`));
 ```
 
-From a checkout, install the package's development dependencies, run `pnpm build`, then run `node examples/serve/server.mjs`. From another terminal:
+In a checkout of the repository, install the development dependencies, run `pnpm build`, then run `node examples/serve/server.mjs`. In another terminal:
 
 ```sh
 curl 'http://127.0.0.1:8262/star?name=Sirius'
@@ -53,4 +53,4 @@ curl 'http://127.0.0.1:8262/constellation?abbr=Ori'
 curl 'http://127.0.0.1:8262/near?ra=101.287&dec=-16.716&radius=1'
 ```
 
-Responses are JSON. `/near` takes J2000 right ascension, declination and radius in degrees and searches the bright-star catalogue. Invalid values and unknown names return status 400; an unknown route returns 404. Stop the server with Ctrl-C. If you expose a service to other people, choose and configure your own hosting and access controls.
+Responses are JSON. `/near` takes a J2000 right ascension, declination and radius in degrees and searches the bright-star catalogue. An invalid value or unknown name returns status 400, and an unknown route 404. Stop the server with Ctrl-C. If you make the service available to other people, set up your own hosting and access control.

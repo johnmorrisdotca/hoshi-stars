@@ -2,12 +2,12 @@
 title: Embed a chart in an iframe
 section: how-to
 order: 14
-description: Put a sky chart on a page you cannot run script on, by the address of the embed page, and what each part of the address does.
+description: Put a sky chart on a page where you cannot run scripts, using the embed page, and see what each part of its address does.
 ---
 
 [日本語](ja/embed-in-an-iframe.md)
 
-For a page that cannot run script of its own (a blog, a wiki, a CMS), the demo site has `embed.html`: a page that draws the chart its address asks for and nothing else.
+For a page where you cannot run your own scripts (a blog, a wiki, a CMS), the demo site has `embed.html`, which draws the chart described by its address and nothing else.
 
 ```html
 <!doctype html>
@@ -32,21 +32,21 @@ For a page that cannot run script of its own (a blog, a wiki, a CMS), the demo s
 
 The chart fills the frame and draws again when the frame is resized. It fetches nothing but its own files.
 
-The reader can move it: drag to turn the sky, pinch or use Ctrl or Command and the wheel to zoom, press `+`, `-`, the arrow keys or `0` with the frame focused, or use the three buttons (zoom in, zoom out, back to the start). At the opening view the plain wheel scrolls the page behind the frame; zoomed in, it moves the sky. The page writes where it looks (`ra`, `dec`, `zoom`) back into its own address as the reader moves it. The zoom runs from 0.1 (the whole sky, small) to 8000 (about 3 arc-minutes across, where the smallest object with a picture, the Ring Nebula, takes more than half of the frame's shorter side); over a deep-sky picture it stops sooner, where one pixel of the picture is one pixel of the frame, so a picture is never blown up past its own pixels. Light and dark make no difference: the chart is always a night sky.
+Readers can move around: drag to turn the sky; pinch, or use Ctrl or Command with the wheel, to zoom; press `+`, `-`, the arrow keys or `0` with the frame focused; or use the three buttons (zoom in, zoom out, back to the start). At the opening view the wheel on its own scrolls the surrounding page; once zoomed in, it moves the sky. As the reader moves, the page writes the view (`ra`, `dec`, `zoom`) back into its own address. Zoom runs from 0.1 (the whole sky, small) to 8000 (about 3 arc-minutes across, where the smallest object with a picture, the Ring Nebula, fills more than half of the frame's shorter side). Over a deep-sky picture it stops earlier, at one picture pixel per screen pixel, so a picture is never enlarged beyond its resolution. The chart is always a night sky, in both light and dark themes.
 
 ## The address
 
-| Part | Means |
+| Part | Meaning |
 |---|---|
 | `proj` | One of `stereographic`, `orthographic`, `gnomonic`, `equidistant`, `equirectangular`, `mollweide`, `hammer`. |
-| `ra`, `dec`, `zoom` | Where it looks, in degrees, and how far in (0.1 to 8000). Left out, it looks at Orion (`ra=84`, `dec=0`) about 90 degrees wide, or 60 when the frame is under 600 pixels wide. |
-| `mag` | The faintest star, 2 to 6. |
-| `layers` | A comma list of `milky` (the Milky Way), `lines`, `boundaries`, `names`, `deep` (Messier) and `grid`, or `none`. Left out, it is `milky,lines,names,grid`. |
+| `ra`, `dec`, `zoom` | The centre of the view, in degrees, and the zoom (0.1 to 8000). If omitted, the view is Orion (`ra=84`, `dec=0`), about 90 degrees wide, or 60 when the frame is under 600 pixels wide. |
+| `mag` | The faintest magnitude shown, 2 to 6. |
+| `layers` | A comma-separated list of `milky` (the Milky Way), `lines`, `boundaries`, `names`, `deep` (Messier objects) and `grid`, or `none`. The default is `milky,lines,names,grid`. |
 | `lang` | `ja` for constellation names in Japanese. |
-| `c` | A constellation (`Ori`) to draw brighter, with its boundary. |
+| `c` | A constellation (`Ori`) to highlight, with its boundary. |
 
 The demo's "Put it in your page" panel writes this address for the chart you are looking at, with the iframe tag.
 
-## When not to
+## When not to use it
 
-An iframe cannot be styled from outside and costs a request. If you can run script, [draw the chart yourself](sky-charts.md); it is a few lines and one page less.
+You cannot style the inside of an iframe from outside, and it costs an extra request. If you can run scripts, [draw the chart yourself](sky-charts.md): it takes a few lines and loads no extra page.

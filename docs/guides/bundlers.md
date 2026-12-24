@@ -2,12 +2,12 @@
 title: Bundlers
 section: how-to
 order: 11
-description: Use the package with Vite or webpack, and keep the bundle to the parts a chart needs.
+description: Use the package with Vite or webpack, and bundle only the parts your chart needs.
 ---
 
 [日本語](ja/bundlers.md)
 
-The package is plain ES modules with `sideEffects: false`, so a bundler keeps what you import and drops the rest. The entry points are separate files on purpose: import `/lines` or `/boundaries` only where you draw them.
+The package is plain ES modules with `sideEffects: false`, so a bundler keeps what you import and drops the rest. The entry points are deliberately separate files: import `/lines` or `/boundaries` only where you draw them.
 
 ## Vite
 
@@ -59,7 +59,7 @@ function orionSvg(): string {
 document.querySelector("#sky")!.innerHTML = orionSvg();
 ```
 
-That is the whole project. The bright-star table is the one big part, about 100 kB gzipped.
+That is the whole project. The bright-star table is the only large part, about 100 kB gzipped.
 
 ## webpack
 
@@ -105,8 +105,8 @@ export default {
 };
 ```
 
-webpack 5 needs nothing more: the package's `exports` map names each entry point.
+webpack 5 needs no other settings: the package's `exports` map lists each entry point.
 
-## What a bundle weighs
+## Bundle size
 
-Every bundler that honours `sideEffects: false` (Vite, webpack and esbuild all do) drops a table you never use. A chart that imports only `/projection` carries no star data; one that draws stars carries the table once, however many entry points ask for it. Run `npm run size` in the repository for each entry point, minified and gzipped.
+Every bundler that honours `sideEffects: false` (Vite, webpack and esbuild all do) drops a table you never use. A chart that imports only `/projection` includes no star data, and one that draws stars includes the table once, however many entry points use it. Run `npm run size` in the repository to see the minified and gzipped size of each entry point.

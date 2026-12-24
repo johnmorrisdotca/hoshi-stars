@@ -2,12 +2,12 @@
 title: Plain HTML and a CDN
 section: how-to
 order: 10
-description: Draw a sky chart on a page with no build step, from jsDelivr or unpkg, and show a star's facts from a single small import.
+description: Draw a sky chart on a page with no build step, using jsDelivr or unpkg, and show a star's facts with a single small import.
 ---
 
 [日本語](ja/html-and-cdn.md)
 
-A page with no bundler can import the package's ES modules straight from a CDN. jsDelivr and unpkg both serve the files of the npm package as they are, so every address below is a file in the package's `dist` folder.
+A page without a bundler can import the package's ES modules straight from a CDN. jsDelivr and unpkg both serve the files in the npm package as they are, so each address below is a file in the package's `dist` folder.
 
 ## A chart, from jsDelivr
 
@@ -48,7 +48,7 @@ A page with no bundler can import the package's ES modules straight from a CDN. 
 </html>
 ```
 
-Each part is its own file, so this page loads the bright stars, the figures and the projections, and not the boundaries or the Messier objects. Your code decides what to draw; the package never reads the clock or the page.
+Each part is a separate file, so this page loads the bright stars, the figures and the projections, but not the boundaries or the Messier objects. Your code decides what to draw; the package never reads the clock or the page.
 
 ## A star's facts, from unpkg
 
@@ -72,8 +72,8 @@ Each part is its own file, so this page loads the bright stars, the figures and 
 </html>
 ```
 
-Import `dist/index.js` alone and the other parts never reach the page. The bright-star table is the one big file, about 100 kB gzipped. Pin a version in the address (`.../hoshi-stars@1.0.0/dist/index.js`) when you do not want a later release to change a page.
+If you import only `dist/index.js`, the page loads none of the other parts. The bright-star table is the only large file, about 100 kB gzipped. Put a version in the address (`.../hoshi-stars@1.0.0/dist/index.js`) if you do not want a later release to change your page.
 
 ## Other parts
 
-The files are `dist/constellations.js`, `dist/lines.js`, `dist/boundaries.js`, `dist/deep-sky.js`, `dist/deep-sky-ngc-ic.js`, `dist/projection.js` and `dist/sky.js`. A file can import another (the lines need the stars), and the CDN serves those too.
+The files are `dist/constellations.js`, `dist/lines.js`, `dist/boundaries.js`, `dist/deep-sky.js`, `dist/deep-sky-ngc-ic.js`, `dist/projection.js` and `dist/sky.js`. A file may import another (the lines need the stars), and the CDN serves that one too.
