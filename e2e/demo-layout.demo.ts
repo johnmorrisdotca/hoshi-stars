@@ -45,7 +45,13 @@ test("Wide is theatre mode: the map takes the page's column, centred, and the pa
 
 test("the Wide button looks like the other buttons on the map", async ({ page }) => {
   await open(page, 1440, 900);
-  const look = (el: Element): string => getComputedStyle(el).backgroundColor;
+  // the browser may report a mixed colour as oklab(), so paint it and read the pixel
+  const look = (el: Element): string => {
+    const paint = document.createElement("canvas").getContext("2d")!;
+    paint.fillStyle = getComputedStyle(el).backgroundColor;
+    paint.fillRect(0, 0, 1, 1);
+    return `rgb(${paint.getImageData(0, 0, 1, 1).data.slice(0, 3).join(", ")})`;
+  };
   const toggle = await page.getByTestId("wide-toggle").locator("button").evaluate(look);
   const light = (rgb: string): number => rgb.match(/\d+/g)!.slice(0, 3).map(Number).reduce((a, b) => a + b, 0) / 3;
   expect(light(toggle), `the toggle is dark on the dark map (${toggle})`).toBeLessThan(80);
