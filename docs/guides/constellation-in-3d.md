@@ -2,22 +2,29 @@
 title: A constellation in 3D
 section: how-to
 order: 9
-description: Place the stars of a constellation in space from their parallaxes, with the range each error allows, and draw it from the side, or embed the demo's turnable 3D view.
+description: Place a constellation's stars in space using their parallaxes, with the range each error allows, and draw it from the side or embed the demo's rotatable 3D view.
 ---
 
 [日本語](ja/constellation-in-3d.md)
 
-Seen from the Earth a constellation is a flat pattern. Its stars are at very different distances, and every star with a parallax has one. `@johnmorrisdotca/hoshi-stars/constellation-3d` places the stars of a figure in space, each with the range its parallax error allows, so a page can draw the figure from the side, turn it, or tell a reader how well each distance is known. The demo's `constellation-3d.html` does that with WebGL, and its embed page, `embed-3d.html`, puts the same turnable view in a page.
+Seen from Earth, a constellation looks flat, but its stars are at very different distances. `@johnmorrisdotca/hoshi-stars/constellation-3d` places the stars of a figure in space, each with the range that its parallax error allows, so a page can draw the figure from the side, rotate it or show how well each distance is known. (Parallax is the small shift in a star's apparent position as the Earth orbits the Sun, and gives its distance.) The demo's `constellation-3d.html` does this with WebGL, and its embed page, `embed-3d.html`, puts the same rotatable view in your page.
 
-## How well the distances are known
+## Distance quality
 
-The distances come from the parallaxes of the Yale catalogue (the General Catalogue of Trigonometric Stellar Parallaxes), measured from the ground, and many of their errors are as large as the parallax itself. So each star has a quality: `good` (the error is under 5% of the parallax), `fair` (5% to 20%), `rough` (over 20%, or a parallax with no stated error) or `none` (no parallax, so no distance).
+The distances come from ground-based parallaxes in the Yale catalogue (the General Catalogue of Trigonometric Stellar Parallaxes), many of whose errors are as large as the parallax itself. Each star therefore has a quality rating:
 
-- A star with **no parallax** is never put at a guessed distance. It has no `position`, only its line of sight from the Earth (`sight`), and the demo draws it as a dotted ray labelled "distance unknown". Alnilam, the middle star of Orion's belt, is one.
-- A star whose error bar is **wider than its distance** (`wide`: the error is over 41% of the parallax, or reaches it) is not put at a point either. Its range is the whole stretch it could be in, and the demo draws that as a faint streak with no dot in the middle. Where the error reaches the parallax the far end is `Infinity`: the star could be any distance beyond the near end.
-- Most of the bright stars are in the second group: of the 593 stars in the 88 figures, 25 have a good distance, 108 a fair one, 370 a rough one and 90 none, so only some constellations (the Great Bear, Cepheus, Cetus, Virgo, Aries) look meaningful in space today. `distanceQualityTable()` lists them all.
+| Quality | Meaning |
+|---|---|
+| `good` | error under 5% of the parallax |
+| `fair` | 5% to 20% |
+| `rough` | over 20%, or a parallax with no stated error |
+| `none` | no parallax, so no distance |
 
-## The numbers
+- A star with **no parallax** is never placed at a guessed distance. It has no `position`, only the line of sight from Earth (`sight`), and the demo draws it as a dotted ray labelled "distance unknown". Alnilam, the middle star of Orion's belt, is an example.
+- A star whose error bar is **wider than its distance** (`wide`: the error is over 41% of the parallax, or reaches it) is not placed at a point either. Its range covers everywhere it could be, and the demo draws a faint streak with no dot in the middle. If the error reaches the parallax, the far end is `Infinity`: the star could be any distance beyond the near end.
+- Most bright stars are uncertain: of the 593 stars in the 88 figures, 25 have a good distance, 108 fair, 370 rough and 90 none. So only some constellations (the Great Bear, Cepheus, Cetus, Virgo, Aries) look meaningful in 3D today. `distanceQualityTable()` lists them all.
+
+## Using the data
 
 ```js
 import { constellationIn3D } from "@johnmorrisdotca/hoshi-stars/constellation-3d";
@@ -31,15 +38,25 @@ for (const { star, lightYears, range, quality } of orion.stars) {
 console.log(orion.counts);
 ```
 
-`constellationIn3D(abbreviation)` returns the stars of the figure and its lines (`segments`, pairs of indexes into `stars`). Each star has `position` (light-years on the J2000 equatorial axes: x toward right ascension 0, y toward 6 hours, z toward the north pole, with the viewpoint at the origin), `nearPosition` and `farPosition` (the ends of the range), `lightYears` and `range` (from the viewpoint), `sight` (the Earth's line of sight, which the star lies on), `quality`, `relativeError` and `wide`. `frame` is the direction of the middle of the figure and of north, square to it: looking along `centre` with `up` up, east is on the left, as on a sky chart. Seen from the Earth every star is where the chart puts it, whatever its distance, which is why the demo's first view is the sky chart's.
+`constellationIn3D(abbreviation)` returns the figure's stars and its lines (`segments`, pairs of indexes into `stars`). The positions are in light-years on the J2000 equatorial axes (x toward right ascension 0, y toward 6 hours, z toward the north celestial pole), with the viewpoint at the origin. Each star has:
 
-With `{ from }` the viewpoint moves to another star (a name, a star, or a point `{ x, y, z }` in parsecs, as for `skyFrom`): `constellationIn3D("Ori", { from: "Rigil Kentaurus" })` is Orion seen from Alpha Centauri, and the Earth is at `viewpoint.earth`. A star with no parallax cannot be placed from there, but its Earth line of sight is still a line in space.
+| Field | Meaning |
+|---|---|
+| `position` | where the star is |
+| `nearPosition`, `farPosition` | the ends of the range |
+| `lightYears`, `range` | distance and range from the viewpoint |
+| `sight` | the line of sight from Earth, which the star lies on |
+| `quality`, `relativeError`, `wide` | how well the distance is known |
 
-`distanceQuality(star)` gives the quality of any star, `DISTANCE_QUALITIES` lists the four in order and `QUALITY_LIMITS` holds the two errors that divide them (`{ good: 0.05, rough: 0.2 }`). `positionIn3D(rightAscension, declination, lightYears)` is the maths that places a star: a direction and a distance on the J2000 equatorial axes.
+`frame` gives the direction of the middle of the figure and a north direction perpendicular to it. Looking along `centre` with `up` upward, east is on the left, as on a sky chart. Seen from Earth every star is where the chart shows it, whatever its distance, so the demo's first view matches the sky chart.
 
-## From the side, as SVG
+With `{ from }`, the viewpoint moves to another star (a name, a star or a point `{ x, y, z }` in parsecs, as in `skyFrom`). For example, `constellationIn3D("Ori", { from: "Rigil Kentaurus" })` is Orion seen from Alpha Centauri, and the Earth is at `viewpoint.earth`. A star with no parallax cannot be placed from there, but its line of sight from Earth is still a line in space.
 
-A page with no WebGL can draw the figure from the side with the same numbers: the Earth on the left, distance to the right, the sky sideways, a bar for each range.
+`distanceQuality(star)` returns the quality of any star, `DISTANCE_QUALITIES` lists the four ratings in order and `QUALITY_LIMITS` has the two error thresholds between them (`{ good: 0.05, rough: 0.2 }`). `positionIn3D(rightAscension, declination, lightYears)` calculates a star's position from its direction and distance, on the J2000 equatorial axes.
+
+## Side view as SVG
+
+Without WebGL, a page can draw the figure from the side using the same numbers: the Earth on the left, distance to the right, the sky's width vertically and a bar for each range.
 
 ```html
 <!doctype html>
@@ -84,11 +101,24 @@ A page with no WebGL can draw the figure from the side with the same numbers: th
 
 ## The live 3D view in an iframe
 
-The demo page's **View from** list offers ten bright stars and Proxima Centauri, the nearest star to the Sun (4.2 light-years), which is not among the bright stars: `{ from: nearbyStarByName("Proxima Centauri") }` with `nearbyStarByName` from `@johnmorrisdotca/hoshi-stars/nearby`. The page reads that table only when Proxima is chosen. The choice is kept in the address as `from=GCTP3278` (the Yale catalogue number; `from=HR5459` is Alpha Centauri), and the embed page reads the same. The **Wide** button at the top right of the view (or the T key) is theatre mode, as on the sky map: the view takes the page's whole column, 16 to 9 and no taller than 80% of the window, and the table of stars goes under it; it is kept in the address as `wide=on`.
+The demo page's **View from** list has ten bright stars and Proxima Centauri, the nearest star to the Sun (4.2 light-years), which is not among the bright stars: `{ from: nearbyStarByName("Proxima Centauri") }`, with `nearbyStarByName` from `@johnmorrisdotca/hoshi-stars/nearby`. The page loads that table only when you choose Proxima. The choice is stored in the address as `from=GCTP3278` (the Yale catalogue number; `from=HR5459` is Alpha Centauri), and the embed page accepts the same.
 
-Zoom in (the view controls' plus, Ctrl and the wheel, or a pinch, up to ten times) and bring a star to the middle of the view, and from five times on the star is drawn with the star look of the `/profile` page's 3D star: a ball in the colour of its temperature, darker toward the edge, with the generic cells its kind of star has. It is made when you come close and let go when you zoom out or move off it, through the same shared renderer, so nothing is held and nothing is drawn at rest; the surface does not move by itself, so reduced motion has nothing to hold still. A star with no temperature in the catalogue keeps its glow. The view's `data-close` attribute names the star drawn close (`s:hr-2061` for Betelgeuse).
+The **Wide** button at the top right of the view (or the T key) is theatre mode, as on the sky map. The view takes the full width of the page column at 16:9, no taller than 80% of the window, and the star table moves below it. It is stored in the address as `wide=on`.
 
-The demo's embed page draws the figure with kazoku-ui's shared renderer (one WebGL context, drawn only when something moves, at most 30 frames a second) and takes the family's hands: drag to turn, pinch or Ctrl and the wheel to zoom, and buttons for Play and Pause, Turn 90°, From Earth and zoom. It opens turning, once in 30 seconds, and the demo's page does the same; a reader who prefers reduced motion gets it still, with Play ready. Its address says what to draw: `c` (the constellation, `Ori` when left out), `from` (`HR5459` for Alpha Centauri), `yaw` and `tilt` (degrees), `spin=off` (held still), `lang` (`ja`) and `theme` (`light` or `dark`). On the demo's page a Pause is kept in the address as `spin=off`.
+Zoom in (with the plus button, Ctrl with the mouse wheel, or a pinch, up to 10 times) and centre a star. From 5 times zoom, it is drawn in the style of the 3D star on the `/profile` page: a ball in the colour of its temperature, darker toward the edge, with the generic surface cells of its type. The ball is created when you zoom in and freed when you zoom out or move away, using the same shared renderer, so nothing is kept or drawn while at rest. The surface does not move on its own, so it needs no reduced-motion handling. A star with no temperature in the catalogue keeps its glow. The view's `data-close` attribute names the star drawn close up (`s:hr-2061` for Betelgeuse).
+
+The demo's embed page draws the figure with kazoku-ui's shared renderer (one WebGL context, drawn only when something moves, at most 30 frames a second). Drag to rotate, pinch or use Ctrl with the mouse wheel to zoom, and use the Play, Pause, Turn 90°, From Earth and zoom buttons. It starts rotating, one turn every 30 seconds, as the demo page does. For a user who prefers reduced motion, it starts still with Play available. Its address says what to draw:
+
+| Parameter | Meaning |
+|---|---|
+| `c` | the constellation (`Ori` if omitted) |
+| `from` | the viewpoint star (`HR5459` for Alpha Centauri) |
+| `yaw`, `tilt` | angles in degrees |
+| `spin=off` | no rotation |
+| `lang` | `ja` |
+| `theme` | `light` or `dark` |
+
+On the demo page, pausing is stored in the address as `spin=off`.
 
 ```html
 <!doctype html>
@@ -111,4 +141,4 @@ The demo's embed page draws the figure with kazoku-ui's shared renderer (one Web
 </html>
 ```
 
-The demo's page has a code panel for each of these ways, with the constellation, the viewpoint and the turn you have chosen filled in.
+The demo page has a code panel for each of these options, filled in with your chosen constellation, viewpoint and rotation.

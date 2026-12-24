@@ -2,32 +2,32 @@
 title: Your own points on the chart
 section: how-to
 order: 14
-description: "Put your own dated points on the sky chart: an observing log, a comet's track, the stars you have seen. A time range shows only what was there when, a track joins a group in date order, a click or Enter says which point, and the data never leaves the page."
+description: "Put your own dated points on the sky chart, such as an observing log, a comet's path or the stars you have seen. A time range filters them by date, a track joins a group in date order, a click or Enter identifies a point and the data never leaves the page."
 ---
 
 [日本語](ja/sky-chart-markers.md)
 
-A page can add its own points to the sky chart, `<hoshi-chart>` and `chartSvg` alike: an observing log, a comet's track, the stars you have seen, the places a game has been. Each point has a place and, if you like, a date, a name, a colour, a size and a group. A time range shows only the points dated inside it, so a slider can play a log back. The points stay in your page: the package keeps them in memory, draws them, and sends nothing anywhere.
+You can add your own points to the sky chart, in both `<hoshi-chart>` and `chartSvg`: an observing log, a comet's path, the stars you have seen or the places a game has visited. Each point has a position and, optionally, a date, label, colour, size and group. A time range shows only the points dated within it, so you can replay a log with a slider. The points stay in your page: the package keeps them in memory, draws them and sends nothing anywhere.
 
-## A marker
+## Markers
 
-`SkyMarker` is a plain object:
+A `SkyMarker` is a plain object:
 
-| Field | Means |
+| Field | Meaning |
 |---|---|
-| `ra`, `dec` | Where, in degrees: right ascension 0 to 360 and declination -90 to 90 (J2000). A point whose `ra` or `dec` is not a finite number is not drawn. |
-| `date` | When: an ISO 8601 text (`2026-11-08T21:30:00Z`), milliseconds since 1970 or a `Date`. A point with no date is always shown and is never joined into a track. |
-| `label` | The name written beside the point. Names are placed with the chart's own label placer: clear of the stars and of each other, and a name that finds no free place is left out (the point stays). |
+| `ra`, `dec` | Position in degrees: right ascension 0 to 360 and declination -90 to 90 (J2000). A point whose `ra` or `dec` is not a finite number is not drawn. |
+| `date` | An ISO 8601 string (`2026-11-08T21:30:00Z`), milliseconds since 1970 or a `Date`. A point with no date is always shown and is never part of a track. |
+| `label` | Text shown beside the point. The chart's label placement keeps it clear of stars and other labels, and omits it if there is no free space (the point is still drawn). |
 | `color` | Any CSS colour (`#ff8fb1` by default). |
-| `size` | The dot's width in pixels (9 by default). |
-| `group` | What it belongs to (`Comet`, `Observing log`). A track joins one group at a time. |
-| `id` | What a click says it was; `m<position in the list>` when left out. |
+| `size` | Dot width in pixels (9 by default). |
+| `group` | The group it belongs to (`Comet`, `Observing log`). A track joins the points of one group. |
+| `id` | The id reported when the point is clicked. The default is `m<position in the list>`. |
 
-A date with no time (`2026-11-08`) is read the way JavaScript reads it, as midnight UTC. Give a time, with a zone (`2026-11-08T21:30:00Z`) or without (`2026-11-08T21:30:00`, the reader's own), when the day matters in the reader's calendar.
+A date without a time (`2026-11-08`) is read as JavaScript reads it, as midnight UTC. If the calendar day in the user's time zone matters, include a time, either with a time zone (`2026-11-08T21:30:00Z`) or without one, meaning the user's local time (`2026-11-08T21:30:00`).
 
 ## In a page
 
-Set `markers` as a property (any array, kept as you gave it) or as the `markers` attribute (JSON text), `timeRange` as a property or with `time-from`, `time-to` and `time-fade`, and `tracks` as a property or an attribute. The last one set wins. `hoshi-marker` says which point was clicked, tapped, or chosen with Enter or Space.
+Set `markers` with a property (any array, stored as you gave it) or the `markers` attribute (JSON text), the time range with the `timeRange` property or the `time-from`, `time-to` and `time-fade` attributes, and `tracks` with a property or an attribute. The last one set wins. The `hoshi-marker` event reports which point was clicked, tapped or chosen with Enter or Space.
 
 ```html
 <!doctype html>
@@ -61,19 +61,19 @@ Set `markers` as a property (any array, kept as you gave it) or as the `markers`
 </html>
 ```
 
-`hoshi-marker` carries `ChartMarkerDetail`: `{ marker, id, index, source }`. `marker` is the object you gave (the same one when `markers` was set as a property), `index` its place in the list, and `source` is `pointer` for a click or a tap and `key` for Enter or Space on a point that has the focus. A click on a point sends `hoshi-marker` and not `hoshi-pick`; a click anywhere else picks as before.
+`hoshi-marker` has a `ChartMarkerDetail`: `{ marker, id, index, source }`. `marker` is your object (the same one, if `markers` was set as a property), `index` is its position in the list and `source` is `pointer` for a click or tap, or `key` for Enter or Space on a focused point. Clicking a point fires `hoshi-marker` instead of `hoshi-pick`. Clicking anywhere else fires `hoshi-pick` as usual.
 
-| Attribute or property | Means |
+| Attribute or property | Meaning |
 |---|---|
 | `markers` | The points: an array (property) or JSON text (attribute). |
-| `timeRange` | `{ from, to, fade }`: show the points dated from `from` to `to`, ends included; either may be left out. The attributes `time-from`, `time-to` and `time-fade` set the same (a number is milliseconds, any other text an ISO date). `undefined` shows every point. |
-| `tracks` | `true` joins every group, or a list of group names; as an attribute, empty or `all` for every group, or names separated by commas. Nothing is joined when left out. |
+| `timeRange` | `{ from, to, fade }`: shows the points dated from `from` to `to`, inclusive. Either end may be omitted. The `time-from`, `time-to` and `time-fade` attributes set the same (a number is milliseconds, other text is an ISO date). `undefined` shows every point. |
+| `tracks` | `true` joins every group, or give a list of group names. As an attribute, an empty value or `all` means every group, or give names separated by commas. By default nothing is joined. |
 
-The points are for a keyboard too: each one drawn is a button with its name, the first 40 in the order given are reached with Tab, Enter and Space choose one, and the focus stays on it when the chart redraws. Every point can still be clicked.
+The points work with a keyboard too. Each point drawn is a button named after it, the first 40 (in the order given) can be reached with Tab, Enter or Space chooses one and focus stays on it when the chart redraws. All points can be clicked.
 
-## As one SVG string
+## As an SVG string
 
-`chartSvg` takes the same three options, `markers`, `timeRange` and `tracks`, and draws them in the SVG. It reads no clock: the range is always the one you give.
+`chartSvg` takes the same three options, `markers`, `timeRange` and `tracks`, and draws them into the SVG. It does not read the clock: the time range is always the one you give.
 
 ```js
 import { writeFileSync } from "node:fs";
@@ -98,9 +98,9 @@ console.log("november.svg", (svg.match(/data-marker=/g) ?? []).length, "markers,
 
 ## Time ranges and fades
 
-A range is `{ from, to, fade? }` with each end an ISO text, milliseconds or a `Date`. A point dated outside it is not drawn, a point with no date always is. `fade` is a number of days over which a point comes in from an edge: at the edge it is faint, `fade` days inside it is full. It makes a slider look smooth: a point eases in as the window reaches it and out as the window passes.
+A range is `{ from, to, fade? }`, with each end an ISO string, milliseconds or a `Date`. A dated point outside the range is not drawn, and a point without a date always is. `fade` is a number of days over which points fade in from each end: a point at the edge is faint, and one `fade` days inside is at full strength. This makes a slider feel smooth, with points easing in and out as the range passes.
 
-`markerSpan(markers)` gives the first and last date of a list, which is what a slider spans. `visibleMarkers(markers, range)` gives what a range lets through, each with the `opacity` it is drawn at, and `markerTracks(visible, tracks)` gives the groups joined in date order (a group of one has nothing to join), for a page that draws its own list or card of them. `markerTime(date)` reads a date in milliseconds.
+`markerSpan(markers)` returns the first and last date in a list, which you can use as a slider's range. `visibleMarkers(markers, range)` returns the points inside a range, each with its `opacity`. `markerTracks(visible, tracks)` returns the groups with their points in date order (a group of one has nothing to join), for a page that draws its own list or cards. `markerTime(date)` converts a date to milliseconds.
 
 ```js
 import { markerSpan, markerTime, markerTracks, visibleMarkers } from "@johnmorrisdotca/hoshi-stars/chart";
@@ -119,11 +119,11 @@ console.log(markerSpan(log).to - markerSpan(log).from === 2 * 86_400_000, marker
 
 ## Tracks
 
-With `tracks`, each group is joined by a line through its points in date order, whatever order the list was given in. A line runs straight on the chart between neighbours, and is broken where it would cross a whole-sky projection's seam or the far side of the sky. A group of one dated point draws no line, and a range shortens the line with the points: the track of a comet grows as the window moves along.
+With `tracks`, each group's points are joined by a line in date order, whatever the order of the list. Lines run straight between neighbouring points and are broken where they would cross the edge of a whole-sky projection or the far side of the sky. A group with one dated point has no line, and a time range shortens the line along with the points: a comet's track grows as the range moves forward.
 
 ## CSV and JSON
 
-`markersToCsv(markers)` writes the points as CSV with the header `id,ra,dec,date,label,color,size,group`, and `markersFromCsv(text)` reads it back. The columns may come in any order, only `ra` and `dec` are needed, and a row that cannot be read is dropped. `normaliseMarkers(list)` does the same cleaning for a list from `JSON.parse`: numeric text becomes numbers, right ascension is wrapped into 0 up to 360 and declination held to -90 to 90.
+`markersToCsv(markers)` writes the points as CSV with the header `id,ra,dec,date,label,color,size,group`, and `markersFromCsv(text)` reads it back. The columns can be in any order, only `ra` and `dec` are required and rows that cannot be read are skipped. `normaliseMarkers(list)` cleans a list from `JSON.parse` the same way: numeric strings become numbers, right ascension wraps into 0 to 360 and declination is limited to -90 to 90.
 
 ```js
 import { markersFromCsv, markersToCsv, normaliseMarkers } from "@johnmorrisdotca/hoshi-stars/chart";
@@ -135,4 +135,4 @@ console.log(markersFromCsv(csv)[0].label, normaliseMarkers(JSON.parse('[{"ra":"3
 
 ## The demo
 
-[The markers page of the demo](https://johnmorrisdotca.github.io/hoshi-stars/markers.html) puts it together: a sample (stars seen on some evenings, and a comet's path that is invented, not any comet's orbit), a slider with two handles for the days shown, Play and Pause, a card for the point you choose, and import and export as CSV or JSON. The dates it shows are the reader's own. It makes no network request of its own: your file is read in the page and stays there.
+[The demo's markers page](https://johnmorrisdotca.github.io/hoshi-stars/markers.html) shows all of this: sample data (stars seen on several evenings, and an invented comet path that is not any real orbit), a two-handled slider for the date range, Play and Pause, a card for the selected point and CSV or JSON import and export. Dates are shown in the user's time zone. It makes no network requests of its own: your file is read in the page and stays there.
