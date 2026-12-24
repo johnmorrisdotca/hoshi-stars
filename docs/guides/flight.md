@@ -2,14 +2,14 @@
 title: A flight through the stars in your page
 section: how-to
 order: 16
-description: "The demo's flying view in your own page: <hoshi-flight>, with goTo, lookAt, its status and the hoshi-flight event that says moving, arrived and home; its attributes, the embed page, three.js and the frameworks."
+description: "Add the demo's flight view to your page with <hoshi-flight>: goTo, lookAt, status, the hoshi-flight event (moving, arrived and home), attributes, the embed page, three.js and frameworks."
 ---
 
 [日本語](ja/flight.md)
 
-`<hoshi-flight>` (`@johnmorrisdotca/hoshi-stars/flight/element`, defined by `/flight/define`) is the view the demo's [flight page](https://johnmorrisdotca.github.io/hoshi-stars/flight.html) flies with. It fills its box with the sky seen from where the camera is: the bright and the nearby stars put around it again at each step from their measured distances (`skyFrom`), the Sun a named star from afar and a ball nearby, and a bright star a ball when the flight stops beside it. Its arithmetic is `/flight` and its places are `/flight/places` (see the README, "A flight through the stars").
+`<hoshi-flight>` (`@johnmorrisdotca/hoshi-stars/flight/element`, registered by `/flight/define`) is the view used by the demo's [flight page](https://johnmorrisdotca.github.io/hoshi-stars/flight.html). It fills its container with the sky as seen from the camera. The bright and nearby stars are repositioned at each step from their measured distances (`skyFrom`). The Sun is a named star from afar and a ball up close, and a bright star becomes a ball when the flight stops next to it. The calculations are in `/flight` and the destinations in `/flight/places` (see [A flight through the stars](tour-space.md#a-flight-through-the-stars)).
 
-It draws in 3D with three.js, which the package names as an optional peer: install it beside the package (`npm install three`), or let a CDN bring it.
+It draws in 3D with three.js, an optional peer dependency. Install it with the package (`npm install three`), or let a CDN supply it.
 
 ## The element
 
@@ -41,41 +41,41 @@ It draws in 3D with three.js, which the package names as an optional peer: insta
 </html>
 ```
 
-A drag looks around, and a pinch, or Ctrl (Command) and the wheel, narrows and widens the view. `goTo(id)` flies to a place: it turns to it, leaves slowly, flies at a speed chosen so the leg takes a few seconds, and slows to stop beside it. A reader who asks for reduced motion is put there in one step. Nothing is drawn while it rests, is out of sight or the tab is hidden, and never more than 30 frames a second; every `<hoshi-flight>` on a page shares one WebGL context.
+Drag to look around, and pinch or use Ctrl (Command) with the mouse wheel to narrow or widen the view. `goTo(id)` flies to a destination: it turns toward it, starts slowly, flies at a speed chosen so that the trip takes a few seconds and slows to a stop beside it. For a user who prefers reduced motion, it jumps there in one step. Nothing is drawn while it is at rest, off screen or in a hidden tab, and it never draws more than 30 frames a second. All the `<hoshi-flight>` elements on a page share one WebGL context.
 
-| Attribute | Means |
+| Attribute | Meaning |
 |---|---|
-| `at` | Where it is: a place's id (`sun`, `hr-7001` for Vega, `gctp-3278` for Proxima Centauri, `M31`) or a point in parsecs from the Sun (`pc_1.5_-2_0.25`). Any spelling goes in (`HR-7001`) and the element writes it back in its one form at each stop, not at every step of the way. Set later, it puts the camera there without a flight. Left out, or not understood, it is the Sun. |
-| `lang` | `en` or `ja`, for the Sun's name, a star's name and what a screen reader hears; else the nearest `lang` above it. |
-| `ra`, `dec` | The direction it opens facing, in degrees on the equatorial axes (J2000). Left out, it faces the place it is at, or the Sun from a point. |
-| `fov` | The view's height in degrees at Fit, 10 to 120 (60). A pinch narrows it up to eight times from there. |
-| `sun-stop` | How far from the Sun's middle it stops, in astronomical units (six of the Sun's radii, about 0.028, where the Sun is a ball). It opens there, a flight home stops there, and a change moves it there if it is at the Sun. |
-| `distance-min`, `distance-max`, `magnitude-limit` | Keep only the stars at least, at most and no fainter than these: light-years from where the camera is now and the apparent magnitude seen from there. The sky is filtered once for a place. See the sky chart guide, "Filter by distance and brightness". |
-| `filter-bar` | Shows the distance and brightness bars over the view (folded on a narrow box; `filter-bar="open"` keeps them open). A bar writes the three attributes and sends `hoshi-filter`. |
+| `at` | The camera's location: a place's id (`sun`, `hr-7001` for Vega, `gctp-3278` for Proxima Centauri, `M31`) or a point in parsecs from the Sun (`pc_1.5_-2_0.25`). Any spelling is accepted (`HR-7001`), and the element writes it back in its standard form at each stop, not during flight. Changing it later moves the camera there without flying. If omitted or not recognised, it is the Sun. |
+| `lang` | `en` or `ja`, for the names of the Sun and stars and for screen reader text. If omitted, the nearest `lang` attribute above the element is used. |
+| `ra`, `dec` | The direction it faces at first, in degrees of right ascension and declination (J2000). If omitted, it faces the place it is at, or the Sun from a point. |
+| `fov` | The vertical field of view in degrees at Fit, 10 to 120 (60). Pinching narrows it up to eight times. |
+| `sun-stop` | How far from the Sun's centre the flight stops, in astronomical units (the default is six solar radii, about 0.028, where the Sun looks like a ball). The camera starts there and flights home stop there. Changing it moves the camera if it is at the Sun. |
+| `distance-min`, `distance-max`, `magnitude-limit` | Show only stars at least or at most this far away, in light-years from the current camera position, and no fainter than this apparent magnitude as seen from there. The sky is filtered once per position. See [Filter by distance and brightness](sky-chart.md#filter-by-distance-and-brightness). |
+| `filter-bar` | Shows the distance and brightness sliders over the view. They start collapsed in a narrow container, and `filter-bar="open"` keeps them open. A slider sets the three attributes and fires `hoshi-filter`. |
 
-| Property or method | What it is |
+| Property or method | Description |
 |---|---|
-| `goTo(id)` | Fly to a place by its id; `false` where nothing has that id. |
-| `lookAt(id)` | Turn to face a place without moving; `false` where nothing has that id. |
-| `stepSpeed(1)`, `stepSpeed(-1)` | Step the speed dial up or down: 1 c to 10 million million c in tens. |
-| `status` | A `FlightStatus`: `at`, `place` (where it rests), `target` (where it is flying), `moving`, `position` (parsecs from the Sun), `speed` and `dial` (multiples of the speed of light) and `remaining` (parsecs to the stop). |
-| `sunStop` | `sun-stop` as a number of astronomical units. |
-| `live`, `stats` | True while it draws in 3D; the stars drawn as points, the star drawn as a ball and the renderer's own counts. |
+| `goTo(id)` | Flies to a place by id. Returns `false` if the id is unknown. |
+| `lookAt(id)` | Turns to face a place without moving. Returns `false` if the id is unknown. |
+| `stepSpeed(1)`, `stepSpeed(-1)` | Changes the speed setting up or down, 1 c to 10 million million c in powers of ten. |
+| `status` | A `FlightStatus`: `at`, `place` (where it is stopped), `target` (where it is flying), `moving`, `position` (parsecs from the Sun), `speed` and `dial` (multiples of the speed of light) and `remaining` (parsecs to the stop). |
+| `sunStop` | The `sun-stop` value as a number, in astronomical units. |
+| `live`, `stats` | `live` is `true` while it draws in 3D. `stats` has the number of stars drawn as points, the star drawn as a ball and the renderer's own counts. |
 
-## What it says
+## Events
 
-It sends `hoshi-flight` as it moves and when it stops. The event's `detail` is a `FlightChange`: the status, and `change`.
+The element fires `hoshi-flight` while it moves and when it stops. The event's `detail` is a `FlightChange`: the status plus `change`.
 
 | `change` | When |
 |---|---|
-| `moving` | At each step of a flight or a turn (no more than 30 a second). |
+| `moving` | At each step of a flight or turn (at most 30 a second). |
 | `arrived` | It stopped at a place. |
 | `home` | It stopped at the Sun, at `sun-stop`. |
-| `rest` | Anything else at rest: a turn that ended, the dial, a point given as `at`. |
+| `rest` | Any other stop: the end of a turn, a speed change or a point given in `at`. |
 
-Opening sends nothing: read `status`. A page that keeps the place in its address writes `at` on `arrived` and `home`, as the demo does.
+No event is fired when the element opens, so read `status`. A page that keeps the place in its address updates `at` on `arrived` and `home`, as the demo does.
 
-A site with its own view of the planets can open the flight where its camera was and take the view back when the flight comes home. Make the Sun's stop the planets view's outer limit, and open the flight facing the way that view faced:
+If your site has its own view of the planets, you can open the flight where its camera was and switch back when the flight returns home. Set `sun-stop` to the outer limit of the planet view, and open the flight facing the same direction:
 
 ```js no-run
 import "@johnmorrisdotca/hoshi-stars/flight/define";
@@ -94,7 +94,7 @@ flight.goTo("hr-7001");
 
 ## Where three.js comes from
 
-Left alone, the element loads `import("three")` when it first goes live, so a bundler finds the `three` your page installed and a CDN brings its own. `setThreeLoader(load)`, from `/flight/element`, hands it another module before that: one that re-exports only the parts the flight draws with (the demo's `three-subset.ts`) ships a few hundred kilobytes of three.js instead of all of it.
+By default the element calls `import("three")` when it first goes live, so a bundler uses the `three` that your page installed and a CDN supplies its own. To supply a different module, call `setThreeLoader(load)` from `/flight/element` before then. A module that re-exports only the parts the flight uses (like the demo's `three-subset.ts`) ships a few hundred kilobytes of three.js instead of all of it.
 
 ```ts no-run
 import { setThreeLoader } from "@johnmorrisdotca/hoshi-stars/flight/element";
@@ -104,7 +104,7 @@ setThreeLoader(() => import("three"));
 
 ## In an iframe
 
-The demo's embed page, `embed-flight.html`, is the element filling the frame, for a page that runs no script of its own. Its address carries the element's attributes (`at`, `ra`, `dec`, `fov`, `sun-stop`, `lang`) and `to`, a place to fly to once it is open.
+The demo's embed page, `embed-flight.html`, shows the element filling the frame, for pages that run no scripts of their own. Its address accepts the element's attributes (`at`, `ra`, `dec`, `fov`, `sun-stop`, `lang`) and `to`, a destination to fly to after opening.
 
 ```html
 <!doctype html>
@@ -127,9 +127,9 @@ The demo's embed page, `embed-flight.html`, is the element filling the frame, fo
 </html>
 ```
 
-## In a bundler and in a framework
+## With a bundler or framework
 
-The element is plain DOM: import `/flight/define` once and write `<hoshi-flight>` like any element. `FLIGHT_TAG` is its name, `HoshiFlightElement` its class, and `defineFlight(registry)` defines it in another registry; a page that loads the definition twice never throws.
+The element uses only the DOM. Import `/flight/define` once, then use `<hoshi-flight>` like any other element. `FLIGHT_TAG` is its tag name, `HoshiFlightElement` is its class and `defineFlight(registry)` registers it in another registry. Loading the definition twice does not throw.
 
 Vite (or any bundler), with `<hoshi-flight>`, a button and a line of text in the page:
 
@@ -176,7 +176,7 @@ export function Flight() {
 }
 ```
 
-Vue, with `isCustomElement` in the plugin's options so Vue leaves the tag to the browser (`vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith("hoshi-") } } })`):
+Vue: set `isCustomElement` in the plugin options so that Vue leaves the tag to the browser (`vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith("hoshi-") } } })`):
 
 ```vue
 <script setup lang="ts">
@@ -241,6 +241,6 @@ export class FlightComponent {
 }
 ```
 
-## What it does not do yet
+## Current limitations
 
-A nearby star with no radius in the tables stays a point when the flight stops beside it, galaxies and clusters are not drawn (a flight to M31 stops in the dark where it is), and a star with no measured distance is left out of the flying sky. The element brings the bright catalogue and the nearby stars with it, which is most of its size.
+A nearby star with no radius in the tables stays a point when the flight stops next to it. Galaxies and clusters are not drawn (a flight to M31 ends in empty space where it is), and stars with no measured distance are left out of the sky. The element loads the bright star catalogue and the nearby stars, which make up most of its size.

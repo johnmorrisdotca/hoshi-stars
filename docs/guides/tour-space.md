@@ -2,14 +2,14 @@
 title: Out among the stars
 section: explanation
 order: 33
-description: Nearby stars, the sky from another star, flight, a constellation in 3D, faint stars and near stars with planets.
+description: Nearby stars, the sky from another star, flight, constellations in 3D, faint stars and near stars with planets.
 ---
 
 [日本語](ja/tour-space.md)
 
 ## Nearby stars
 
-`@johnmorrisdotca/hoshi-stars/nearby` adds the 5,593 stars of the Yale parallax catalogue that the bright stars leave out, among them Proxima Centauri, Barnard's Star and Wolf 359, each with its distance and the error of it. It is its own import (about 240 kB gzipped), so the bright-star import does not grow.
+`@johnmorrisdotca/hoshi-stars/nearby` adds the 5,593 stars of the Yale parallax catalogue that are not among the bright stars, including Proxima Centauri, Barnard's Star and Wolf 359, each with its distance and the distance error. It is a separate import (about 240 kB gzipped), so the bright star import stays the same size.
 
 ```ts
 import { stars } from "@johnmorrisdotca/hoshi-stars";
@@ -22,11 +22,11 @@ const close = nearest({ x: 0, y: 0, z: 0 }, { by: "space", among: [...stars(), .
 console.log(`${(close[0]!.thing as { name?: string }).name} ${close[0]!.distance.toFixed(2)}`); // Proxima Centauri 4.24
 ```
 
-A distance is good (error under 5%) for 332 of the stars, fair (5% to 20%) for 1,195 and rough (over 20%) for 3,569; 497 have a parallax of 0 or less and no distance. 4,371 positions are from 2MASS and 133 from UCAC4 (found in the faint tiles); the other 1,089 are the Yale catalogue's own and flagged coarse. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the details.
+The distance is good (error under 5%) for 332 of these stars, fair (5% to 20%) for 1,195 and rough (over 20%) for 3,569. 497 have a parallax of 0 or less and no distance. 4,371 positions come from 2MASS and 133 from UCAC4 (found in the faint tiles). The other 1,089 are the Yale catalogue's own and are flagged as coarse. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the details.
 
 ## The sky from another star
 
-`@johnmorrisdotca/hoshi-stars/sky-from` moves every star with a distance to where it would be seen from another star, or from any point in space, with its new right ascension, declination, distance and apparent magnitude (`m' = M + 5 log10(d' / 10 pc)`). The Sun is one of the stars: seen from Alpha Centauri it is a star of magnitude 0.45 in Cassiopeia. Near stars move a lot and far ones barely, and the directions are on the Earth's own axes, so the charts and projections work as they do at home. The 2,517 bright stars with no parallax cannot be moved and are left out (`skipped` counts them), as is the viewpoint star. `/sky-from/nearby` adds the nearby stars as its own import.
+`@johnmorrisdotca/hoshi-stars/sky-from` calculates where every star with a distance would appear from another star, or from any point in space, with its new right ascension, declination, distance and apparent magnitude (`m' = M + 5 log10(d' / 10 pc)`). The Sun is included: from Alpha Centauri, it is a star of magnitude 0.45 in Cassiopeia. Nearby stars move a lot and distant ones barely at all. Directions use the Earth's axes, so the charts and projections work as usual. The 2,517 bright stars with no parallax cannot be moved and are left out, as is the star you are viewing from (`skipped` counts them). `/sky-from/nearby`, a separate import, adds the nearby stars.
 
 ```ts
 import { skyFrom } from "@johnmorrisdotca/hoshi-stars/sky-from";
@@ -37,16 +37,16 @@ console.log(`${(sun.rightAscension / 15).toFixed(2)} h ${sun.declination.toFixed
 console.log(sky.length, sky.skipped);                                                                        // 2562 2518
 ```
 
-| Function | Gives |
+| Function | Returns |
 |---|---|
-| `skyFrom(viewpoint, { magnitude?, among? })` | a `SeenSky`: the `SeenStar`s brightest first, each with `rightAscension`, `declination`, `lightYears`, `parsecs`, `magnitude`, `absoluteMagnitude`, `colourIndex` and its `star`, and `skipped`; the viewpoint is a star, a name or a point `{ x, y, z }` in parsecs |
-| `skyFromWithNearby(viewpoint, { magnitude? })` (`/sky-from/nearby`) | the same over the bright and the nearby stars |
+| `skyFrom(viewpoint, { magnitude?, among? })` | a `SeenSky`: the `SeenStar`s, brightest first, each with `rightAscension`, `declination`, `lightYears`, `parsecs`, `magnitude`, `absoluteMagnitude`, `colourIndex` and its `star`, plus `skipped`. The viewpoint is a star, a name or a point `{ x, y, z }` in parsecs |
+| `skyFromWithNearby(viewpoint, { magnitude? })` (`/sky-from/nearby`) | the same for the bright and nearby stars together |
 
-The demo has a **View from** choice (the Earth's sky, Alpha Centauri, Sirius and more, or the star you picked) that redraws the chart, the constellation lines and the Nearby panel from there, kept in the address as `from=HR5459`. `scripts/check-sky-from.py` checks the result against astropy by hand. [The sky from another star](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the details.
+The demo has a **View from** setting (the Earth, Alpha Centauri, Sirius and more, or the star you picked) that redraws the chart, constellation lines and Nearby panel from there, and keeps it in the address as `from=HR5459`. `scripts/check-sky-from.py` compares the results with astropy when run by hand. [The sky from another star](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the details.
 
 ## A flight through the stars
 
-`@johnmorrisdotca/hoshi-stars/flight` is the arithmetic of a camera that flies: a position in parsecs with the Sun at the origin (the point `skyFrom` takes, so the sky from where the flight is now is `skyFrom(state.position)`), a heading and a speed in multiples of the speed of light. `/flight/places` turns a star, a nearby star or a Messier galaxy into a place to fly to, with how well its distance is known. Neither draws anything.
+`@johnmorrisdotca/hoshi-stars/flight` does the calculations for a flying camera: a position in parsecs with the Sun at the origin (the kind of point `skyFrom` takes, so `skyFrom(state.position)` is the sky from where the flight is), a heading and a speed as a multiple of the speed of light. `/flight/places` turns a star, a nearby star or a Messier galaxy into a destination, with how well its distance is known. Neither draws anything.
 
 ```ts
 import { flightReadout, flightSpeedFor, flightStart, flyToward } from "@johnmorrisdotca/hoshi-stars/flight";
@@ -65,27 +65,27 @@ console.log(flight.speed, seconds.toFixed(1), flightReadout(flight.position).lig
 console.log(flightAddress("HR-7001")?.at);                                                           // hr-7001
 ```
 
-| Function | Gives |
+| Function | Returns |
 |---|---|
 | `flightStart()` | a `FlightState` at the Sun: `position`, `heading`, `speed` |
 | `flyStep(state, seconds)` | the state after moving along its heading |
-| `flyToward(state, target, seconds, { stopAt?, easeSeconds? })` | a `FlightLeg`: the `state` turned to the place and moved, `arrived`, `remaining` and `moved`; it never passes the stop, and with `easeSeconds` it slows to arrive |
-| `FLIGHT_SPEEDS`, `stepFlightSpeed(speed, 1 or -1)`, `flightSpeedFor(parsecs, seconds)` | the dial, 1 c to 10 million million c in tens; a step of it; the slowest of it that covers a distance in a time |
-| `LIGHT_SPEED`, `flightTime(parsecs, speed)` | parsecs a second at 1 c; the seconds a leg takes |
-| `flightReadout(position)` | the distance from the Sun in `parsecs`, `lightYears`, `astronomicalUnits` and `kilometres`, `lightSeconds`, and the `scale` that suits it |
-| `flightPoint(rightAscension, declination, lightYears)` | the place of a direction and a distance |
-| `fromCamera(place, camera, unit?)` | the place relative to the camera, subtracted in 64-bit numbers first (a floating origin) |
+| `flyToward(state, target, seconds, { stopAt?, easeSeconds? })` | a `FlightLeg`: the `state` after turning to the target and moving, plus `arrived`, `remaining` and `moved`. It never overshoots the stop, and with `easeSeconds` it slows down on arrival |
+| `FLIGHT_SPEEDS`, `stepFlightSpeed(speed, 1 or -1)`, `flightSpeedFor(parsecs, seconds)` | the speed settings, 1 c to 10 million million c in powers of ten; one step up or down; the slowest setting that covers a distance in a given time |
+| `LIGHT_SPEED`, `flightTime(parsecs, speed)` | parsecs per second at 1 c; the number of seconds a leg takes |
+| `flightReadout(position)` | the distance from the Sun in `parsecs`, `lightYears`, `astronomicalUnits`, `kilometres` and `lightSeconds`, and the best `scale` to show |
+| `flightPoint(rightAscension, declination, lightYears)` | the point at a direction and distance |
+| `fromCamera(place, camera, unit?)` | the position relative to the camera, subtracted in 64-bit first (a floating origin) |
 | `flightPointText(position)`, `flightPointOf(text)` | a point as `pc_<x>_<y>_<z>` for an address, and back |
-| `flightPlace(thing)`, `flightPlaceById(id)`, `flightPlaces()` (`/flight/places`) | a `FlightPlace` (`id`, `name`, `kind`, `position`, `lightYears`, `lightYearsError`, `certainty`) from a star, a nearby star or a Messier galaxy; by its id (`sun`, `hr-7001`, `gctp-3278`, `M31`); a short list, nearest first |
-| `flightAddress(text)` (`/flight/places`) | where a camera is, read from an address: a place's id or a point, with `at`, the one form to write back |
+| `flightPlace(thing)`, `flightPlaceById(id)`, `flightPlaces()` (`/flight/places`) | a `FlightPlace` (`id`, `name`, `kind`, `position`, `lightYears`, `lightYearsError`, `certainty`) from a star, nearby star or Messier galaxy; by its id (`sun`, `hr-7001`, `gctp-3278`, `M31`); or a short list, nearest first |
+| `flightAddress(text)` (`/flight/places`) | the camera position read from an address (a place's id or a point), with `at`, the standard form to write back |
 
-The demo's [flight page](https://johnmorrisdotca.github.io/hoshi-stars/flight.html) flies from the Sun to Vega and back on these: the sky is redrawn from where the camera is, the Sun is a star from afar, and a bright star is a ball up close. Limits: a position is a 64-bit number of parsecs, which is metres near the Sun and thousands of kilometres at the Andromeda galaxy; a cluster has no distance of its own in the tables (the Pleiades carry Alcyone's).
+The demo's [flight page](https://johnmorrisdotca.github.io/hoshi-stars/flight.html) uses these to fly from the Sun to Vega and back. The sky is redrawn from the camera's position, the Sun is a star when seen from afar, and a bright star is a ball up close. Limits: a position is a 64-bit number of parsecs, so it is precise to metres near the Sun and to thousands of kilometres at the Andromeda Galaxy. Clusters have no distance of their own in the tables (the Pleiades use Alcyone's).
 
-The flying view is an element: `<hoshi-flight at="sun"></hoshi-flight>` (`/flight/element`, defined by `/flight/define`), with `goTo(id)`, `lookAt(id)`, a `status` and a `hoshi-flight` event that says `moving`, `arrived`, and `home` at the Sun's stop, whose distance `sun-stop` sets. It draws with three.js, the package's optional peer (`npm install three`), and the demo's `embed-flight.html` puts it in an iframe. The attributes, the events and the frameworks are in [A flight through the stars in your page](flight.md).
+The flight view is also an element, `<hoshi-flight at="sun"></hoshi-flight>` (`/flight/element`, registered by `/flight/define`). It has `goTo(id)`, `lookAt(id)`, `status` and a `hoshi-flight` event that reports `moving`, `arrived` and `home` (at the stop near the Sun, set by `sun-stop`). It draws with three.js, the package's optional peer dependency (`npm install three`), and the demo's `embed-flight.html` puts it in an iframe. See [A flight through the stars in your page](flight.md) for attributes, events and frameworks.
 
-## A constellation in 3D
+## Constellations in 3D
 
-`@johnmorrisdotca/hoshi-stars/constellation-3d` places the stars of a constellation's figure in space from their positions and parallaxes, each with the range its parallax error allows and the Earth's line of sight to it. Seen from the Earth every star is where the sky chart puts it, whatever its distance; turned to the side, the distances lie side by side. The Yale catalogue's ground-based parallaxes are rough, so each star has a quality (`good` under 5% error, `fair` to 20%, `rough` above, `none`) and a star is never put at a guessed distance: with no parallax it is a line of sight, and with an error bar wider than its distance it is a range with no point in the middle. Of the 593 stars in the 88 figures 25 have a good distance, 108 a fair one, 370 a rough one and 90 none; `distanceQualityTable()` says which constellations are worth turning today.
+`@johnmorrisdotca/hoshi-stars/constellation-3d` places the stars of a constellation's figure in space using their positions and parallaxes, each with the range allowed by its parallax error and the line of sight from Earth. Seen from Earth, every star is where the sky chart shows it, whatever its distance. Turned to the side, you can compare their distances. The Yale catalogue's ground-based parallaxes are rough, so each star has a quality rating: `good` (under 5% error), `fair` (up to 20%), `rough` (over 20%) or `none`. A star is never placed at a guessed distance. With no parallax it is only a line of sight, and if the error bar is wider than the distance it is shown as a range with no central point. Of the 593 stars in the 88 figures, 25 have a good distance, 108 fair, 370 rough and 90 none. `distanceQualityTable()` shows which constellations are worth rotating.
 
 ```js
 import { constellationIn3D } from "@johnmorrisdotca/hoshi-stars/constellation-3d";
@@ -95,11 +95,11 @@ const orion = constellationIn3D("Ori");
 console.log(orion.counts); // { good: 0, fair: 1, rough: 6, none: 1 }
 ```
 
-The demo has a page for it (`constellation-3d.html`, also from "See it in 3D" on each constellation's page): pick a constellation, see it as from the Earth, then drag or press **Turn 90°** to see each star at its distance in light-years with its error bar, or **View from** another star. It is drawn with kazoku-ui's shared renderer (one WebGL context, drawn only when something moves, at most 30 frames a second) and has an embed page, `embed-3d.html`, and code for every way a page is made. A page with no WebGL can draw the figure from the side as SVG from the same numbers. [A constellation in 3D](constellation-in-3d.md) has the details.
+The demo has a page for this (`constellation-3d.html`, also reached from "See it in 3D" on each constellation's page). Pick a constellation and view it as seen from Earth, then drag or press **Turn 90°** to see each star's distance in light-years with its error bar, or view it **from** another star. It uses kazoku-ui's shared renderer (one WebGL context, drawn only when something moves, at most 30 frames a second). There is also an embed page, `embed-3d.html`, and sample code for each way of building a page. Without WebGL, you can draw the side view as SVG from the same numbers. See [A constellation in 3D](constellation-in-3d.md).
 
 ## Faint stars
 
-`@johnmorrisdotca/hoshi-stars/faint` adds 2,461,864 more stars, to magnitude 12, from UCAC4 (the U.S. Naval Observatory's CCD astrograph catalogue), as sky tiles of a few thousand stars that a page loads for the part of the sky it shows: nothing is added to the main import. Only the rows UCAC4 measured itself are in it, never the ones it copied from Hipparcos or Tycho; the magnitude is APASS V where UCAC4 has one, else UCAC4's own (between V and R); the colour is APASS B-V. It is thin brighter than about magnitude 9 (3,138 stars between 6.5 and 8), and its magnitudes of stars brighter than about 9.5 run 0.4 to 1.2 too faint; fills for the gap are built and on file, not merged yet (the guide). The tiles are on the demo's Pages site (12.6 MB gzipped in all, not in the npm package) and `faintSky()` loads them:
+`@johnmorrisdotca/hoshi-stars/faint` adds 2,461,864 more stars, to magnitude 12, from UCAC4 (the U.S. Naval Observatory's CCD astrograph catalogue). They come as sky tiles of a few thousand stars, which a page loads only for the area it shows, so the main import does not grow. Only UCAC4's own measurements are included, not values copied from Hipparcos or Tycho. The magnitude is APASS V where UCAC4 has one, and otherwise UCAC4's own (measured between V and R). For 227,998 bright-end stars it is APASS DR10's V. The colour is APASS B-V. The layer is sparse between magnitudes 6 and 8.5 (7,838 stars between 6.5 and 8), and north of about +20° the magnitudes of stars between 8.5 and 9.5 are about 0.4 too faint. Data to fill the gap has been built but not merged (see the guide). The tiles are on the demo's Pages site (12.6 MB gzipped in total, not in the npm package), and `faintSky()` loads them:
 
 ```js
 import { faintTilePath, faintTilesFor } from "@johnmorrisdotca/hoshi-stars/faint";
@@ -107,11 +107,13 @@ import { faintTilePath, faintTilesFor } from "@johnmorrisdotca/hoshi-stars/faint
 console.log(faintTilesFor({ rightAscension: 83.8, declination: -5.4, radius: 1 }, 9).map(faintTilePath).join(" ")); // L0/8-8.bin
 ```
 
-The demo's map has a **Faint stars** layer: zoom into Orion and more stars appear, with `Stars to magnitude 9.5 here` under the map. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the counts, the tile format and what is left out (`NOTICE.md` has the licence sentences).
+The demo's map has a **Faint stars** layer: zoom in on Orion and more stars appear, with `Stars to magnitude 9.5 here` below the map. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the counts, the tile format and what is left out, and `NOTICE.md` quotes the licences.
 
 ## Near stars and their planets
 
-`@johnmorrisdotca/hoshi-stars/near-stars` is the 73 star systems within 20 light-years (Alpha Centauri with Proxima, Barnard's Star, Wolf 359, Sirius and the rest), each with its name in English and Japanese where known, its place (J2000), its distance with the error, its companions and the source of every value. `@johnmorrisdotca/hoshi-stars/exoplanet-hosts` is 80 host stars of confirmed planets (the ones within 50 light-years, the IAU-named ones beyond and TRAPPIST-1) with each planet's name and orbital period. The planets are the NASA Exoplanet Archive's; the stars' places and distances are the Yale tables' and 2MASS's, never the Archive's Gaia and Hipparcos values. A page that shows the planets shows `EXOPLANET_ARCHIVE_ACKNOWLEDGEMENT`. The limits are `NEAR_STAR_LIMIT_LY` (20) and `EXOPLANET_HOST_LIMIT_LY` (50). [The guide](near-stars.md) has the fields and the rules.
+`@johnmorrisdotca/hoshi-stars/near-stars` has the **73 star systems within 20 light-years** (Alpha Centauri with Proxima, Barnard's Star, Wolf 359, Sirius and others). Each has its name in English and, where known, Japanese, its J2000 position, its distance with the error, its companions and the source of every value.
+
+`@johnmorrisdotca/hoshi-stars/exoplanet-hosts` has **80 stars with confirmed planets** (those within 50 light-years, those beyond with an IAU name, and TRAPPIST-1), with each planet's name and orbital period. The planet data is from the NASA Exoplanet Archive. The stars' positions and distances come from the Yale tables and 2MASS, never from the Archive's Gaia and Hipparcos values. A page that shows the planets must show `EXOPLANET_ARCHIVE_ACKNOWLEDGEMENT`. The distance limits are `NEAR_STAR_LIMIT_LY` (20) and `EXOPLANET_HOST_LIMIT_LY` (50). [The guide](near-stars.md) lists the fields and rules.
 
 ```ts
 import { exoplanetHostByName } from "@johnmorrisdotca/hoshi-stars/exoplanet-hosts";
