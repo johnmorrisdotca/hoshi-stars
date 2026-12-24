@@ -114,7 +114,7 @@ const orion = constellation("Ori");
 console.log(orion?.revision, orion?.revisedIn); // 1 0.10.0
 ```
 
-ページの絵を今とまったく同じ見た目にしておきたい場合は、範囲指定や `@1` ではなく、正確なバージョンに固定してください（`"@johnmorrisdotca/hoshi-stars": "1.0.0"`、CDN のアドレスなら `hoshi-stars@1.0.0`）。古いバージョンは npm と CDN に残ります。パッケージの中に古い絵は残しません。
+ページの絵を今とまったく同じ見た目にしておきたい場合は、範囲指定や `@1` ではなく、正確なバージョンに固定してください（`"@johnmorrisdotca/hoshi-stars": "1.4.1"`、CDN のアドレスなら `hoshi-stars@1.4.1`）。古いバージョンは npm と CDN に残ります。パッケージの中に古い絵は残しません。
 
 ## 制限
 

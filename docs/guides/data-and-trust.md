@@ -130,7 +130,7 @@ const orion = constellation("Ori");
 console.log(orion?.revision, orion?.revisedIn); // 1 0.10.0
 ```
 
-If your pages need the pictures to stay exactly as they are, pin an exact version (`"@johnmorrisdotca/hoshi-stars": "1.0.0"`, or `hoshi-stars@1.0.0` in a CDN address) rather than a range or `@1`. Old versions stay on npm and on the CDN. The package does not include old drawings.
+If your pages need the pictures to stay exactly as they are, pin an exact version (`"@johnmorrisdotca/hoshi-stars": "1.4.1"`, or `hoshi-stars@1.4.1` in a CDN address) rather than a range or `@1`. Old versions stay on npm and on the CDN. The package does not include old drawings.
 
 ## Limits
 
