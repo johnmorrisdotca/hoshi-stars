@@ -2,14 +2,14 @@
 title: Objects, star sizes and neighbours
 section: explanation
 order: 32
-description: Deep-sky objects, black holes, pictures, the Milky Way, a star's size and temperature and what is near.
+description: Deep-sky objects, black holes, pictures, the Milky Way, star sizes and temperatures and nearby objects.
 ---
 
 [日本語](ja/tour-objects.md)
 
 ## Deep-sky objects
 
-Two imports, so a page pays only for what it uses. `@johnmorrisdotca/hoshi-stars/deep-sky` is the 110 Messier objects (about 6 kB gzipped); `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic` adds the NGC and IC objects, 11,898 in all (about 220 kB gzipped). Both have the same functions. The data is Wikidata's (CC0), read on 2026-11-08 and checked against NASA/IPAC NED; the numbers are in [NOTICE.md](../../NOTICE.md).
+There are two imports, so a page only loads what it uses. `@johnmorrisdotca/hoshi-stars/deep-sky` has the 110 Messier objects (about 6 kB gzipped), and `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic` adds the NGC and IC objects, 11,898 in all (about 220 kB gzipped). Both have the same functions. The data is Wikidata's (CC0), read on 2026-11-08 and checked against NASA/IPAC NED. The figures are in [NOTICE.md](../../NOTICE.md).
 
 ```ts
 import { deepSky, deepSkyObject, messier } from "@johnmorrisdotca/hoshi-stars/deep-sky";
@@ -21,23 +21,45 @@ console.log(messier().length, deepSky({ type: "globular cluster" }).length);    
 console.log(deepSky({ magnitude: 4 }).map((o) => o.id));                          // [ 'M7', 'M31', 'M42', 'M44', 'M45' ]
 ```
 
-| Function | Gives |
+| Function | Returns |
 |---|---|
-| `messier()` | the 110, M1 to M110 (in `/deep-sky` only) |
-| `deepSky({ catalogue?, magnitude?, type? })` | the objects that meet the options, in catalogue order: Messier, then NGC, then IC. `catalogue` is `"messier"`, `"ngc"` or `"ic"` (objects with a number in it); `magnitude` the faintest to include |
-| `DEEP_SKY_CATALOGUES`, `DEEP_SKY_TYPES` | the catalogue names `catalogue` takes (`"messier"`, `"ngc"`, `"ic"`) and the kinds of object `type` takes |
-| `deepSkyObject(text)` | one object by `M31`, `NGC 224`, `IC 434`, any other NGC or IC number it carries, or an English name; `undefined` if none |
-| `galaxyDistance(object)` | a galaxy's distance, as the next section says; `null` for anything else or a galaxy with none (`/deep-sky` holds the Messier galaxies only) |
+| `messier()` | the 110 objects, M1 to M110 (`/deep-sky` only) |
+| `deepSky({ catalogue?, magnitude?, type? })` | the objects matching the options, in catalogue order (Messier, then NGC, then IC). `catalogue` is `"messier"`, `"ngc"` or `"ic"` (objects with a number in it), and `magnitude` is the faintest to include |
+| `DEEP_SKY_CATALOGUES`, `DEEP_SKY_TYPES` | the values that `catalogue` accepts (`"messier"`, `"ngc"`, `"ic"`) and the object types that `type` accepts |
+| `deepSkyObject(text)` | one object by `M31`, `NGC 224`, `IC 434`, any other NGC or IC number it has, or an English name; `undefined` if there is none |
+| `galaxyDistance(object)` | a galaxy's distance (see the next section); `null` for other objects and galaxies without one (`/deep-sky` has only the Messier galaxies) |
 
-An object has `id`, `messier`, `ngc`, `ic` (each a string such as `"NGC 224"`), `otherIds`, `name`, `type` (`galaxy`, `globular cluster`, `open cluster`, `nebula`, `planetary nebula`, `supernova remnant` or `other`), `constellation` (the IAU abbreviation), `rightAscension` and `declination` (degrees, J2000), `magnitude` (visual, or `undefined`) and `sizeArcmin` (the major axis, or `undefined`).
+Each object has these fields:
 
-- **M102** is the Messier object nobody can agree on: Messier's own description fits M101, and the modern lists take it for the galaxy NGC 5866, which is what this table does. **M40** is a double star (Winnecke 4) and **M73** four stars in a row; both are `other`, because Messier listed them.
-- **Magnitudes and sizes of the Messier objects** are the published visual magnitudes and major axes of NASA HEASARC's Messier table, because Wikidata's V-band magnitudes for 14 of them are more than a magnitude off (the central star's, for the four planetary nebulae). The NGC and IC magnitudes are Wikidata's, except that a planetary nebula has none (Wikidata's is its central star's); about four in ten have none, and almost none has a size.
-- **Positions** are Wikidata's. Every Messier object was compared with NED and a sample of the others too; the objects that were more than an arc-minute apart are listed in [NOTICE.md](../../NOTICE.md), and where Wikidata was wrong the table has NED's position.
+| Field | Meaning |
+|---|---|
+| `id`, `messier`, `ngc`, `ic`, `otherIds` | designations, each a string such as `"NGC 224"` |
+| `name` | English name |
+| `type` | `galaxy`, `globular cluster`, `open cluster`, `nebula`, `planetary nebula`, `supernova remnant` or `other` |
+| `constellation` | IAU abbreviation |
+| `rightAscension`, `declination` | position in degrees, J2000 |
+| `magnitude` | visual magnitude, or `undefined` |
+| `sizeArcmin` | major axis in arc-minutes, or `undefined` |
 
-### How far away a galaxy is
+- **M102** is disputed. Messier's description fits M101, but modern lists identify it as the galaxy NGC 5866, as this table does. **M40** is a double star (Winnecke 4) and **M73** is four stars in a line. Both have the type `other`; they are included because Messier listed them.
+- **Magnitudes and sizes of the Messier objects** are the published visual magnitudes and major axes from NASA HEASARC's Messier table, because Wikidata's V magnitudes are more than a magnitude off for 14 of them (for the four planetary nebulae, it gives the central star's). NGC and IC magnitudes are Wikidata's, except that planetary nebulae have none, because Wikidata's value is the central star's. About four in ten have no magnitude, and almost none has a size.
+- **Positions** are Wikidata's. Every Messier object and a sample of the others were compared with NED. Objects that differed by more than an arc-minute are listed in [NOTICE.md](../../NOTICE.md), and where Wikidata was wrong, the table uses NED's position.
 
-`galaxyDistance(object)` gives the distance to 6,201 of the 10,231 galaxies (all 40 Messier galaxies have one), from Wikidata's "distance from Earth" statements (CC0), the median of them. It is a `GalaxyDistance`: `lightYears` and `parsecs`, `error` (a `DistanceValue` with both units, or `null` where no statement has bounds), `method`, `sources` (a `GalaxyDistanceSource`: `name`, `licence`, `items`, the Wikidata item numbers to look up, and `values`), `count`, `spread` (the `low` and `high` statement, each a `DistanceValue`) and `disagree`. The `method` is always `"compiled, method not stated"`: Wikidata gathers published values and names no method, so no value is averaged with another method's and the `error` is the statement's own bound, not a total. Where the highest statement is more than 1.2 times the lowest, `disagree` is `true` and the distance is good to a good deal less than its digits. Statements Wikidata marks deprecated are not used, and neither is any under 20 kiloparsecs (a star cluster that the table calls a galaxy). Details and the other sources that are not used are in the [guide](deep-sky-pictures.md) and [NOTICE.md](../../NOTICE.md).
+### Distances to galaxies
+
+`galaxyDistance(object)` returns the distance to 6,201 of the 10,231 galaxies, including all 40 Messier galaxies. It is the median of Wikidata's "distance from Earth" statements (CC0). The result is a `GalaxyDistance`:
+
+| Field | Meaning |
+|---|---|
+| `lightYears`, `parsecs` | the distance |
+| `error` | a `DistanceValue` in both units, or `null` if no statement has error bounds |
+| `method` | always `"compiled, method not stated"` |
+| `sources` | a `GalaxyDistanceSource`: `name`, `licence`, `items` (Wikidata item numbers to look up) and `values` |
+| `count` | the number of statements |
+| `spread` | the `low` and `high` statements, each a `DistanceValue` |
+| `disagree` | `true` if the highest statement is more than 1.2 times the lowest |
+
+Wikidata collects published values without naming the method. The `error` is therefore one statement's own error bound, not a total error. When `disagree` is `true`, the distance is much less precise than its digits suggest. Deprecated statements are not used, and neither are values under 20 kiloparsecs (these belong to star clusters that the table calls galaxies). The [guide](deep-sky-pictures.md) and [NOTICE.md](../../NOTICE.md) give the details and list the sources that are not used.
 
 ```ts
 import { deepSkyObject, galaxyDistance } from "@johnmorrisdotca/hoshi-stars/deep-sky";
@@ -50,7 +72,13 @@ console.log(galaxyDistance(deepSkyObject("M33")!)!.error?.parsecs, m74.sources[0
 
 ## Black holes
 
-`@johnmorrisdotca/hoshi-stars/black-holes` is 301 black holes with a place on the sky: 78 stellar-mass ones in X-ray binaries (Cygnus X-1, V404 Cygni, A0620-00), 5 quiet ones found from their companion's orbit or a lensed star (Gaia BH1, BH2 and BH3, VFTS 243, OGLE-2011-BLG-0462) and 218 supermassive ones with a measured mass (Sagittarius A*, M87*, M31's). Each has its mass and distance with their ranges, the companion star, how it was found, the year and the paper behind each fact. It is its own import (about 22 kB gzipped); the guide, [black holes](black-holes.md), has the details, what a `candidate` is and what is left out, and [NOTICE.md](../../NOTICE.md) has the sources and their terms.
+`@johnmorrisdotca/hoshi-stars/black-holes` contains 301 black holes with positions on the sky:
+
+- 78 stellar-mass black holes in X-ray binaries (Cygnus X-1, V404 Cygni, A0620-00);
+- 5 quiet ones, found through a companion's orbit or a lensed star (Gaia BH1, BH2 and BH3, VFTS 243, OGLE-2011-BLG-0462);
+- 218 supermassive ones with a measured mass (Sagittarius A*, M87*, M31's).
+
+Each has its mass and distance with their ranges, its companion star, how and when it was found, and the paper behind each fact. It is a separate import (about 22 kB gzipped). [Black holes](black-holes.md) explains the details, including what a `candidate` is and what is left out, and [NOTICE.md](../../NOTICE.md) lists the sources and their terms.
 
 ```ts
 import { blackHole, blackHoles } from "@johnmorrisdotca/hoshi-stars/black-holes";
@@ -62,7 +90,15 @@ console.log(blackHoles({ kind: "quiet" }).map((b) => b.name).join(", "));  // VF
 
 ## Deep-sky sizes and pictures
 
-A galaxy, cluster or nebula is not a point: Andromeda is three degrees long. `@johnmorrisdotca/hoshi-stars/deep-sky/shape` gives the size, axis ratio and angle that catalogues measured (RC3 and NASA/IPAC NED for 9,812 galaxies; `.../deep-sky/ngc-ic-shape` for all 11,898 objects, 9,888 of which have a size), the outline on the sky, and `.../deep-sky/pictures` says where each of 131 pictures (98 survey pictures, 14 photographs in true colour and 19 finer ESA/Hubble ones laid over them, of 82 Messier objects and 31 brighter NGC and IC objects) lies; the files (at most 90 kB each, 110 kB for a photograph, 9.9 MB in all) are not in the npm package but on the demo site, which `pictureUrl` points at by default. Each part is a measurement or `undefined`: nothing is guessed, and a missing minor axis or angle is drawn as a circle, never as an ellipse nobody measured. The pictures are survey images (SDSS, 2MASS, WISE through NASA's SkyView), true-colour photographs from NSF NOIRLab and ESO (CC BY 4.0) and ESA/Hubble's images (CC BY 4.0), laid at their true place and size, credited in [NOTICE.md](../../NOTICE.md). See the [guide](deep-sky-pictures.md).
+A galaxy, cluster or nebula is not a point: Andromeda is three degrees long. `@johnmorrisdotca/hoshi-stars/deep-sky/shape` gives the size, axis ratio and angle that catalogues have measured (RC3 and NASA/IPAC NED for 9,812 galaxies) and the outline on the sky. `.../deep-sky/ngc-ic-shape` covers all 11,898 objects, 9,888 of which have a size. Each value is a measurement or `undefined`, never a guess, and an object with no minor axis or angle is drawn as a circle.
+
+`.../deep-sky/pictures` gives the position of each of 145 pictures, covering 84 Messier objects and 31 brighter NGC and IC objects:
+
+- 98 survey pictures (SDSS, 2MASS, WISE through NASA's SkyView);
+- 16 true-colour photographs from NSF NOIRLab and ESO (CC BY 4.0);
+- 31 finer pictures from ESA/Hubble, ESA/Webb and ESO (CC BY 4.0), laid over them.
+
+Each is placed at its true position and size and credited in [NOTICE.md](../../NOTICE.md). The files (at most 90 kB each, about 10 MB in all) are not in the npm package. They are on the demo site, where `pictureUrl` points by default. See the [guide](deep-sky-pictures.md).
 
 ```ts
 import { deepSkyObject } from "@johnmorrisdotca/hoshi-stars/deep-sky";
@@ -78,7 +114,7 @@ console.log(deepSkyOutline(m31, shape, 8)!.length, pictureCorners(deepSkyPicture
 
 ## The Milky Way
 
-`@johnmorrisdotca/hoshi-stars/milky-way` is a brightness map of the Milky Way in about 11 kB: the band along the galactic equator, the bright core toward Sagittarius, and the Great Rift, the Coalsack and the Cygnus Rift as dimmer places. It is made by `scripts/make-milky-way-data.py` from SAO star counts, NASA's IRAS 100 micron dust map and a bulge of our own figures (see [NOTICE.md](../../NOTICE.md)); no picture of the sky is traced.
+`@johnmorrisdotca/hoshi-stars/milky-way` is a brightness map of the Milky Way in about 11 kB. It shows the band along the galactic equator, the bright core toward Sagittarius, and the Great Rift, the Coalsack and the Cygnus Rift as darker areas. `scripts/make-milky-way-data.py` builds it from SAO star counts, NASA's IRAS 100-micron dust map and a central bulge modelled with the package's own figures (see [NOTICE.md](../../NOTICE.md)). No picture of the sky is traced.
 
 ```ts
 import { milkyWayBands, milkyWayBrightness } from "@johnmorrisdotca/hoshi-stars/milky-way";
@@ -87,11 +123,18 @@ console.log(milkyWayBrightness({ rightAscension: 266.4, declination: -28.9 }) > 
 console.log(milkyWayBands([0.2, 0.5]).map((band) => band.strips.length));              // [ 188, 10 ]
 ```
 
-`milkyWayBrightness(point)` is 0 (dark sky) to 1 (the core); `milkyWayBands(levels, { step })` gives ribbons of sky points for `project`; `milkyWayTexture({ width })` paints the whole sky as an RGBA texture for a WebGL sky sphere, with the dust lanes read sharper (`detail`); `toGalactic` and `fromGalactic` change the frame. The demo draws it as soft bands under the stars, in every projection, and its **Milky Way** button turns it off.
+| Function | Returns |
+|---|---|
+| `milkyWayBrightness(point)` | the brightness from 0 (dark sky) to 1 (the core) |
+| `milkyWayBands(levels, { step })` | ribbons of sky points to pass to `project` |
+| `milkyWayTexture({ width })` | the whole sky as an RGBA texture for a WebGL sky sphere, with the dust lanes sharpened (`detail`) |
+| `toGalactic`, `fromGalactic` | converts between coordinate frames |
 
-## A star's size, temperature and portrait
+The demo draws it as soft bands under the stars in every projection, and the **Milky Way** button turns it off.
 
-`@johnmorrisdotca/hoshi-stars/profile` works out how hot, how big and how bright a star is from what the catalogue holds, with the uncertainty of each figure, and `@johnmorrisdotca/hoshi-stars/portrait` draws it from those numbers as SVG, alone or next to the Sun. The picture says it is drawn from numbers and not a photograph, and that its surface texture is generic.
+## Star sizes, temperatures and portraits
+
+`@johnmorrisdotca/hoshi-stars/profile` calculates a star's temperature, size and brightness from the catalogue data, with the uncertainty of each. `@johnmorrisdotca/hoshi-stars/portrait` draws it from those numbers as SVG, alone or next to the Sun. The picture says that it is drawn from numbers, is not a photograph and has a generic surface texture.
 
 ```ts
 import { starByName } from "@johnmorrisdotca/hoshi-stars";
@@ -103,11 +146,11 @@ console.log(Math.round(arcturus.temperature!.value), arcturus.radius!.value.toFi
 console.log(starComparison(arcturus, { name: "Arcturus" })!.startsWith("<svg"));                                 // true
 ```
 
-The one-standard-error range holds the measured disc for 33 of 43 stars the CHARA Array resolved; [the guide](star-profile.md) says which are off and why, and shows the same in a page, on a server and in an iframe.
+The one-standard-error range includes the measured disc size for 33 of 43 stars measured with the CHARA Array. [The guide](star-profile.md) explains which are off and why, and shows how to use the portraits in a page, on a server and in an iframe.
 
-## What is near
+## Nearby objects
 
-`@johnmorrisdotca/hoshi-stars/nearest` finds the stars (or Messier objects) nearest a star, an object, a name or a point, by angle on the sky or by distance in space, and the constellations that touch a constellation. One query over all 5,080 stars takes about 1 ms (0.5 to 1.1 ms on a laptop, measured by `test/nearest.test.ts`); there is no index, every star is looked at.
+`@johnmorrisdotca/hoshi-stars/nearest` finds the stars (or Messier objects) nearest to a star, object, name or point, either by angle on the sky or by distance in space, and the constellations that border a constellation. A query over all 5,080 stars takes about 1 ms (0.5 to 1.1 ms on a laptop, measured by `test/nearest.test.ts`). There is no index: every star is checked.
 
 ```ts
 import { nearest, neighbouringConstellations, within } from "@johnmorrisdotca/hoshi-stars/nearest";
@@ -122,10 +165,10 @@ console.log(nearest("M31", { kind: "deep-sky", count: 2 }).map((n) => n.thing.id
 console.log(neighbouringConstellations("Ori").map((c) => c.abbreviation));                    // [ 'Eri', 'Gem', 'Lep', 'Mon', 'Tau' ]
 ```
 
-| Function | Gives |
+| Function | Returns |
 |---|---|
-| `nearest(target, { count?, within?, by?, kind?, date?, magnitude?, among? })` | the nearest first, each `{ thing, angle }` (degrees) or, with `by: "space"`, `{ thing, distance, parsecs, error }` (light-years) |
-| `within(target, radius, options?)` | all of them within a radius (degrees, or light-years by space) |
-| `neighbouringConstellations(text)` | the constellations that share a piece of boundary |
+| `nearest(target, { count?, within?, by?, kind?, date?, magnitude?, among? })` | results nearest first, each `{ thing, angle }` (degrees) or, with `by: "space"`, `{ thing, distance, parsecs, error }` (light-years) |
+| `within(target, radius, options?)` | everything within a radius (degrees, or light-years for `by: "space"`) |
+| `neighbouringConstellations(text)` | the constellations that share a boundary |
 
-The target is a star, a deep-sky object, a name (`"Mizar"`, `"M31"`), `{ rightAscension, declination }` or, by space, a point `{ x, y, z }` in parsecs. The three-dimensional answers cover only this catalogue: the 2,563 stars of the 5,080 that have a parallax, `error` (light-years) is worked out from the two parallax errors where both stars have one (2,329 of them do) and is `undefined` otherwise, and `skipped` counts the stars left out. Pass `among: [...stars(), ...nearbyStars()]` to count the [nearby stars](tour-space.md#nearby-stars) too. [What is near](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the details.
+The target can be a star, a deep-sky object, a name (`"Mizar"`, `"M31"`), `{ rightAscension, declination }` or, for distance in space, a point `{ x, y, z }` in parsecs. Distances in space cover only this catalogue: the 2,563 stars of the 5,080 that have a parallax. `error` (in light-years) is calculated from the two parallax errors when both stars have one (2,329 of them do) and is `undefined` otherwise. `skipped` counts the stars left out. To include the [nearby stars](tour-space.md#nearby-stars), pass `among: [...stars(), ...nearbyStars()]`. [What is near](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the details.
