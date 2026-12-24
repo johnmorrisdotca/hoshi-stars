@@ -53,8 +53,15 @@ test("Japanese words, the star in katakana, and the page fits the width of the s
   const chart = (await page.getByTestId("tn-chart").boundingBox())!;
   expect(chart.x).toBeGreaterThanOrEqual(0);
   expect(chart.x + chart.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-  const small = await page.locator(".kids-picks button").evaluateAll((els) => els.filter((el) => (el as HTMLElement).offsetParent !== null).filter((el) => el.getBoundingClientRect().height < 47.5 || el.getBoundingClientRect().width < 47.5).length);
-  expect(small).toBe(0);
+  // the page's own buttons are 48 px; the family's replay bar is 44 px high for a finger and 30 for a mouse
+  const small = await page.locator(".kids-picks button").evaluateAll((els) => {
+    const shared = matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5;
+    return els.filter((el) => (el as HTMLElement).offsetParent !== null).filter((el) => {
+      const [box, least] = [el.getBoundingClientRect(), el.getRootNode() instanceof ShadowRoot ? shared : 47.5];
+      return box.height < least || box.width < least;
+    }).map((el) => el.textContent);
+  });
+  expect(small).toEqual([]);
 });
 
 test("dimming stars below the horizon is one control, off until it is turned on", async ({ page }) => {

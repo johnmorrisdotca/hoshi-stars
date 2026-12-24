@@ -17,7 +17,7 @@
 .chart-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 16px); }
 .chart-tools .fam-button { background: rgba(11, 16, 32, .85); color: #e8ecff; border-color: #46578c; }
 .chart-tools .fam-button:hover:not(:disabled) { border-color: #e8ecff; }
-.zoom-readout { display: inline-grid; place-items: center; min-width: 3.5rem; min-height: 48px; color: #e8ecff; background: rgba(11, 16, 32, .85); border: 1px solid #46578c; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.zoom-readout { display: inline-grid; place-items: center; min-width: 3.5rem; min-height: 48px; color: #e8ecff; background: rgba(11, 16, 32, .85); border: 1px solid #46578c; border-radius: var(--control-radius, 6px); font-variant-numeric: tabular-nums; }
 .wide-toggle { position: absolute; top: 8px; right: 8px; }
 /* the projections as small pictures with their names under them, like the constellation cards */
 .proj-seg { flex-wrap: wrap; }
