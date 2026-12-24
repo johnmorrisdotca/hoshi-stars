@@ -69,6 +69,6 @@ test("NOTICE.md counts the nearby stars as the table does", () => {
 test("the README's sizes are those of docs/bundle-size.json", () => {
   const sizes = (JSON.parse(read("docs/bundle-size.json")) as { entries: Record<string, { gzip: number }> }).entries;
   const kb = (entry: string): string => (sizes[entry]!.gzip / 1000).toFixed(1);
-  assert.ok(readme.includes(`(\`chartSvg\`) is ${kb("./chart")} kB minified and gzipped, and \`/chart/element\` and \`/chart/define\` ${kb("./chart/element")} kB: the bright catalogue (${kb(".")} kB)`));
+  assert.ok(readme.includes(`(\`chartSvg\`) is ${kb("./chart")} kB minified and gzipped, and \`/chart/element\` and \`/chart/define\` are ${kb("./chart/element")} kB. Most of that is the bright star catalogue (${kb(".")} kB)`));
   assert.ok(readme.includes(`(${Math.round(sizes["./catalogue"]!.gzip / 1000)} kB gzipped); the nearby stars (\`nearbyLayer\` from \`/catalogue/nearby\`, ${Math.round(sizes["./catalogue/nearby"]!.gzip / 1000)} kB more) and the faint stars a page loaded (\`faintLayer(stars)\` from \`/catalogue/faint\`, ${Math.round(sizes["./catalogue/faint"]!.gzip / 1000)} kB more)`));
 });

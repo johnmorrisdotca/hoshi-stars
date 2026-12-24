@@ -2,16 +2,23 @@
 title: Sheets, charts and labels
 section: how-to
 order: 42
-description: Printable sheets, See my sky, a chart in your page, names and lines, the sky by distance and the filters.
+description: Printable sheets, See my sky, a chart in your page, star names and constellation lines, the sky by distance and the filters.
 ---
 
 [日本語](ja/tour-charts.md)
 
 ## Printable sheets
 
-`@johnmorrisdotca/hoshi-stars/sheets` draws four printable things as SVG strings measured in millimetres: connect-the-dots constellations (`dotsSvg`: dots sized by brightness and numbered in drawing order, at three levels, with an answer page), the constellations that suit a latitude (`skyForLatitude`, `regionGuideSvg`), a cut-out star wheel for a latitude (`starWheelDisc`, `starWheelPlate`, `starWheelPoster`) and a sky map for a month (`skyMapSvg`), with `DOT_LEVELS`, `WHEEL_LATITUDES` (20 to 70), `dotsSubtitle` (a constellation's name meaning for a title) and `whyFamous` (a note on a few famous ones). English and Japanese, a `kid` type (large, thick lines) and a `normal` one, and no dependency: the [demo](https://johnmorrisdotca.github.io/hoshi-stars/kids.html) puts them in kazoku-ui's print layout (header with the brand and a Name box, footer with credits, version and a QR code) on A4 or US Letter, with a country and region picker, and [ready-made PDFs](https://johnmorrisdotca.github.io/hoshi-stars/pdf/) are built with the site. [The guide](printable-sheets.md) has the details.
+`@johnmorrisdotca/hoshi-stars/sheets` draws four kinds of printable sheet as SVG strings measured in millimetres:
 
-Hoshi Stars renders the sky as pictures and pages only. It has no ordering, checkout, print-lab or engraving code.
+- **Connect-the-dots constellations** (`dotsSvg`): dots sized by brightness and numbered in drawing order, at three levels, with an answer page.
+- **Constellations for a latitude** (`skyForLatitude`, `regionGuideSvg`).
+- **A cut-out star wheel** for a latitude (`starWheelDisc`, `starWheelPlate`, `starWheelPoster`).
+- **A sky map for a month** (`skyMapSvg`).
+
+It also exports `DOT_LEVELS`, `WHEEL_LATITUDES` (20 to 70), `dotsSubtitle` (the meaning of a constellation's name, for a title) and `whyFamous` (a note on a few famous ones). The sheets come in English and Japanese, in a `kid` style (large, thick lines) and a `normal` one, and need no dependencies. The [demo](https://johnmorrisdotca.github.io/hoshi-stars/kids.html) puts them in kazoku-ui's print layout (a header with the brand and a Name box, and a footer with credits, version and QR code) on A4 or US Letter, with a country and region picker. The site also builds [PDFs you can download](https://johnmorrisdotca.github.io/hoshi-stars/pdf/). [The guide](printable-sheets.md) has the details.
+
+Hoshi Stars only draws the sky, as pictures and pages. It has no ordering, checkout, print-lab or engraving code.
 
 ```ts
 import { dotsSvg, skyForLatitude } from "@johnmorrisdotca/hoshi-stars/sheets";
@@ -23,7 +30,7 @@ console.log(page.includes("Join the dots from 1 to"), sydney.find((one) => one.c
 
 ## See my sky
 
-`<hoshi-my-sky>` is the sky as someone standing outside sees it, at a place and a moment: a horizon with N, E, S and W, stars and constellations where they really are, the Moon in its real phase with its % lit and its rise and set, the planets that are up, and a dark ground under the horizon. A drag turns you round and up. With no `time` it is live. The maths is pure and tested, and is its own import:
+`<hoshi-my-sky>` shows the sky as a person standing at a given place and time sees it: a horizon marked N, E, S and W, stars and constellations in their true positions, the Moon in its current phase with the percentage lit and its rise and set times, the planets that are up and dark ground below the horizon. Drag to turn and look up. Without `time` it is live. The calculations are pure, tested functions in a separate import:
 
 ```js
 import { skyReport } from "@johnmorrisdotca/hoshi-stars/my-sky";
@@ -37,11 +44,11 @@ console.log(Math.round(report.moon.phase.illuminated * 100), report.moon.phase.n
 <hoshi-my-sky latitude="49.28" longitude="-123.12" style="height: 80vh"></hoshi-my-sky>
 ```
 
-Set `target` (`planet:mars`, `moon`, `constellation:Ori`, a star's id or a point of your own) and it turns to the thing, rings it and says whether it is up; `marks` draws a page's own points. The attributes, the events, the Moon, planet and camera functions and how to open it from a button are in [See my sky](my-sky.md), and the [My sky page](https://johnmorrisdotca.github.io/hoshi-stars/my-sky.html) of the demo is the element with a place and a time to choose.
+Set `target` (`planet:mars`, `moon`, `constellation:Ori`, a star's id or a point of your own) and the view turns to it, circles it and says whether it is up. `marks` draws your page's own points. [See my sky](my-sky.md) covers the attributes, events, Moon, planet and camera functions, and how to open the element from a button. The [My sky page](https://johnmorrisdotca.github.io/hoshi-stars/my-sky.html) of the demo is this element with controls for choosing a place and time.
 
-## Put a chart in a page
+## A chart in your page
 
-The demo's sky chart is an element: `<hoshi-chart>` draws the bright stars on any of seven projections, with the Milky Way, the figures' lines, the names, the boundaries, the deep-sky objects and the black holes, in English or Japanese and in the Western, Japanese or Chinese sky. A drag moves it, a pinch or Ctrl and the wheel zoom, and a tap says what it landed on (`hoshi-pick`).
+The demo's sky chart is an element. `<hoshi-chart>` draws the bright stars in any of seven projections, with the Milky Way, constellation lines, names, boundaries, deep-sky objects and black holes, in English or Japanese and with the Western, Japanese or Chinese sky. Drag to move, pinch or use Ctrl with the mouse wheel to zoom, and tap to learn what is there (`hoshi-pick`).
 
 ```html
 <!doctype html>
@@ -65,7 +72,7 @@ The demo's sky chart is an element: `<hoshi-chart>` draws the bright stars on an
 </html>
 ```
 
-The same drawing as one SVG string, with no DOM and no clock, for a server, a build or a print:
+You can also get the same drawing as an SVG string, with no DOM or clock, for a server, a build or printing:
 
 ```js
 import { writeFileSync } from "node:fs";
@@ -78,13 +85,13 @@ console.log("subaru.svg", svg.length > 10000, svg.includes('aria-label="星図"'
 // subaru.svg true true
 ```
 
-`@johnmorrisdotca/hoshi-stars/chart` (`chartSvg`) is 224.2 kB minified and gzipped, and `/chart/element` and `/chart/define` 245.4 kB: the bright catalogue (146.7 kB) with the boundaries, the figures, the Milky Way and the black holes, and none of the NGC and IC, nearby or faint stars. The custom elements for the chart, My sky and flight use the family's view controls, `@johnmorrisdotca/kazoku-ui`, this package's one dependency. The attributes, the events and the frameworks are in [A sky chart in your page](sky-chart.md).
+`@johnmorrisdotca/hoshi-stars/chart` (`chartSvg`) is 224.2 kB minified and gzipped, and `/chart/element` and `/chart/define` are 245.4 kB. Most of that is the bright star catalogue (146.7 kB). The rest is the boundaries, figures, Milky Way and black holes. The NGC and IC, nearby and faint stars are not included. The chart, My sky and flight elements use this family's view controls, `@johnmorrisdotca/kazoku-ui`, which is the package's only dependency. See [A sky chart in your page](sky-chart.md) for attributes, events and frameworks.
 
-Your own dated points go on it too (an observing log, a comet's track), with a time range, a track joining a group and a click that says which: see [Your own points on the chart](sky-chart-markers.md) and the [markers page](https://johnmorrisdotca.github.io/hoshi-stars/markers.html) of the demo.
+You can add your own dated points (an observing log or a comet's path), with a time range, a line joining a group and an event that tells you which one was clicked. See [Your own points on the chart](sky-chart-markers.md) and the demo's [markers page](https://johnmorrisdotca.github.io/hoshi-stars/markers.html).
 
-The Moon and the planets your page has worked out go on it as a plain `bodies` list (each by its magnitude, the Moon with its phase, named in English or Japanese, with an optional ecliptic line), and the package imports no planet package: see [Planets and the Moon on the chart](sky-chart-bodies.md).
+You can also add the Moon and planets, at positions your page has calculated, as a plain `bodies` list. Each is drawn by its magnitude (the Moon with its phase) and named in English or Japanese, with an optional ecliptic line. The package imports no planet library. See [Planets and the Moon on the chart](sky-chart-bodies.md).
 
-To draw your own from the numbers, a chart is a few lines of SVG. In React, for example (Vue, Svelte, Angular, Vite, webpack, a plain `<script type="module">` from a CDN, Node and TypeScript are in the [guides](https://johnmorrisdotca.github.io/hoshi-stars/docs/)):
+To draw your own chart from the data, a few lines of SVG are enough. Here is an example in React. The [guides](https://johnmorrisdotca.github.io/hoshi-stars/docs/) also cover Vue, Svelte, Angular, Vite, webpack, a plain `<script type="module">` from a CDN, Node and TypeScript.
 
 ```tsx
 import { starColour, stars, type Star } from "@johnmorrisdotca/hoshi-stars";
@@ -117,7 +124,7 @@ export function Orion() {
 }
 ```
 
-For a page that cannot run script, use the embed page in an iframe; the demo's "Put it in your page" panel writes the address for the chart you are looking at:
+If your page cannot run scripts, put the embed page in an iframe. The demo's "Put it in your page" panel writes the address for the chart you are viewing:
 
 ```html
 <!doctype html>
@@ -140,11 +147,16 @@ For a page that cannot run script, use the embed page in an iframe; the demo's "
 </html>
 ```
 
-## Names on the stars and faint constellation lines
+## Star names and faint constellation lines
 
-For a sky your page draws itself, `@johnmorrisdotca/hoshi-stars/sky-labels` chooses which of the brightest stars get a name (a count or a magnitude, in English or katakana, only those in view and not behind a body you say covers them) and lays out the 88 constellation figures as very faint lines, with the figure the pointer is on (a line or a star of it), or that is touched, at full strength and its name clear above it. The names use Microma JP for Latin letters and kana, with Latin small capitals, a thin ring and the catalogue letter underneath. Load `MicromaJP-Regular.woff2` with kazoku-ui's `loadBodyLabelFont` (1.9.0 or later). If you host the font, keep both SIL Open Font License 1.1 notices beside it. [Font credits](../../NOTICE.md).
+For a sky that your page draws itself, `@johnmorrisdotca/hoshi-stars/sky-labels` does two things:
 
-Both are off until asked for (`star-names="12"`, `star-names-magnitude="1.5"`, `constellation-lines="0.16"`), the look is a setting (`LabelStyle`, or CSS custom properties `--hoshi-label-*`), nothing is redrawn at rest and nothing is allocated while it moves. The embed page reads the same attributes from its address. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has every setting.
+- It chooses which of the brightest stars to name (by count or magnitude, in English or katakana), considering only stars in view and not covered by an object you describe.
+- It lays out the 88 constellations as very faint lines. The figure under the pointer (over a line or star) or touched is drawn at full strength, with its name above it.
+
+Names use Microma JP for Latin letters and kana, in small capitals, with a thin ring and the star's catalogue letter below. Load `MicromaJP-Regular.woff2` with `loadBodyLabelFont` from kazoku-ui (1.9.0 or later). If you host the font, keep both SIL Open Font License 1.1 notices with it. [Font credits](../../NOTICE.md).
+
+Both are off until you turn them on (`star-names="12"`, `star-names-magnitude="1.5"`, `constellation-lines="0.16"`). The style is a setting (`LabelStyle`, or the CSS custom properties `--hoshi-label-*`). Nothing is redrawn at rest, and no memory is allocated while the view moves. The embed page reads the same attributes from its address. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) lists every setting.
 
 ```js
 import { createFigureLines, createStarNames, discCover, labelStyleVars, lineStrengthFromAttribute, starNamesFromAttributes } from "@johnmorrisdotca/hoshi-stars/sky-labels";
@@ -185,11 +197,11 @@ console.log(labelStyleVars({ size: 14, case: "upper" })["--hoshi-label-size"]);
 // 14
 ```
 
-`createFigureLines({ culture: japanese })` lays out a sky culture's figures instead of the 88 (the Japanese sky's 昴, named すばる in Japanese; the Chinese sky's mansions), with the same `update`, `point` and name; the [guide](sky-names-and-lines.md) has an example.
+`createFigureLines({ culture: japanese })` draws the figures of a sky culture instead of the 88 (昴 in the Japanese sky, labelled すばる in Japanese, or the mansions of the Chinese sky), with the same `update`, `point` and name. The [guide](sky-names-and-lines.md) has an example.
 
 ## The sky by distance
 
-`@johnmorrisdotca/hoshi-stars/distance` gives the stars and galaxies out to a limit (10, 50, 100, 500 or 1,000 light-years, or all), each in the band of its distance. A star whose distance is uncertain is kept apart, with the range its error allows, and one with no distance is counted and never placed. The demo draws the layers on the sky map (a **Distance** row, a colour for each band, a legend with the counts, `dist=100` in the address) and in 3D (`layers-3d.html`, the Earth in the middle, shells round it, stepped out one at a time). Nothing here adds data. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the rules.
+`@johnmorrisdotca/hoshi-stars/distance` returns the stars and galaxies within a limit (10, 50, 100, 500 or 1,000 light-years, or all), grouped into distance bands. Stars with uncertain distances are listed separately, with the range that their error allows, and stars with no distance are counted but not placed. The demo shows these layers on the sky map (a **Distance** row, a colour for each band, a legend with counts and `dist=100` in the address) and in 3D (`layers-3d.html`, with the Earth in the middle and shells around it that you step through one at a time). This module adds no data. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the rules.
 
 ```js
 import { stars } from "@johnmorrisdotca/hoshi-stars";
@@ -221,9 +233,9 @@ console.log(rigel.uncertain, Math.round(rigel.low), Math.round(rigel.high));
 // true 593 1483
 ```
 
-## Filter the stars by distance and brightness
+## Filtering stars by distance and brightness
 
-Every sky the package draws (`<hoshi-chart>`, `<hoshi-my-sky>`, `<hoshi-flight>` and `chartSvg`) can keep only the stars inside a distance range in light-years (`distance-min`, `distance-max`) and no fainter than an apparent magnitude (`magnitude-limit`); `filter-bar` shows the two bars. A star with no known distance is hidden while a distance is set; the constellation lines and names stay. The values are short numbers, so a site can keep them in its address; the element sends `hoshi-filter` as a bar moves. See [A sky chart in your page](sky-chart.md).
+Every sky view in the package (`<hoshi-chart>`, `<hoshi-my-sky>`, `<hoshi-flight>` and `chartSvg`) can show only stars within a distance range in light-years (`distance-min`, `distance-max`) and no fainter than an apparent magnitude (`magnitude-limit`). `filter-bar` adds sliders for both. While a distance limit is set, stars with no known distance are hidden. Constellation lines and names stay. The values are short numbers that a site can keep in its address, and the element fires `hoshi-filter` as a slider moves. See [A sky chart in your page](sky-chart.md).
 
 ```html
 <hoshi-chart constellation="Ori" distance-max="100" magnitude-limit="4.5" filter-bar></hoshi-chart>

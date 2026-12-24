@@ -298,8 +298,8 @@ export class SkyChartComponent {
 
 | Entry | Minified and gzipped |
 |---|---|
-| `@johnmorrisdotca/hoshi-stars/chart` | 198.0 kB |
-| `@johnmorrisdotca/hoshi-stars/chart/element` | 217.6 kB |
-| `@johnmorrisdotca/hoshi-stars/chart/define` | 217.7 kB |
+| `@johnmorrisdotca/hoshi-stars/chart` | 224.2 kB |
+| `@johnmorrisdotca/hoshi-stars/chart/element` | 245.4 kB |
+| `@johnmorrisdotca/hoshi-stars/chart/define` | 245.4 kB |
 
-Most of this is the bright star catalogue (the package's main entry is 126.0 kB), plus the boundaries, constellation figures, Milky Way and black holes that the layers draw. The NGC and IC objects, nearby stars and faint stars are not included, and the Japanese and Chinese figures load only when a chart needs them (about 8 kB each). The sizes are measured as described in `docs/bundle-size.json`.
+Most of this is the bright star catalogue (the package's main entry is 146.7 kB), plus the boundaries, constellation figures, Milky Way and black holes that the layers draw. The NGC and IC objects, nearby stars and faint stars are not included, and the Japanese and Chinese figures load only when a chart needs them (about 8 kB each). The sizes are measured as described in `docs/bundle-size.json`.
