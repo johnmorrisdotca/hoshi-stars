@@ -36,7 +36,7 @@ test("pick Canada and British Columbia and see Sirius on a night, no stars in th
   await page.locator("#here").click();
   await expect(summary(page)).toContainText("Night at your place");
   await expect(polaris(page)).toHaveCount(0);
-  await expect(page.locator("#where-note")).toContainText("never stored or sent");
+  await expect(page.locator("#where-note")).toContainText("never stored, sent or added to the URL");
   await page.waitForTimeout(500);
   expect(param(page, "lat")).toBeNull();
   expect(page.url()).not.toContain("151");
