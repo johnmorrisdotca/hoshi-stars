@@ -69,7 +69,7 @@ console.log(horizontalFrom(deneb, mars, { latitude: 90, longitude: 0 }, new Date
 
 ## A names index for a search box
 
-`@johnmorrisdotca/hoshi-stars/names` has one row for each bright star and Messier object, with its names in English and Japanese, its designations (a Bayer letter is written `α`, `alpha` and `Alp`; also `HR`, `M`, `NGC`), a URL-safe id and the position to point at. `findName`, `nameRowById` and `searchNames` look rows up. The NGC and IC objects are in a separate import, `/names/ngc-ic`. [Names for a search box](names.md) describes the rows and the known gaps.
+`@johnmorrisdotca/hoshi-stars/names` has one row for each bright star and Messier object, with its names in English and Japanese, its designations (a Bayer letter is written `α`, `alpha` and `Alp`; also `HR`, `M`, `NGC`), a URL-safe id and the position to point at. `findName`, `nameRowById` and `searchNames` look rows up. The NGC and IC objects are in a separate import, `/names/ngc-ic`. [A names index for a search box](names.md) describes the rows and the known gaps.
 
 ## Search by type
 
