@@ -165,7 +165,7 @@ Start with the six tours near the top of the table, which have the examples and 
 
 ## How to cite / 引用方法
 
-> Morris, J. (2026). *Hoshi Stars* (version 1.4.0) [Computer software]. https://github.com/johnmorrisdotca/hoshi-stars
+> Morris, J. (2026). *Hoshi Stars* (version 1.4.1) [Computer software]. https://github.com/johnmorrisdotca/hoshi-stars
 
 
 

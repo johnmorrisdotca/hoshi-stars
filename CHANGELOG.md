@@ -2,7 +2,13 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-24
+
 - **Documentation.** The English in the README, guides, doc comments, error messages and demo is rewritten to read more naturally, and out-of-date statements are corrected. / **ドキュメント。** README、ガイド、コード内の説明、エラーメッセージ、デモの英語を読みやすく直し、古くなっていた記述も訂正しました。
+- **The demo pages show their data credits once.** The footer no longer repeats the credit line, and a bare page with a credit in its corner carries only a short line below. / **デモのページは、データの出典を1回だけ表示するようになりました。** フッターの出典の文の繰り返しをなくし、角に出典がある単独のページは、下には短い1行だけを表示します。
+- **The markers, star, flight and distance embed pages follow the page's language** in their header and credit line, and both are readable on the dark background. / **マーカー、星、星へ飛ぶ、距離の埋め込みのページは、見出しと出典の行がページの言語で表示されます。** 暗い背景でも読めるようになりました。
+- **The README has a section about the name,** and the CDN examples name this version. / **README に名前についての節を追加しました。** CDN の例はこのバージョンを指定しています。
+- **Updates.** `@johnmorrisdotca/kazoku-ui` is now 1.17.0 or newer, and the build uses newer vite and terser, which close security alerts. / **更新。** `@johnmorrisdotca/kazoku-ui` は 1.17.0 以上になりました。ビルドに使う vite と terser も新しくし、セキュリティの警告を解消しました。
 
 ## [1.4.0] - 2026-12-22
 
