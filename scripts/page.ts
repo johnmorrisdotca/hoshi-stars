@@ -18,9 +18,10 @@ function frame(html: string, title: string, description: string, jaTitle?: strin
   const what = (value: string, name: string): string => (value.replace(new RegExp(`^(?:${name}|Hoshi Stars(?: 星)?)\\s*[:：]\\s*`), ""));
   const texts: PageTexts = { en: { name: "Hoshi Stars 星", what: what(title, "Hoshi Stars 星"), description } };
   if (jaTitle) texts.ja = { name: "星 Hoshi Stars", what: what(jaTitle, "星 Hoshi Stars"), description: jaDescription ?? description };
-  // A page with the corner credit already links to every credit.
+  // A page with the corner credit already links to every credit. In an embed the script writes that credit, so this line is for a page without scripts.
+  const short = pageCreditsHtml({ en: "Stars: Yale Bright Star Catalogue and others.", ja: "星: イェール輝星カタログほか。" }, { embed });
   const credits = corner
-    ? pageCreditsHtml({ en: "Stars: Yale Bright Star Catalogue and others.", ja: "星: イェール輝星カタログほか。" }, { embed })
+    ? embed ? `<noscript>${short}</noscript>` : short
     : pageCreditsHtml({ en: WORDS.en.foot, ja: WORDS.ja.foot }, { href: NOTICE, embed });
   const header = embed ? "" : pageHeaderHtml(texts, { meta: true, sheets: "kids.html" });
   return html.replace("<!--frame:header-->", header).replace("<!--frame:credits-->", credits);

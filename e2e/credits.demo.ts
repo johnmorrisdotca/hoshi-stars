@@ -42,6 +42,14 @@ test("the markers page's header and credits follow the page into Japanese", asyn
   await expect(page.locator("kazoku-page-credits")).toContainText("イェール輝星カタログ");
 });
 
+for (const path of ["embed.html", "embed-quiz.html"]) {
+  test(`${path} has its credit in the corner and no second line under the picture`, async ({ page }) => {
+    await page.goto(`/hoshi-stars/${path}?lang=ja`);
+    await expect(page.getByTestId("frame-credit")).toBeVisible();
+    await expect(page.locator("kazoku-page-credits")).toHaveCount(0);
+  });
+}
+
 // MODULES-1827: a quick double tap on a button zooms an iPhone's page unless the page asks for presses only; the page frame (kazoku-ui 0.54.5) sets `touch-action: manipulation` on the document.
 for (const path of PAGES) {
   test(`${path || "the home page"} asks for presses, not zooms, on a double tap`, async ({ page }) => {
