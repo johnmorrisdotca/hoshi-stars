@@ -2,16 +2,16 @@
 title: The stars
 section: how-to
 order: 2
-description: The 5,080 stars of the Yale Bright Star Catalogue, how to find one by name, number or brightness, what each field means, and how a star moves.
+description: The 5,080 stars of the Yale Bright Star Catalogue, how to find one by name, number or brightness, what each field means, and how stars move.
 ---
 
 [日本語](ja/stars.md)
 
-The main entry point is the bright stars: every star of magnitude 6.0 and brighter in the Yale Bright Star Catalogue, which is about all a person can see from a dark place without a telescope. It is a table of about 100 kB gzipped, and no other part of the package imports it unless it has to.
+The main import is the bright stars: every star of magnitude 6.0 or brighter in the Yale Bright Star Catalogue, which is about everything a person can see without a telescope from a dark place. The table is about 100 kB gzipped, and no other part of the package imports it unless it has to.
 
-## How many
+## How many there are
 
-Magnitude runs the wrong way: the smaller the number, the brighter the star. `stars({ magnitude })` gives the stars as bright as that and brighter, brightest first:
+Magnitude measures brightness, and it runs backward: the smaller the number, the brighter the star. `stars({ magnitude })` returns the stars of that magnitude or brighter, brightest first:
 
 ```js
 import { stars } from "@johnmorrisdotca/hoshi-stars";
@@ -21,9 +21,9 @@ console.log(counts.join(" "));
 // 15 50 174 518 1630 5080
 ```
 
-That is 15 stars as bright as magnitude 1, 50 to 2, 174 to 3, 518 to 4, 1,630 to 5 and 5,080 to 6. With no option you get all 5,080.
+So there are 15 stars of magnitude 1 or brighter, 50 to magnitude 2, 174 to 3, 518 to 4, 1,630 to 5 and 5,080 to 6. With no option you get all 5,080.
 
-## Find one
+## Find a star
 
 ```js
 import { starByHr, starByName } from "@johnmorrisdotca/hoshi-stars";
@@ -38,9 +38,9 @@ console.log(starByName("Atlantis"));
 // undefined
 ```
 
-`starByName` takes a common name (335 stars have one, spelled as the IAU Working Group on Star Names spells them) a katakana name (`シリウス`) or a designation, in any case. `starByHr` takes the Bright Star Catalogue number, which never changes. Both give `undefined` for what is not there, never an error.
+`starByName` takes a common name (335 stars have one, spelled as the IAU Working Group on Star Names spells it), a katakana name (`シリウス`) or a designation, in any case. `starByHr` takes the Bright Star Catalogue number, which never changes. Both return `undefined` for a star that is not there; they never throw.
 
-## What a star holds
+## What a star record has
 
 | Field | Meaning |
 |---|---|
@@ -52,14 +52,14 @@ console.log(starByName("Atlantis"));
 | `magnitude` | Visual magnitude. |
 | `colourIndex`, `spectralClass` | B-V and the spectral class and subclass (`A1`). See [Colour and distance](colour-and-distance.md). |
 | `spectralType`, `luminosityClass` | The whole spectral type as the catalogue gives it (`M1-2Ia-Iab` for Betelgeuse) and the luminosity class in it (`Ia` supergiant, `III` giant, `V` dwarf), which is `undefined` where the type states none. |
-| `properMotionRaMas`, `properMotionDecMas` | How the star drifts, in milliarcseconds a year. |
-| `parallaxMas`, `parallaxErrorMas`, `parallaxSource` | The parallax in milliarcseconds, its standard error, and where it is from: `"GCTP"` (the Yale parallax catalogue, to a tenth of a milliarcsecond, with an error), `"BSC"` or `"dynamical"` (the Bright Star Catalogue's, to a whole milliarcsecond, no error). 0 and `undefined` where the star has none. [`starDistance`](colour-and-distance.md) turns them into a distance with its range. |
+| `properMotionRaMas`, `properMotionDecMas` | The proper motion, the star's drift across the sky, in milliarcseconds a year. |
+| `parallaxMas`, `parallaxErrorMas`, `parallaxSource` | The parallax (the small shift in position as the Earth goes round the Sun) in milliarcseconds, its standard error and its source: `"GCTP"` (the Yale parallax catalogue, to a tenth of a milliarcsecond, with an error), or `"BSC"` or `"dynamical"` (from the Bright Star Catalogue, to a whole milliarcsecond, with no error). The values are 0 and `undefined` where the star has none. [`starDistance`](colour-and-distance.md) turns them into a distance with its range. |
 
-Every star is frozen: you cannot change the shared table by accident.
+Every star object is frozen, so you cannot change the shared table by accident.
 
-## Where it is now
+## Where a star is now
 
-The positions are for 2000. A star drifts, a very little each year, and `starPosition(star, when)` carries it to a moment. `when` is a `Date` or milliseconds since 1970, because the package never reads the clock:
+The positions are for the year 2000 (J2000). Stars drift very slightly each year, and `starPosition(star, when)` moves one to a given time. `when` is a `Date` or milliseconds since 1970, because the package never reads the clock:
 
 ```js
 import { starByName, starPosition } from "@johnmorrisdotca/hoshi-stars";
@@ -70,4 +70,4 @@ console.log((later.declination - arcturus.declination).toFixed(3), "degrees in 1
 // -0.055 degrees in 100 years
 ```
 
-The result stays in the J2000 frame. It does not turn the sky for precession; `/sky` does that when you ask for a place and a moment (see [Sky charts](sky-charts.md)).
+The result is still in J2000 coordinates. It does not allow for precession, the slow wobble of the Earth's axis; `/sky` does that when you give it a place and a time (see [Your sky](tour-sky.md#your-sky-and-the-sky-from-another-planet)).

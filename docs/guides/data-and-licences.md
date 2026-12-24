@@ -2,16 +2,16 @@
 title: Data and licences
 section: explanation
 order: 20
-description: Where each part of the data comes from, what each licence lets an MIT package pass on, and what is deliberately left out.
+description: Where each part of the data comes from, what each licence allows an MIT package to redistribute, and what is deliberately left out.
 ---
 
 [日本語](ja/data-and-licences.md)
 
-The code is MIT. The data is in tiers, and a tier is in the package only if its licence lets an MIT package pass it on. `NOTICE.md` in the repository names every source, the sentence relied on and the day it was read; this page is the short version.
+The code is MIT. Data is included only if its licence allows an MIT package to redistribute it. `NOTICE.md` in the repository names every source, quotes the sentence relied on and gives the date it was read; this page is the short version.
 
-| Part | Source | Footing |
+| Part | Source | Terms |
 |---|---|---|
-| The 5,080 stars | The Yale Bright Star Catalogue (Hoffleit and Warren 1991), from NASA HEASARC | The catalogue calls itself public domain and asks for credit, which the notice gives. There is no formal licence text, so the footing is informal. |
+| The 5,080 stars | The Yale Bright Star Catalogue (Hoffleit and Warren 1991), from NASA HEASARC | The catalogue calls itself public domain and asks for credit, which `NOTICE.md` gives. There is no formal licence text, so this is informal. |
 | Star names | The IAU Working Group on Star Names | A list of facts. |
 | The 88 constellations, in English and Japanese | The IAU list; the National Astronomical Observatory of Japan | Names are facts, typed from published lists. No Wikipedia text. |
 | Constellation boundaries | N. G. Roman (1987) from E. Delporte (1930), VizieR VI/42 | No licence stated; kept with credit and removed on request. A list of facts (Delporte's 1930 boundaries, re-sorted by Roman). Read through VizieR: see below. |
@@ -25,18 +25,18 @@ The code is MIT. The data is in tiers, and a tier is in the package only if its 
 
 The Yale General Catalogue of Trigonometric Stellar Parallaxes (CDS I/238A), Roman's boundary table (VI/42) and the Third Reference Catalogue of Bright Galaxies (VII/155) were read through VizieR, the catalogue service of the Centre de Données astronomiques de Strasbourg (CDS). The CDS said on 2026-11-12 that VizieR's redistribution terms are set catalogue by catalogue, that the original producers' terms come first, and that any reuse, software included, must cite both the service and the original authors. None of the three ReadMes assigns a licence (RC3's asks for an acknowledgement of the catalogue and its authors), and the values used are facts, so they are used with both credits. This package makes use of data from the VizieR catalogue access tool, CDS, Strasbourg, France (https://doi.org/10.26093/cds/vizier). The original description of the VizieR service was published in F. Ochsenbein, P. Bauer and J. Marcout (2000), "The VizieR database of astronomical catalogues", Astronomy and Astrophysics Supplement Series 143, 23 (https://doi.org/10.1051/aas:2000169). Nothing is taken from SIMBAD or from Aladin's HiPS tiles, which are share-alike (ODbL). The full wording is in `NOTICE.md`.
 
-## The values from NED, and one switch to drop them
+## Values from NED, and a switch to leave them out
 
-Three kinds of value come from NASA/IPAC NED: the positions of 545 Messier, NGC and IC objects, the shapes of 2,799 galaxies, and the places of 217 supermassive black holes (the host galaxy's position). Each of the three data builds, `scripts/make-deep-sky-data.py`, `scripts/make-deep-sky-shapes.py` and `scripts/make-black-hole-data.py`, takes the same switch, `--no-ned`, and then writes data with no NED value, using the other source in each case: Wikidata's positions, RC3's shapes alone, and Wikidata's positions for the black holes' host galaxies. It is not used for the shipped data. What it changes: 35 of the 545 positions are a degree or more further off (Wikidata's own value is wrong), 2,799 galaxies lose their shape and are drawn as the dotted symbol, and 47 black holes whose host is not an NGC, IC or Messier object lose their place and are left out (301 black holes become 254). `NOTICE.md` has the counts and the sources.
+Three kinds of value come from NASA/IPAC NED: the positions of 545 Messier, NGC and IC objects, the shapes of 2,799 galaxies, and the positions of 217 supermassive black holes (taken from the host galaxy). The three data build scripts, `scripts/make-deep-sky-data.py`, `scripts/make-deep-sky-shapes.py` and `scripts/make-black-hole-data.py`, each accept `--no-ned`. They then write data with no NED values, using the other source instead: Wikidata's positions, RC3's shapes alone, and Wikidata's positions for the black holes' host galaxies. The published data is not built this way. With the switch, 35 of the 545 positions are off by a degree or more (Wikidata's value is wrong), 2,799 galaxies lose their shape and are drawn with the dotted symbol, and 47 black holes whose host is not an NGC, IC or Messier object have no position and are left out (301 black holes become 254). `NOTICE.md` has the counts and the sources.
 
-## Left out on purpose
+## Deliberately left out
 
-- **ESA's Hipparcos, Tycho and Gaia** are CC BY-NC 3.0 IGO: non-commercial, which an MIT package cannot pass on.
-- **HYG, AT-HYG and OpenNGC** are CC BY-SA, which would put share-alike on this package's data.
-- **Stellarium's sky-culture files** are GPL, and **d3-celestial's data** has no stated licence. The constellation figures here are our own for that reason.
+- **ESA's Hipparcos, Tycho and Gaia** are CC BY-NC 3.0 IGO: non-commercial, a restriction an MIT package cannot pass on.
+- **HYG, AT-HYG and OpenNGC** are CC BY-SA, which would put a share-alike condition on this package's data.
+- **Stellarium's sky-culture files** are GPL, and **d3-celestial's data** has no stated licence. That is why the constellation figures here are our own.
 
-Stars fainter than 6.0 are not in the package. When a clear-licence catalogue is found they will be a tier of their own.
+Stars fainter than 6.0 are not in the main import; the [faint stars](faint-stars.md) are a separate one, from UCAC4.
 
-## How a number is checked
+## How the numbers are checked
 
-A test holds each count and each famous value: 15, 50, 174, 518, 1,630 and 5,080 stars to magnitudes 1 to 6; every bright star lies in the constellation the catalogue names, by the boundaries; every line's stars lie in its own constellation; the Messier, NGC and IC positions are NED's wherever Wikidata's was more than a minute of arc away. A failing test is a reason not to publish.
+Tests check each count and each well-known value: 15, 50, 174, 518, 1,630 and 5,080 stars to magnitudes 1 to 6; every bright star is in the constellation the catalogue names, according to the boundaries; the stars of every constellation line are in that constellation; and a Messier, NGC or IC position is NED's wherever Wikidata's was more than an arc-minute away. The package is not published if a test fails.

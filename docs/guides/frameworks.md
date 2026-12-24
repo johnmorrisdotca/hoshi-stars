@@ -7,7 +7,7 @@ description: Draw a chart in React, Vue, Svelte and Angular, each as one small c
 
 [日本語](ja/frameworks.md)
 
-The package has no component of its own: it gives you numbers, and a chart is a string of SVG. Every framework puts such a string in with its own "raw HTML" way. The string holds only what your own code drew, from the package's numbers, so it is safe to trust here; never build it from user input.
+The package has no components of its own: it gives you numbers, and you turn them into a chart as an SVG string. Every framework can insert such a string through its "raw HTML" feature. Here the string contains only what your code built from the package's data, so it is safe to trust. Never build it from user input.
 
 ## React
 
@@ -42,7 +42,7 @@ export function Orion() {
 }
 ```
 
-`dangerouslySetInnerHTML` is React's raw-HTML way. Drawn on a server (`renderToString`), the chart is in the first HTML.
+`dangerouslySetInnerHTML` is React's raw-HTML feature. With server rendering (`renderToString`), the chart is in the initial HTML.
 
 ## Vue
 
@@ -158,8 +158,8 @@ export class OrionComponent {
 }
 ```
 
-Angular strips markup it does not trust, so the component says plainly that this string is trusted (`bypassSecurityTrustHtml`).
+Angular strips markup it does not trust, so the component states that this string is trusted (`bypassSecurityTrustHtml`).
 
-## One chart that changes
+## A chart that changes
 
-These show a fixed chart. For one that follows a choice, make `orionSvg` take the choices (a centre, a scale, a magnitude) and call it again when they change: it is pure, and a chart of 1,600 stars is a few milliseconds of work. The demo's `demo/chart.ts` does this on every drag.
+These examples show a fixed chart. For one that follows the user's choices, pass them to `orionSvg` (a centre, a scale, a magnitude) and call it again when they change. It is a pure function, and a chart of 1,600 stars takes a few milliseconds. The demo redraws its chart this way on every drag.
