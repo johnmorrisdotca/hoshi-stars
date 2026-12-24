@@ -215,7 +215,7 @@ test.describe("the time is the Sun's time, said beside the time boxes, and Now i
   });
 
   test("the note beside the time boxes says it is not the zone's clock, and that the sky can be an hour out, in English and Japanese", async ({ page }) => {
-    for (const [lang, words] of [["en", ["not the clock of your time zone", "up to about an hour", "daylight saving"]], ["ja", ["時間帯の時計ではありません", "最大1時間", "サマータイム"]]] as const) {
+    for (const [lang, words] of [["en", ["not the time of your time zone", "up to about an hour", "daylight saving"]], ["ja", ["時間帯の時計ではありません", "最大1時間", "サマータイム"]]] as const) {
       await page.goto(`${PAGE}?date=2026-11-08&time=21:00&lang=${lang}`);
       const note = page.getByTestId("pl-time-note");
       for (const word of words) await expect(note).toContainText(word);
@@ -224,7 +224,7 @@ test.describe("the time is the Sun's time, said beside the time boxes, and Now i
       const [time, noteBox, wheel] = await Promise.all([page.locator("#pl-time").boundingBox(), note.boundingBox(), page.getByTestId("pl-wheel").boundingBox()]);
       expect(noteBox!.y).toBeGreaterThan(time!.y);
       expect(noteBox!.y + noteBox!.height).toBeLessThanOrEqual(wheel!.y + 1);
-      await expect(page.locator("label", { has: page.locator("#pl-time") })).toContainText(lang === "ja" ? "太陽時" : "the Sun's time");
+      await expect(page.locator("label", { has: page.locator("#pl-time") })).toContainText(lang === "ja" ? "太陽時" : "solar time");
     }
   });
 });

@@ -60,7 +60,7 @@ test("a figure is found by its name in any language, and picking it shows its ca
   await expect(card).toContainText("běi dǒu");
   await expect(card).toContainText("Dubhe");
   await expect(card).toContainText("Ursa Major");
-  await expect(card).toContainText("our own joins");
+  await expect(card).toContainText("We drew the lines ourselves");
   await open(page, "?culture=chinese&pick=C:jiao3-xiu4");
   await expect(page.getByTestId("picked")).toContainText("Horn");
   await expect(page.getByTestId("picked")).toContainText("Azure Dragon");
@@ -81,7 +81,7 @@ test("a figure is found by its name in any language, and picking it shows its ca
 
 test("a figure with stars not in our data says so on its card, and draws only the stars it has", async ({ page }) => {
   await open(page, "?culture=chinese&pick=C:yu3-lin2-jun1");
-  await expect(page.getByTestId("figure-note").first()).toContainText(/At least \d+ of its stars are not in our data \(fainter than magnitude 6\.0, which the catalogue does not hold, or not named in our source\)/);
+  await expect(page.getByTestId("figure-note").first()).toContainText(/At least \d+ of its stars are not in our data \(fainter than magnitude 6\.0, the catalogue's limit, or not named in our source\)/);
   await open(page, "?culture=chinese&pick=C:bei3-dou3");
   await expect(page.getByTestId("picked")).not.toContainText("not in our data");
 });

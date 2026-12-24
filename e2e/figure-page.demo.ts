@@ -192,15 +192,15 @@ test("the neighbours are the cards of the figure's own sky, in its own writing, 
   await expect(neighbour.locator("rt")).toHaveText("ざ");
 });
 
-test("the limits that apply are said: our own joins, the faint stars missing, and Wikidata for the Chinese names", async ({ page }) => {
+test("the limits that apply are said: lines we drew ourselves, the faint stars missing, and Wikidata for the Chinese names", async ({ page }) => {
   await open(page, "c=wei4-xiu4&culture=chinese");
   const limits = page.getByTestId("cp-limits");
-  await expect(limits).toContainText("our own joins");
+  await expect(limits).toContainText("We drew these lines ourselves");
   await expect(limits).toContainText("Wikidata (CC0)");
   await open(page, "c=yu3-lin2-jun1&culture=chinese");
   await expect(page.getByTestId("cp-limits")).toContainText(/At least \d+ of its stars are not in our data/);
   await open(page, "c=Ori");
-  await expect(page.getByTestId("cp-limits")).toContainText("our own joins");
+  await expect(page.getByTestId("cp-limits")).toContainText("We drew these lines ourselves");
   await expect(page.getByTestId("cp-limits")).not.toContainText("Wikidata");
   await open(page, "c=subaru&culture=japanese");
   await expect(page.getByTestId("cp-limits")).toContainText("a published list");

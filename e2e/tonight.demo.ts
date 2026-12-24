@@ -17,7 +17,7 @@ test("pick Canada and British Columbia and see Sirius on a night, no stars in th
   await expect(page.locator("#field-region")).toBeVisible();
   await page.locator("#region").selectOption({ label: "British Columbia" });
   await expect(summary(page)).toContainText("Night at British Columbia");
-  await expect(summary(page)).toContainText("the brightest Sirius");
+  await expect(summary(page)).toContainText("the brightest is Sirius");
   await expect(names(page).first()).toHaveText("Sirius");
   expect(await page.locator('[data-testid="tn-stars"] circle').count()).toBeGreaterThan(300);
   await expect(polaris(page)).toHaveCount(1);
