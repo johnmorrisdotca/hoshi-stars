@@ -2,52 +2,64 @@
 title: See my sky
 section: how-to
 order: 15
-description: "The sky as someone standing outside sees it: the <hoshi-my-sky> element, and the maths under it (the Moon's phase, rise and set, the planets, the Sun and the camera)."
+description: "The sky as seen by a person standing outside: the <hoshi-my-sky> element and the calculations behind it (the Moon's phase, rise and set, the planets, the Sun and the camera)."
 ---
 
 [日本語](ja/my-sky.md)
 
-`<hoshi-my-sky>` shows what a person standing at a place sees looking up at a moment: a horizon with N, E, S and W on it, the stars and the constellations where they really are, the Moon in its real phase with its rise and set, the planets that are up, the Sun by day, and a dark ground under the horizon. A drag turns you round and tips your head up and down. The [My sky page of the demo](https://johnmorrisdotca.github.io/hoshi-stars/my-sky.html) is the element with a place and a time to choose.
+`<hoshi-my-sky>` shows what a person at a given place and time sees when they look up: a horizon marked N, E, S and W, stars and constellations in their true positions, the Moon in its current phase with its rise and set times, the planets that are up, the Sun by day and dark ground below the horizon. Drag to turn and to tilt your view up or down. The [My sky page of the demo](https://johnmorrisdotca.github.io/hoshi-stars/my-sky.html) is this element with controls for choosing a place and time.
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/hoshi-stars/my-sky/define/+esm"></script>
 <hoshi-my-sky latitude="49.28" longitude="-123.12" timezone="America/Vancouver" style="height: 80vh"></hoshi-my-sky>
 ```
 
-It fills its box, so give it a height. With no `time` it is live: it follows the clock and redraws every ten seconds while the page is showing (a minute for a reader who prefers reduced motion), and at rest it draws nothing.
+The element fills its container, so give the container a height. Without `time` it is live: it follows the clock and redraws every ten seconds while the page is visible (every minute for a user who prefers reduced motion). Otherwise it does not redraw while at rest.
 
-## The attributes
+## Attributes
 
-| Attribute | What it does |
+| Attribute | Effect |
 |---|---|
-| `latitude`, `longitude` | The place, in degrees (north and east are positive). Both are needed; without them the element says so. |
-| `time` | A moment as an ISO text or milliseconds. Left out, the sky is live. |
-| `lang` | `en` or `ja`; else the nearest `lang` above it, watched. |
-| `heading` | The compass direction to face to start: 0 north, 90 east. Left out, toward the equator: south in the north, north in the south. |
-| `pitch` | Degrees above the horizon to start (35). |
-| `fov` | The angle across the smaller side, 20 to 130 (90). |
-| `timezone` | An IANA name for the Moon's rise and set times, the "Drawn at" line and the date of `daylight="night"` (`America/Vancouver`); the reader's own by default. |
-| `info="none"` | Hides the panel of the Moon and the planets. |
-| `constellation-lines` | A strength from 0 to 1, or `off`. The default is a quiet 0.32 in a dark sky. |
-| `star-names` | How many star names, or `off`. The default fits the size. |
-| `distance-min`, `distance-max`, `magnitude-limit` | Keep only the stars at least, at most and no fainter than these: light-years from the Earth and an apparent magnitude. A star with no known distance is hidden while a distance is set; the constellation lines stay. See the sky chart guide, "Filter by distance and brightness". |
-| `filter-bar` | Shows the distance and brightness bars over the sky (folded on a narrow box; `filter-bar="open"` keeps them open). A bar writes the three attributes and sends `hoshi-filter`. |
-| `daylight` | Which sky is drawn: `exact` (the default: the moment as it is, so daylight hides the stars), `night` (the darkest moment of that date's night, solar midnight, found by `nightOf`) or `stars` (the stars even when the Sun is up; `show` still works and means the same). A line at the foot of the sky says which moment is drawn, in the `timezone`: "Drawn at 00:56 GMT-7 on Nov 13". |
-| `target` | Turn to something and ring it: see [See it in my sky](#see-it-in-my-sky). |
+| `latitude`, `longitude` | The location, in degrees (north and east are positive). Both are required, and the element shows a message if either is missing. |
+| `time` | The moment to show, as an ISO string or milliseconds. If omitted, the sky is live. |
+| `lang` | `en` or `ja`. If omitted, the nearest `lang` attribute above the element is used, and changes to it are followed. |
+| `heading` | The compass direction you face at first: 0 is north, 90 is east. If omitted, you face the equator: south in the northern hemisphere and north in the southern. |
+| `pitch` | The starting angle above the horizon, in degrees (35). |
+| `fov` | The field of view (the angle across the shorter side), 20 to 130 degrees (90). |
+| `timezone` | An IANA time zone name, such as `America/Vancouver`, used for the Moon's rise and set times, the "Drawn at" line and the date for `daylight="night"`. The default is the user's time zone. |
+| `info="none"` | Hides the Moon and planet panel. |
+| `constellation-lines` | Line opacity from 0 to 1, or `off`. The default in a dark sky is a faint 0.32. |
+| `star-names` | The number of star names, or `off`. The default depends on the size. |
+| `distance-min`, `distance-max`, `magnitude-limit` | Show only stars at least or at most this far from Earth, in light-years, and no fainter than this apparent magnitude. Stars with no known distance are hidden while a distance limit is set. Constellation lines stay. See [Filter by distance and brightness](sky-chart.md#filter-by-distance-and-brightness). |
+| `filter-bar` | Shows the distance and brightness sliders over the sky. They start collapsed in a narrow container, and `filter-bar="open"` keeps them open. A slider sets the three attributes and fires `hoshi-filter`. |
+| `daylight` | Which sky to draw. `exact` (the default) is the sky at that moment, so stars are hidden in daylight. `night` is the darkest moment of that date's night (solar midnight, found by `nightOf`). `stars` draws the stars even when the Sun is up (`show` is an older name that still works). A line at the bottom of the sky gives the moment drawn, in the `timezone`, as in "Drawn at 00:56 GMT-7 on Nov 13". |
+| `target` | An object to turn to and circle: see [See it in my sky](#see-it-in-my-sky). |
 
-The properties are `latitude`, `longitude`, `time` (a `Date`, or `null` for live), `heading`, `pitch`, `fov`, `setView({ heading, pitch, fov })`, `target` and `marks` (the next section) and the read-only `sky` (`MySkyReport`: the same report as `skyReport` below, with the `target`). The element sends `hoshi-sky-view` (`MySkyViewDetail`: `heading`, `pitch`, `fov`, `final`) as the view turns, and `hoshi-sky-pick` (`MySkyPick`: `kind` `sun`, `moon`, `planet`, `figure` or `none`, and `id`) when a tap lands on something. The class is `HoshiMySkyElement`, its tag `MY_SKY_TAG` (`hoshi-my-sky`) and `defineMySky()` defines it; `@johnmorrisdotca/hoshi-stars/my-sky/define` does that when imported and `/my-sky/element` only exports the class.
+The element has these members:
 
-A drag, two fingers (pinch), Ctrl and the wheel, the arrow keys (Shift for a bigger step), + and - and Home are the family's view controls, `@johnmorrisdotca/kazoku-ui`. The sky is drawn with the stereographic projection, which keeps shapes true to a view 130 degrees across, so the horizon is a curve. The Moon and the planets are drawn larger than their true size, as every picture of the sky draws them. Stars are hidden as the Sun rises (a star is seen only when it is brighter than a limit that falls from 6 in the dark to -3 in daylight) and dimmed by the air near the horizon.
+- **Properties:** `latitude`, `longitude`, `time` (a `Date`, or `null` for live), `heading`, `pitch`, `fov`, `target` and `marks` (see the next section), the read-only `sky` (a `MySkyReport`, the same report that `skyReport` below returns, plus the `target`) and the method `setView({ heading, pitch, fov })`.
+- **Events:** `hoshi-sky-view` (`MySkyViewDetail`: `heading`, `pitch`, `fov`, `final`) as the view turns, and `hoshi-sky-pick` (`MySkyPick`: `kind` is `sun`, `moon`, `planet`, `figure` or `none`, plus `id`) when you tap something.
+- **Class and tag:** the class is `HoshiMySkyElement`, the tag name is `MY_SKY_TAG` (`hoshi-my-sky`) and `defineMySky()` registers it. Importing `@johnmorrisdotca/hoshi-stars/my-sky/define` registers it for you. `/my-sky/element` only exports the class.
+
+Drag, pinch, Ctrl with the mouse wheel, the arrow keys (with Shift for a bigger step), + and - and Home all work, using this family's shared view controls from `@johnmorrisdotca/kazoku-ui`. The sky uses the stereographic projection, which preserves shapes in views up to 130 degrees across, so the horizon is a curve. As in most pictures of the sky, the Moon and planets are drawn larger than their true size. Stars fade out as the Sun rises (a star is drawn only if it is brighter than a limit that falls from magnitude 6 in the dark to -3 in daylight), and they are dimmed by the atmosphere near the horizon.
 
 ## Fonts and parts
 
-The canvas names of `<hoshi-my-sky>` (the stars, the constellations, the Moon and planets, the target and your marks) read the page's CSS custom properties, as the sky-labels names and the chart do: `--hoshi-label-font` (a font family list), and `--hoshi-label-size` and `--hoshi-label-weight` for the star and constellation names. The other canvas text, the compass letters, reads `--hoshi-sky-font`, and so do the filter bars. Left out, each is the package's own font (Hiragino Sans, Noto Sans JP, then the system's), unchanged. They are read at each draw, so a change shows at the next turn of the view or the next tick.
+The text drawn on the canvas of `<hoshi-my-sky>` (names of stars, constellations, the Moon and planets, the target and your marks) uses CSS custom properties from the page, like the sky labels and the chart:
+
+| Property | Sets |
+|---|---|
+| `--hoshi-label-font` | the font family list |
+| `--hoshi-label-size`, `--hoshi-label-weight` | the size and weight of star and constellation names |
+| `--hoshi-sky-font` | the font of the compass letters and the filter bars |
+
+If they are not set, the package's font stack is used (Hiragino Sans, Noto Sans JP, then the system font). They are read on every draw, so a change takes effect the next time the view turns or the clock ticks.
 
 ```css
 hoshi-my-sky { --hoshi-label-font: "Georgia", serif; --hoshi-label-size: 13px; --hoshi-sky-font: system-ui; }
 ```
 
-The Moon card and the filter bars can be styled with `::part()`: `panel`, `title` (the card's heading, 14px and 600 by default), `rows` (its lines) and `toggle` (the fold button: 32px high, 8px radius, a blue border) on `<hoshi-my-sky>`; `filters`, `filters-title`, `filters-toggle`, `filters-group`, `filters-legend`, `filters-label`, `filters-range`, `filters-count` and `filters-reset` on the filter bars of the three elements.
+You can style the Moon card and filter bars with `::part()`. On `<hoshi-my-sky>` the parts are `panel`, `title` (the card heading, 14px and weight 600 by default), `rows` (its lines) and `toggle` (the collapse button, 32px high with an 8px radius and a blue border). The filter bars of all three elements have `filters`, `filters-title`, `filters-toggle`, `filters-group`, `filters-legend`, `filters-label`, `filters-range`, `filters-count` and `filters-reset`.
 
 ```css
 hoshi-my-sky::part(title) { font-size: 16px; }
@@ -55,9 +67,9 @@ hoshi-my-sky::part(toggle) { border-radius: 999px; border-color: currentColor; }
 hoshi-chart::part(filters) { background: #101a3a; }
 ```
 
-## The maths under it
+## The calculations
 
-The element only draws. Every number it draws is a pure function in `@johnmorrisdotca/hoshi-stars/my-sky` (no DOM, no clock, no star table), with tests against published values:
+The element only does the drawing. Every number it shows comes from a pure function in `@johnmorrisdotca/hoshi-stars/my-sky` (no DOM, clock or star table), tested against published values:
 
 ```js
 import { moonPhase, moonRiseSet, skyReport } from "@johnmorrisdotca/hoshi-stars/my-sky";
@@ -72,18 +84,18 @@ console.log(new Date(next.set).toISOString().slice(0, 16), next.rise > next.set)
 console.log(moonPhase(new Date("2026-11-24T15:01:00Z")).name); // full
 ```
 
-- `skyReport(observer, when)` is the Sun, the Moon (`MoonInSky`: altitude, azimuth, its `phase`, the next `rise` and `set`, its size and the direction of the Sun) and the five planets (`PlanetInSky`), with `limit`, the faintest star seen against that sky (`limitingMagnitude(sunAltitude)`). `SkyReport` is its type.
-- `moonPosition(when)` (`MoonPosition`), `moonPhase(when)` (`MoonPhase`, `MoonPhaseName`), `moonHorizontal(observer, when)` and `moonRiseSet(observer, when)`: the Almanac's low-precision lunar series, good to about 0.3 degrees, a few minutes in a rise or set and 0.3 percent in the lit part. A test holds them to wakusei-planets' ELP series, which is a development tool only: this package never imports it.
-- `planetPlaces(when)` (`PlanetPlace`, `NakedEyePlanet`, `NAKED_EYE_PLANETS`): Mercury to Saturn from Standish's approximate elements for 1800 to 2050 (a few arc-minutes) with the Almanac's magnitudes.
-- `sunPlace(when)`: the Sun's position of the date and its distance.
-- `localFrame(observer, when)` (`LocalFrame`, `Direction`) and `altitudeAzimuth(direction)`: one turn from a J2000 position to east, north and up, equal to `horizontal` in [your sky](sky-charts.md) and fast enough for the whole catalogue.
+- `skyReport(observer, when)` returns a `SkyReport`: the Sun, the Moon (`MoonInSky`: altitude, azimuth, `phase`, next `rise` and `set`, apparent size and the direction of the Sun), the five planets (`PlanetInSky`) and `limit`, the faintest star visible in that sky (`limitingMagnitude(sunAltitude)`). Altitude is the angle above the horizon, and azimuth the compass bearing.
+- `moonPosition(when)` (`MoonPosition`), `moonPhase(when)` (`MoonPhase`, `MoonPhaseName`), `moonHorizontal(observer, when)` and `moonRiseSet(observer, when)` use the Astronomical Almanac's low-precision formulas for the Moon. They are accurate to about 0.3 degrees, a few minutes for rise and set and 0.3 percent for the illuminated fraction. A test checks them against the ELP series in wakusei-planets, which is used only during development. This package never imports it.
+- `planetPlaces(when)` (`PlanetPlace`, `NakedEyePlanet`, `NAKED_EYE_PLANETS`): Mercury to Saturn, from Standish's approximate orbital elements for 1800 to 2050 (accurate to a few arc-minutes), with the Almanac's magnitudes.
+- `sunPlace(when)`: the Sun's position on that date and its distance.
+- `localFrame(observer, when)` (`LocalFrame`, `Direction`) and `altitudeAzimuth(direction)`: a single rotation from J2000 coordinates to east, north and up. It gives the same result as `horizontal` in [your sky](sky-charts.md) and is fast enough for the whole catalogue.
 - The camera: `SkyCamera`, `ScreenSpot`, `CameraAxes`, `cameraAxes`, `projectDirection`, `directionAt`, `viewScale`, `degreesPerPixel`, `clampView`, `openingHeading`, `PITCH_MIN`, `PITCH_MAX`, `FOV_MIN` and `FOV_MAX`.
 - The colours of the sky and ground: `skyColours(sunAltitude)` and `paintBackground`.
-- The words: `mySkyWords(language)` (`MySkyWords`, `MySkyLanguage`), `say`, `compassPoint` and `COMPASS` (`CompassPoint`).
+- The text: `mySkyWords(language)` (`MySkyWords`, `MySkyLanguage`), `say`, `compassPoint` and `COMPASS` (`CompassPoint`).
 
 ## See it in my sky
 
-A page that talks about a star, a planet or a constellation can open My sky turned to it: set `target` and the view glides to the thing (it jumps for a reader who prefers reduced motion), rings it with its name and says whether it is up.
+If your page mentions a star, planet or constellation, it can open My sky facing it. Set `target`, and the view moves smoothly to it (or jumps, for a user who prefers reduced motion), circles it, labels it and says whether it is up.
 
 ```html
 <hoshi-my-sky id="sky" latitude="49.28" longitude="-123.12" timezone="America/Vancouver" style="height: 80vh"></hoshi-my-sky>
@@ -98,29 +110,29 @@ A page that talks about a star, a planet or a constellation can open My sky turn
 </script>
 ```
 
-`target` is an attribute and a property, and takes:
+`target` is both an attribute and a property. It accepts:
 
-| Target | What it turns to |
+| Target | What the view turns to |
 |---|---|
-| a star's id, such as `betelgeuse`, `hr-2061` or `alpha-orionis` | The star; the ids are those of `nameRows` in [the names index](names.md), and a Messier object such as `m31` works too. |
+| a star's id, such as `betelgeuse`, `hr-2061` or `alpha-orionis` | The star. The ids are those of `nameRows` in [the names index](names.md), and a Messier object such as `m31` also works. |
 | `planet:mars` | One of the five bright planets: `mercury`, `venus`, `mars`, `jupiter`, `saturn`. |
 | `moon`, `sun` | The Moon or the Sun. |
-| `constellation:Ori` | A constellation, by its abbreviation or any name `constellation` takes (`constellation:Orion`, `constellation:オリオン座`). |
-| `{ azimuth, altitude, label }` | A point of your own (the property only): degrees from north through east and above the horizon, and the words to write beside it. |
+| `constellation:Ori` | A constellation, by its abbreviation or any name that `constellation` accepts (`constellation:Orion`, `constellation:オリオン座`). |
+| `{ azimuth, altitude, label }` | A point of your own (property only): the azimuth in degrees from north through east, the altitude above the horizon and the label to show. |
 
-What it does when set:
+What happens when you set it:
 
-- **The view turns to it.** A star, a planet, the Moon, the Sun or a point is centred (the field of view stays, narrowed to 90 degrees if it was wider). A constellation is framed whole: faced at the middle of its stars and wide enough for the farthest, between 20 and 130 degrees, and its lines are lit. The glide takes under a second, never more than one frame is asked for at a time, and when it has arrived nothing is drawn until something changes. A drag, the wheel or a key stops it where it is. Setting the same target again glides to it again, and `null` takes the ring away.
-- **It is ringed with its name**, and a card says where it is: `Saturn: 40° above the horizon, south-east`, with when it sets. The ring stays on the object as the sky moves: a live sky works out its place again every ten seconds (a minute under reduced motion), and a rise or a set is not worked out again until it has passed.
-- **If it is below the horizon**, the card says so and which way it lies (`Sirius is below the horizon: 25° down, toward the east`) with its next rise (`Rises 11:31 p.m.`), the view faces its direction with the horizon in sight, and a marker on the horizon says where it will come up. A star that never rises at the place says `never rises from here` and one that never sets says `is always above the horizon here`; a planet, the Moon or the Sun with no rise in the next day says so. A constellation counts as up when the middle of its stars is.
-- **The page is told.** `hoshi-sky-target` (`MySkyTargetDetail`) is sent when the view has arrived with `reached` true, and with `reached` false if a hand or a new target stopped it first; it holds the target as set, its `kind`, its `label` in the language shown, its `altitude`, `azimuth` and `up`. `sky.target` (`MySkyTargetReport`, in `MySkyReport`) holds the same with the next `rise` and `set` (milliseconds since 1970, or `null`) and `always` and `never`, and is `null` while there is no target or the id names nothing (the card then says `Nothing called … was found`).
-- **A target waits for its place.** Set before `latitude` and `longitude`, it turns when they arrive, and when the element has no size yet (in a closed dialog) the view jumps to it, so it is already there when the dialog opens.
+- **The view turns to the target.** A star, planet, the Moon, the Sun or a point is centred, and the field of view stays the same unless it was wider than 90 degrees. A constellation is framed whole: the view faces the middle of its stars, is wide enough for the farthest one (between 20 and 130 degrees) and highlights its lines. The movement takes under a second, requests at most one animation frame at a time, and nothing is drawn after it arrives until something changes. A drag, the wheel or a key stops it. Setting the same target again repeats the movement, and `null` removes the circle.
+- **The target is circled and labelled**, and a card gives its position and set time: `Saturn: 40° above the horizon, south-east`. The circle stays on the object as the sky moves. A live sky recalculates the position every ten seconds (every minute with reduced motion), and rise and set times are recalculated only after they have passed.
+- **If it is below the horizon**, the card says how far and in which direction (`Sirius is below the horizon: 25° down, toward the east`) and when it next rises (`Rises 11:31 p.m.`). The view faces that way with the horizon visible, and a marker on the horizon shows where it will appear. For a star that never rises at that location, the card says `never rises from here`, and for one that never sets, `is always above the horizon here`. The card also says when a planet, the Moon or the Sun does not rise in the next day. A constellation counts as up when the middle of its stars is up.
+- **Your page is notified.** The element fires `hoshi-sky-target` (`MySkyTargetDetail`) with `reached: true` when the view arrives, or `reached: false` if a user action or a new target stops it first. The detail has the target as you set it, its `kind`, its `label` in the current language, and `altitude`, `azimuth` and `up`. `sky.target` (a `MySkyTargetReport`, inside `MySkyReport`) has the same, plus the next `rise` and `set` (milliseconds since 1970, or `null`) and `always` and `never`. It is `null` when there is no target or the id matches nothing (the card then says `Nothing called … was found`).
+- **A target waits for the location.** If you set it before `latitude` and `longitude`, the view turns once they arrive. If the element has no size yet (in a closed dialog), the view jumps, so it is already facing the target when the dialog opens.
 
-A star's id is looked up in the names index the first time one is needed, so a page that only uses planets, the Moon, the Sun, constellations and points never loads it; a star by catalogue number (`hr-2061`) does not need it either.
+A star id such as `betelgeuse` is looked up in the names index the first time one is needed. A page that only uses planets, the Moon, the Sun, constellations and points never loads the index, and neither does a catalogue number (`hr-2061`).
 
-### The page's own points
+### Your own points
 
-`marks` is a list of points a page draws on the sky itself: a satellite's place each second, a probe, a landmark. Each is `{ id, azimuth, altitude, label, kind? }` (`SkyMark`); a `satellite` is drawn as a diamond and anything else as a dot, with the label beside it, dimmed when it is below the horizon.
+`marks` is a list of your own points to draw on the sky, such as a satellite's position updated each second, a probe or a landmark. Each is a `SkyMark`, `{ id, azimuth, altitude, label, kind? }`. A `satellite` is drawn as a diamond and any other kind as a dot, with its label beside it, dimmed when it is below the horizon.
 
 ```html
 <script type="module">
@@ -130,11 +142,11 @@ A star's id is looked up in the names index the first time one is needed, so a p
 </script>
 ```
 
-A press on a mark (a tap, or Enter on its button: each mark is a button in a list a screen reader and Tab can reach) sends `hoshi-sky-mark` (`MySkyMarkDetail`: `id`, `label`, `kind`, `azimuth`, `altitude`). Nothing is drawn at rest: the sky is drawn again only when the marks or the view change, so a page can set `marks` every second, and a list that is the same as the last one (mark for mark) draws nothing. An entry with no `id`, a number that is not finite or an `id` already in the list is dropped, and no more than 500 are kept (`cleanMarks`, `MARKS_MAX`, `sameMarks`).
+Tapping a mark, or pressing Enter on its button, fires `hoshi-sky-mark` (`MySkyMarkDetail`: `id`, `label`, `kind`, `azimuth`, `altitude`). Each mark is a button in a list that screen readers and the Tab key can reach. The sky is redrawn only when the marks or the view change, so you can set `marks` every second, and setting a list identical to the previous one draws nothing. Entries with no `id`, with a number that is not finite or with a duplicate `id` are dropped, and at most 500 are kept (`cleanMarks`, `MARKS_MAX`, `sameMarks`).
 
-### The maths
+### Calculating without the element
 
-The same pure functions the element uses are in `@johnmorrisdotca/hoshi-stars/my-sky`, so a page can say where a thing is without the element:
+The element's pure functions are exported from `@johnmorrisdotca/hoshi-stars/my-sky`, so your page can calculate where an object is without the element:
 
 ```js
 import { resolveStarId, resolveTarget, targetInSky, viewOfObject } from "@johnmorrisdotca/hoshi-stars/my-sky";
@@ -150,14 +162,16 @@ console.log(sirius.up, Math.round(sirius.altitude), new Date(sirius.rise).toISOS
 console.log(viewOfObject(sirius.altitude, sirius.azimuth, 90).pitch); // 10
 ```
 
-- `parseTarget(target)` (`ParsedTarget`, `SkyTarget`, `SkyPoint`) reads a target text or a point and says which kind it is; nothing is looked up. `resolveTarget(target)` works out what needs nothing loaded (a planet, the Moon, the Sun, a constellation, a point, a star by catalogue number) and gives `"later"` for an id that `resolveStarId(id)` looks up in the names index (`ResolvedTarget`: its `kind`, its `label` in English and Japanese, its `locator` and, for a constellation, its `figure`).
-- `locate(locator, observer, when)` is where it stands (`altitude`, `azimuth`); `riseAndSet(locator, observer, when)` (`RiseAndSet`) is the next `rise` and `set` and whether it is `always` or `never` up; `targetInSky(locator, observer, when, times?)` (`TargetInSky`) is both, with `up`. A `SkyLocator` is a planet, the Moon, the Sun, a place among the stars (a star's or a constellation's middle) or a point. A star or a planet is followed for 26 hours in steps of six minutes and each crossing found to the second, at the altitude where the air bends its light up (-34 arc-minutes), the Sun at its upper edge (-50 arc-minutes), the Moon by `moonRiseSet`. A star that crosses nothing in a whole turn of the Earth is `always` or `never` up.
-- `viewOfObject(altitude, azimuth, fov)` is the view that centres a thing (a thing more than 8 degrees under the horizon is faced at the horizon with the head tipped 10 degrees up); `viewOfGroup(directions)` frames a group of directions, 1.3 times their spread; `glideView(from, to, fraction)` is the view part of the way along a glide, the short way round and slow at both ends.
-- The element's own types, from `@johnmorrisdotca/hoshi-stars/my-sky/element`: `MySkyTargetDetail` and `MySkyMarkDetail` (the events), `MySkyReport` and `MySkyTargetReport` (the `sky` property).
+- `parseTarget(target)` (`ParsedTarget`, `SkyTarget`, `SkyPoint`) parses a target string or point and reports its kind, without looking anything up.
+- `resolveTarget(target)` resolves everything that needs no extra data (a planet, the Moon, the Sun, a constellation, a point or a star by catalogue number) and returns `"later"` for an id that `resolveStarId(id)` looks up in the names index. A `ResolvedTarget` has its `kind`, its `label` in English and Japanese, its `locator` and, for a constellation, its `figure`.
+- `locate(locator, observer, when)` returns its position (`altitude`, `azimuth`). `riseAndSet(locator, observer, when)` (`RiseAndSet`) returns the next `rise` and `set` and whether it is `always` or `never` up. `targetInSky(locator, observer, when, times?)` (`TargetInSky`) returns both, plus `up`.
+- A `SkyLocator` is a planet, the Moon, the Sun, a fixed position among the stars (a star, or the middle of a constellation) or a point. Rise and set for a star or planet are found by following it for 26 hours in six-minute steps and finding each crossing to the second, at the altitude where the atmosphere bends it into view (-34 arc-minutes). The Sun is measured at its upper edge (-50 arc-minutes), and the Moon uses `moonRiseSet`. A star that never crosses the horizon during a full turn of the Earth is `always` or `never` up.
+- `viewOfObject(altitude, azimuth, fov)` returns the view that centres an object. For an object more than 8 degrees below the horizon, the view faces its direction, tilted 10 degrees up. `viewOfGroup(directions)` frames a group of directions with a margin (1.3 times their spread). `glideView(from, to, fraction)` returns the view partway through a movement, taking the shorter way round and easing at both ends.
+- The element's types, from `@johnmorrisdotca/hoshi-stars/my-sky/element`, are `MySkyTargetDetail` and `MySkyMarkDetail` (the events), and `MySkyReport` and `MySkyTargetReport` (the `sky` property).
 
 ## Opening it from a button
 
-A page that has a place (from the reader's location, or a choice) puts the element in a dialog or a full-screen panel and gives it the numbers:
+A page that knows the location (from the user's device or their choice) can put the element in a dialog or full-screen panel and set the coordinates:
 
 ```html
 <dialog id="sky"><hoshi-my-sky id="my-sky" style="width: min(96vw, 900px); height: 85vh"></hoshi-my-sky></dialog>
