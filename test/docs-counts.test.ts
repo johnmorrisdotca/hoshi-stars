@@ -39,7 +39,7 @@ test("the README's table of tiers and grades is the catalogue's", () => {
   assert.ok(guide.includes(row("Nearby (`/nearby`)", nearbyCount.stars, nearbyCount.grades)), "guide: nearby row");
   assert.ok(guide.includes(row("**Bright and nearby (`/catalogue` with the nearby layer)**", brightCount.stars + nearbyCount.stars, both).replace(/\| ([\d,]+)(?= \|)/g, "| **$1**")), "guide: bright and nearby row");
   assert.ok(guide.includes(`The last row counts the ${n(alsoNearby)} faint stars`));
-  assert.ok(readme.includes(`the ${n(alsoNearby)} faint stars that are also nearby stars are counted once`));
+  assert.ok(readme.includes(`The ${n(alsoNearby)} faint stars that are also nearby stars are counted once`));
   assert.equal(alsoNearby, NEARBY_IN_FAINT.matched + NEARBY_IN_FAINT.ambiguousSettled);
 });
 
@@ -70,5 +70,5 @@ test("the README's sizes are those of docs/bundle-size.json", () => {
   const sizes = (JSON.parse(read("docs/bundle-size.json")) as { entries: Record<string, { gzip: number }> }).entries;
   const kb = (entry: string): string => (sizes[entry]!.gzip / 1000).toFixed(1);
   assert.ok(readme.includes(`(\`chartSvg\`) is ${kb("./chart")} kB minified and gzipped, and \`/chart/element\` and \`/chart/define\` are ${kb("./chart/element")} kB. Most of that is the bright star catalogue (${kb(".")} kB)`));
-  assert.ok(readme.includes(`(${Math.round(sizes["./catalogue"]!.gzip / 1000)} kB gzipped); the nearby stars (\`nearbyLayer\` from \`/catalogue/nearby\`, ${Math.round(sizes["./catalogue/nearby"]!.gzip / 1000)} kB more) and the faint stars a page loaded (\`faintLayer(stars)\` from \`/catalogue/faint\`, ${Math.round(sizes["./catalogue/faint"]!.gzip / 1000)} kB more)`));
+  assert.ok(readme.includes(`(${Math.round(sizes["./catalogue"]!.gzip / 1000)} kB gzipped). The nearby stars (\`nearbyLayer\` from \`/catalogue/nearby\`, ${Math.round(sizes["./catalogue/nearby"]!.gzip / 1000)} kB more) and the faint stars your page has loaded (\`faintLayer(stars)\` from \`/catalogue/faint\`, ${Math.round(sizes["./catalogue/faint"]!.gzip / 1000)} kB more)`));
 });
