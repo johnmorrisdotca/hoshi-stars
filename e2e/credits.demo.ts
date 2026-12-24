@@ -7,12 +7,13 @@ const FRAMES = ["embed.html", "embed-layers.html?spin=off", "embed-quiz.html?lev
 
 for (const lang of ["en", "ja"] as const) {
   for (const path of PAGES) {
-    test(`${path || "the home page"} in ${lang} shows its credits in the footer`, async ({ page }) => {
+    test(`${path || "the home page"} in ${lang} writes its credits once, with a link to every credit`, async ({ page }) => {
       await page.goto(`/hoshi-stars/${path}${path.includes("?") ? "&" : "?"}lang=${lang}`);
-      const footer = page.locator("footer");
-      await expect(footer.locator('[data-say="foot"]')).toContainText(lang === "ja" ? "イェール輝星カタログ" : "Yale Bright Star Catalogue");
-      const all = footer.locator(`a[href="${NOTICE}"]`);
-      await expect(all).toBeVisible();
+      const credits = page.locator("kazoku-page-credits");
+      await expect(credits).toContainText(lang === "ja" ? "イェール輝星カタログ" : "Yale Bright Star Catalogue");
+      await expect(page.locator("footer").filter({ has: page.locator(".family") })).not.toContainText(lang === "ja" ? "イェール輝星カタログ" : "Yale Bright Star Catalogue");
+      const all = page.locator(`a[href="${NOTICE}"]`).filter({ visible: true });
+      await expect(all).toHaveCount(1);
       await expect(all).toContainText(lang === "ja" ? "出典" : "credit");
     });
   }
@@ -34,6 +35,12 @@ for (const lang of ["en", "ja"] as const) {
     });
   }
 }
+
+test("the markers page's header and credits follow the page into Japanese", async ({ page }) => {
+  await page.goto("/hoshi-stars/markers.html?lang=ja");
+  await expect(page.locator("kazoku-page-header")).toContainText("マーカー");
+  await expect(page.locator("kazoku-page-credits")).toContainText("イェール輝星カタログ");
+});
 
 // MODULES-1827: a quick double tap on a button zooms an iPhone's page unless the page asks for presses only; the page frame (kazoku-ui 0.54.5) sets `touch-action: manipulation` on the document.
 for (const path of PAGES) {

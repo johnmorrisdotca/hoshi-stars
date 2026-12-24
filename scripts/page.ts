@@ -10,15 +10,18 @@ const id = "hoshi-stars";
 /** Where every data credit is written in full. */
 const NOTICE = "https://github.com/johnmorrisdotca/hoshi-stars/blob/main/NOTICE.md";
 
-/** The family's footer, with a link to every data credit beside the one-line credit, so a reader need not open anything to find the sources. */
-const footer = (): string => familyFooter({ id }).replace('<span data-say="foot"></span>', `<span><span data-say="foot"></span> <a href="${NOTICE}" data-say="creditsAll"></a></span>`);
+/** The family's footer without its credit line: the page's own credit block, just above it, already says it. */
+const footer = (): string => familyFooter({ id }).replace('<span data-say="foot"></span>', "");
 
 /** The family's page frame, in place of `<!--frame:header-->` and `<!--frame:credits-->`. Japanese words are the page's own. */
-function frame(html: string, title: string, description: string, jaTitle?: string, jaDescription?: string, embed = false): string {
-  const what = (value: string, name: string): string => (value.startsWith(name) ? value.slice(name.length).replace(/^[:\s]+/, "") || value : value);
+function frame(html: string, title: string, description: string, jaTitle?: string, jaDescription?: string, embed = false, corner = false): string {
+  const what = (value: string, name: string): string => (value.replace(new RegExp(`^(?:${name}|Hoshi Stars(?: 星)?)\\s*[:：]\\s*`), ""));
   const texts: PageTexts = { en: { name: "Hoshi Stars 星", what: what(title, "Hoshi Stars 星"), description } };
-  if (jaTitle && jaDescription) texts.ja = { name: "星 Hoshi Stars", what: what(jaTitle, "星 Hoshi Stars"), description: jaDescription };
-  const credits = pageCreditsHtml({ en: WORDS.en.foot, ja: WORDS.ja.foot }, { href: NOTICE, embed });
+  if (jaTitle) texts.ja = { name: "星 Hoshi Stars", what: what(jaTitle, "星 Hoshi Stars"), description: jaDescription ?? description };
+  // A page with the corner credit already links to every credit.
+  const credits = corner
+    ? pageCreditsHtml({ en: "Stars: Yale Bright Star Catalogue and others.", ja: "星: イェール輝星カタログほか。" }, { embed })
+    : pageCreditsHtml({ en: WORDS.en.foot, ja: WORDS.ja.foot }, { href: NOTICE, embed });
   const header = embed ? "" : pageHeaderHtml(texts, { meta: true, sheets: "kids.html" });
   return html.replace("<!--frame:header-->", header).replace("<!--frame:credits-->", credits);
 }
@@ -28,7 +31,16 @@ export function frameFile(file: string, embed = false): string {
   const html = readFileSync(new URL(`../demo/${file}`, import.meta.url), "utf8");
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1]?.trim() || "Hoshi Stars 星";
   const description = html.match(/name="description" content="([^"]*)"/)?.[1] || title;
-  return frame(html, title, description, undefined, undefined, embed);
+  const japanese: Record<string, string> = { "markers.html": WORDS.ja.pageMarkers, "star.html": WORDS.ja.hr_show, "flight.html": WORDS.ja.pageFlight, "embed-flight.html": WORDS.ja.pageFlight, "embed-layers.html": (ALL_WORDS.ja as Record<string, string>)["pageDistance"]! };
+  const corner = file !== "markers.html";
+  // These pages are always dark, and the frame's elements take their colours from `data-theme`. The header stays clear of the corner credit.
+  const page = embed
+    ? html
+    : html
+        .replace("<html", '<html data-theme="dark"')
+        .replace("</head>", `  <style>kazoku-page-header, kazoku-page-credits { display: block; padding: 0 12px; } kazoku-page-header { padding-top: ${corner ? 30 : 8}px; }</style>\n  </head>`)
+        .replace("<!--frame:credits-->", `<script type="module" src="kazoku-parts.js"></script>\n    <!--frame:credits-->`);
+  return frame(page, title, description, japanese[file], undefined, embed, corner);
 }
 const LINKS = [
   { href: "index.html", say: "pageMap" },
