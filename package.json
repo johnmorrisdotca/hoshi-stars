@@ -403,7 +403,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@johnmorrisdotca/kazoku-ui": "^1.16.0"
+    "@johnmorrisdotca/kazoku-ui": "^1.17.0"
   },
   "peerDependencies": {
     "three": ">=0.160.0"
