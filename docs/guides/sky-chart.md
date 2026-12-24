@@ -2,15 +2,15 @@
 title: A sky chart in your page
 section: how-to
 order: 13
-description: "The sky chart of the demo in your own page: <hoshi-chart> with the family's hands, or chartSvg as one SVG string for a server, a build or a print; its attributes, its events, its sizes and the frameworks."
+description: "Add the demo's sky chart to your own page, as the <hoshi-chart> element with pan and zoom controls or as an SVG string from chartSvg for a server, a build or printing. Covers attributes, events, bundle sizes and frameworks."
 ---
 
 [日本語](ja/sky-chart.md)
 
-The demo's sky chart is published: the bright stars (the 5,080 of the Yale Bright Star Catalogue) on any of seven projections, with the Milky Way, the figures' lines, the names, the constellation boundaries, the deep-sky objects, the black holes and a grid, in English or Japanese, in the Western, Japanese or Chinese sky. Two ways to have it:
+The demo's sky chart is part of the package. It draws the 5,080 bright stars of the Yale Bright Star Catalogue in any of seven projections, with the Milky Way, constellation lines, names, constellation boundaries, deep-sky objects, black holes and a grid. It is available in English and Japanese, and shows the Western, Japanese or Chinese sky. You can use it in two ways:
 
-- `<hoshi-chart>` (`@johnmorrisdotca/hoshi-stars/chart/element`, defined by `/chart/define`): an element that fills its box, moves and zooms in your hands, and says what a tap lands on.
-- `chartSvg` (`@johnmorrisdotca/hoshi-stars/chart`): the same drawing as one SVG string, with no DOM and no clock, for a server, a build, a print, or a page that runs no script element.
+- `<hoshi-chart>` (from `@johnmorrisdotca/hoshi-stars/chart/element`, registered by `/chart/define`): an element that fills its container, pans and zooms, and reports what was tapped.
+- `chartSvg` (from `@johnmorrisdotca/hoshi-stars/chart`): the same drawing as an SVG string, with no DOM or clock, for a server, a build, printing or a page that cannot run a script element.
 
 ## The element
 
@@ -36,39 +36,48 @@ The demo's sky chart is published: the bright stars (the 5,080 of the Yale Brigh
 </html>
 ```
 
-A drag moves the sky, two fingers or Ctrl (Command) and the wheel zoom about the pointer, the arrow keys look round, `+` and `-` zoom, and Home or `0` goes back to the opening view. A tap on a star, a deep-sky object, a black hole or a figure sends `hoshi-pick` and marks it. The element draws only when something changes, so at rest it asks the browser for nothing.
+Drag to move the sky. Pinch, or use Ctrl (Command) with the mouse wheel, to zoom about the pointer. The arrow keys pan, `+` and `-` zoom, and Home or `0` returns to the opening view. Tapping a star, a deep-sky object, a black hole or a constellation selects it and fires `hoshi-pick`. The element redraws only when something changes, so it does no work while at rest.
 
-| Attribute | Means |
+| Attribute | Meaning |
 |---|---|
 | `projection` | `stereographic` (the default), `orthographic`, `gnomonic`, `equidistant`, `equirectangular`, `mollweide` or `hammer`. |
-| `ra`, `dec` | The middle of the chart in degrees (84 and 0, Orion, by default). |
-| `zoom` | The chart's own zoom, not the family's "1 is Fit": 1 fits the projection's whole sky (or a hemisphere) in the smaller side, and more is closer. Left out, the projection's opening zoom for the element's size: about 90 degrees of sky across (60 under 600 pixels wide), 3.86 for a 640 by 400 stereographic chart. Home and `0` go back there. |
-| `zoom-min`, `zoom-max` | The zoom range in the same unit, 0.1 to 500. `zoom-max` goes as far as 8000, the range the deep-sky pictures need (they come in a later version). |
-| `magnitude` | The faintest star at the opening zoom (5); zooming in shows fainter ones, as a telescope does. |
-| `layers` | Which of `milky lines boundaries names deep holes ecliptic grid` to draw, space-separated (`milky lines names grid` by default; empty for the stars alone). |
-| `constellation` | A figure to show brighter, with its boundary when it is a constellation: `Ori`, or a figure's id in the Japanese and Chinese skies. Set after a tap, it wins again. |
-| `culture` | `western` (the default), `japanese` or `chinese`; the Japanese and Chinese figures are loaded only when asked for. |
-| `picked` | A star (HR number, `2491` for Sirius) or Messier object (`M42`) marked as picked. Set after a tap, it wins again. |
-| `lang` | `en` or `ja`; left out, the nearest `lang` above the element, followed when it changes. |
-| `theme` | `light` or `dark`, for the focus ring; the sky is night in both. |
-| `show-uncertainty` | Draw the stars of grade C (a rough or missing distance: see [How well a star is known](accuracy.md)) dimmer, so the well-known stars stand out. Off by default; the property is `showUncertainty`. It changes how a star is drawn and nothing else: still nothing is drawn at rest. |
-| `controls="none"` | No hands: a still picture. |
-| `bodies` | Planets, the Moon and other bodies your page has worked out, drawn by magnitude, the Moon with its phase (see [Planets and the Moon on the chart](sky-chart-bodies.md)); the `ecliptic` layer draws the Sun's yearly path. |
-| `markers`, `time-from`, `time-to`, `time-fade`, `tracks` | Your own dated points on the chart, the days shown and the lines joining a group (see [Your own points on the chart](sky-chart-markers.md)). |
+| `ra`, `dec` | The centre of the chart in degrees: right ascension and declination, the sky's longitude and latitude. The default is 84 and 0 (Orion). |
+| `zoom` | The chart's own zoom level, unlike other controls in this family, where 1 means Fit. At 1, the projection's whole sky (or a hemisphere) fits the shorter side, and larger values are closer. If omitted, the projection's opening zoom for the element's size is used: about 90 degrees of sky across (60 under 600 pixels wide), which is 3.86 for a 640 by 400 stereographic chart. Home and `0` return to it. |
+| `zoom-min`, `zoom-max` | The zoom range on the same scale, 0.1 to 500. `zoom-max` can be raised to 8000, the range that the deep-sky pictures need (they come in a later version). |
+| `magnitude` | The faintest star shown at the opening zoom (5). Zooming in shows fainter stars, as a telescope does. |
+| `layers` | The layers to draw, separated by spaces: `milky lines boundaries names deep holes ecliptic grid`. The default is `milky lines names grid`, and an empty value draws only the stars. |
+| `constellation` | A constellation to highlight, with its boundary: `Ori`, or a figure's id in the Japanese and Chinese skies. Changing it overrides a selection made by tapping. |
+| `culture` | `western` (the default), `japanese` or `chinese`. The Japanese and Chinese figures are loaded only when requested. |
+| `picked` | A selected star (HR number, `2491` for Sirius) or Messier object (`M42`). Changing it overrides a selection made by tapping. |
+| `lang` | `en` or `ja`. If omitted, the nearest `lang` attribute above the element is used, and changes to it are followed. |
+| `theme` | `light` or `dark`, for the focus ring. The sky is dark in both. |
+| `show-uncertainty` | Draws grade C stars (rough or missing distance; see [How well a star is known](accuracy.md)) dimmer, so that well-measured stars stand out. Off by default. The property is `showUncertainty`. It only changes how a star is drawn. |
+| `controls="none"` | No pan or zoom controls: a still picture. |
+| `bodies` | Planets, the Moon and other bodies whose positions your page has calculated, drawn by magnitude, and the Moon with its phase (see [Planets and the Moon on the chart](sky-chart-bodies.md)). The `ecliptic` layer draws the Sun's yearly path. |
+| `markers`, `time-from`, `time-to`, `time-fade`, `tracks` | Your own dated points on the chart, the range of days shown and the lines that join a group (see [Your own points on the chart](sky-chart-markers.md)). |
 
 | Event | `detail` |
 |---|---|
-| `hoshi-pick` | `ChartPick`: `{ kind, id, abbreviation? }`. `kind` is `star` (the HR number, with `accuracy`: `{ grade, lightYearsRange, positionResolutionArcsec }`, the star's grade A, B or C, the distance range in light-years, or `null` where there is none, and the size of the last digit of its position in arc-seconds), `deep` (`M42`), `hole` (`cygnus-x-1`), `figure` (its id, with `abbreviation` for a constellation), `body` (one of your `bodies`: its `id`, with its `names`) or `none`. |
-| `hoshi-view` | `ChartViewDetail`: `{ projection, ra, dec, zoom, final }`, as the view changes; `final` once the hand has settled. |
-| `hoshi-marker` | `ChartMarkerDetail`: `{ marker, id, index, source }`, when one of your own points (`markers`) is clicked, tapped, or chosen with Enter or Space. |
+| `hoshi-pick` | `ChartPick`: `{ kind, id, abbreviation? }`. The values of `kind` are listed below. |
+| `hoshi-view` | `ChartViewDetail`: `{ projection, ra, dec, zoom, final }`, fired as the view changes. `final` is `true` once the movement has stopped. |
+| `hoshi-marker` | `ChartMarkerDetail`: `{ marker, id, index, source }`, fired when one of your `markers` is clicked, tapped or chosen with Enter or Space. |
 
-`element.setView({ ra, dec, zoom })` moves it from code, and `element.view` says where it is; `View` is their type. `HoshiChartElement` is the class, `CHART_TAG` the tag, and `defineChart(registry?)` defines it once (a page that loads it twice, or two copies of the package, never throws).
+| `kind` | `id` and other fields |
+|---|---|
+| `star` | the HR number, with `accuracy`: `{ grade, lightYearsRange, positionResolutionArcsec }`, which are the grade (A, B or C), the distance range in light-years (`null` if there is none) and the size of the last digit of the position in arc-seconds |
+| `deep` | a designation such as `M42` |
+| `hole` | an id such as `cygnus-x-1` |
+| `figure` | the figure's id, with `abbreviation` for a constellation |
+| `body` | the `id` of one of your `bodies`, with its `names` |
+| `none` | nothing was hit |
 
-**The hands are kazoku-ui.** They are the family's view controls, `@johnmorrisdotca/kazoku-ui`, this package's one dependency, which npm installs with it and jsDelivr's `/+esm` brings by itself. Only `/chart/element` and `/chart/define` load it: `chartSvg` and every other entry load nothing of it.
+`element.setView({ ra, dec, zoom })` moves the view from code, and `element.view` returns the current view (type `View`). `HoshiChartElement` is the class, `CHART_TAG` is the tag name and `defineChart(registry?)` registers it. It registers only once, so loading it twice, or loading two copies of the package, does not throw.
+
+**The controls come from kazoku-ui.** `@johnmorrisdotca/kazoku-ui`, which has the view controls shared by this family of packages, is the only dependency. npm installs it with this package, and jsDelivr's `/+esm` loads it automatically. Only `/chart/element` and `/chart/define` use it. `chartSvg` and the other entry points do not load it.
 
 ## How well a star is known
 
-A tap on a star says how well it is known: the `accuracy` of the `hoshi-pick` detail holds its grade, the nearest and farthest the distance can be (one standard error of the parallax each way; the farthest is `Infinity` where the error is as large as the parallax) and the position's resolution. The grade is `/accuracy`'s (see [How well a star is known](accuracy.md)). The `show-uncertainty` attribute (or `chartSvg`'s `showUncertainty`) draws the grade C stars at 45% strength (`UNCERTAIN_OPACITY`), each marked `data-uncertain="C"`; grades A and B are drawn as before. The same pieces, `pickAccuracy(star)` and `dimsForUncertainty(star)`, are pure and exported from `/chart`.
+Tapping a star reports how reliable its data is. The `accuracy` field of the `hoshi-pick` detail has its grade, its minimum and maximum distance (one standard error of the parallax either way; the maximum is `Infinity` if the error is as large as the parallax) and the resolution of its position. The grades are those of `/accuracy` (see [How well a star is known](accuracy.md)). The `show-uncertainty` attribute (or `showUncertainty` in `chartSvg`) draws grade C stars at 45% opacity (`UNCERTAIN_OPACITY`) and marks each with `data-uncertain="C"`. Grades A and B are drawn normally. The pure functions behind this, `pickAccuracy(star)` and `dimsForUncertainty(star)`, are exported from `/chart`.
 
 ```js
 import { writeFileSync } from "node:fs";
@@ -112,7 +121,7 @@ console.log("orion-uncertain.svg", svg.includes('data-uncertain="C"'), grade, li
 
 ## Filter by distance and brightness
 
-Two filters keep only the stars you want: a **distance** range in light-years and a **brightness** limit, the faintest apparent magnitude kept (smaller is brighter; the eye reaches about 6). They work on every sky the package draws: `<hoshi-chart>`, `<hoshi-my-sky>` and `<hoshi-flight>` (where the distance and the magnitude are the ones seen from the camera), and `chartSvg` as options. Only star dots and star names are filtered; the constellation lines and the names of the figures stay.
+Two filters limit which stars are shown: a **distance** range in light-years and a **brightness** limit, which is the faintest apparent magnitude to keep (smaller is brighter, and the naked eye reaches about 6). They work on every sky view in the package: `<hoshi-chart>`, `<hoshi-my-sky>`, `<hoshi-flight>` (where distance and magnitude are as seen from the camera) and `chartSvg`, which takes them as options. Only star dots and star names are filtered. Constellation lines and names stay.
 
 ```js
 import { chartSvg } from "@johnmorrisdotca/hoshi-stars/chart";
@@ -133,18 +142,24 @@ console.log(JSON.stringify(filter), starPasses(filter, 3, 40), starPasses(filter
 
 | Attribute | Property | Meaning |
 | --- | --- | --- |
-| `distance-min` | `distanceMin` | Only stars at least this far, in light-years. Left out (property: 0) for no limit. |
-| `distance-max` | `distanceMax` | Only stars no farther than this, in light-years. Left out (property: `Infinity`) for no limit. |
-| `magnitude-limit` | `magnitudeLimit` | Hide stars fainter than this, however far you zoom in. `magnitude` is the faintest at the opening zoom and deepens as you zoom; this is a hard limit on top of it. |
-| `filter-bar` | | Shows the two bars over the sky: a distance range (nearest and farthest) and a brightness limit, as real range inputs with labels, in English and Japanese. On a box narrower than 520 pixels they start folded; `filter-bar="open"` keeps them open. |
+| `distance-min` | `distanceMin` | Show only stars at least this far away, in light-years. No limit if omitted (property: 0). |
+| `distance-max` | `distanceMax` | Show only stars no farther than this, in light-years. No limit if omitted (property: `Infinity`). |
+| `magnitude-limit` | `magnitudeLimit` | Hide stars fainter than this, however far you zoom in. `magnitude` sets the faintest star at the opening zoom and goes fainter as you zoom. This is a fixed limit on top of that. |
+| `filter-bar` | | Shows two sliders over the sky, one for the distance range (nearest and farthest) and one for the brightness limit. They are labelled range inputs, in English and Japanese. In a container narrower than 520 pixels they start collapsed, and `filter-bar="open"` keeps them open. |
 
-- **Stars with no known distance.** About half of the bright stars have no measured distance. They are shown while the distance is not narrowed, and **hidden as soon as `distance-min` or `distance-max` is set**, because a range cannot say that a star of unknown distance is inside it. The bars say how many stars that is. A magnitude limit alone never hides them.
-- **Short numbers for an address.** The attributes are plain numbers (`distance-max="100"`, `magnitude-limit="4.5"`), rounded to 3 figures; `any`, `off` or nothing is no limit. `starFilterToText` and `starFilterFromText` from `@johnmorrisdotca/hoshi-stars/star-filter` write and read them for a site that keeps the filter in its address.
-- **The event.** A bar writes the attributes and the element sends `hoshi-filter` with `{ distanceMin, distanceMax, magnitudeLimit, final }`: `final` is false while the hand is on a bar and true when it lets go (write your address then, as the demo does with `dmin`, `dmax` and `mlim`). The bar's own value is read aloud (for example "100 ly", "4.5 mag") and the line under it says how many stars match.
-- **Cost.** The filter is applied to the data, not star by star at each frame: the stars it keeps are worked out once for a filter (the flight: once for a place and a filter), and a redraw only looks them up. A page that does not use it loads none of it.
-- **Your own bar.** The parts the bars are made of are exported for a page that draws its own. From `@johnmorrisdotca/hoshi-stars/star-filter`: `STAR_FILTER_ATTRIBUTES` (the attribute names), `DISTANCE_STOPS` and `MAGNITUDE_STOPS` (the stops the bars snap to), `distanceStep`, `distanceOfStep`, `magnitudeStep` and `magnitudeOfStep` (a value to its stop and back), `normaliseStarFilter` (drops limits that do nothing), `starFilterActive` (is any limit set), `distanceNarrowed` (is the distance set, so stars of unknown distance are hidden) and `starFilterKey` (one string per filter, for a cache). From `/star-filter/bright`: `brightCount` (how many stars a filter keeps and how many have no distance), `brightShown` and `brightWithoutDistance`. From `/star-filter/bar`: `mountFilterBar` (the bars themselves, in any element), `FILTER_BAR_STYLE` (their CSS), `filterOf` and `setFilterOf` (read and write the filter on an element's attributes), `starFilterWords` and `starFilterSummary` (the bars' words and count line, in English and Japanese).
+- **Stars with no known distance.** About half of the bright stars have no measured distance. They are shown while there is no distance limit, and **hidden as soon as `distance-min` or `distance-max` is set**, because a star with an unknown distance cannot be shown to be in the range. The filter bar says how many stars this is. A magnitude limit alone never hides them.
+- **Values in a URL.** The attributes are plain numbers (`distance-max="100"`, `magnitude-limit="4.5"`), rounded to 3 significant figures. `any`, `off` or an empty value means no limit. `starFilterToText` and `starFilterFromText`, from `@johnmorrisdotca/hoshi-stars/star-filter`, write and read them, for a site that stores the filter in its address.
+- **Event.** A filter bar sets the attributes, and the element fires `hoshi-filter` with `{ distanceMin, distanceMax, magnitudeLimit, final }`. `final` is `false` while a slider is being dragged and `true` when it is released (update your address then, as the demo does with `dmin`, `dmax` and `mlim`). Screen readers announce the slider's value (for example "100 ly" or "4.5 mag"), and a line below shows how many stars match.
+- **Performance.** The filter is applied to the data, not to each star on each frame. The matching stars are calculated once per filter (in the flight view, once per position and filter), and a redraw just looks them up. A page that does not use the filters does not load the code.
+- **Your own filter bar.** The parts of the built-in bar are exported:
 
-## As one SVG string
+  | Module | Exports |
+  |---|---|
+  | `@johnmorrisdotca/hoshi-stars/star-filter` | `STAR_FILTER_ATTRIBUTES` (attribute names), `DISTANCE_STOPS` and `MAGNITUDE_STOPS` (the values the sliders snap to), `distanceStep`, `distanceOfStep`, `magnitudeStep` and `magnitudeOfStep` (convert between values and slider positions), `normaliseStarFilter` (drops limits that have no effect), `starFilterActive` (whether any limit is set), `distanceNarrowed` (whether distance is limited, which hides stars of unknown distance) and `starFilterKey` (a string for each filter, to use as a cache key) |
+  | `/star-filter/bright` | `brightCount` (how many stars a filter keeps and how many have no distance), `brightShown` and `brightWithoutDistance` |
+  | `/star-filter/bar` | `mountFilterBar` (adds the sliders to any element), `FILTER_BAR_STYLE` (their CSS), `filterOf` and `setFilterOf` (read and write the filter on an element's attributes), `starFilterWords` and `starFilterSummary` (labels and the count line, in English and Japanese) |
+
+## As an SVG string
 
 ```js
 import { writeFileSync } from "node:fs";
@@ -157,15 +172,29 @@ console.log("subaru.svg", svg.length > 10000, svg.includes('aria-label="星図"'
 // subaru.svg true true
 ```
 
-`chartSvg(options)` takes `width` and `height` and, as the element's attributes, `projection`, `ra`, `dec`, `zoom`, `magnitude`, `layers` (a list of `CHART_LAYERS`), `lang`, `culture` (the culture itself, imported from `@johnmorrisdotca/hoshi-stars/cultures/japanese` or `/chinese`, so a page pays only for the one it draws), `constellation`, `picked`, `showUncertainty`, `bodies` (planets and the Moon: see [Planets and the Moon on the chart](sky-chart-bodies.md)), `markers`, `timeRange` and `tracks` (your own points: see [Your own points on the chart](sky-chart-markers.md)) and `label` (the accessible name, "Star chart" or 星図). It returns an `<svg>` with a `viewBox` of the size and its own night background. It reads no clock and fetches nothing.
+`chartSvg(options)` takes these options:
 
-The names are laid out by the width of their text: measured with a canvas where there is a document, else with a built-in table, so a browser and a server can place a name a pixel or two apart. Pass `measure: (text, font) => width` (a font's metrics, or a fixed width a character) for the same SVG everywhere. The types are `ChartSvgOptions` and `ChartLayer`.
+| Option | Meaning |
+|---|---|
+| `width`, `height` | the size of the drawing |
+| `projection`, `ra`, `dec`, `zoom`, `magnitude` | as for the element's attributes |
+| `layers` | a list of `CHART_LAYERS` |
+| `lang` | `en` or `ja` |
+| `culture` | the culture object, imported from `@johnmorrisdotca/hoshi-stars/cultures/japanese` or `/chinese`, so a page loads only the one it draws |
+| `constellation`, `picked`, `showUncertainty` | as for the element |
+| `bodies` | planets and the Moon (see [Planets and the Moon on the chart](sky-chart-bodies.md)) |
+| `markers`, `timeRange`, `tracks` | your own points (see [Your own points on the chart](sky-chart-markers.md)) |
+| `label` | the accessible name, "Star chart" or 星図 |
 
-## In a bundler and in a framework
+It returns an `<svg>` with a `viewBox` of that size and its own dark background. It reads no clock and fetches nothing.
 
-The element is plain DOM: import `/chart/define` once and write `<hoshi-chart>` like any element.
+Names are positioned according to the width of their text, measured with a canvas where there is a document and otherwise with a built-in table, so a browser and a server may place a name a pixel or two apart. To get the same SVG everywhere, pass `measure: (text, font) => width` (using a font's metrics, or a fixed width per character). The types are `ChartSvgOptions` and `ChartLayer`.
 
-Vite (or any bundler), with `<hoshi-chart>` in the page:
+## With a bundler or framework
+
+The element uses only the DOM. Import `/chart/define` once, then use `<hoshi-chart>` like any other element.
+
+With Vite or another bundler:
 
 ```ts no-run
 import "@johnmorrisdotca/hoshi-stars/chart/define";
@@ -205,7 +234,7 @@ export function SkyChart() {
 }
 ```
 
-Vue, with `isCustomElement` in the plugin's options so Vue leaves the tag to the browser (`vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith("hoshi-") } } })`):
+Vue: set `isCustomElement` in the plugin options so that Vue leaves the tag to the browser (`vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith("hoshi-") } } })`):
 
 ```vue
 <script setup lang="ts">
@@ -265,7 +294,7 @@ export class SkyChartComponent {
 }
 ```
 
-## What it costs
+## Bundle size
 
 | Entry | Minified and gzipped |
 |---|---|
@@ -273,4 +302,4 @@ export class SkyChartComponent {
 | `@johnmorrisdotca/hoshi-stars/chart/element` | 217.6 kB |
 | `@johnmorrisdotca/hoshi-stars/chart/define` | 217.7 kB |
 
-Most of it is the bright catalogue (the package's main entry is 126.0 kB) with the boundaries, the figures, the Milky Way and the black holes the layers draw. Nothing of the NGC and IC objects, the nearby stars or the faint stars comes with it, and the Japanese and Chinese figures load only when a chart asks for them (about 8 kB each). The figures are measured as `docs/bundle-size.json` says.
+Most of this is the bright star catalogue (the package's main entry is 126.0 kB), plus the boundaries, constellation figures, Milky Way and black holes that the layers draw. The NGC and IC objects, nearby stars and faint stars are not included, and the Japanese and Chinese figures load only when a chart needs them (about 8 kB each). The sizes are measured as described in `docs/bundle-size.json`.
