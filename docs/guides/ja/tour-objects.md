@@ -62,7 +62,7 @@ console.log(blackHoles({ kind: "quiet" }).map((b) => b.name).join(", "));  // VF
 
 ## ディープスカイ天体の大きさと写真
 
-銀河、星団、星雲は点ではありません。アンドロメダ銀河の長さは3度あります。`@johnmorrisdotca/hoshi-stars/deep-sky/shape` は、カタログが測った大きさ、軸の比、角度（9,812個の銀河は RC3 と NASA/IPAC NED。全11,898天体は `.../deep-sky/ngc-ic-shape` で、そのうち9,888個に大きさがあります）と、空の上の輪郭を返します。`.../deep-sky/pictures` は、145枚の写真（サーベイ画像98枚、自然な色の写真16枚、その上に重ねるより精細な ESA/Hubble・ESA/Webb・ESO の画像31枚。メシエ天体84個と明るめの NGC と IC の天体31個）がそれぞれどこにあるかを返します。ファイル（1枚は最大90 kB、合計約10 MB）は npm パッケージではなくデモサイトにあり、`pictureUrl` は既定でそこを指します。どの項目も測定値か `undefined` で、推測はしません。短径や角度がなければ、誰も測っていない楕円ではなく、円として描きます。写真はサーベイ画像（NASA の SkyView を通じた SDSS、2MASS、WISE）、NSF NOIRLab と ESO の自然な色の写真（CC BY 4.0）、ESA/Hubble の画像（CC BY 4.0）で、実際の位置と大きさに合わせて置き、[NOTICE.md](../../../NOTICE.md) に出典を載せています。[ガイド](deep-sky-pictures.md)をご覧ください。
+銀河、星団、星雲は点ではありません。アンドロメダ銀河の長さは3度あります。`@johnmorrisdotca/hoshi-stars/deep-sky/shape` は、カタログが測った大きさ、軸の比、角度（9,812個の銀河は RC3 と NASA/IPAC NED。全11,898天体は `.../deep-sky/ngc-ic-shape` で、そのうち9,888個に大きさがあります）と、空の上の輪郭を返します。`.../deep-sky/pictures` は、145枚の写真（サーベイ画像98枚、自然な色の写真16枚、その上に重ねるより精細な ESA/Hubble・ESA/Webb・ESO の画像31枚。メシエ天体84個と明るめの NGC と IC の天体31個）がそれぞれどこにあるかを返します。ファイル（1枚は最大90 kB、合計約10 MB）は npm パッケージではなくデモサイトにあり、`pictureUrl` は既定でそこを指します。どの項目も測定値か `undefined` で、推測はしません。短径や角度がなければ、誰も測っていない楕円ではなく、円として描きます。写真はサーベイ画像（NASA の SkyView を通じた SDSS、2MASS、WISE）、NSF NOIRLab と ESO の自然な色の写真（CC BY 4.0）、ESA/Hubble・ESA/Webb・ESO の画像（CC BY 4.0）で、実際の位置と大きさに合わせて置き、[NOTICE.md](../../../NOTICE.md) に出典を載せています。[ガイド](deep-sky-pictures.md)をご覧ください。
 
 ```ts
 import { deepSkyObject } from "@johnmorrisdotca/hoshi-stars/deep-sky";
