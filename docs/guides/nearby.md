@@ -7,7 +7,7 @@ description: The stars and Messier objects nearest a star, an object or a point,
 
 [日本語](ja/nearby.md)
 
-`@johnmorrisdotca/hoshi-stars/nearest` answers "what is near this?" with three functions. It reads the bright-star table (and the Messier table for `kind: "deep-sky"`), plus the constellation boundaries to find neighbouring constellations.
+`@johnmorrisdotca/hoshi-stars/nearest` has three functions for the question "what is near this?". It reads the bright-star table (and the Messier table for `kind: "deep-sky"`), plus the constellation boundaries to find neighbouring constellations.
 
 ## On the sky
 

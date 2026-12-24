@@ -9,7 +9,7 @@ description: The demo page that shows which constellation the Sun was really in 
 
 The demo's `birthday.html` answers one question: which constellation was the Sun really in on a given day? Pick a day and it shows the answer, the dates the Sun entered and leaves that constellation, and a chart of the stars around the Sun: the constellation highlighted with its boundary, its neighbours, and the Sun's yearly path among the stars (the ecliptic) as a dotted line. Below the chart are the constellations the Sun passes through that year, each with the date it enters; press one to go to it.
 
-This is astronomy only. The Sun's path crosses 13 constellations, including Ophiuchus, and the time it spends in each does not match the dates of the twelve traditional signs: the boundaries are those the IAU agreed in 1930, and the constellations are different sizes. The page says so and says nothing else about signs.
+This is astronomy only. The Sun's path crosses 13 constellations, including Ophiuchus, and the time it spends in each does not match the dates of the twelve traditional signs: the boundaries are those the IAU agreed in 1930, and the constellations are different sizes. The page says so and does not discuss signs further.
 
 ## Moving and paused
 
