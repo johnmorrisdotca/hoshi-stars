@@ -89,7 +89,7 @@ console.log(stars({ magnitude: 2 }).length, "stars as bright as magnitude 2");  
 
 | Function / 関数 | Gives / 返すもの |
 |---|---|
-| `stars({ magnitude? })` | the stars as bright as a magnitude, brightest first<br>指定した等級までの明るさの星（明るい順） |
+| `stars({ magnitude? })` | the stars down to a given magnitude, brightest first<br>指定した等級までの明るさの星（明るい順） |
 | `starByHr(hr)`, `starByName(text)` | one star by its Bright Star Catalogue number, or its name (English or katakana) or designation<br>Bright Star Catalogue の番号、名前（英語かカタカナ）、符号で指定した1つの星 |
 | `starPosition(star, when?)` | right ascension and declination (degrees, J2000 frame) carried by proper motion<br>固有運動を反映した赤経と赤緯（度、J2000） |
 | `starDistanceLightYears(star)` | the distance from the parallax<br>視差から求めた距離 |

@@ -160,7 +160,7 @@ The line settings are separate from the style: `strength` (0 to 1, default `DEFA
 
 ## On the embed page
 
-The page made for embedding in an iframe reads the same settings from its URL: `star-names=12`, `star-names-magnitude=1.5`, `constellation-lines=0.16`, and the style as `label-` plus the setting name (`label-size=14`, `label-case=upper`, `label-leader=14`, `label-halo=none`; write `#` in a colour as `%23`). `constellation-lines` replaces the `lines` layer, and `star-names` replaces the chart's own star names. A mouse picks the figure under it (over one of its lines or stars) and releases it when it leaves. A finger picks what it touches, and the pick stays until the next touch.
+The page made for embedding in an iframe reads the same settings from its URL: `star-names=12`, `star-names-magnitude=1.5`, `constellation-lines=0.16`, and the style as `label-` plus the setting name (`label-size=14`, `label-case=upper`, `label-leader=14`, `label-halo=none`; write `#` in a colour as `%23`). `constellation-lines` replaces the `lines` layer, and `star-names` replaces the chart's own star names. A mouse picks the figure under it (over one of its lines or stars) and releases it when the pointer moves away. A finger picks what it touches, and the pick stays until the next touch.
 
 ```html
 <!doctype html>

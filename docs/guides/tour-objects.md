@@ -9,7 +9,7 @@ description: Deep-sky objects, black holes, pictures, the Milky Way, star sizes 
 
 ## Deep-sky objects
 
-There are two imports, so a page only loads what it uses. `@johnmorrisdotca/hoshi-stars/deep-sky` has the 110 Messier objects (about 6 kB gzipped), and `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic` adds the NGC and IC objects, 11,898 in all (about 220 kB gzipped). Both have the same functions. The data is Wikidata's (CC0), read on 2026-11-08 and checked against NASA/IPAC NED. The figures are in [NOTICE.md](../../NOTICE.md).
+There are two imports, so a page only loads what it uses. `@johnmorrisdotca/hoshi-stars/deep-sky` has the 110 Messier objects (about 6 kB gzipped), and `@johnmorrisdotca/hoshi-stars/deep-sky/ngc-ic` adds the NGC and IC objects, 11,898 in all (about 220 kB gzipped). Both have the same functions. The data is Wikidata's (CC0), read on 2026-11-08 and checked against NASA/IPAC NED. The results of that check are in [NOTICE.md](../../NOTICE.md).
 
 ```ts
 import { deepSky, deepSkyObject, messier } from "@johnmorrisdotca/hoshi-stars/deep-sky";

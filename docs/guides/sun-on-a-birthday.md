@@ -13,7 +13,7 @@ This is astronomy only. The Sun's path crosses 13 constellations, including Ophi
 
 ## Moving and paused
 
-The page opens moving: starting today, the Sun advances one day at a time, four days a second, with the date, so a year takes about a minute and a half. **Pause** holds it on the day shown, and **Play** continues from there. For a reader whose device asks for reduced motion, it stays still on today, with **Play** ready. Nothing is drawn while the page is off screen or in a hidden tab.
+The page opens moving: starting today, the Sun advances one day at a time, four days a second, and the date changes with it, so a year takes about a minute and a half. **Pause** holds it on the day shown, and **Play** continues from there. For a reader whose device asks for reduced motion, it stays still on today, with **Play** ready. Nothing is drawn while the page is off screen or in a hidden tab.
 
 ## The address
 

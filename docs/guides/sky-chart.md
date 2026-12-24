@@ -42,9 +42,9 @@ Drag to move the sky. Pinch, or use Ctrl (Command) with the mouse wheel, to zoom
 |---|---|
 | `projection` | `stereographic` (the default), `orthographic`, `gnomonic`, `equidistant`, `equirectangular`, `mollweide` or `hammer`. |
 | `ra`, `dec` | The centre of the chart in degrees: right ascension and declination, the sky's longitude and latitude. The default is 84 and 0 (Orion). |
-| `zoom` | The chart's zoom level. Unlike other controls in this package family, 1 does not mean Fit. At 1, the projection's whole sky (or a hemisphere) fits the shorter side, and larger values are closer. If omitted, the projection's opening zoom for the element's size is used: about 90 degrees of sky across (60 under 600 pixels wide), which is 3.86 for a 640 by 400 stereographic chart. Home and `0` return to it. |
+| `zoom` | The chart's zoom level. Unlike other controls in this package family, 1 is not the opening view (Fit). At 1, the projection's whole sky (or a hemisphere) fits the shorter side, and larger values are closer. If omitted, the projection's opening zoom for the element's size is used: about 90 degrees of sky across (60 under 600 pixels wide), which is 3.86 for a 640 by 400 stereographic chart. Home and `0` return to it. |
 | `zoom-min`, `zoom-max` | The zoom range on the same scale, 0.1 to 500. `zoom-max` can be raised to 8000, the range that the deep-sky pictures need (they come in a later version). |
-| `magnitude` | The faintest star shown at the opening zoom (5). Zooming in shows fainter stars, as a telescope does. |
+| `magnitude` | The faintest star shown at the opening zoom (default 5). Zooming in shows fainter stars, as a telescope does. |
 | `layers` | The layers to draw, separated by spaces: `milky lines boundaries names deep holes ecliptic grid`. The default is `milky lines names grid`, and an empty value draws only the stars. |
 | `constellation` | A constellation to highlight, with its boundary: `Ori`, or a figure's id in the Japanese and Chinese skies. Changing it overrides a selection made by tapping. |
 | `culture` | `western` (the default), `japanese` or `chinese`. The Japanese and Chinese figures are loaded only when requested. |

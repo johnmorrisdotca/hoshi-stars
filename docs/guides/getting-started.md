@@ -46,7 +46,7 @@ console.log(figureOf(orion.abbreviation).segments.length, "lines to draw");
 // 8 lines to draw
 ```
 
-The constellations are in [English and Japanese](constellations-and-lines.md), and each has a stick figure of its own.
+The constellations have [English and Japanese names](constellations-and-lines.md), and each has a stick figure of its own.
 
 ## A chart
 

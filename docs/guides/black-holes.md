@@ -7,7 +7,7 @@ description: "301 black holes with a position on the sky, a mass and a distance 
 
 [日本語](ja/black-holes.md)
 
-`@johnmorrisdotca/hoshi-stars/black-holes` has 301 black holes of three kinds: every one for which its sources give a sky position. It is a separate import (about 22 kB gzipped), so it adds nothing to a page that does not use it.
+`@johnmorrisdotca/hoshi-stars/black-holes` has 301 black holes of three kinds: every one that the package's sources give a sky position for. It is a separate import (about 22 kB gzipped), so it adds nothing to a page that does not use it.
 
 | Kind | Count | What it is |
 |---|---|---|
@@ -67,7 +67,7 @@ Each black hole has:
 - `massSuns` and `distanceParsecs`: a `{ value, low, high, limit }`, `undefined` where nobody has measured it. `low` and `high` are the range the paper gives (about one standard deviation, or the ends of a range with no best value, in which case `value` is `undefined`); `limit` is `"lower"` or `"upper"` where `value` is only a limit (GX 339-4 is more than 5,000 parsecs away).
 - `companion` (the star's designation) and `companionType` (its spectral type or kind), `undefined` where there is no companion.
 - `foundBy`: `x-rays`, `orbit` (a companion's orbit), `microlensing` (the way it bent a star's light), `stars` (stars orbiting it), `gas`, `masers`, `echoes` (reverberation mapping) or `image` (the Event Horizon Telescope's picture of M87*).
-- `year`: for a stellar-mass black hole when its X-ray source was discovered, for a quiet one the year of its discovery paper, and for a supermassive one the year of the mass measurement used.
+- `year`: the year the X-ray source was discovered (stellar-mass), the year of the discovery paper (quiet) or the year of the mass measurement used (supermassive).
 - `sources`: the papers behind the `position`, `mass`, `distance`, `companion` and `found` facts, each `{ key, citation, link }`, with a NASA ADS, arXiv or Wikidata address in `link`.
 - `note`: a short English note where the facts need one, such as a disputed mass.
 
@@ -95,9 +95,9 @@ The black holes use the same J2000 coordinates as the stars, so `project` from `
 
 - **A candidate is not yet a confirmed black hole.** `status` is `confirmed` only where the mass of the unseen object has been measured, from its pull on a companion, on stars, gas or masers around it, or from an image. 54 of the 78 stellar-mass systems are candidates, and most have no measured mass.
 - **A mass has a range.** Use `massSuns.low` and `massSuns.high`, and look at `limit`: a lower limit is a minimum, not a measurement. A supermassive black hole's range is log-symmetric about the value the table gives.
-- **OGLE-2011-BLG-0462's mass is disputed** (1.6 to 4.4 Suns, 5.8 to 8.7, 7.15 ± 0.83 in three papers); `note` says so and `massSuns` is the first published, 7.1 ± 1.3.
+- **OGLE-2011-BLG-0462's mass is disputed** (1.6 to 4.4 Suns, 5.8 to 8.7, 7.15 ± 0.83 in three papers); `note` says so and `massSuns` gives the first published value, 7.1 ± 1.3.
 - **The distances of LMC X-1, LMC X-3 and VFTS 243 are the Large Magellanic Cloud's**, and `note` says so.
-- **Not every black hole is here.** The list has the black holes for which a paper in the sources in `NOTICE.md` gives a position, and either a mass or an argument that it is one. Many more are inferred (nearly every large galaxy has one), but few have a measured mass. The gravitational-wave events of LIGO, Virgo and KAGRA are not included: each one covers an area of sky, not a point, and they are left for a later release. The supermassive group leaves out the rows of its source that give only an upper limit on the mass (55 of 278).
+- **Not every black hole is here.** The list has the black holes for which a paper listed in `NOTICE.md` gives a position, and either a mass or an argument that the object is a black hole. Many more are inferred (nearly every large galaxy has one), but few have a measured mass. The gravitational-wave events of LIGO, Virgo and KAGRA are not included: each one covers an area of sky, not a point, and they are left for a later release. The supermassive group leaves out the rows of its source that give only an upper limit on the mass (55 of 278).
 - **Sources and licences.** Every fact names the paper it comes from. The sources and their terms are in `NOTICE.md`: BlackCAT (which asks for credit, given in this guide), van den Bosch's 2016 table of black hole masses, NASA/IPAC NED for galaxy centres, Wikidata (CC0) for positions, and the discovery papers. Nothing from ESA's Gaia, Hipparcos or Tycho catalogues is used, and no Wikipedia text.
 
 If you use these data, please cite BlackCAT (Corral-Santana et al. 2016, A&A 587, A61) for the stellar-mass black holes and van den Bosch (2016, ApJ 831, 134) for the supermassive ones.

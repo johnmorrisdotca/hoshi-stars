@@ -24,15 +24,15 @@ The element fills its container, so give the container a height. Without `time` 
 | `time` | The moment to show, as an ISO string or milliseconds. If omitted, the sky is live. |
 | `lang` | `en` or `ja`. If omitted, the nearest `lang` attribute above the element is used, and changes to it are followed. |
 | `heading` | The compass direction you face at first: 0 is north, 90 is east. If omitted, you face the equator: south in the northern hemisphere and north in the southern. |
-| `pitch` | The starting angle above the horizon, in degrees (35). |
-| `fov` | The field of view (the angle across the shorter side), 20 to 130 degrees (90). |
+| `pitch` | The starting angle above the horizon, in degrees (default 35). |
+| `fov` | The field of view (the angle across the shorter side), 20 to 130 degrees (default 90). |
 | `timezone` | An IANA time zone name, such as `America/Vancouver`, used for the Moon's rise and set times, the "Drawn at" line and the date for `daylight="night"`. The default is the user's time zone. |
 | `info="none"` | Hides the Moon and planet panel. |
 | `constellation-lines` | Line opacity from 0 to 1, or `off`. The default in a dark sky is a faint 0.32. |
 | `star-names` | The number of star names, or `off`. The default depends on the size. |
 | `distance-min`, `distance-max`, `magnitude-limit` | Show only stars at least or at most this far from Earth, in light-years, and no fainter than this apparent magnitude. Stars with no known distance are hidden while a distance limit is set. Constellation lines stay. See [Filter by distance and brightness](sky-chart.md#filter-by-distance-and-brightness). |
 | `filter-bar` | Shows the distance and brightness sliders over the sky. They start collapsed in a narrow container, and `filter-bar="open"` keeps them open. A slider sets the three attributes and fires `hoshi-filter`. |
-| `daylight` | Which sky to draw. `exact` (the default) is the sky at that moment, so stars are hidden in daylight. `night` is the darkest moment of that date's night (solar midnight, found by `nightOf`). `stars` draws the stars even when the Sun is up (`show` is an older name that still works). A line at the bottom of the sky gives the moment drawn, in the `timezone`, as in "Drawn at 00:56 GMT-7 on Nov 13". |
+| `daylight` | Which sky to draw. `exact` (the default) is the sky at that moment, so stars are hidden in daylight. `night` is the darkest moment of that date's night (solar midnight, found by `nightOf`). `stars` draws the stars even when the Sun is up. The older name `show` still works. A line at the bottom of the sky gives the moment drawn, in the `timezone`, as in "Drawn at 00:56 GMT-7 on Nov 13". |
 | `target` | An object to turn to and circle: see [See it in my sky](#see-it-in-my-sky). |
 
 The element has these members:
@@ -128,7 +128,7 @@ What happens when you set it:
 - **Your page is notified.** The element fires `hoshi-sky-target` (`MySkyTargetDetail`) with `reached: true` when the view arrives, or `reached: false` if a user action or a new target stops it first. The detail has the target as you set it, its `kind`, its `label` in the current language, and `altitude`, `azimuth` and `up`. `sky.target` (a `MySkyTargetReport`, inside `MySkyReport`) has the same, plus the next `rise` and `set` (milliseconds since 1970, or `null`) and `always` and `never`. It is `null` when there is no target or the id matches nothing (the card then says `Nothing called … was found`).
 - **A target waits for the location.** If you set it before `latitude` and `longitude`, the view turns once they arrive. If the element has no size yet (in a closed dialog), the view jumps, so it is already facing the target when the dialog opens.
 
-A star id such as `betelgeuse` is looked up in the names index the first time one is needed. A page that only uses planets, the Moon, the Sun, constellations and points never loads the index, and neither does a catalogue number (`hr-2061`).
+A star id such as `betelgeuse` is looked up in the names index, which is loaded the first time it is needed. A page that only uses planets, the Moon, the Sun, constellations and points never loads the index, and neither does a catalogue number (`hr-2061`).
 
 ### Your own points
 

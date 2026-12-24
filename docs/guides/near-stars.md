@@ -7,7 +7,7 @@ description: The 73 star systems within 20 light-years, and the nearest and best
 
 [日本語](ja/near-stars.md)
 
-Two imports cover the stars worth travelling to. `@johnmorrisdotca/hoshi-stars/near-stars` has the **73 star systems within 20 light-years**: Alpha Centauri with Proxima, Barnard's Star, Wolf 359, Sirius and the rest. `@johnmorrisdotca/hoshi-stars/exoplanet-hosts` has **80 stars with confirmed planets** that visitors are likely to care about (their "host stars"), with each planet's name and orbital period. They are separate imports (about 6 kB and 9 kB gzipped), so they add nothing to a page that does not use them. Neither uses the DOM or reads the clock.
+Two imports cover the stars worth travelling to. `@johnmorrisdotca/hoshi-stars/near-stars` has the **73 star systems within 20 light-years**: Alpha Centauri with Proxima, Barnard's Star, Wolf 359, Sirius and the rest. `@johnmorrisdotca/hoshi-stars/exoplanet-hosts` has **80 host stars** (stars with confirmed planets) that visitors are likely to care about, with each planet's name and orbital period. They are separate imports (about 6 kB and 9 kB gzipped), so they add nothing to a page that does not use them. Neither uses the DOM or reads the clock.
 
 ```js
 import { exoplanetHostByName } from "@johnmorrisdotca/hoshi-stars/exoplanet-hosts";
@@ -50,7 +50,7 @@ Each `NearStar` has:
 
 **What is missing.** The list has the stars for which a source this package may redistribute gives a distance. In effect it is the nearest stars as measured by 1995, with modern positions. A star discovered or measured since (Teegarden's Star, GJ 1061, Luhman 16, WISE 0855) is not in it, because the catalogues with its distance are the European Space Agency's (Hipparcos, Tycho and Gaia), whose non-commercial licence an MIT package cannot pass on. The distances are therefore a little rougher than modern ones (Proxima is 4.24 light-years here and 4.25 in the literature; Barnard's Star 5.98 and 5.96), and every error is stated. A stated error is the catalogue's formal one, and a parallax of Yale's era can be off by more: 51 Pegasi (Helvetios, a host below) is 56.7 light-years here and about 51 in the literature, about 11% apart.
 
-The 20 light-year limit is applied to the Yale value, so a star that Yale puts just beyond it is left out even if the literature puts it closer: 82 Eridani, which has planets, is 20.4 light-years here (about 19.7 in the literature). Wolf 1055 (GJ 752 A, HD 180617, 19.1 light-years) is in.
+The 20 light-year limit is applied to the Yale value, so a star that Yale puts just beyond it is left out even if the literature puts it closer: 82 Eridani, which has planets, is 20.4 light-years here (about 19.7 in the literature). Wolf 1055 (GJ 752 A, HD 180617, 19.1 light-years) is included.
 
 **Do not draw the coarse positions as precise.** Eight systems have `flags.coarsePosition` (Lalande 21185, Struve 2398, L 1159-16, G 208-044, L 145-141, CI 20-1046, G 175-034A and L 205-128). Their positions are the Yale catalogue's own, moved from 1900 to 2000, good to several arc-seconds at best and off by more than two arc-minutes at worst (`positionErrorArcsec`). Draw them as marks with a margin of error, not as exact points, and use the other 65 where the position must be exact.
 
