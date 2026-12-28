@@ -12,7 +12,8 @@ interface Template {
   FAMILY_TEMPLATE_VERSION: string;
   familyRepo(id: string): string;
   familyHeader(options: { id: string; links?: { href: string; say: string; group?: "resources"; also?: readonly string[] }[]; current?: string }): string;
-  familyFooter(options: { id: string }): string;
+  familyFooter(options: { id: string; credits: string }): string;
+  familyUse(options: { id: string }): string;
 }
 interface Writer {
   familyBlockOf(readme: string): string | null;
@@ -45,10 +46,11 @@ test("it lists every package of the family, in order, each with its Japanese nam
   assert.ok(template.FAMILY.some((one) => one.id === id));
 });
 
-test("this package is on npm: the header has the npm pill and the footer the install line", () => {
+test("this package is on npm: the header, the footer and the Use it tab link to it", () => {
   assert.ok(!template.FAMILY_NOT_ON_NPM.includes(id));
   assert.ok(template.familyHeader({ id }).includes("npmjs.com"));
-  assert.ok(template.familyFooter({ id }).includes(`npm install @johnmorrisdotca/${id}`));
+  assert.ok(template.familyFooter({ id, credits: "Own work." }).includes(`https://www.npmjs.com/package/@johnmorrisdotca/${id}`));
+  assert.ok(template.familyUse({ id }).includes(`npm install @johnmorrisdotca/${id}`));
 });
 
 test("the demo page is made with the family's header and footer, with the kazoku-ui language picker and theme switch in the header", () => {
@@ -72,12 +74,12 @@ test("a header marks the page being read, and only that one, and school pages si
   const kids = template.familyHeader({ id, links, current: "kids.html" });
   assert.ok(kids.indexOf('href="index.html"') < kids.indexOf('href="constellations.html"'), "Map is the first page link");
   assert.match(kids, /<kazoku-menu which="resources" aria-current="page">/);
-  assert.match(kids, /<a href="kids.html" data-say="pageKids" aria-current="page"><\/a>/);
+  assert.match(kids, /<kazoku-menu which="resources"[^>]*><a href="kids.html" data-say="pageKids" aria-current="page"><\/a>/);
   assert.doesNotMatch(kids, /href="constellations.html"[^>]*aria-current/);
-  assert.equal(kids.match(/aria-current="page"/g)?.length, 2); // the menu and its link
+  assert.equal(kids.match(/aria-current="page"/g)?.length, 3); // the menu and its link, and the same link in the Menu
   const star = template.familyHeader({ id, links, current: "constellation.html" });
   assert.match(star, /<a href="constellations.html" data-say="pageGallery" aria-current="page">/);
-  assert.equal(star.match(/aria-current="page"/g)?.length, 1);
+  assert.equal(star.match(/aria-current="page"/g)?.length, 2); // the link, and the same link in the Menu
   const home = template.familyHeader({ id, links, current: "index.html" });
   assert.match(home, /<a href="index.html" data-say="pageMap" aria-current="page">/);
   assert.doesNotMatch(home, /kazoku-menu which="resources" aria-current/);

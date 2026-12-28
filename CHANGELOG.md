@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-28
+
+- The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
+
 ## [1.4.1] - 2026-12-24
 
 - **Documentation.** The English in the README, guides, doc comments, error messages and demo is rewritten to read more naturally, and out-of-date statements are corrected. / **ドキュメント。** README、ガイド、コード内の説明、エラーメッセージ、デモの英語をより自然な文章に直し、古くなっていた記述も訂正しました。

@@ -6,10 +6,10 @@ import type { HoshiChartElement, ChartMarkerDetail } from "../src/chart/element.
 import { markerSpan, markersFromCsv, markersToCsv, markerTime, normaliseMarkers, visibleMarkers, type SkyMarker } from "../src/chart/markers.ts";
 import { addDays, dayStart, daysBetween, windowOf } from "./markers-days.ts";
 import { sampleMarkers } from "./markers-sample.ts";
+import { langNow } from "./thumbs.ts";
 
-const ja = new URLSearchParams(location.search).get("lang") === "ja";
-document.documentElement.lang = ja ? "ja" : "en";
-const locale = ja ? "ja-JP" : "en-CA";
+let ja = langNow() === "ja";
+let locale = ja ? "ja-JP" : "en-CA";
 /** The days a marker takes to come in from an edge of the range. */
 const FADE_DAYS = 1;
 /** The days the Play window opens with when the whole range is shown. */
@@ -74,7 +74,7 @@ const WORDS = {
     label: "点のカード",
   },
 } as const;
-const say = ja ? WORDS.ja : WORDS.en;
+let say: (typeof WORDS)["en"] | (typeof WORDS)["ja"] = ja ? WORDS.ja : WORDS.en;
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const chart = $<HoshiChartElement>("chart");
@@ -88,26 +88,31 @@ const message = $("message");
 const set = (id: string, text: string): void => {
   $(id).textContent = text;
 };
-set("title", say.title);
-set("intro", say.intro);
-set("time-label", say.days);
-set("tracks-label", say.tracks);
-set("import-text", say.importText);
-set("export-csv", say.exportCsv);
-set("export-json", say.exportJson);
-set("sample", say.sample);
-set("columns", say.columns);
-document.title = ja ? "星 (Hoshi): 自分の点を星図に" : "Hoshi Stars: your own points on the chart";
-from.setAttribute("aria-label", say.from);
-to.setAttribute("aria-label", say.to);
-card.setAttribute("aria-label", say.label);
-chart.setAttribute("aria-label", ja ? "自分の点を置いた星図" : "A sky chart with your own points");
+function sayAll(): void {
+  set("title", say.title);
+  set("intro", say.intro);
+  set("time-label", say.days);
+  set("tracks-label", say.tracks);
+  set("import-text", say.importText);
+  set("export-csv", say.exportCsv);
+  set("export-json", say.exportJson);
+  set("sample", say.sample);
+  set("columns", say.columns);
+  document.title = ja ? "星 (Hoshi): 自分の点を星図に" : "Hoshi Stars: your own points on the chart";
+  from.setAttribute("aria-label", say.from);
+  to.setAttribute("aria-label", say.to);
+  card.setAttribute("aria-label", say.label);
+  chart.setAttribute("aria-label", ja ? "自分の点を置いた星図" : "A sky chart with your own points");
+}
+sayAll();
 
 let markers: SkyMarker[] = [];
 let origin = 0;
 let last = 0;
 let hasDates = false;
 let timer = 0;
+let sample = true;
+let shown: ChartMarkerDetail | undefined;
 
 const dayText = (index: number): string => new Date(addDays(dayStart(origin), index)).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 
@@ -118,6 +123,7 @@ const whenText = (marker: SkyMarker): string => {
 };
 
 const showCard = (detail?: ChartMarkerDetail): void => {
+  shown = detail;
   card.replaceChildren();
   if (detail === undefined) {
     const hint = document.createElement("p");
@@ -256,6 +262,7 @@ $("export-json").addEventListener("click", () => {
 });
 $("sample").addEventListener("click", () => {
   load(sampleMarkers(ja, new Date().getFullYear()), true);
+  sample = true;
   message.textContent = say.sampleBack;
 });
 const picker = $<HTMLInputElement>("import");
@@ -279,9 +286,25 @@ picker.addEventListener("change", async () => {
     return;
   }
   load(localDays(list), true);
+  sample = false;
   message.textContent = say.imported(list.length, file.name);
 });
 
 chart.tracks = tracks.checked;
 play.textContent = say.play;
 load(sampleMarkers(ja, new Date().getFullYear()), false);
+document.addEventListener("hoshi-language", () => {
+  ja = langNow() === "ja";
+  locale = ja ? "ja-JP" : "en-CA";
+  say = ja ? WORDS.ja : WORDS.en;
+  sayAll();
+  play.textContent = timer === 0 ? say.play : say.pause;
+  message.textContent = "";
+  if (sample) {
+    markers = sampleMarkers(ja, new Date().getFullYear());
+    chart.markers = markers;
+  }
+  const again = markers.find((marker) => marker.id !== undefined && marker.id === shown?.id);
+  showCard(shown === undefined || again === undefined ? shown : { ...shown, marker: again });
+  apply();
+});

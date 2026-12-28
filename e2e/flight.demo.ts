@@ -81,6 +81,15 @@ test("in Japanese the words and the star's name are Japanese", async ({ page }) 
   await expect(page.getByTestId("fl-go")).toHaveText("行く");
 });
 
+test("the header's language choice changes the page's words", async ({ page }) => {
+  await open(page, "?lang=en");
+  const title = await page.locator("#fl-title").textContent();
+  await page.locator("kazoku-language-picker").getByRole("button").first().click();
+  await page.getByText("日本語", { exact: true }).filter({ visible: true }).first().click();
+  await expect(page.locator("#fl-title")).not.toHaveText(title ?? "");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+});
+
 test.describe("flying", () => {
   test.use({ reducedMotion: "no-preference" });
 

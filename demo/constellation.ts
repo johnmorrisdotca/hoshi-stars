@@ -107,7 +107,7 @@ function cultureLinks(card: FigureCard): void {
   $("cp-cultures").replaceChildren(
     ...CULTURE_IDS.map((id) => {
       const there = counterpart(card.culture, card.id, id);
-      const link = element("a", { href: there === undefined ? `constellations.html${id === DEFAULT_CULTURE ? "" : `?culture=${id}`}` : figureHref(id, there.id), textContent: skyWord(id) });
+      const link = element("a", { className: "fam-button", href: there === undefined ? `constellations.html${id === DEFAULT_CULTURE ? "" : `?culture=${id}`}` : figureHref(id, there.id), textContent: skyWord(id) });
       link.dataset.value = id;
       if (id === card.culture) link.setAttribute("aria-current", "page");
       else if (there === undefined) link.title = say("cp_noFigure", { sky: skyWord(id) });

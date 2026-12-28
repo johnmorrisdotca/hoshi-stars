@@ -1,5 +1,6 @@
 // The Nearby panel: pick a star, a Messier object or a constellation and its neighbours are listed, in the sky or in space, and ringed on the chart; the embed page rings them too.
 import { expect, test, type Page } from "@playwright/test";
+import { openTab } from "./tabs.ts";
 
 const HOME = "/hoshi-stars/";
 const NEAR = "#5fe0c4";
@@ -81,6 +82,7 @@ test("the embed page rings what is near, by sky or by space, and for a constella
 
 test("the code to copy for a picked thing carries what is near", async ({ page }) => {
   await open(page, "?pick=S:2491&by=space");
+  await openTab(page, "use");
   await page.locator("kazoku-embed-panel").scrollIntoViewIfNeeded();
   const frame = new URL(await page.locator("kazoku-embed-panel").evaluate((el) => (el as unknown as { openHref: string }).openHref), page.url());
   expect(frame.searchParams.get("near")).toBe("S:2491");

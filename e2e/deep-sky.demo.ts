@@ -6,7 +6,7 @@ import { deepSkyPicture, deepSkyPictures } from "../src/deep-sky-pictures.ts";
 const param = (page: Page, name: string): string | null => new URL(page.url()).searchParams.get(name);
 const webp = (page: Page): string[] => {
   const found: string[] = [];
-  page.on("request", (request) => request.url().endsWith(".webp") && found.push(request.url()));
+  page.on("request", (request) => /\/pictures\/[^/]+\.webp$/.test(request.url()) && found.push(request.url()));
   return found;
 };
 /** The width in pixels of an object's mark. */

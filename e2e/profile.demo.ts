@@ -1,5 +1,6 @@
 // The star's profile in the side panel: the portrait or the star next to the Sun, the figures with their ranges, the words in Japanese, what is not known said plainly, and the star's picture offered to embed.
 import { expect, test, type Page } from "@playwright/test";
+import { openTab } from "./tabs.ts";
 
 const HOME = "/hoshi-stars/";
 const param = (page: Page, name: string): string | null => new URL(page.url()).searchParams.get(name);
@@ -74,6 +75,7 @@ test("the Sun has a profile too", async ({ page }) => {
 
 test("the star's picture is offered to embed, with its code and an embed page that draws it", async ({ page }) => {
   await open(page, "?pick=S:2061");
+  await openTab(page, "use");
   await page.getByTestId("embed-what").getByRole("button", { name: "This star's picture" }).click();
   await expect.poll(() => param(page, "ew")).toBe("star");
   const code = page.getByTestId("embed-panel");
@@ -89,6 +91,7 @@ test("the star's picture is offered to embed, with its code and an embed page th
 test("without a picked star the embed choice is the chart, and the star's button waits", async ({ page }) => {
   await page.goto(HOME);
   await expect(page.locator("#chart circle").first()).toBeVisible();
+  await openTab(page, "use");
   await expect(page.getByTestId("embed-what").getByRole("button", { name: "This star's picture" })).toBeDisabled();
   await expect(page.getByTestId("embed-panel")).toContainText("skyChart");
 });

@@ -9,13 +9,11 @@ import type { StarFilterDetail } from "../src/star-filter-bar.ts";
 import { flightPlaceById, flightPlaces, type FlightPlace } from "../src/flight-places.ts";
 import { starByHr } from "../src/stars.ts";
 import { distanceText, fill, FLIGHT_WORDS, lightTimeText, speedText, type FlightLang, type FlightWords } from "./flight-text.ts";
-import { frameCredit } from "./frame-credit.ts";
+import { langNow } from "./thumbs.ts";
 
 const address = createAddressState({ defaults: { at: "sun" } });
-const lang: FlightLang = new URLSearchParams(location.search).get("lang") === "ja" ? "ja" : "en";
-const words: FlightWords = FLIGHT_WORDS[lang];
-document.documentElement.lang = lang;
-frameCredit(lang === "ja");
+let lang: FlightLang = langNow();
+let words: FlightWords = FLIGHT_WORDS[lang];
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 const nameOf = (place: FlightPlace): string => {
@@ -25,12 +23,16 @@ const nameOf = (place: FlightPlace): string => {
   return (lang === "ja" ? star?.nameJa : undefined) ?? place.name ?? place.id;
 };
 
-for (const [id, text] of [["fl-title", words.title], ["fl-to-label", words.to], ["fl-go", words.go], ["fl-sun", words.lookSun], ["fl-home", words.home], ["fl-slower", words.slower], ["fl-faster", words.faster], ["fl-note", words.note]] as const) $(id).textContent = text;
+function say(): void {
+  for (const [id, text] of [["fl-title", words.title], ["fl-to-label", words.to], ["fl-go", words.go], ["fl-sun", words.lookSun], ["fl-home", words.home], ["fl-slower", words.slower], ["fl-faster", words.faster], ["fl-note", words.note]] as const) $(id).textContent = text;
+}
+say();
 
 // The Sun, Vega and the package's short list, nearest first.
 const places = [flightPlaceById("sun")!, flightPlaceById("hr-7001")!, ...flightPlaces()].sort((a, b) => a.lightYears - b.lightYears);
 const select = $<HTMLSelectElement>("fl-to");
-for (const place of places) select.append(Object.assign(document.createElement("option"), { value: place.id, textContent: place.id === "sun" ? nameOf(place) : `${nameOf(place)} (${distanceText(place.lightYears / 3.261563777, lang)})` }));
+const placeText = (place: FlightPlace): string => (place.id === "sun" ? nameOf(place) : `${nameOf(place)} (${distanceText(place.lightYears / 3.261563777, lang)})`);
+for (const place of places) select.append(Object.assign(document.createElement("option"), { value: place.id, textContent: placeText(place) }));
 
 function show(status: FlightStatus): void {
   const resting = status.place;
@@ -73,4 +75,12 @@ $("fl-sun").addEventListener("click", () => flight.lookAt("sun"));
 $("fl-home").addEventListener("click", () => flight.goTo("sun"));
 $("fl-slower").addEventListener("click", () => flight.stepSpeed(-1));
 $("fl-faster").addEventListener("click", () => flight.stepSpeed(1));
+document.addEventListener("hoshi-language", () => {
+  lang = langNow();
+  words = FLIGHT_WORDS[lang];
+  say();
+  places.forEach((place, index) => { select.options[index]!.textContent = placeText(place); });
+  flight.setAttribute("lang", lang);
+  show(flight.status);
+});
 document.documentElement.dataset.ready = "true";

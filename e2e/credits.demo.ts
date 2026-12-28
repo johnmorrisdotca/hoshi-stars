@@ -2,19 +2,19 @@
 import { expect, test } from "@playwright/test";
 
 const NOTICE = "https://github.com/johnmorrisdotca/hoshi-stars/blob/main/NOTICE.md";
-const PAGES = ["", "kids.html", "tonight.html", "life.html", "planisphere.html", "tap-dots.html", "constellations.html", "constellation.html?c=Ori", "constellation-list.html", "whole-sky.html", "birthday.html?date=2020-12-01", "quiz.html?c=Ori", "layers-3d.html?spin=off"];
+const PAGES = ["", "kids.html", "tonight.html", "life.html", "planisphere.html", "tap-dots.html", "constellations.html", "constellation.html?c=Ori", "constellation-list.html", "whole-sky.html", "birthday.html?date=2020-12-01", "quiz.html?c=Ori", "layers-3d.html?spin=off", "markers.html"];
 const FRAMES = ["embed.html", "embed-layers.html?spin=off", "embed-quiz.html?level=88", "embed.html?c=Ori&zoom=4", "star.html?star=2491", "star.html?star=2491&view=compare"];
 
 for (const lang of ["en", "ja"] as const) {
   for (const path of PAGES) {
     test(`${path || "the home page"} in ${lang} writes its credits once, with a link to every credit`, async ({ page }) => {
       await page.goto(`/hoshi-stars/${path}${path.includes("?") ? "&" : "?"}lang=${lang}`);
-      const credits = page.locator("kazoku-page-credits");
+      const credits = page.locator("footer.fam-foot");
       await expect(credits).toContainText(lang === "ja" ? "イェール輝星カタログ" : "Yale Bright Star Catalogue");
-      await expect(page.locator("footer").filter({ has: page.locator(".family") })).not.toContainText(lang === "ja" ? "イェール輝星カタログ" : "Yale Bright Star Catalogue");
+      await expect(page.locator("kazoku-page-credits")).toHaveCount(0);
       const all = page.locator(`a[href="${NOTICE}"]`).filter({ visible: true });
       await expect(all).toHaveCount(1);
-      await expect(all).toContainText(lang === "ja" ? "出典" : "credit");
+      await expect(all).toContainText(lang === "ja" ? "クレジット" : "credit");
     });
   }
   for (const path of FRAMES) {
@@ -38,8 +38,8 @@ for (const lang of ["en", "ja"] as const) {
 
 test("the markers page's header and credits follow the page into Japanese", async ({ page }) => {
   await page.goto("/hoshi-stars/markers.html?lang=ja");
-  await expect(page.locator("kazoku-page-header")).toContainText("マーカー");
-  await expect(page.locator("kazoku-page-credits")).toContainText("イェール輝星カタログ");
+  await expect(page.locator("kazoku-page-header")).toContainText("自分の点を星図に置く");
+  await expect(page.locator("footer.fam-foot")).toContainText("イェール輝星カタログ");
 });
 
 for (const path of ["embed.html", "embed-quiz.html"]) {
@@ -54,7 +54,7 @@ for (const path of ["embed.html", "embed-quiz.html"]) {
 for (const path of PAGES) {
   test(`${path || "the home page"} asks for presses, not zooms, on a double tap`, async ({ page }) => {
     await page.goto(`/hoshi-stars/${path}`);
-    await expect(page.locator("kazoku-page-credits, kazoku-page-header").first()).toBeVisible();
+    await expect(page.locator("footer.fam-foot")).toBeVisible();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).touchAction)).toBe("manipulation");
   });
 }

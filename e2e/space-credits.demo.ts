@@ -6,8 +6,8 @@ const NOTICE = "https://github.com/johnmorrisdotca/hoshi-stars/blob/main/NOTICE.
 for (const lang of ["en", "ja"] as const) {
   test(`the constellation in 3D in ${lang} writes its credits once`, async ({ page }) => {
     await page.goto(`/hoshi-stars/constellation-3d.html?c=Ori&lang=${lang}`);
-    await expect(page.locator("kazoku-page-credits")).toContainText(lang === "ja" ? "イェール輝星カタログ" : "Yale Bright Star Catalogue");
-    await expect(page.locator("footer").filter({ has: page.locator(".family") })).not.toContainText(lang === "ja" ? "イェール輝星カタログ" : "Yale Bright Star Catalogue");
+    await expect(page.locator("footer.fam-foot")).toContainText(lang === "ja" ? "イェール輝星カタログ" : "Yale Bright Star Catalogue");
+    await expect(page.locator("kazoku-page-credits")).toHaveCount(0);
     await expect(page.locator(`a[href="${NOTICE}"]`).filter({ visible: true })).toHaveCount(1);
   });
   test(`the 3D embed frame in ${lang} names its source in a corner`, async ({ page }) => {

@@ -1,5 +1,6 @@
 // View from: the sky seen from another star. The choice is kept in the address, the chart, the lines and the Nearby panel are redrawn from there, and the note says where we are and what is hidden.
 import { expect, test, type Page } from "@playwright/test";
+import { openTab } from "./tabs.ts";
 
 const HOME = "/hoshi-stars/";
 const param = (page: Page, name: string): string | null => new URL(page.url()).searchParams.get(name);
@@ -92,6 +93,7 @@ test("the embed page and the code to copy carry the viewpoint", async ({ page })
   await expect(page.locator("svg circle").first()).toBeVisible();
   expect(await page.locator("svg").first().innerHTML()).not.toBe(there);
   await open(page, "?from=HR5459");
+  await openTab(page, "use");
   await page.locator("kazoku-embed-panel").scrollIntoViewIfNeeded();
   const frame = new URL(await page.locator("kazoku-embed-panel").evaluate((el) => (el as unknown as { openHref: string }).openHref), page.url());
   expect(frame.searchParams.get("from")).toBe("HR5459");

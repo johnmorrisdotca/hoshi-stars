@@ -1,5 +1,4 @@
 /* This package's own look, after family.css. The chart is always a night sky, in the light page and the dark one. */
-:root { --intro-room: 10rem; }
 .sky h2, .more h2 { margin: 0 0 4px; font-size: 1.15rem; }
 .lead { margin: 0 0 14px; color: var(--muted); font-size: .9rem; max-width: 60rem; }
 @media (max-width: 899px) { .sky .sky-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -11,6 +10,8 @@
   [data-wide="on"] .chart-box { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 80vh; }
 }
 .chart-box { position: relative; height: clamp(360px, 68vh, 640px); border: 1px solid var(--rule); border-radius: var(--radius); background: #0b1020; overflow: hidden; }
+/* on a phone the chart goes to the edges of the tab, so it keeps the width it has on a page without tabs */
+@media (max-width: 640px) { .chart-box { margin-inline: -14px; border-inline: 0; border-radius: 0; } }
 .chart { display: block; width: 100%; height: 100%; cursor: grab; user-select: none; -webkit-user-select: none; }
 .chart:active { cursor: grabbing; }
 .chart:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
@@ -64,7 +65,6 @@ select.fam-field { height: 48px; max-width: 100%; }
 .fam-range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--rule); }
 .fam-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--ink); }
 .fam-range:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
-.more { margin-top: 28px; }
 kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface); --kazoku-line: var(--rule); --kazoku-accent: var(--accent); }
 
 /* the sheets to print */
@@ -193,3 +193,12 @@ kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface);
 @keyframes tap-grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 /* the my sky page: one tall box of sky under the choices, as wide as the page and no taller than a screen */
 .mysky-sky { width: 100%; height: min(78vh, 760px); min-height: 380px; aspect-ratio: auto; border-radius: 10px; margin-top: 10px; }
+/* the Explore tab: a card for every page of the site */
+.site-pages + .site-pages { margin-top: 22px; }
+.site-pages h2 { margin: 0; font-size: 1.15rem; }
+.site-pages ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; list-style: none; margin: 12px 0 0; padding: 0; }
+.site-pages a { display: grid; grid-template-columns: 72px 1fr; grid-template-rows: auto 1fr; gap: 2px 12px; height: 100%; box-sizing: border-box; padding: 8px 12px 8px 8px; border: 1px solid var(--rule); border-radius: 12px; color: inherit; text-decoration: none; }
+.site-pages a:hover { border-color: var(--ink); }
+.site-pages img { grid-row: 1 / 3; border-radius: 8px; }
+.site-pages b { align-self: end; }
+.site-pages span { color: var(--muted); font-size: .85rem; }
