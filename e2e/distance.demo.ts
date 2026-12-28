@@ -1,5 +1,6 @@
 // The sky out to a distance on the map: off until chosen; a limit keeps the nearer stars and galaxies, each in the colour of its band, with the ones whose distance is uncertain as rings and the ones with none left out; the legend counts what is drawn; the choice is kept in the address, in English and Japanese.
 import { expect, test, type Page } from "@playwright/test";
+import { openTab } from "./tabs.ts";
 
 const HOME = "/hoshi-stars/";
 const EMBED = "/hoshi-stars/embed.html";
@@ -143,6 +144,7 @@ test.describe("the demo's map", () => {
   test("the embed code carries the limit, and its iframe address does too", async ({ page }) => {
     await open(page, "?dist=100");
     await expect(marks(page, "#chart").first()).toBeVisible({ timeout: 30_000 });
+    await openTab(page, "use");
     const panel = page.getByTestId("embed-panel");
     await panel.scrollIntoViewIfNeeded();
     await panel.getByRole("tab", { name: /iframe/i }).click();

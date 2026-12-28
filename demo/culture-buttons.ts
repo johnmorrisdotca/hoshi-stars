@@ -13,7 +13,7 @@ export const cultureIn = (address: Address): CultureId => (cultureOf(address.get
  */
 export function mountCultureButtons(host: HTMLElement, address: Address, changed: () => void): { refresh: () => void } {
   const buttons = CULTURE_IDS.map((id) => {
-    const button = Object.assign(document.createElement("button"), { type: "button" });
+    const button = Object.assign(document.createElement("button"), { type: "button", className: "fam-button" });
     button.dataset.value = id;
     button.addEventListener("click", () => {
       address.setMany({ culture: id === DEFAULT_CULTURE ? null : id, page: null });

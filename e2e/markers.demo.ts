@@ -164,8 +164,18 @@ test.describe("the reader's own day", () => {
 test("the page is in Japanese when asked, and keeps to its width on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "?lang=ja");
-  await expect(page.locator("h1")).toHaveText("自分の点を星図に置く");
+  await expect(page.locator("#title")).toHaveText("自分の点を星図に置く");
   await expect(page.getByTestId("count")).toHaveText("29点のうち29点を表示");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.lang)).toBe("ja");
+});
+
+test("the header's language choice changes the page's words, and the days chosen stay", async ({ page }) => {
+  await open(page, "?lang=en");
+  await setRange(page, "from", 3);
+  await page.locator("kazoku-language-picker").getByRole("button").first().click();
+  await page.getByText("日本語", { exact: true }).filter({ visible: true }).first().click();
+  await expect(page.locator("#title")).toHaveText("自分の点を星図に置く");
+  await expect(page.getByTestId("count")).toHaveText(/^29点のうち\d+点を表示$/);
+  expect(await page.locator("#from").inputValue()).toBe("3");
 });

@@ -111,8 +111,11 @@ test("the orientation, the map and the sky culture change the drawing and the ad
   await page.getByTestId("ws-frame").getByRole("button", { name: "Equatorial" }).click();
   await expect.poll(() => param(page, "frame")).toBe("equatorial");
   await expect(links(page)).toHaveCount(88);
-  const after = await figureAt(page, "Ori");
-  expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeGreaterThan(50);
+  // the map is drawn again on the next frame: the figure is measured until it is the new drawing's
+  await expect(async () => {
+    const after = await figureAt(page, "Ori");
+    expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeGreaterThan(50);
+  }).toPass();
   await page.getByTestId("ws-map").getByRole("button", { name: "Hammer" }).click();
   await expect.poll(() => param(page, "map")).toBe("hammer");
   await page.getByTestId("ws-culture").getByRole("button", { name: "Chinese" }).click();

@@ -34,9 +34,9 @@ test("Wide is theatre mode: the map takes the page's column, centred, and the pa
     await expect(page.locator("html")).toHaveAttribute("data-wide", "on");
     const main = (await page.locator("main").boundingBox())!;
     const map = (await box(page).boundingBox())!;
-    const pad = await page.locator("main").evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
+    const column = await page.locator("main .fam-page:not([hidden])").evaluate((el) => { const css = getComputedStyle(el); return el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight); });
     expect(main.width, `the page keeps its width at ${width}`).toBeCloseTo(normalMain.width, 0);
-    expect(map.width, `the map fills the column at ${width}`).toBeCloseTo(main.width - 2 * pad, 0);
+    expect(map.width, `the map fills the column at ${width}`).toBeCloseTo(column, 0);
     expect(Math.abs(map.x - main.x - (main.x + main.width - map.x - map.width)), `the map is centred at ${width}`).toBeLessThanOrEqual(1);
     expect(map.height).toBeLessThanOrEqual(height * 0.8 + 1);
     await page.keyboard.press("t");

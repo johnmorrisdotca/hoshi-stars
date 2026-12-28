@@ -2,6 +2,7 @@
 // layers and projections change the drawing, the address keeps every choice, and the embed page and the code panel agree with the chart.
 import { expect, test, type Page } from "@playwright/test";
 import { holdAddressTimer } from "./address-warnings.ts";
+import { openTab } from "./tabs.ts";
 
 const HOME = "/hoshi-stars/";
 const param = (page: Page, name: string): string | null => new URL(page.url()).searchParams.get(name);
@@ -279,6 +280,7 @@ test("no two names touch, or cover a bright star, at the opening view, in either
 
 test("the embed panel's code names the choices, and its picture is the chart's own stars", async ({ page }) => {
   await open(page, "?proj=orthographic&ra=90&dec=10&zoom=1.5&mag=4");
+  await openTab(page, "use");
   const panel = page.getByTestId("embed-panel");
   await expect(panel).toBeVisible();
   const code = await panel.evaluate((el) => (el as unknown as { code: string }).code);

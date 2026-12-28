@@ -462,6 +462,7 @@ function words(): void {
     everything();
     settled();
   });
+  $("seg-culture").querySelectorAll("button").forEach((button) => { button.className = "fam-button"; });
   seg("seg-embed-what", [["chart", say("embedChart")], ["star", say("embedStar")]], (what) => {
     embedWhat = what === "star" ? "star" : "chart";
     address.set("ew", embedWhat === "star" ? "star" : null);

@@ -5,9 +5,15 @@ import { frameFile, renderIndex, renderKids } from "../scripts/page.ts";
 
 test("the home page says what it is and credits its data", () => {
   const html = renderIndex();
-  assert.match(html, /<kazoku-page-header/);
-  assert.match(html, /<kazoku-page-credits/);
-  assert.doesNotMatch(html, /<!--frame:/);
+  assert.match(html, /<h1>Hoshi Stars <span lang="ja">星<\/span><\/h1>/);
+  assert.match(html, /<footer[\s\S]*Yale Bright Star Catalogue/);
+  assert.match(html, /role="tab" id="tab-sky"/);
+  assert.doesNotMatch(html, /<!--(frame|family|tab):/);
+});
+
+test("the home page's Explore tab has a card for every page of the site", () => {
+  const html = renderIndex();
+  for (const page of ["whole-sky", "constellations", "constellation-list", "tonight", "my-sky", "markers", "constellation-3d", "layers-3d", "flight", "life", "birthday", "quiz", "planisphere", "tap-dots", "kids"]) assert.ok(html.includes(`<li><a href="${page}.html"><img`), page);
 });
 
 test("a page that already has Japanese words uses them in the frame", () => {

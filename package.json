@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/hoshi-stars",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Hoshi 星: stars you can see without a telescope, as data and as sky charts. 5,080 stars with names, distances and colours, the 88 constellations with lines and boundaries, the Messier objects and seven map projections. The data is typed, and it and the SVG chart have no dependencies.",
   "keywords": [
     "stars",
@@ -386,7 +386,7 @@
     "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test:coverage && pnpm thumbnails && node scripts/check-package.ts",
     "test:package": "pnpm build && pnpm thumbnails && node scripts/check-package.ts",
     "prepublishOnly": "pnpm check",
-    "site": "pnpm build && node scripts/site.ts && kazoku-family-css site",
+    "site": "pnpm build && node scripts/site.ts && kazoku-family-css site && kazoku-parts site",
     "dev": "pnpm site && node scripts/dev.ts",
     "test:demo": "pnpm site && kazoku-docs-site build && playwright test",
     "images": "node scripts/images.ts",
@@ -402,8 +402,15 @@
     "thumbnails": "node scripts/make-thumbnails.ts",
     "test:coverage": "vitest run --coverage"
   },
+  "family": {
+    "ownButtons": {
+      "#tools button": "a control on the picture in the bare pages for a frame (embed.html, embed-3d.html, embed-layers.html), drawn on the night sky",
+      "#tools button:hover": "the same control under the pointer",
+      "[data-theme=\"light\"] #tools button": "the same control on the light sky of embed-3d.html"
+    }
+  },
   "dependencies": {
-    "@johnmorrisdotca/kazoku-ui": "^1.17.0"
+    "@johnmorrisdotca/kazoku-ui": "^2.1.3"
   },
   "peerDependencies": {
     "three": ">=0.160.0"
