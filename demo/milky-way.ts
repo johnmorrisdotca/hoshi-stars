@@ -38,6 +38,7 @@ function bearing(degrees: number): string {
 }
 
 function describe(): void {
+  if ($("plan").hidden || !Number.isFinite(offset.valueAsNumber)) return;
   const text = words();
   const time = new Date(start + (slider.valueAsNumber + 60 * offset.valueAsNumber) * 60_000);
   const label = `${time.toISOString().split("T")[0]} ${clock(720 + slider.valueAsNumber)}`;

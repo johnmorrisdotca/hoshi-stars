@@ -30,13 +30,16 @@ test("the Milky Way draws on demand, keeps one set of objects and rests out of s
     const initial = await readCounts(page);
     expect(initial.contexts).toBe(1);
     const slider = page.locator("#mw-minute");
-    await slider.evaluate((el) => {
+    const pending = await slider.evaluate((el) => {
       const range = el as HTMLInputElement;
       for (let m = 600; m <= 780; m += 30) {
         range.value = String(m);
         range.dispatchEvent(new Event("input"));
       }
+      const counts = (window as unknown as { __kazokuCount: { rafRequests: number; rafCallbacks: number } }).__kazokuCount;
+      return counts.rafRequests - counts.rafCallbacks;
     });
+    expect(pending).toBeLessThanOrEqual(1);
     await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(initial.draws);
     await untilStill(page, drawCounts);
     const settled = await readCounts(page);

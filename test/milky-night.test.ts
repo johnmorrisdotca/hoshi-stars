@@ -38,6 +38,15 @@ test("the ends of the bands match the horizon and the end of astronomical twilig
   assert.ok(plan.best > 700 && plan.best < 720);
 });
 
+test("the first noon can be the highest moonless view in darkness", () => {
+  const observer = { latitude: 0, longitude: -176.94 };
+  const first = noon("2026-06-15", 0)!;
+  const sky = skyAt(observer, first, 0);
+  assert.ok(sky.sun < -18 && sky.moon.altitude < 0);
+  assert.ok(sky.centre.altitude > skyAt(observer, first, 1).centre.altitude);
+  assert.equal(planNight(observer, first).best, 0);
+});
+
 test("a full Moon lights the sky only while it is up", () => {
   const full = noon("2026-06-29", 9)!;
   const midnight = skyAt(tokyo, full, 720);

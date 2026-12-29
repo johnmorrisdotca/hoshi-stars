@@ -46,20 +46,22 @@ function spans(height: (m: number) => number): Span[] {
 export function planNight(observer: Observer, start: number) {
   const at = (m: number) => start + m * minute;
   const altitude = (m: number) => horizontal(core, observer, at(m)).altitude;
+  const sunAltitudeAt = (m: number) => sunAltitude(observer, at(m));
+  const moonAltitudeAt = (m: number) => moonHorizontal(observer, at(m)).altitude;
   const up = spans(altitude);
-  const dark = spans((m) => -18 - sunAltitude(observer, at(m)));
-  const moon = spans((m) => moonHorizontal(observer, at(m)).altitude);
-  const inside = (list: Span[], m: number) => list.some((s) => s.start < m && m < s.end);
+  const dark = spans((m) => -18 - sunAltitudeAt(m));
+  const moon = spans(moonAltitudeAt);
   let best = 0;
   let priority = -1;
   let highest = -Infinity;
   for (let m = 0; m <= 1440; m++) {
     const height = altitude(m);
-    const night = inside(dark, m);
+    const sun = sunAltitudeAt(m);
+    const night = sun < -18;
     const visible = height > 0 && night;
-    const moonless = visible && !inside(moon, m);
+    const moonless = visible && moonAltitudeAt(m) <= 0;
     const rank = moonless ? 3 : visible ? 2 : night ? 1 : 0;
-    const value = rank === 0 ? -sunAltitude(observer, at(m)) : height;
+    const value = rank === 0 ? -sun : height;
     if (rank > priority || (rank === priority && value > highest)) {
       best = m;
       priority = rank;

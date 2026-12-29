@@ -10,6 +10,8 @@ test("the best view, the next morning and the full Moon use the chosen place and
   await expect(page.locator("#mw-moon-now")).toContainText("Below horizon");
   const slider = page.locator("#mw-minute");
   const best = await slider.inputValue();
+  const clock = page.locator("#mw-clock");
+  const bestTime = await clock.innerText();
   if (browserName === "chromium" && info.project.name === "chromium-desk") {
     await expect(sky).toHaveAttribute("data-live", "true");
     await sky.scrollIntoViewIfNeeded();
@@ -17,10 +19,13 @@ test("the best view, the next morning and the full Moon use the chosen place and
     await info.attach("Tokyo, June 15", { body: await page.locator(".mw-sky").screenshot(), contentType: "image/png" });
   }
   await slider.press("End");
-  await expect(page.locator("#mw-clock")).toHaveText("2026-06-16 12:00");
-  await expect(page.locator("#mw-lights circle")).toHaveCount(0);
+  await expect(clock).toHaveText("2026-06-16 12:00");
+  await expect(page.locator("#mw-lights g circle")).toHaveCount(0);
+  await expect(page.locator('#mw-lights circle[fill="url(#moon-glow)"]')).toHaveCount(1);
   await page.locator("#mw-best").click();
   await expect(slider).toHaveValue(best);
+  await expect(clock).toHaveText(bestTime);
+  await expect(page.locator("#mw-lights g circle").first()).toBeAttached();
   await page.locator("#mw-date").fill("2026-06-29");
   await slider.fill("720");
   await expect(page.locator("#mw-moon-now")).toContainText(/(99|100)% lit/);
@@ -29,6 +34,22 @@ test("the best view, the next morning and the full Moon use the chosen place and
   await page.locator("#mw-place").selectOption("reykjavik");
   await expect(page.locator("#mw-note")).toContainText("below the horizon");
   await expect(page.locator("#mw-best")).toBeHidden();
+});
+
+test("changing language with an empty offset keeps the warning visible", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${PAGE}?lang=en`);
+  await expect(page.locator("#mw-clock")).not.toBeEmpty();
+  const offset = page.locator("#mw-offset");
+  await offset.fill("");
+  await offset.press("Tab");
+  await expect(page.locator("#mw-error")).toBeVisible();
+  await page.locator("kazoku-language-picker").getByRole("button").first().click();
+  await page.getByText("日本語", { exact: true }).filter({ visible: true }).first().click();
+  await expect(page.locator("#mw-error")).toHaveText("日付、緯度、経度、UTCとの時差を確認してください。");
+  await expect(page.locator("#mw-plan")).toBeHidden();
+  expect(errors).toEqual([]);
 });
 
 test("without a graphics context the Japanese page still draws the sky and accepts coordinates", async ({ page }) => {
