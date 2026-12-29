@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createAssetCache } from "@johnmorrisdotca/kazoku-ui/renderer";
 import * as THREE from "three";
 import { test } from "vitest";
+import { cloud } from "../src/flight-cloud.ts";
 import { deepStop } from "../src/flight-deep.ts";
 import { BALL_WITHIN, flightItem, type FlightFrame, type FlightMarkPlace, type FlightScene } from "../src/flight-scene.ts";
 import { starByName } from "../src/index.ts";
@@ -159,6 +160,23 @@ test("approaching M31 resolves its light into points and keeps the galaxy pickab
     scene.update?.(0, 0);
     assert.ok(light.geometry.drawRange.count > far);
     assert.equal(scene.pick(400, 300).id, "M31");
+  } finally {
+    scene.dispose?.();
+    assets.release();
+  }
+});
+
+test("inside M42 the first wisp is visible and pickable without a centre", () => {
+  const orion = deepStop("M42")!;
+  const { samples } = cloud(orion);
+  const eye = orion.place.position;
+  const look = new THREE.Vector3().fromArray(samples).normalize();
+  const frame: FlightFrame = { stamp: 0, sky: skyFrom(eye, { among: [] }), eye, look, fieldOfView: 1, body: undefined, marks: [] };
+  const assets = createAssetCache().scope();
+  const scene = flightItem({ capacity: 1, advance: () => false, frame: () => frame, onMarks: () => {} })
+    .build({ three: THREE, width: 800, height: 600, assets });
+  try {
+    assert.equal(scene.pick(400, 300).id, "M42");
   } finally {
     scene.dispose?.();
     assets.release();

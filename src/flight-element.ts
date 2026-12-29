@@ -154,12 +154,13 @@ function ballOf(place: FlightPlace): Ball | undefined {
   return ball;
 }
 
-/** Leave room for the whole object in the view at Fit. */
+/** Keep saved addresses at their original distance. New stops leave room for the whole object at Fit. */
 function stopBeside(place: FlightPlace): number {
   const ball = ballOf(place);
   if (ball !== undefined) return ball.radius * RADII_AWAY;
   if (place.kind !== "deep-sky") return ASTRONOMICAL_UNIT;
-  return 3 * (deepStop(place.id)?.radius ?? place.lightYears / 3.261563777 / 150);
+  const stop = deepStop(place.id);
+  return stop?.local ? 3 * stop.radius : place.lightYears / 3.261563777 / 50;
 }
 
 // One renderer for every flight on the page, made on first use; the last element to leave lets it go (after a second, in case it is only moving).
@@ -260,7 +261,7 @@ export class HoshiFlightElement extends Base {
   #view: View | undefined;
   #hands: ViewController | undefined;
   #unbind: (() => void) | undefined;
-  #seen: { at: FlightPoint; sky: SeenSky; key: string; shown: SeenSky } | undefined;
+  #seen: { at: FlightPoint; sky: SeenSky; key: string; shown: SeenSky; ids?: Set<string> } | undefined;
   #bar: FilterBar | undefined;
 
   connectedCallback(): void {
@@ -433,7 +434,7 @@ export class HoshiFlightElement extends Base {
     const to = destination(id);
     if (to === undefined) return false;
     this.#taps?.cancel();
-    this.#jump = false;
+    if (this.#jump) this.#settle(undefined);
     const gap = less(to.position, this.#position);
     if (long(gap) === 0) return true;
     this.#byHand = false;
@@ -580,6 +581,7 @@ export class HoshiFlightElement extends Base {
     const out: FlightMark[] = [];
     for (const marked of [this.#sun, this.#target, this.#place]) {
       if (marked === undefined || out.some((mark) => mark.id === marked.id)) continue;
+      if (marked.kind !== "deep-sky" && this.#seen?.ids?.has(marked.id) === false) continue;
       const way = less(marked.position, this.#position);
       const limit = marked.kind === "deep-sky" ? stopBeside(marked) : stopBeside(marked) * 50;
       if (long(way) > limit) out.push({ id: marked.id, direction: unit(way) });
@@ -594,6 +596,7 @@ export class HoshiFlightElement extends Base {
     for (const near of [this.#place, this.#target, this.#left]) {
       const ball = near === undefined ? undefined : ballOf(near);
       if (near === undefined || ball === undefined) continue;
+      if (this.#seen?.ids?.has(near.id) === false) continue;
       const offset = fromCamera(near.position, this.#position, ball.radius);
       const away = Math.hypot(...offset);
       if (away <= nearest) {
@@ -615,6 +618,7 @@ export class HoshiFlightElement extends Base {
     if (this.#seen.key !== key) {
       this.#seen.key = key;
       this.#seen.shown = starFilterActive(filter) ? Object.assign(this.#seen.sky.filter((star) => starPasses(filter, star.magnitude, star.lightYears)), { skipped: this.#seen.sky.skipped }) : this.#seen.sky;
+      this.#seen.ids = this.#seen.shown === this.#seen.sky ? undefined : new Set(this.#seen.shown.map((star) => star.id));
     }
     return { stamp: this.#stamp, sky: this.#seen.shown, eye: this.#position, look: this.#look, fieldOfView: this.#field, body: this.#body(), marks: this.#marks() };
   }

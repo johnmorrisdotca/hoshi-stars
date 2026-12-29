@@ -1,5 +1,5 @@
 import { createAssetCache } from "@johnmorrisdotca/kazoku-ui/renderer";
-import { type SceneCamera, type SceneLayer, SKY_RADIUS } from "@johnmorrisdotca/kazoku-ui/scene";
+import { type SceneLayer, SKY_RADIUS } from "@johnmorrisdotca/kazoku-ui/scene";
 import type { HoshiFlightElement } from "./flight-element.ts";
 import { FAINTEST, flightItem, type FlightFrame, type FlightThree, SKY } from "./flight-scene.ts";
 import { bindTaps, select } from "./flight-tap.ts";
@@ -11,8 +11,15 @@ import { stars } from "./stars.ts";
 const PC = 3.085677581491367e13;
 const DEG = 180 / Math.PI;
 
-// The host creates its camera after it receives the layers.
-export function sharedFlightSky(three: FlightThree, stage: HTMLElement, camera: () => SceneCamera, leave: () => HoshiFlightElement): SceneLayer {
+interface FlightHost {
+  foreground(x: number, y: number): boolean;
+  // The host's orbit moves the observer. A turn changes only the viewing direction.
+  turn(direction: FlightPoint): void;
+  look?(): FlightPoint | undefined;
+  leave(): HoshiFlightElement;
+}
+
+export function sharedFlightSky(three: FlightThree, stage: HTMLElement, host: FlightHost): SceneLayer {
   const among = [...stars(), ...nearbyStars()];
   const origin = { x: 0, y: 0, z: 0 };
   const frame: FlightFrame = {
@@ -28,19 +35,20 @@ export function sharedFlightSky(three: FlightThree, stage: HTMLElement, camera: 
   sky.scale.setScalar(SKY_RADIUS / SKY);
   const taps = bindTaps(stage, () => view, ({ id, direction, jump }) => {
     if (id === undefined && !jump) {
-      camera().set({ yaw: Math.atan2(-direction.x, direction.y) * DEG, tilt: -Math.asin(direction.z) * DEG });
+      host.turn(direction);
       return;
     }
     if (id !== undefined && !select(stage, id, frame.sky)) return;
     const eye = frame.eye!;
     const start: FlightPoint = jump ? { x: eye.x + direction.x, y: eye.y + direction.y, z: eye.z + direction.z } : eye;
-    const flight = leave();
+    const flight = host.leave();
+    if (!flight.isConnected) return;
     flight.setAttribute("at", flightPointText(start));
     flight.setAttribute("ra", String(Math.atan2(direction.y, direction.x) * DEG));
     flight.setAttribute("dec", String(Math.asin(direction.z) * DEG));
     flight.setAttribute("fov", String(frame.fieldOfView));
     if (id !== undefined) flight.goTo(id);
-  });
+  }, (x, y) => host.foreground(x, y));
   return {
     id: "hoshi-stars", bodies: [], sky,
     update({ camera: eye, focusKm, sunKm }) {
@@ -50,8 +58,9 @@ export function sharedFlightSky(three: FlightThree, stage: HTMLElement, camera: 
       const dy = z - focusKm[2];
       const dz = focusKm[1] - y;
       const length = Math.hypot(dx, dy, dz);
-      if (length === 0) return false;
-      frame.look = { x: dx / length, y: dy / length, z: dz / length };
+      const look = host.look?.();
+      if (length === 0 && !look) return false;
+      frame.look = look ?? { x: dx / length, y: dy / length, z: dz / length };
       frame.fieldOfView = eye.fovDeg;
       const previous = frame.eye!;
       if (previous.x !== at.x || previous.y !== at.y || previous.z !== at.z) {

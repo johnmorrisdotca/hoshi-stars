@@ -5,7 +5,8 @@ import type { FlightPoint } from "./flight.ts";
 import type { SeenSky } from "./sky-from.ts";
 
 export function destination(id: string): FlightPlace | undefined {
-  return deepStop(id.trim().toUpperCase())?.place ?? flightPlaceById(id);
+  const place = deepStop(id.trim().toUpperCase())?.place;
+  return place === undefined ? flightPlaceById(id) : { ...place, position: { ...place.position } };
 }
 
 export function select(host: HTMLElement, id: string, sky: SeenSky): boolean {
@@ -22,7 +23,7 @@ export interface Tap {
   jump: boolean;
 }
 
-export function bindTaps(stage: HTMLElement, scene: () => FlightScene | undefined, tap: (hit: Tap) => void) {
+export function bindTaps(stage: HTMLElement, scene: () => FlightScene | undefined, tap: (hit: Tap) => void, foreground?: (x: number, y: number) => boolean) {
   const controller = new AbortController();
   const { signal } = controller;
   let press: PointerEvent | undefined;
@@ -47,6 +48,7 @@ export function bindTaps(stage: HTMLElement, scene: () => FlightScene | undefine
     const x = event.clientX - box.left;
     const y = event.clientY - box.top;
     if (x < 0 || y < 0 || x > box.width || y > box.height) return cancel();
+    if (foreground?.(x, y)) return cancel();
     const hit = view.pick(x, y);
     const previous = empty;
     empty = undefined;

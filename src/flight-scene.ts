@@ -149,7 +149,7 @@ export function flightItem(input: FlightSceneInput): { key: string; build(contex
       mist.frustumCulled = false;
       if (slots > 0) scene.add(mist);
       let last: FlightFrame;
-      const ranges = new Map<string, { start: number; end: number }>();
+      const ranges = new Map<string, { start: number; end: number; hasCore: boolean }>();
 
       const drawDeep = (eye: FlightPoint, field: number): void => {
         let used = 0;
@@ -157,14 +157,14 @@ export function flightItem(input: FlightSceneInput): { key: string; build(contex
         for (const entry of clouds) {
           placeCloud(entry, eye);
           const { item, centre, distance, samples } = entry;
-          if (distance === 0) continue;
           const start = used;
+          const hasCore = distance > 0;
           const radius = field * item.radius / distance;
           const cluster = item.form === "open" || item.form === "globular";
           const nebula = item.form === "cloud" || item.form === "shell";
           // A distant object needs only its central glow. Nearer, project each point from its own depth.
           const count = radius < 3 ? 0 : Math.min(SAMPLES, Math.ceil(radius * 24));
-          for (let i = -1; i < count; i += 1) {
+          for (let i = hasCore ? -1 : 0; i < count; i += 1) {
             const core = i < 0;
             const x = centre.x + (core ? 0 : samples[i * 4]!);
             const y = centre.y + (core ? 0 : samples[i * 4 + 1]!);
@@ -183,7 +183,7 @@ export function flightItem(input: FlightSceneInput): { key: string; build(contex
             if (core && count > 0 && item.form === "shell") lights[used * 4 + 3] = 0;
             used += 1;
           }
-          ranges.set(item.object.id, { start, end: used });
+          ranges.set(item.object.id, { start, end: used, hasCore });
         }
         deep.setDrawRange(0, used);
         for (const name of ["position", "aSize", "aColour"]) deep.getAttribute(name)!.needsUpdate = true;
@@ -218,7 +218,7 @@ export function flightItem(input: FlightSceneInput): { key: string; build(contex
         for (const entry of clouds) {
           const key = entry.item.object.id;
           const range = ranges.get(key);
-          if (!range) continue;
+          if (!range?.hasCore) continue;
           corner.fromArray(centres, range.start * 3);
           consider(key, entry.magnitude, Math.max(6, widths[range.start]! / 2));
         }
@@ -228,7 +228,7 @@ export function flightItem(input: FlightSceneInput): { key: string; build(contex
           const key = entry.item.object.id;
           const range = ranges.get(key);
           if (!range) continue;
-          for (let i = range.start + 1; i < range.end; i += 1) {
+          for (let i = range.start + (range.hasCore ? 1 : 0); i < range.end; i += 1) {
             corner.fromArray(centres, i * 3);
             consider(key, entry.magnitude, widths[i]! / 2);
           }

@@ -4,6 +4,7 @@
 
 - In the flight view, tap a star or a deep-sky object to fly there. Tap empty sky to turn, or tap twice to jump one parsec. / 飛行画面で星や星雲などの天体をタップすると、そこへ飛べます。何もない空をタップすると向きを変え、2回タップすると1パーセク進みます。
 - Fly up to galaxies, nebulae and star clusters in 3D, including M31, M42 and M13. / M31、M42、M13などの銀河、星雲、星団のそばまで飛び、立体で見られます。
+- Star filters now hide the surface and label of a star they exclude. Turning during a jump clears its speed and remaining distance. / 星を絞り込むと、条件に合わない星の表面と名前も消えます。ジャンプ中に向きを変えると、速さはゼロになり、残りの距離の表示も消えます。
 
 ## [1.4.2] - 2026-12-28
 

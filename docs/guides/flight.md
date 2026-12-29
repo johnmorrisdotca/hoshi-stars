@@ -72,7 +72,7 @@ The element sends a bubbling `hoshi-pick` before it flies. The detail contains `
 
 ## What the flight draws
 
-The flight draws 107 Messier objects using their positions, types, sizes and distances. The three entries marked “other” (M24, M40 and M73) are left out. Try `goTo("M31")`, `goTo("M42")` or `goTo("M13")`. The camera stops three radii from the centre. For the extra stops in this view, the address records the camera's point in parsecs. The Pleiades use Alcyone's distance.
+The flight draws 107 Messier objects using their positions, types, sizes and distances. The three entries marked “other” (M24, M40 and M73) are left out. Try `goTo("M31")`, `goTo("M42")` or `goTo("M13")`. For galaxies and the Pleiades, the gap between the camera and the centre is one fiftieth of the distance from the Sun to the object. The Pleiades use Alcyone's distance. At the extra stops, the camera stops three radii from the centre and the address records its position in parsecs.
 
 - **Galaxies** use the diameters and position angle from `deepSkyShape`. A thin disc tilted by the arccosine of the minor-to-major ratio gives the observed outline. The nearer edge, thickness, arms and light are drawn. A missing angle gives a round view.
 - **Nebulae** use the catalogue diameter. The wisps, depth and colour are drawn. Planetary nebulae have a hollow centre.
