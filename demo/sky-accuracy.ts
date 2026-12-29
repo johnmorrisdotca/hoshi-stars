@@ -198,7 +198,8 @@ function render(): void {
   const local = clockTime(right, day, time);
   const second = comparison.value === "moment" ? first : local;
   const gap = localSiderealTime(first, left.longitude) - localSiderealTime(second, right.longitude);
-  const angle = Math.abs(((gap + 540) % 360) - 180).toFixed(1);
+  const wrapped = Math.abs(((gap + 540) % 360) - 180);
+  const angle = Number(wrapped.toFixed(6)).toFixed(1);
   const shift = Math.abs(localSiderealTime(first, 0) - localSiderealTime(local, 0));
   const turn = Math.min(shift, 360 - shift).toFixed(1);
   panel.querySelector("#turn")!.textContent = ja

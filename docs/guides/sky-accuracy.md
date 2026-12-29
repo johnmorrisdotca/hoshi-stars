@@ -13,7 +13,7 @@ Both charts start at 10 pm local time on 1 July 2026. Choose **Same moment** to 
 
 ## Why is east on the left?
 
-Imagine the stars on a great sphere around you. You're looking up from inside this celestial sphere. The centre of each chart is straight overhead and the rim is your horizon. Face north and look up. East is on your left. The sky turns around the celestial pole as Earth spins. That pole is usually away from the centre of the chart.
+Imagine the stars on a great sphere around you. You're looking up from inside this celestial sphere. The centre of each chart is straight overhead and the rim is your horizon. Hold the chart overhead with its top pointing north. As you look up at it, east is on your left. The sky turns around the celestial pole as Earth spins. That pole is usually away from the centre of the chart.
 
 ## Why do two places look so similar?
 
@@ -76,11 +76,11 @@ The tests compare eight bright stars with published J2000 positions, within 1.6 
 
 These charts use JPL's approximate orbits for 1800–2050, accurate to a few arcminutes. The tests compare all five planets with a separate VSOP87 calculation for 12 November 2026 at 00:00 UTC. Each coordinate must agree within 0.2°.
 
-The [Wakusei planets accuracy guide](https://johnmorrisdotca.github.io/wakusei-planets/docs/guides/accuracy.html) compares its own finer calculations with JPL Horizons on 60 dates from 1800 to 2200. The largest differences in direction **from the Sun** were 2.8 arcseconds for Jupiter and 4.4 for Saturn. Those figures describe that comparison.
+The [Wakusei planets accuracy guide](https://johnmorrisdotca.github.io/wakusei-planets/docs/guides/accuracy.html) compares its default calculations with JPL Horizons on 60 dates from 1800 to 2200. The largest differences in direction **from the Sun** were 2.8 arcseconds for Jupiter and 4.4 for Saturn. Those figures describe that comparison.
 
 ## How can I check for myself?
 
-1. Choose Sydney, 1 January 2026, 22:00. In Stellarium set the location to 33.87° south, 151.21° east and the time to 11:00 UTC. Turn off the atmosphere and select Sirius. It should be in the northeast, about 47° up. Compare its altitude with the caption.
+1. Choose Sydney, 1 January 2026, 22:00. In Stellarium set the location to 33.87° south, 151.21° east and the time to 11:00 UTC. Turn off the atmosphere and select Sirius. It should be about 12° north of east and 47° up. Compare its altitude with the caption.
 2. In [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) request an observer table for Jupiter from Earth's centre at 00:00 UTC on 12 November 2026. Choose astrometric right ascension and declination in ICRF, in degrees. Compare with the test's J2000 reference of 147.66° and +13.83°. The apparent coordinates of the date use a different reference frame.
 
 ## Where do the data come from?

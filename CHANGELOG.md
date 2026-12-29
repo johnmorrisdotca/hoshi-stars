@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - **How accurate is the sky?** Compare two cities in the English or Japanese guide. Change the date, time and sky brightness to see which stars and planets are up. / **星図はどれくらい正確？** 英語と日本語のガイドで、2つの街の空を見比べられます。日付や時刻、空の明るさを変えて、どの星や惑星が出ているか確かめられます。
+- **Sky comparison.** The charts round the angle between Sydney and Perth to 35.4° at the same moment. Both guides explain how to hold the chart overhead and which calculation gave the planet comparisons. / **星空の比較。** 同じ瞬間のシドニーとパースの星空の回転の差は、四捨五入して35.4°と表示します。英語と日本語のガイドで、星図を頭の上にかざす向きと、惑星の比較に使った計算方法を説明しました。
 
 ## [1.4.2] - 2026-12-28
 

@@ -45,9 +45,17 @@ test("the same moment changes Perth's clock and the difference in rotation", asy
   await expect(left).toContainText("New York");
   await expect(right).toContainText("Washington, DC");
   await expect(turn).toContainText("3.0°");
-  await page.locator("#comparison").selectOption("moment");
-  await expect(turn).toContainText("0.0°");
+  await expect(left).toContainText("22:00");
   await expect(right).toContainText("22:00");
+  await expect(turn).toContainText("0.0°");
+  await page.locator("#comparison").selectOption("moment");
+  await expect(page.locator("#comparison")).toHaveValue("moment");
+  await expect(turn).toContainText("3.0°");
+  await expect(left).toContainText("22:00");
+  await expect(right).toContainText("22:00");
+  await page.locator("#cities").selectOption("australia");
+  await expect(right).toContainText("Perth");
+  await expect(right).toContainText("19:00");
 });
 
 test("city lights hide stars and the daytime chart draws the Sun", async ({ page }) => {
@@ -63,7 +71,7 @@ test("city lights hide stars and the daytime chart draws the Sun", async ({ page
   await expect.poll(count).toBeLessThan(rural);
   await slide(page, "#hour", 12);
   await expect(caption).toContainText("Day");
-  await expect(caption).toContainText("0 stars");
+  await expect.poll(count).toBe(0);
   const sun = await left.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
     const pixels = canvas.getContext("2d")!.getImageData(200, 180, 80, 80).data;
     return pixels.some((red, i) => i % 4 === 0 && red === 255 && pixels[i + 1] === 220 && pixels[i + 2] === 112);
