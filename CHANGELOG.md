@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Pick a constellation or a named star in the demo to read a short story or learn what its name means. Each card shows where the story comes from. / デモで星座や名前のある星を選ぶと、短いお話や名前の意味が読めます。どの文化のお話かもカードに表示します。
+
 ## [1.4.2] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

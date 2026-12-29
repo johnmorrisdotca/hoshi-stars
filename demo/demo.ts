@@ -39,6 +39,7 @@ import { distanceText, foundKey, kindKey, massText, papersOf, placeText } from "
 import { makeCard, paintCard } from "./constellation-card.ts";
 import { figureReading } from "./culture-cards.ts";
 import { mountPicker } from "./picker.ts";
+import { pickStories } from "./pick-stories.ts";
 import { mountReadings, writeJapaneseName, writeReadings } from "./readings.ts";
 import { lookNow, onLook } from "./thumbs.ts";
 import { faintFor } from "./faint.ts";
@@ -972,6 +973,19 @@ function constellationLink(c: Constellation): HTMLButtonElement {
   return linkTo(nameOf(c), `C:${c.abbreviation}`, lang() === "ja" ? japaneseName(c.japanese, c.reading) : undefined);
 }
 
+function showStories(title: HTMLElement, key: string): void {
+  const lines = pickStories(key, lang()).map(({ culture, text }) => {
+    const line = document.createElement("p");
+    line.className = "pick-story";
+    line.dataset.testid = "pick-story";
+    const label = document.createElement("strong");
+    label.textContent = culture;
+    line.append(label, " ", text);
+    return line;
+  });
+  title.after(...lines);
+}
+
 function details(): void {
   picker.refresh();
   nearbyPanel();
@@ -998,6 +1012,7 @@ function details(): void {
     fact(list, "fieldDistance", `${sun.lightYears.toFixed(2)} ${say("lightYears")}`);
     fact(list, "fieldClass", "G2");
     profileOf(host, title, list, SUN_INPUT, say("sun"));
+    showStories(title, id);
   } else if (picked.startsWith("S:")) {
     const star = starByHr(Number(id)) as Star | undefined;
     if (star === undefined) return;
@@ -1039,6 +1054,7 @@ function details(): void {
       fact(list, "fieldPartOf", holder);
     }
     profileOf(host, title, list, star, starName(star));
+    if (star.name !== undefined) showStories(title, star.name);
   } else if (picked.startsWith("B:")) {
     const hole = blackHole(id);
     if (hole === undefined) return;
@@ -1084,6 +1100,7 @@ function details(): void {
     if (culture.id === "chinese") title.lang = "zh-Hant";
     const c = a.kind === "constellation" ? constellation(a.id) : undefined;
     if (c !== undefined) {
+      showStories(title, c.abbreviation);
       fact(list, "constellationKind", c.abbreviation);
       fact(list, "fieldLatin", `${c.name} (${c.genitive})`);
       fact(list, "fieldEnglish", c.english);

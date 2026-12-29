@@ -30,6 +30,32 @@ test("a tap on a tile flies the map there and picks the constellation", async ({
   await expect(page.getByTestId("picker-strip").locator("button[aria-pressed='true']")).toHaveAttribute("data-abbr", "Cyg");
 });
 
+test("the card changes stories and languages when a reader picks Orion and then Betelgeuse", async ({ page }) => {
+  await open(page, "?lang=en&pick=C:Ori");
+  const card = page.getByTestId("picked");
+  const stories = card.getByTestId("pick-story");
+  await expect(stories).toHaveCount(3);
+  await expect(stories.nth(0)).toContainText("Greek Orion was a great hunter");
+  await expect(stories.nth(1)).toContainText("Chinese");
+  await expect(stories.nth(2)).toContainText("Tsuzumi-boshi");
+
+  await card.getByRole("button", { name: "Betelgeuse", exact: true }).click();
+  await expect(stories).toHaveCount(2);
+  await expect(stories.first()).toContainText("Arabic");
+  await expect(stories.last()).toContainText("Heike-boshi");
+  await page.locator("kazoku-language-picker").getByRole("button").first().click();
+  await page.getByText("日本語", { exact: true }).filter({ visible: true }).first().click();
+  await expect(stories.first()).toContainText("アラビア語");
+  await expect(stories.last()).toContainText("平家星");
+});
+
+test("a star with only a designation has no story", async ({ page }) => {
+  await open(page, "?pick=S:1788");
+  const card = page.getByTestId("picked");
+  await expect(card.locator("h3")).toHaveText("η Ori");
+  await expect(card.getByTestId("pick-story")).toHaveCount(0);
+});
+
 test("the search narrows the strip by English, Latin, Japanese or abbreviation, and Enter picks the first", async ({ page }) => {
   await open(page);
   const search = page.getByTestId("picker-search");
