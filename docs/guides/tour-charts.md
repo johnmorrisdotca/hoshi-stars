@@ -85,7 +85,7 @@ console.log("subaru.svg", svg.length > 10000, svg.includes('aria-label="星図"'
 // subaru.svg true true
 ```
 
-`@johnmorrisdotca/hoshi-stars/chart` (`chartSvg`) is 226.7 kB minified and gzipped, and `/chart/element` and `/chart/define` are 242.3 kB. Most of that is the bright star catalogue (145.8 kB). The rest is the boundaries, figures, Milky Way and black holes. The NGC and IC, nearby and faint stars are not included. The chart, My sky and flight elements use this family's view controls, `@johnmorrisdotca/kazoku-ui`, which is the package's only dependency. See [A sky chart in your page](sky-chart.md) for attributes, events and frameworks.
+`@johnmorrisdotca/hoshi-stars/chart` (`chartSvg`) is 228.0 kB minified and gzipped, and `/chart/element` and `/chart/define` are 243.1 kB. Most of that is the bright star catalogue (147.9 kB). The rest is the boundaries, figures, Milky Way and black holes. The NGC and IC, nearby and faint stars are not included. The chart, My sky and flight elements use this family's view controls, `@johnmorrisdotca/kazoku-ui`, which is the package's only dependency. See [A sky chart in your page](sky-chart.md) for attributes, events and frameworks.
 
 You can add your own dated points (an observing log or a comet's path), with a time range, a line joining a group and an event that tells you which one was clicked. See [Your own points on the chart](sky-chart-markers.md) and the demo's [markers page](https://johnmorrisdotca.github.io/hoshi-stars/markers.html).
 
