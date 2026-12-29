@@ -13,7 +13,7 @@ test("the home page says what it is and credits its data", () => {
 
 test("the home page's Explore tab has a card for every page of the site", () => {
   const html = renderIndex();
-  for (const page of ["whole-sky", "constellations", "constellation-list", "tonight", "my-sky", "markers", "constellation-3d", "layers-3d", "flight", "life", "birthday", "quiz", "planisphere", "tap-dots", "kids"]) assert.ok(html.includes(`<li><a href="${page}.html"><img`), page);
+  for (const page of ["whole-sky", "constellations", "constellation-list", "tonight", "my-sky", "milky-way", "markers", "constellation-3d", "layers-3d", "flight", "life", "birthday", "quiz", "planisphere", "tap-dots", "kids"]) assert.ok(html.includes(`<li><a href="${page}.html"><img`), page);
 });
 
 test("a page that already has Japanese words uses them in the frame", () => {

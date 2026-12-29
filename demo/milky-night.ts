@@ -1,0 +1,91 @@
+import { fromGalactic } from "../src/milky-way.ts";
+import { altitudeAzimuth, localFrame } from "../src/my-sky/frame.ts";
+import { moonHorizontal, moonPhase } from "../src/my-sky/moon.ts";
+import { horizontal, type Observer } from "../src/sky.ts";
+import { sunAltitude } from "../src/tonight.ts";
+import { parseMoment } from "./planisphere-core.ts";
+
+const core = fromGalactic({ longitude: 0, latitude: 0 });
+const minute = 60_000;
+export const noon = (date: string, offset: number): number | undefined => {
+  const wall = parseMoment(date, "12:00");
+  return wall === undefined ? undefined : wall - offset * 60 * minute;
+};
+
+export function clock(minutes: number): string {
+  const m = Math.round(minutes) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+type Span = { start: number; end: number };
+
+// The ends of the bands are crossings, so a rise between two clock ticks stays in the right place.
+function spans(height: (m: number) => number): Span[] {
+  const result: Span[] = [];
+  let start = height(0) > 0 ? 0 : undefined;
+  for (let m = 5; m <= 1440; m += 5) {
+    if ((height(m) > 0) === (start !== undefined)) continue;
+    let low = m - 5;
+    let high = m;
+    while (high - low > 1 / 60) {
+      const mid = (low + high) / 2;
+      if ((height(mid) > 0) === (start !== undefined)) low = mid;
+      else high = mid;
+    }
+    const crossing = (low + high) / 2;
+    if (start === undefined) start = crossing;
+    else {
+      result.push({ start, end: crossing });
+      start = undefined;
+    }
+  }
+  if (start !== undefined) result.push({ start, end: 1440 });
+  return result;
+}
+
+export function planNight(observer: Observer, start: number) {
+  const at = (m: number) => start + m * minute;
+  const altitude = (m: number) => horizontal(core, observer, at(m)).altitude;
+  const up = spans(altitude);
+  const dark = spans((m) => -18 - sunAltitude(observer, at(m)));
+  const moon = spans((m) => moonHorizontal(observer, at(m)).altitude);
+  const inside = (list: Span[], m: number) => list.some((s) => s.start < m && m < s.end);
+  let best = 0;
+  let priority = -1;
+  let highest = -Infinity;
+  for (let m = 0; m <= 1440; m++) {
+    const height = altitude(m);
+    const night = inside(dark, m);
+    const visible = height > 0 && night;
+    const moonless = visible && !inside(moon, m);
+    const rank = moonless ? 3 : visible ? 2 : night ? 1 : 0;
+    const value = rank === 0 ? -sunAltitude(observer, at(m)) : height;
+    if (rank > priority || (rank === priority && value > highest)) {
+      best = m;
+      priority = rank;
+      highest = value;
+    }
+  }
+  return { up, dark, moon, best, visible: priority >= 2 };
+}
+
+export function skyAt(observer: Observer, start: number, minutes: number) {
+  const when = start + minutes * minute;
+  const frame = localFrame(observer, when);
+  const centre = altitudeAzimuth(frame.fromJ2000(core.rightAscension, core.declination, { east: 0, north: 0, up: 0 }));
+  const moon = moonHorizontal(observer, when);
+  const lit = moonPhase(when).illuminated;
+  const sun = sunAltitude(observer, when);
+  const exposure = Math.max(0, Math.min(1, (-sun - 6) / 12));
+  const glare = moon.altitude > 0 ? lit : 0;
+  const heading = centre.altitude > 0 ? centre.azimuth : observer.latitude < 0 ? 0 : 180;
+  return { frame, centre, moon, lit, glare, sun, exposure, heading };
+}
+
+export type Sky = ReturnType<typeof skyAt>;
+
+// The panorama runs from 90 degrees left to 90 right, with the horizon at the bottom.
+export function inView(heading: number, point: { altitude: number; azimuth: number }) {
+  const across = ((point.azimuth - heading + 540) % 360) - 180;
+  return { x: 90 + across, y: 90 - point.altitude };
+}

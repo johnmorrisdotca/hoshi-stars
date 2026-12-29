@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The Milky Way photo planner in Explore shows when the galactic centre is above the horizon, where to aim your camera and how moonlight changes the view. / 「見てまわる」の天の川の撮影プランで、天の川の中心が地平線の上に出る時刻、カメラを向ける方角、月明かりで空がどう変わるかがわかります。
+
 ## [1.5.0] - 2026-12-28
 
 - The daytime charts show faint stars. “That night” uses solar midnight by day and keeps the chosen time after sunset. If the sky never gets dark, it shows the darkest moment and says so. “Show stars anyway” draws the sky without sunlight. / 昼の星図にも、星を薄く描くようになりました。「その夜」を選ぶと、昼は太陽がいちばん低くなる時刻の空を描き、日が沈んでいれば選んだ時刻のままです。一晩中暗くならないときは、いちばん暗い時刻の空を描き、そのことを知らせます。「星だけ見る」では、太陽の光がない空を描きます。
