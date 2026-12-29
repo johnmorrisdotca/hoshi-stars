@@ -49,7 +49,7 @@ const BACK = [{ href: "./", say: "pageMap" }, { href: "./#explore", say: "pageEx
 
 /** The Explore tab: every page of the site, by kind, with a constellation's picture on its card. A page's name is its `page…` word, and its line the `ex_…` word of the same end. */
 const EXPLORE: readonly { say: string; pages: readonly (readonly [file: string, word: string, picture: string])[] }[] = [
-  { say: "ex_look", pages: [["whole-sky", "WholeSky", "Cyg"], ["constellations", "Gallery", "Ori"], ["constellation-list", "List", "Cas"], ["tonight", "Tonight", "Peg"], ["my-sky", "MySky", "UMa"], ["markers", "Markers", "Gem"]] },
+  { say: "ex_look", pages: [["whole-sky", "WholeSky", "Cyg"], ["constellations", "Gallery", "Ori"], ["constellation-list", "List", "Cas"], ["tonight", "Tonight", "Peg"], ["my-sky", "MySky", "UMa"], ["milky-way", "Milky", "Sgr"], ["markers", "Markers", "Gem"]] },
   { say: "ex_space", pages: [["constellation-3d", "Space", "Leo"], ["layers-3d", "Distance", "Tau"], ["flight", "Flight", "Lyr"]] },
   { say: "ex_learn", pages: [["life", "Life", "Sco"], ["birthday", "Birthday", "Sgr"], ["quiz", "Quiz", "Aql"], ["planisphere", "Wheel", "UMi"], ["tap-dots", "Tap", "Del"], ["kids", "Kids", "Cru"]] },
 ];
@@ -99,6 +99,16 @@ export function renderTonight(): string {
     .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
     .replace("<!--family:footer-->", () => footer)
     .replace("<!--family:scripts-->", `<script src="family-boot.js"></script>\n    <script type="module" src="kazoku-parts.js"></script>\n    <script type="module" src="js/tonight.js"></script>`);
+}
+
+export function renderMilkyWay(): string {
+  const html = readFileSync(new URL("../demo/milky-way.html", import.meta.url), "utf8");
+  return frame(html, WORDS.en.pageMilky, WORDS.en.mw_description, WORDS.ja.pageMilky, WORDS.ja.mw_description)
+    .replace("<!--family:head-->", familyHead({ id, title: WORDS.en.pageMilky, description: WORDS.en.mw_description }))
+    .replace("<!--family:header-->", header("milky-way.html"))
+    .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
+    .replace("<!--family:footer-->", () => footer)
+    .replace("<!--family:scripts-->", `<script src="family-boot.js"></script>\n    <script type="module" src="kazoku-parts.js"></script>\n    <script type="module" src="js/milky-way.js"></script>`);
 }
 
 /** The my sky page: the sky as someone standing outside sees it, in the `<hoshi-my-sky>` element. */

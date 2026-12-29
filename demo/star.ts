@@ -8,12 +8,13 @@ import { WORDS } from "../scripts/page-words.ts";
 import { figure } from "./profile-panel.ts";
 import { starChoiceOf } from "./star-code.ts";
 import { frameCredit } from "./frame-credit.ts";
+import { hrName } from "./hr-name.ts";
 import { mountStar3D } from "./star-view.ts";
 
 const host = document.getElementById("star")!;
 const choice = starChoiceOf(new URLSearchParams(location.search), (hr) => {
   const star = starByHr(hr);
-  return star === undefined ? undefined : (star.name ?? star.designation ?? `HR ${hr}`);
+  return star === undefined ? undefined : (star.name ?? star.designation ?? hrName(hr));
 });
 const ja = new URLSearchParams(location.search).get("lang") === "ja";
 document.documentElement.lang = ja ? "ja" : "en";

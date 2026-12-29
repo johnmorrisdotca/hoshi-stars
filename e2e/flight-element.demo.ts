@@ -14,7 +14,8 @@ const AU = 149_597_870.7 / 3.085677581491367e13;
 
 interface Flight extends HTMLElement {
   readonly live: boolean;
-  readonly status: { at: string; moving: boolean; place: { id: string } | undefined; position: { x: number; y: number; z: number } };
+  readonly status: { at: string; moving: boolean; speed: number; remaining: number | undefined; place: { id: string; position: { x: number; y: number; z: number } } | undefined; position: { x: number; y: number; z: number } };
+  readonly stats: { ball: string | undefined };
   sunStop: number;
   goTo(id: string): boolean;
   lookAt(id: string): boolean;
@@ -91,6 +92,110 @@ test.describe("flying", () => {
     expect((await changes(page)).at(-1)).toBe("rest hr-7001");
     expect(await flight(page, (el) => el.lookAt("nowhere"))).toBe(false);
   });
+
+  test("turning during a jump clears its speed and remaining distance", async ({ page }) => {
+    await flightPage(page, `<hoshi-flight at="pc_0_0_0" ra="0" dec="-70" magnitude-limit="-20" style="width:640px;height:400px"></hoshi-flight>`);
+    await page.mouse.dblclick(320, 200);
+    await page.waitForFunction(() => {
+      const el = document.querySelector("hoshi-flight") as Flight;
+      return el.status.speed > 0 && el.lookAt("hr-7001");
+    });
+    await expect.poll(async () => (await status(page)).moving).toBe(false);
+    const rest = await status(page);
+    expect(rest.speed).toBe(0);
+    expect(rest.remaining).toBeUndefined();
+    expect(fromSun(rest.position)).toBeLessThan(1);
+  });
+});
+
+test("a click sends the galaxy to the card before travel, and the card can keep the camera still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await flightPage(page, `<hoshi-flight at="pc_0_0_0" ra="10.6847" dec="41.2688" style="width:640px;height:400px"></hoshi-flight>`);
+  await flight(page, (el) => {
+    document.addEventListener("hoshi-pick", (event) => {
+      const { id, kind, object } = (event as CustomEvent).detail;
+      el.dataset.picked = [id, kind, object.type, el.status.at].join(" ");
+    });
+    el.addEventListener("hoshi-pick", (event) => event.preventDefault(), { once: true });
+  });
+  await page.mouse.click(320, 200);
+  await expect(page.locator("hoshi-flight")).toHaveAttribute("data-picked", "M31 deep-sky galaxy pc_0_0_0");
+  expect((await status(page)).at).toBe("pc_0_0_0");
+  await page.mouse.click(320, 200);
+  expect((await status(page)).at).toBe("M31");
+  expect(fromSun((await status(page)).position)).toBeCloseTo(803600, 3);
+  expect(await flight(page, (el) => el.goTo("M42"))).toBe(true);
+  const orion = await status(page);
+  expect(orion.place?.id).toBe("M42");
+  expect(orion.at).toMatch(/^pc_/);
+  // Three of the nebula's radii from its middle, on the side the camera came from.
+  const centre = orion.place!.position;
+  expect(Math.hypot(orion.position.x - centre.x, orion.position.y - centre.y, orion.position.z - centre.z)).toBeCloseTo(3 * 4.7998, 2);
+});
+
+test("a drag turns without picking, and a touch on Vega sends its catalogue star", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await flightPage(page, `<hoshi-flight at="pc_1_0_0" style="width:640px;height:400px"></hoshi-flight>`);
+  expect(await fromMiddle(page, "sun")).toBeLessThan(3);
+  await flight(page, (el) => {
+    el.addEventListener("hoshi-pick", (event) => {
+      const { kind, object } = (event as CustomEvent).detail;
+      el.dataset.picked = `${kind} ${object.hr}`;
+    });
+  });
+  await page.mouse.move(320, 200);
+  await page.mouse.down();
+  await page.mouse.move(400, 200, { steps: 5 });
+  await page.mouse.up();
+  expect(await page.locator("hoshi-flight").getAttribute("data-picked")).toBeNull();
+  expect((await status(page)).at).toBe("pc_1_0_0");
+  expect(await fromMiddle(page, "sun")).toBeGreaterThan(100);
+  await flight(page, (el) => el.lookAt("hr-7001"));
+  await page.waitForTimeout(300);
+  await flight(page, (el) => {
+    const stage = el.shadowRoot!.querySelector(".stage")!;
+    for (const type of ["pointerdown", "pointerup"]) {
+      stage.dispatchEvent(new PointerEvent(type, { pointerId: 5, pointerType: "touch", isPrimary: true, clientX: 320, clientY: 200 }));
+    }
+  });
+  await expect(page.locator("hoshi-flight")).toHaveAttribute("data-picked", "star 7001");
+  expect((await status(page)).at).toBe("hr-7001");
+});
+
+test("one empty tap turns in place and a double tap jumps along the first ray", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await flightPage(page, `<hoshi-flight at="pc_0_0_0" ra="0" dec="-70" magnitude-limit="-20" style="width:640px;height:400px"></hoshi-flight>`);
+  await page.mouse.click(320, 200);
+  expect((await status(page)).at).toBe("pc_0_0_0");
+  await page.waitForTimeout(400);
+  await page.mouse.click(360, 200);
+  await page.mouse.click(380, 200);
+  const { position, place, moving } = await status(page);
+  expect(place).toBeUndefined();
+  expect(moving).toBe(false);
+  expect(fromSun(position)).toBeCloseTo(1, 8);
+  const offset = 40 * Math.tan(Math.PI / 6) / 200;
+  const length = Math.hypot(1, offset);
+  expect(position.x).toBeCloseTo(Math.cos(70 * Math.PI / 180) / length, 8);
+  expect(position.y).toBeCloseTo(-offset / length, 8);
+  expect(position.z).toBeCloseTo(-Math.sin(70 * Math.PI / 180) / length, 8);
+});
+
+test("star filters hide the Sun's surface, its pick and its mark", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await flightPage(page, `<hoshi-flight at="sun" style="width:640px;height:400px"></hoshi-flight>`);
+  const ball = () => flight(page, (el) => el.stats.ball);
+  await expect.poll(ball).toBe("sun");
+  await flight(page, (el) => el.setAttribute("distance-min", "1"));
+  await expect.poll(ball).toBeUndefined();
+  await flight(page, (el) => el.addEventListener("hoshi-pick", () => { el.dataset.picked = "yes"; }));
+  await page.mouse.click(320, 200);
+  expect(await page.locator("hoshi-flight").getAttribute("data-picked")).toBeNull();
+  await flight(page, (el) => el.setAttribute("at", "pc_1_0_0"));
+  const mark = page.locator('hoshi-flight [data-mark="sun"]');
+  await expect(mark).toBeVisible();
+  await flight(page, (el) => el.setAttribute("magnitude-limit", "-20"));
+  await expect(mark).toBeHidden();
 });
 
 test("with reduced motion goTo is one step: one change, arrived, and it is there", async ({ page }) => {
@@ -118,6 +223,7 @@ test("at goes in in any spelling and comes back in its one form; set later, it p
 
   await page.locator("hoshi-flight").evaluate((el) => el.setAttribute("at", "m31"));
   expect((await status(page)).place?.id).toBe("M31");
+  expect(fromSun((await status(page)).position)).toBeCloseTo(803600, 3);
   expect(await page.locator("hoshi-flight").getAttribute("at")).toBe("M31");
   await page.locator("hoshi-flight").evaluate((el) => el.setAttribute("at", "nowhere"));
   expect(await page.locator("hoshi-flight").getAttribute("at"), "an address it cannot read is the Sun").toBe("sun");

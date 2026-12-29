@@ -7,6 +7,8 @@ import { createSharedRenderer, type RendererStats, type SharedRenderer, type Vie
 import { createViewController, type ViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { FLIGHT_SPEEDS, LIGHT_SPEED, flightPointText, flightSpeedFor, flyToward, fromCamera, stepFlightSpeed, type FlightPoint } from "./flight.ts";
 import { flightAddress, flightPlaceById, type FlightPlace } from "./flight-places.ts";
+import { deepStop } from "./flight-deep.ts";
+import { bindTaps, destination, select, type Tap } from "./flight-tap.ts";
 import { BALL_WITHIN, FAINTEST, flightItem, type FlightBody, type FlightFrame, type FlightMark, type FlightScene, type FlightThree } from "./flight-scene.ts";
 import { nearbyStars } from "./nearby.ts";
 import { portraitLook } from "./portrait.ts";
@@ -43,7 +45,7 @@ export const FLIGHT_TAG = "hoshi-flight";
  * ```
  */
 export interface FlightStatus {
-  /** Where the camera is, as written in an address: the id of the place it rests at, otherwise `pc_<x>_<y>_<z>`. */
+  /** Where the camera is, as written in an address: the id of the place it rests at if the address table has it, otherwise `pc_<x>_<y>_<z>`. */
   at: string;
   /** The place it rests at. */
   place: FlightPlace | undefined;
@@ -102,8 +104,8 @@ const OWN = "flight";
 const DEGREES = 180 / Math.PI;
 
 const WORDS = {
-  en: { stage: "The sky from the current point in the flight. Drag to look around.", noWebGL: "This browser cannot draw 3D here.", sun: "Sun" },
-  ja: { stage: "飛んでいる場所から見た空。ドラッグで見回せます。", noWebGL: "このブラウザでは3Dを表示できません。", sun: "太陽" },
+  en: { stage: "Drag to look around. Tap an object to fly to it. Tap empty sky to turn or double tap to jump.", noWebGL: "This browser cannot draw 3D here.", sun: "Sun" },
+  ja: { stage: "ドラッグで見回せます。天体をタップするとそこへ飛びます。何もない空をタップすると向きを変え、2回タップすると進みます。", noWebGL: "このブラウザでは3Dを表示できません。", sun: "太陽" },
 } as const;
 
 const STYLE = `:host{display:block;position:relative;aspect-ratio:16/10;min-height:200px;background:#05070f;overflow:hidden;color:#e8ecff;font:.8rem/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -139,7 +141,7 @@ interface Ball {
 }
 
 const balls = new Map<string, Ball | undefined>();
-/** The ball drawn for a place when the camera is beside it: the Sun, or a bright star with a temperature and radius. A nearby star or a galaxy has none and stays a point. */
+/** The ball drawn for a place when the camera is beside it: the Sun, or a bright star with a temperature and radius. */
 function ballOf(place: FlightPlace): Ball | undefined {
   if (balls.has(place.id)) return balls.get(place.id);
   const hr = /^hr-(\d+)$/.exec(place.id);
@@ -152,11 +154,13 @@ function ballOf(place: FlightPlace): Ball | undefined {
   return ball;
 }
 
-/** How far from a place the camera stops by itself, in parsecs: a few radii from a star with a ball, one astronomical unit from a star without one, a fiftieth of the way out from a galaxy or a cluster. */
+/** Keep saved addresses at their original distance. New stops leave room for the whole object at Fit. */
 function stopBeside(place: FlightPlace): number {
   const ball = ballOf(place);
   if (ball !== undefined) return ball.radius * RADII_AWAY;
-  return place.kind === "deep-sky" ? place.lightYears / 3.261563777 / 50 : ASTRONOMICAL_UNIT;
+  if (place.kind !== "deep-sky") return ASTRONOMICAL_UNIT;
+  const stop = deepStop(place.id);
+  return stop?.local ? 3 * stop.radius : place.lightYears / 3.261563777 / 50;
 }
 
 // One renderer for every flight on the page, made on first use; the last element to leave lets it go (after a second, in case it is only moving).
@@ -214,6 +218,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  *
  * Properties: `status` (`FlightStatus`), `sunStop`, `live` (true while it draws in 3D) and `stats`; methods `goTo(id)` (fly to a place), `lookAt(id)` (turn to face one) and `stepSpeed(1 or -1)` (the dial). It sends
  * `hoshi-flight` (`FlightChange`) as it moves and when it stops: `moving`, `arrived`, `home` at the Sun, or `rest`.
+ * A tap on an object sends `hoshi-pick` with `id`, `kind`, `object` and `place`. Cancel the event to stay put. Tap empty sky to turn, or tap twice to travel one parsec.
  *
  * @example
  * ```html
@@ -238,6 +243,8 @@ export class HoshiFlightElement extends Base {
   #target: FlightPlace | undefined;
   #left: FlightPlace | undefined;
   #aim: FlightPoint | undefined;
+  #jump = false;
+  #taps: ReturnType<typeof bindTaps> | undefined;
   #byHand = false;
   #dial = FLIGHT_SPEEDS[0]!;
   #speed = 0;
@@ -254,7 +261,7 @@ export class HoshiFlightElement extends Base {
   #view: View | undefined;
   #hands: ViewController | undefined;
   #unbind: (() => void) | undefined;
-  #seen: { at: FlightPoint; sky: SeenSky; key: string; shown: SeenSky } | undefined;
+  #seen: { at: FlightPoint; sky: SeenSky; key: string; shown: SeenSky; ids?: Set<string> } | undefined;
   #bar: FilterBar | undefined;
 
   connectedCallback(): void {
@@ -277,6 +284,8 @@ export class HoshiFlightElement extends Base {
   }
 
   disconnectedCallback(): void {
+    this.#taps?.dispose();
+    this.#taps = undefined;
     this.#unbind?.();
     this.#unbind = undefined;
     this.#hands?.destroy();
@@ -374,7 +383,9 @@ export class HoshiFlightElement extends Base {
 
   /** Where the flight is now. */
   get status(): FlightStatus {
-    return { at: this.#place?.id ?? flightPointText(this.#position), place: this.#place, target: this.#target, moving: this.#target !== undefined || this.#aim !== undefined, position: this.#position, speed: this.#speed, dial: this.#dial, remaining: this.#remaining };
+    const id = this.#place?.id;
+    const at = id === undefined || deepStop(id)?.local ? flightPointText(this.#position) : id;
+    return { at, place: this.#place, target: this.#target, moving: this.#target !== undefined || this.#aim !== undefined, position: this.#position, speed: this.#speed, dial: this.#dial, remaining: this.#remaining };
   }
 
   /** How far from the Sun's centre the flight stops, in astronomical units: the `sun-stop` attribute, otherwise six of the Sun's radii. */
@@ -399,10 +410,12 @@ export class HoshiFlightElement extends Base {
 
   /** Fly to a place by its id (`sun`, `hr-7001`, `gctp-3278`, `M31`); with reduced motion, jump there at once. Returns false if nothing has that id. */
   goTo(id: string): boolean {
-    const to = flightPlaceById(id);
+    const to = destination(id);
     if (to === undefined) return false;
+    this.#taps?.cancel();
+    this.#jump = false;
     this.#byHand = false;
-    if (to.id === this.#place?.id) return true;
+    if (to.id === this.#place?.id && this.#aim === undefined) return true;
     if (this.#still()) this.#rest(to, this.#position);
     else {
       this.#left = this.#place ?? this.#left;
@@ -418,8 +431,10 @@ export class HoshiFlightElement extends Base {
 
   /** Turn to face a place without moving; with reduced motion, do it at once. Returns false if nothing has that id. */
   lookAt(id: string): boolean {
-    const to = flightPlaceById(id);
+    const to = destination(id);
     if (to === undefined) return false;
+    this.#taps?.cancel();
+    if (this.#jump) this.#settle(undefined);
     const gap = less(to.position, this.#position);
     if (long(gap) === 0) return true;
     this.#byHand = false;
@@ -465,6 +480,7 @@ export class HoshiFlightElement extends Base {
   }
 
   #settle(to: FlightPlace | undefined): void {
+    this.#jump = false;
     this.#place = to;
     this.#target = undefined;
     this.#left = undefined;
@@ -485,6 +501,7 @@ export class HoshiFlightElement extends Base {
 
   /** Put the camera where an address says, with no flight: the Sun when the text is left out or not understood. */
   #open(text: string | null): void {
+    this.#taps?.cancel();
     const opened = text === null ? undefined : flightAddress(text);
     if (opened === undefined || opened.place !== undefined) this.#rest(opened?.place ?? this.#sun, { x: 0, y: 0, z: 0 });
     else {
@@ -539,6 +556,7 @@ export class HoshiFlightElement extends Base {
   #nameOf(place: FlightPlace): string {
     const lang = this.#lang();
     if (place.id === "sun") return WORDS[lang].sun;
+    if (lang === "ja" && place.kind === "deep-sky") return place.id;
     const hr = /^hr-(\d+)$/.exec(place.id);
     const star = hr === null ? undefined : starByHr(Number(hr[1]));
     return (lang === "ja" ? star?.nameJa : undefined) ?? place.name ?? place.id;
@@ -551,7 +569,7 @@ export class HoshiFlightElement extends Base {
       el.className = "mark";
       el.setAttribute("part", "mark");
       el.dataset.mark = id;
-      el.append(Object.assign(document.createElement("span"), { className: "ring" }), Object.assign(document.createElement("span"), { className: "name", textContent: this.#nameOf(flightPlaceById(id)!) }));
+      el.append(Object.assign(document.createElement("span"), { className: "ring" }), Object.assign(document.createElement("span"), { className: "name", textContent: this.#nameOf(destination(id)!) }));
       this.#labels!.append(el);
       this.#markEls.set(id, el);
     }
@@ -563,8 +581,10 @@ export class HoshiFlightElement extends Base {
     const out: FlightMark[] = [];
     for (const marked of [this.#sun, this.#target, this.#place]) {
       if (marked === undefined || out.some((mark) => mark.id === marked.id)) continue;
+      if (marked.kind !== "deep-sky" && this.#seen?.ids?.has(marked.id) === false) continue;
       const way = less(marked.position, this.#position);
-      if (long(way) > stopBeside(marked) * 50) out.push({ id: marked.id, direction: unit(way) });
+      const limit = marked.kind === "deep-sky" ? stopBeside(marked) : stopBeside(marked) * 50;
+      if (long(way) > limit) out.push({ id: marked.id, direction: unit(way) });
     }
     return out;
   }
@@ -576,6 +596,7 @@ export class HoshiFlightElement extends Base {
     for (const near of [this.#place, this.#target, this.#left]) {
       const ball = near === undefined ? undefined : ballOf(near);
       if (near === undefined || ball === undefined) continue;
+      if (this.#seen?.ids?.has(near.id) === false) continue;
       const offset = fromCamera(near.position, this.#position, ball.radius);
       const away = Math.hypot(...offset);
       if (away <= nearest) {
@@ -597,8 +618,9 @@ export class HoshiFlightElement extends Base {
     if (this.#seen.key !== key) {
       this.#seen.key = key;
       this.#seen.shown = starFilterActive(filter) ? Object.assign(this.#seen.sky.filter((star) => starPasses(filter, star.magnitude, star.lightYears)), { skipped: this.#seen.sky.skipped }) : this.#seen.sky;
+      this.#seen.ids = this.#seen.shown === this.#seen.sky ? undefined : new Set(this.#seen.shown.map((star) => star.id));
     }
-    return { stamp: this.#stamp, sky: this.#seen.shown, look: this.#look, fieldOfView: this.#field, body: this.#body(), marks: this.#marks() };
+    return { stamp: this.#stamp, sky: this.#seen.shown, eye: this.#position, look: this.#look, fieldOfView: this.#field, body: this.#body(), marks: this.#marks() };
   }
 
   /** Turn toward a direction by one step; how nearly it faces it afterwards (1 is facing). */
@@ -621,7 +643,7 @@ export class HoshiFlightElement extends Base {
     const way = long(gap) > 0 ? unit(gap) : this.#look;
     const facing = this.#byHand ? 1 : this.#turn(way, seconds);
     const faced = this.#byHand || facing > 0.99999;
-    if (target === undefined) {
+    if (target === undefined && !this.#jump) {
       if (faced) {
         if (!this.#byHand) this.#look = way;
         this.#aim = undefined;
@@ -629,8 +651,8 @@ export class HoshiFlightElement extends Base {
     } else if (facing > 0.9) {
       // It leaves a place as slowly as it will arrive at the next: no faster than its distance from the place it left in each LEAVE seconds.
       const leaving = this.#left === undefined ? this.#dial : long(less(this.#position, this.#left.position)) / (LIGHT_SPEED * LEAVE);
-      const stop = this.#stopOf(target);
-      const leg = flyToward({ position: this.#position, heading: way, speed: Math.min(this.#dial, leaving) }, target.position, seconds, { stopAt: stop, easeSeconds: ARRIVE });
+      const stop = target === undefined ? 0 : this.#stopOf(target);
+      const leg = flyToward({ position: this.#position, heading: way, speed: Math.min(this.#dial, leaving) }, goal, seconds, { stopAt: stop, easeSeconds: ARRIVE });
       this.#position = leg.state.position;
       this.#speed = seconds > 0 ? leg.moved / (LIGHT_SPEED * seconds) : this.#speed;
       this.#remaining = leg.remaining - stop;
@@ -645,23 +667,52 @@ export class HoshiFlightElement extends Base {
     return this.#target !== undefined || this.#aim !== undefined;
   }
 
+  #tap({ id, direction, jump }: Tap): void {
+    if (id !== undefined) {
+      if (this.#seen && select(this, id, this.#seen.shown)) this.goTo(id);
+      return;
+    }
+    const point = { x: this.#position.x + direction.x, y: this.#position.y + direction.y, z: this.#position.z + direction.z };
+    this.#byHand = false;
+    if (jump || this.#target !== undefined || this.#jump) this.#settle(undefined);
+    if (this.#still()) {
+      this.#look = direction;
+      this.#aim = undefined;
+      if (jump) this.#position = point;
+    } else {
+      this.#aim = point;
+      if (jump) {
+        this.#jump = true;
+        this.#remaining = 1;
+        this.#dial = flightSpeedFor(1, LEG_SECONDS);
+      }
+    }
+    this.#changed();
+  }
+
   /** Bind the hands to the stage and take a view of the shared renderer. */
   #bind(): void {
     const stage = this.#stage!;
     const labels = this.#labels!;
+    let previous: { yaw: number; tilt: number; zoom: number } | undefined;
     this.#hands = createViewController({
+      doublePress: false,
       limits: { tiltMax: 89, zoomMin: 1, zoomMax: 8 },
       onChange: (state, info) => {
-        if (this.#syncing || info.reason === OWN) return;
+        const same = previous !== undefined && state.yaw === previous.yaw && state.tilt === previous.tilt && state.zoom === previous.zoom;
+        previous = state;
+        if (this.#syncing || info.reason === OWN || same) return;
+        if (info.reason !== "drag") this.#taps?.cancel();
         this.#look = toward(state.yaw, state.tilt);
         this.#field = this.#fit / state.zoom;
         // A hand on the view has the camera: a flight goes on, and no longer turns it.
         this.#byHand = true;
-        if (this.#target === undefined) this.#aim = undefined;
+        if (this.#target === undefined && !this.#jump) this.#aim = undefined;
         this.#redraw();
       },
     });
     this.#unbind = this.#hands.bind(stage);
+    this.#taps = bindTaps(stage, () => this.#view?.scene as FlightScene | undefined, (hit) => this.#tap(hit));
     this.#sync();
     this.#renderer = takeRenderer();
     const view = this.#renderer.view(

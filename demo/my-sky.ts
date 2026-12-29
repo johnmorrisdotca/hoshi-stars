@@ -45,7 +45,7 @@ for (const [key, attribute] of [["dmin", "distance-min"], ["dmax", "distance-max
   const asked = address.get(key);
   if (asked !== null) sky.setAttribute(attribute, asked);
 }
-sky.setAttribute("filter-bar", "open");
+sky.setAttribute("filter-bar", "");
 sky.addEventListener("hoshi-filter", (event) => {
   const { distanceMin, distanceMax, magnitudeLimit, final } = (event as CustomEvent<StarFilterDetail>).detail;
   if (final) address.setMany({ dmin: distanceMin === undefined ? null : String(distanceMin), dmax: distanceMax === undefined ? null : String(distanceMax), mlim: magnitudeLimit === undefined ? null : String(magnitudeLimit) });

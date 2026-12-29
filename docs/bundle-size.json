@@ -68,8 +68,8 @@
       }
     },
     "./my-sky/element": {
-      "minified": 113849,
-      "gzip": 41792,
+      "minified": 114085,
+      "gzip": 41833,
       "chunks": {
         "count": 2,
         "minified": 359821,
@@ -78,8 +78,8 @@
       }
     },
     "./my-sky/define": {
-      "minified": 113934,
-      "gzip": 41818,
+      "minified": 114170,
+      "gzip": 41858,
       "chunks": {
         "count": 2,
         "minified": 359821,
@@ -188,8 +188,8 @@
       "gzip": 397488
     },
     "./flight/element": {
-      "minified": 972826,
-      "gzip": 439419,
+      "minified": 982774,
+      "gzip": 443362,
       "chunks": {
         "count": 2,
         "minified": 742931,
@@ -198,8 +198,8 @@
       }
     },
     "./flight/define": {
-      "minified": 972870,
-      "gzip": 439435,
+      "minified": 982818,
+      "gzip": 443362,
       "chunks": {
         "count": 2,
         "minified": 742931,
@@ -225,7 +225,7 @@
     },
     "./constellation-facts": {
       "minified": 377419,
-      "gzip": 162797
+      "gzip": 162794
     },
     "./near-stars": {
       "minified": 36895,

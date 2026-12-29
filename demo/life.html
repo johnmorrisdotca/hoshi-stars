@@ -33,8 +33,44 @@
         </div>
         <h2 class="tn-h2" data-say="hr_livesHeading"></h2>
         <p class="fam-fine" data-say="hr_livesLede"></p>
-        <div class="hr-lives" id="hr-lives" data-testid="hr-lives"></div>
         <p class="fam-fine" data-say="hr_trackNote"></p>
+        <div class="hr-player">
+          <svg viewBox="0 0 100 100" aria-hidden="true" data-testid="hr-portrait">
+            <defs>
+              <radialGradient id="hr-limb">
+                <stop offset="0" stop-color="white" stop-opacity=".2"/>
+                <stop offset=".7" stop-color="black" stop-opacity="0"/>
+                <stop offset="1" stop-color="black" stop-opacity=".5"/>
+              </radialGradient>
+            </defs>
+            <g id="hr-event"></g>
+            <g id="hr-star">
+              <circle cx="50" cy="50" r="44" id="hr-surface"/>
+              <circle cx="50" cy="50" r="44" fill="url(#hr-limb)"/>
+              <g id="hr-cutaway">
+                <path d="M50 6 A44 44 0 0 1 50 94Z" fill="#ce5932"/>
+                <path d="M50 6 A44 44 0 0 1 50 94Z" fill="#ffb747" id="hr-radiation"/>
+                <path d="M50 6 A44 44 0 0 1 50 94Z" fill="#fff8d0" id="hr-core"/>
+              </g>
+            </g>
+          </svg>
+          <div>
+            <div class="fam-row">
+              <label class="field"><span data-say="hr_path"></span><select class="fam-field" id="hr-path">
+                <option value="average" data-say="hr_average"></option>
+                <option value="neutron" data-say="hr_toNeutron"></option>
+                <option value="hole" data-say="hr_toHole"></option>
+              </select></label>
+              <button type="button" class="fam-button" id="hr-prev" data-say="hr_prev"></button>
+              <button type="button" class="fam-button" id="hr-play"></button>
+              <button type="button" class="fam-button" id="hr-next" data-say="hr_next"></button>
+            </div>
+            <p id="hr-now" role="status"></p>
+            <p id="hr-note"></p>
+            <p class="fam-fine" id="hr-layers"></p>
+          </div>
+        </div>
+        <div class="hr-lives" id="hr-lives" data-testid="hr-lives"></div>
       </section>
       <!--frame:credits-->
       <!--family:footer-->

@@ -29,6 +29,7 @@ test("pick Canada and British Columbia and see Sirius on a night, no stars in th
   await expect(summary(page)).toContainText("no stars visible now");
   await expect(polaris(page)).toHaveAttribute("fill-opacity", "0.25");
   await expect(names(page)).toHaveCount(0);
+  await expect(page.getByTestId("tn-list")).toBeHidden();
   // Use my location: Sydney, where Polaris never rises; the place is not put in the address
   test.skip(browserName === "webkit", "WebKit has no switch for a test location");
   await context.grantPermissions(["geolocation"]);
@@ -41,6 +42,12 @@ test("pick Canada and British Columbia and see Sirius on a night, no stars in th
   await page.waitForTimeout(500);
   expect(param(page, "lat")).toBeNull();
   expect(page.url()).not.toContain("151");
+});
+
+test("the list is back at night, and HR 5958 goes by T CrB", async ({ page }) => {
+  await page.goto(`${PAGE}?country=CA&region=CA-BC&t=2026-06-22T08:20:00Z`);
+  await expect(page.getByTestId("tn-list")).toBeVisible();
+  await expect(page.locator('#tn-rows tr[data-hr="5958"] td').first()).toHaveText("T CrB");
 });
 
 test("Japanese words, the star in katakana, and the page fits the width of the screen", async ({ page }) => {

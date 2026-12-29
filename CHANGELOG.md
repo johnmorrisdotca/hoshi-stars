@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
+- In the flight view, tap a star or a deep-sky object to fly there. Tap empty sky to turn, or tap twice to jump one parsec. / 飛行画面で星や星雲などの天体をタップすると、そこへ飛べます。何もない空をタップすると向きを変え、2回タップすると1パーセク進みます。
+- Fly up to galaxies, nebulae and star clusters in 3D, including M31, M42 and M13. / M31、M42、M13などの銀河、星雲、星団のそばまで飛び、立体で見られます。
+- Star filters in the flight view now also hide the surface and label of a star they exclude. / 飛行画面で星を絞り込むと、条件に合わない星の表面と名前も消えます。
+- **The life of a star.** Follow two illustrated paths across the Hertzsprung-Russell diagram. Play or step through the stages, find examples on the sky map and see how many of the 5,080 stars have enough data to plot. / **星の一生。** ヘルツシュプルング・ラッセル図で、星の一生を2本の線と絵でたどれます。アニメーションで再生したり、1段階ずつ進めたりでき、星空の地図で例を探せます。5,080個の星のうち、図に描ける星の数もわかります。
+- **Sky charts.** The demo has a red night mode. Save the current view as PNG or SVG, or print a black-on-white chart with a grid and names on A4 or Letter paper. / **星図。** デモに夜間の赤い表示を追加しました。表示中の星図をPNGまたはSVGで保存できます。A4またはレター用紙に、白地に黒で、経緯線と名前を入れた星図を印刷できます。
+- Pick a constellation or a named star in the demo to read a short story or learn what its name means. Each card shows where the story comes from. / デモで星座や名前のある星を選ぶと、短いお話や名前の意味が読めます。どの文化のお話かもカードに表示します。
+- **How accurate is the sky?** Compare two cities in the English or Japanese guide. Change the date, time and sky brightness to see which stars and planets are up. / **星図はどれくらい正確？** 英語と日本語のガイドで、2つの街の空を見比べられます。日付や時刻、空の明るさを変えて、どの星や惑星が出ているか確かめられます。
+- The Tonight page shows its list of the brightest stars only when a star can be seen. / 「今夜見える星」のページは、見える星があるときだけ、明るい星の一覧を表示します。
+- The demo calls the star HR 5958 by its name, T CrB. / デモで、星 HR 5958 を T CrB という名前で表示します。
+- On a phone the star filters on the My sky and Flight pages start folded so the sky shows. When they are open on My sky, the lines about where you are facing stay above them. / スマートフォンでは、「空を見上げる」と「星の間を飛ぶ」のページの星の絞り込みは、空が見えるようにたたんで始まります。「空を見上げる」で開いているときも、向いている方角の表示は隠れません。
+- The Milky Way photo planner in Explore shows when the galactic centre is above the horizon, where to aim your camera and how moonlight changes the view. / 「見てまわる」の天の川の撮影プランで、天の川の中心部が地平線の上に出ている時間帯、カメラを向ける方角、月明かりで空の見え方がどう変わるかがわかります。
+
 ## [1.5.0] - 2026-12-28
 
 - The daytime charts show faint stars. “That night” uses solar midnight by day and keeps the chosen time after sunset. If the sky never gets dark, it shows the darkest moment and says so. “Show stars anyway” draws the sky without sunlight. / 昼の星図にも、星を薄く描くようになりました。「その夜」を選ぶと、昼は太陽がいちばん低くなる時刻の空を描き、日が沈んでいれば選んだ時刻のままです。一晩中暗くならないときは、いちばん暗い時刻の空を描き、そのことを知らせます。「星だけ見る」では、太陽の光がない空を描きます。

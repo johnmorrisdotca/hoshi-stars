@@ -5,6 +5,7 @@ const views = [
   { name: "sky chart", path: "?lang=en", ready: "#chart circle" },
   { name: "Explore tab", path: "?lang=en#explore", ready: ".site-pages a" },
   { name: "Use it tab", path: "?lang=en#use", ready: "kazoku-embed-panel" },
+  { name: "Milky Way planner", path: "milky-way.html?lang=en", ready: "#mw-core" },
   { name: "whole-sky map", path: "whole-sky.html?lang=en", ready: "#ws-sky a.c" },
   { name: "constellation gallery", path: "constellations.html?lang=ja", ready: "#gl-grid a" },
 ];

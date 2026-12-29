@@ -147,6 +147,7 @@ Start with the six tours near the top of the table, which have the examples and 
 | [Embed a chart in an iframe](docs/guides/embed-in-an-iframe.md) | [iframeで星図を埋め込む](docs/guides/ja/embed-in-an-iframe.md) |
 | [Your own points on the chart](docs/guides/sky-chart-markers.md) | [自分の点を星図に置く](docs/guides/ja/sky-chart-markers.md) |
 | [What you can see tonight](docs/guides/tonight.md) | [今夜見える星](docs/guides/ja/tonight.md) |
+| [How accurate is the sky?](docs/guides/sky-accuracy.md) | [星図はどれくらい正確？](docs/guides/ja/sky-accuracy.md) |
 | [How well a star is known](docs/guides/accuracy.md) | [星の値の確かさ](docs/guides/ja/accuracy.md) |
 | [The colour and brightness of the stars (the Hertzsprung-Russell diagram)](docs/guides/hr-diagram.md) | [星の色と明るさ(ヘルツシュプルング・ラッセル図)](docs/guides/ja/hr-diagram.md) |
 | [See my sky](docs/guides/my-sky.md) | [空を見上げる](docs/guides/ja/my-sky.md) |
@@ -165,7 +166,7 @@ Start with the six tours near the top of the table, which have the examples and 
 
 ## How to cite / 引用方法
 
-> Morris, J. (2026). *Hoshi Stars* (version 1.5.0) [Computer software]. https://github.com/johnmorrisdotca/hoshi-stars
+> Morris, J. (2026). *Hoshi Stars* (version 1.6.0) [Computer software]. https://github.com/johnmorrisdotca/hoshi-stars
 
 
 

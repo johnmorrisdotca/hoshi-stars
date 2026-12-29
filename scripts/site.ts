@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
-import { familyBoot, frameFile, renderConstellationPage, renderIndex, renderKids, renderLayers, renderLife, renderMySky, renderPlanisphere, renderSpace, renderTap, renderTonight } from "./page.ts";
+import { familyBoot, frameFile, renderConstellationPage, renderIndex, renderKids, renderLayers, renderLife, renderMilkyWay, renderMySky, renderPlanisphere, renderSpace, renderTap, renderTonight } from "./page.ts";
 import { chinese } from "../src/cultures/chinese.ts";
 import { japanese } from "../src/cultures/japanese.ts";
 import { writeCultureThumbnails, writeThumbnails } from "./thumbnail-files.ts";
@@ -23,6 +23,7 @@ publishThumbnails(root, site);
 writeFileSync(join(site, "kids.html"), renderKids());
 writeFileSync(join(site, "tonight.html"), renderTonight());
 writeFileSync(join(site, "my-sky.html"), renderMySky());
+writeFileSync(join(site, "milky-way.html"), renderMilkyWay());
 writeFileSync(join(site, "life.html"), renderLife());
 writeFileSync(join(site, "planisphere.html"), renderPlanisphere());
 writeFileSync(join(site, "tap-dots.html"), renderTap());
@@ -49,11 +50,14 @@ writeFileSync(join(site, "family-boot.js"), familyBoot());
 const bodyLabelFonts = join(root, "node_modules", "@johnmorrisdotca", "kazoku-ui", "dist", "body-label", "fonts");
 mkdirSync(join(site, "fonts"), { recursive: true });
 for (const file of ["MicromaJP-Regular.woff2", "OFL-Michroma.txt", "OFL-M-PLUS-2.txt"]) cpSync(join(bodyLabelFonts, file), join(site, "fonts", file));
-for (const file of ["demo.css", "gallery.css", "quiz.css", "whole-sky.css", "space.css"]) cpSync(join(root, "demo", file), join(site, file));
+for (const file of ["demo.css", "gallery.css", "quiz.css", "whole-sky.css", "milky-way.css", "space.css"]) cpSync(join(root, "demo", file), join(site, file));
 for (const file of ["embed.html", "embed-3d.html", "embed-quiz.html"]) writeFileSync(join(site, file), frameFile(file, true));
 for (const file of ["embed-layers.html", "embed-flight.html", "star.html"]) writeFileSync(join(site, file), frameFile(file));
 await build({
-  entryPoints: { demo: join(root, "demo", "demo.ts"), embed: join(root, "demo", "embed.ts"), star: join(root, "demo", "star.ts"), flight: join(root, "demo", "flight.ts"), "embed-flight": join(root, "demo", "embed-flight.ts"), kids: join(root, "demo", "kids.ts"), tonight: join(root, "demo", "tonight.ts"), "my-sky": join(root, "demo", "my-sky.ts"), life: join(root, "demo", "life.ts"), planisphere: join(root, "demo", "planisphere.ts"), "tap-dots": join(root, "demo", "tap-dots.ts"), gallery: join(root, "demo", "gallery.ts"), quiz: join(root, "demo", "quiz.ts"), "quiz-panel": join(root, "demo", "quiz-panel.ts"), constellation: join(root, "demo", "constellation.ts"), list: join(root, "demo", "list.ts"), "whole-sky": join(root, "demo", "whole-sky.ts"), "constellation-3d": join(root, "demo", "constellation-3d.ts"), "embed-3d": join(root, "demo", "embed-3d.ts"), "layers-3d": join(root, "demo", "layers-3d.ts"), "embed-layers": join(root, "demo", "embed-layers.ts"), birthday: join(root, "demo", "birthday.ts"), markers: join(root, "demo", "markers.ts") },
+  entryPoints: {
+    docs: join(root, "demo", "docs.ts"),
+    demo: join(root, "demo", "demo.ts"), embed: join(root, "demo", "embed.ts"), star: join(root, "demo", "star.ts"), flight: join(root, "demo", "flight.ts"), "embed-flight": join(root, "demo", "embed-flight.ts"), kids: join(root, "demo", "kids.ts"), tonight: join(root, "demo", "tonight.ts"), "my-sky": join(root, "demo", "my-sky.ts"), "milky-way": join(root, "demo", "milky-way.ts"), life: join(root, "demo", "life.ts"), planisphere: join(root, "demo", "planisphere.ts"), "tap-dots": join(root, "demo", "tap-dots.ts"), gallery: join(root, "demo", "gallery.ts"), quiz: join(root, "demo", "quiz.ts"), "quiz-panel": join(root, "demo", "quiz-panel.ts"), constellation: join(root, "demo", "constellation.ts"), list: join(root, "demo", "list.ts"), "whole-sky": join(root, "demo", "whole-sky.ts"), "constellation-3d": join(root, "demo", "constellation-3d.ts"), "embed-3d": join(root, "demo", "embed-3d.ts"), "layers-3d": join(root, "demo", "layers-3d.ts"), "embed-layers": join(root, "demo", "embed-layers.ts"), birthday: join(root, "demo", "birthday.ts"), markers: join(root, "demo", "markers.ts"),
+  },
   outdir: join(site, "js"),
   bundle: true,
   splitting: true,

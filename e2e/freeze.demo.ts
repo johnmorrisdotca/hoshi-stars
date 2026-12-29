@@ -11,6 +11,72 @@ test.describe.configure({ mode: "serial" });
 
 const PAGE = "/hoshi-stars/constellation-3d.html";
 
+test("the Milky Way draws on demand, keeps one set of objects and rests out of sight", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 2 });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(COUNT_SCRIPT);
+    await page.goto("/hoshi-stars/milky-way.html");
+    const stage = page.locator("#mw-view");
+    await expect(stage).toHaveAttribute("data-live", "true", { timeout: 60_000 });
+    await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(0);
+    await stage.evaluate((el) => {
+      el.style.cssText = "position:fixed;inset:0;width:2560px;height:1440px;z-index:9";
+    });
+    await untilStill(page, drawCounts);
+    const size = await canvasSize(page);
+    expect(size.count).toBe(1);
+    expect(withinPixelBudget(size)).toBe(true);
+    const initial = await readCounts(page);
+    expect(initial.contexts).toBe(1);
+    const slider = page.locator("#mw-minute");
+    const pending = await slider.evaluate((el) => {
+      const range = el as HTMLInputElement;
+      for (let m = 600; m <= 780; m += 30) {
+        range.value = String(m);
+        range.dispatchEvent(new Event("input"));
+      }
+      const counts = (window as unknown as { __kazokuCount: { rafRequests: number; rafCallbacks: number } }).__kazokuCount;
+      return counts.rafRequests - counts.rafCallbacks;
+    });
+    expect(pending).toBeLessThanOrEqual(1);
+    await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(initial.draws);
+    await untilStill(page, drawCounts);
+    const settled = await readCounts(page);
+    expect(settled.draws - initial.draws).toBe(1);
+    expect(settled.rafRequests - settled.rafCallbacks).toBeLessThanOrEqual(1);
+    expect(settled.contexts).toBe(1);
+    expect(gpuObjects(settled)).toBe(gpuObjects(initial));
+    await page.waitForTimeout(1000);
+    expect(await drawCounts(page)).toEqual([settled.draws, settled.rafRequests]);
+    await stage.evaluate((el) => { el.style.top = "6000px"; });
+    await page.waitForTimeout(500);
+    await slider.evaluate((el) => {
+      (el as HTMLInputElement).value = "720";
+      el.dispatchEvent(new Event("input"));
+    });
+    await page.waitForTimeout(1000);
+    expect((await readCounts(page)).draws).toBe(settled.draws);
+    await stage.evaluate((el) => { el.style.top = "0"; });
+    await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(settled.draws);
+    await untilStill(page, drawCounts);
+    const resumed = await readCounts(page);
+    await page.evaluate(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await slider.evaluate((el) => {
+      (el as HTMLInputElement).value = "750";
+      el.dispatchEvent(new Event("input"));
+    });
+    await page.waitForTimeout(1000);
+    expect((await readCounts(page)).draws).toBe(resumed.draws);
+    await drainGpu(page);
+  } finally {
+    await context.close();
+  }
+});
+
 async function open(page: Page, query = ""): Promise<void> {
   await page.addInitScript(COUNT_SCRIPT);
   await page.goto(`${PAGE}${query}`);

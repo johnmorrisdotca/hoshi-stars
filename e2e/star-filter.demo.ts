@@ -123,7 +123,9 @@ test("a press on the chart's bars does not move the chart", async ({ page }) => 
 test("the My sky bars thin the stars, keep the figures, and the address keeps them", async ({ page }) => {
   await page.goto("/hoshi-stars/my-sky.html?place=vancouver&t=2026-11-17T04:00:00Z");
   const sky = page.locator("hoshi-my-sky");
-  await expect(sky).toHaveAttribute("filter-bar", "open");
+  await expect(sky).toHaveAttribute("filter-bar", "");
+  const toggle = sky.locator(".bar-toggle");
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
   const bright = () =>
     sky.evaluate((el) => {
       const canvas = el.shadowRoot!.querySelector<HTMLCanvasElement>("canvas.sky")!;

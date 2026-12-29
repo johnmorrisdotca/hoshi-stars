@@ -12,6 +12,8 @@ test("the bars keep the stars near the camera, and the address keeps them", asyn
   const all = await points(page);
   const flight = page.locator("hoshi-flight");
   const far = flight.locator('[data-bar="max"]');
+  const toggle = flight.locator(".bar-toggle");
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
   await expect(far).toHaveAttribute("aria-valuetext", "any");
   await far.focus();
   for (let i = 0; i < 3; i += 1) await far.press("ArrowLeft");
