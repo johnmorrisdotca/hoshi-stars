@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
 - The daytime charts show faint stars. “That night” uses solar midnight by day and keeps the chosen time after sunset. If the sky never gets dark, it shows the darkest moment and says so. “Show stars anyway” draws the sky without sunlight. / 昼の星図に星を薄く描きます。「その夜」を選ぶと、昼は太陽がいちばん低くなる時刻の空を描き、日が沈んでいれば選んだ時刻のままです。一晩中暗くならないときは、いちばん暗い時刻の空を描き、そのことを知らせます。「星だけ見る」では、太陽の光がない空を描きます。
 
 ## [1.4.2] - 2026-12-28
