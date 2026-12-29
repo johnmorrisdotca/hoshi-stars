@@ -225,8 +225,8 @@ test("the cutaway names visible layers and the exposed core shrinks to a white d
   const next = page.locator("#hr-next");
   const legend = page.locator("#hr-layers");
   await next.click();
-  await expect(legend).toContainText("red");
-  await expect(legend).not.toContainText(/white|gold/);
+  await expect(legend).toContainText(/\bred\b/i);
+  await expect(legend).not.toContainText(/\b(white|gold)\b/i);
   for (let i = 0; i < 4; i++) await next.click();
   await expect(page.locator("#hr-now")).toContainText("planetary nebula");
   const core = page.locator("#hr-surface");
@@ -238,9 +238,9 @@ test("the cutaway names visible layers and the exposed core shrinks to a white d
   expect(after).toBeLessThan(before);
   await expect(page.locator("#hr-event ellipse")).toHaveCount(0);
   await page.locator("#hr-path").selectOption("neutron");
-  await expect(legend).toContainText("white");
-  await expect(legend).toContainText("gold");
-  await expect(legend).not.toContainText("red");
+  await expect(legend).toContainText(/\bwhite\b/i);
+  await expect(legend).toContainText(/\bgold\b/i);
+  await expect(legend).not.toContainText(/\bred\b/i);
 });
 
 test("the massive star can be stepped to either ending without motion", async ({ page }) => {

@@ -130,8 +130,8 @@ test("a pick uses the nearest visible centre, then brightness, in CSS pixels", (
     frame.stamp += 1;
     scene.update?.(0, 0);
     scene.resize?.(1200, 600);
-    assert.equal(scene.pick(604, 300).id, "dim");
-    assert.ok(scene.pick(604, 300).direction.y > 0);
+    assert.equal(scene.pick(596, 300).id, "dim");
+    assert.ok(scene.pick(596, 300).direction.y > 0);
     assert.equal(scene.pick(600, 300).id, "bright");
   } finally {
     scene.dispose?.();

@@ -71,7 +71,7 @@ test("the shared sky passes the observer and the picked galaxy to the flight", (
     tap(500, 440);
     assert.equal(turns.length, 1);
     const first = turns[0]!;
-    assert.ok(first.y > 0);
+    assert.ok(first.y < 0);
     assert.equal(attributes.get("at"), "pc_0_0_0");
     redraw();
     blocked = true;

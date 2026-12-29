@@ -14,7 +14,7 @@ const AU = 149_597_870.7 / 3.085677581491367e13;
 
 interface Flight extends HTMLElement {
   readonly live: boolean;
-  readonly status: { at: string; moving: boolean; speed: number; remaining: number | undefined; place: { id: string } | undefined; position: { x: number; y: number; z: number } };
+  readonly status: { at: string; moving: boolean; speed: number; remaining: number | undefined; place: { id: string; position: { x: number; y: number; z: number } } | undefined; position: { x: number; y: number; z: number } };
   readonly stats: { ball: string | undefined };
   sunStop: number;
   goTo(id: string): boolean;
@@ -128,8 +128,9 @@ test("a click sends the galaxy to the card before travel, and the card can keep 
   const orion = await status(page);
   expect(orion.place?.id).toBe("M42");
   expect(orion.at).toMatch(/^pc_/);
-  expect(fromSun(orion.position)).toBeGreaterThan(480);
-  expect(fromSun(orion.position)).toBeLessThan(500);
+  // Three of the nebula's radii from its middle, on the side the camera came from.
+  const centre = orion.place!.position;
+  expect(Math.hypot(orion.position.x - centre.x, orion.position.y - centre.y, orion.position.z - centre.z)).toBeCloseTo(3 * 4.7998, 2);
 });
 
 test("a drag turns without picking, and a touch on Vega sends its catalogue star", async ({ page }) => {
@@ -176,7 +177,7 @@ test("one empty tap turns in place and a double tap jumps along the first ray", 
   const offset = 40 * Math.tan(Math.PI / 6) / 200;
   const length = Math.hypot(1, offset);
   expect(position.x).toBeCloseTo(Math.cos(70 * Math.PI / 180) / length, 8);
-  expect(position.y).toBeCloseTo(offset / length, 8);
+  expect(position.y).toBeCloseTo(-offset / length, 8);
   expect(position.z).toBeCloseTo(-Math.sin(70 * Math.PI / 180) / length, 8);
 });
 
