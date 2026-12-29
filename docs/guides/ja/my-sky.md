@@ -32,7 +32,7 @@ description: "外に立った人に見える空を表示する <hoshi-my-sky> �
 | `star-names` | 星の名前の数、または `off`。初期値は表示の大きさに合わせて決まります。 |
 | `distance-min`、`distance-max`、`magnitude-limit` | それぞれ、この光年より遠い、この光年より近い、この等級より暗くない星だけを残します（地球からの光年と、見かけの等級）。距離を決めている間は、距離がわからない星は出ません。星座の線は残ります。スカイチャートのガイドの「距離と明るさでしぼりこむ」を見てください。 |
 | `filter-bar` | 空の上に、距離と明るさのバーを出します（幅が狭いと折りたたまれ、`filter-bar="open"`なら開いたままです）。バーを動かすと3つの属性が書きかわり、`hoshi-filter`が送られます。 |
-| `daylight` | どの空を描くか。`exact`(初期値)は選んだ時刻の空を描き、昼は星を薄く描きます。`night` は昼なら `nightOf` で太陽がいちばん低くなる時刻を求め、その時刻の空を描きます。日が沈んだあと、その夜に空が暗くなるなら、選んだ時刻のままです。一晩中暗くならないときは、いちばん暗い時刻の空を描き、パネルで知らせます。夜明け前は前日の夜として扱います。`stars` は選んだ時刻の空を太陽の光なしで描きます。`show` も同じ意味です。空の下の行に、描いている時刻が `timezone` のタイムゾーンで出ます。「描いた時刻: 11月13日 00:56 GMT-7」。 |
+| `daylight` | どの空を描くか。`exact`(初期値)は選んだ時刻の空を描き、昼は星を薄く描きます。`night` は昼なら `nightOf` で太陽がいちばん低くなる時刻を求め、その時刻の空を描きます。日が沈んだあと、その夜に空が暗くなるなら、選んだ時刻のままです。一晩中暗くならないときは、いちばん暗い時刻の空を描き、パネルで知らせます。夜明け前は前日の夜として扱います。`stars` は選んだ時刻の空を太陽の光なしで描きます。`show` も同じ意味です。空の下の行には、描いている時刻が `timezone` のタイムゾーンで「描いた時刻: 11月13日 00:56 GMT-7」のように出ます。 |
 | `target` | 指定した対象に向きを合わせ、丸で囲みます。[自分の空で見る](#自分の空で見る)を参照してください。 |
 
 プロパティは、`latitude`、`longitude`、`time`(`Date`、リアルタイムなら `null`)、`heading`、`pitch`、`fov`、`setView({ heading, pitch, fov })`、`target` と `marks`(次の節)、そして読み取り専用の `sky`(`MySkyReport`: 下の `skyReport` と同じ内容に `target` を加えたもの)です。要素は、向きが変わるたびに `hoshi-sky-view`(`MySkyViewDetail`: `heading`、`pitch`、`fov`、`final`)を、何かをタップしたときに `hoshi-sky-pick`(`MySkyPick`: `kind` は `sun`、`moon`、`planet`、`figure`、`none` のどれか、と `id`)を送ります。クラスは `HoshiMySkyElement`、タグは `MY_SKY_TAG`(`hoshi-my-sky`)で、`defineMySky()` が定義します。`@johnmorrisdotca/hoshi-stars/my-sky/define` はimportすると定義し、`/my-sky/element` はクラスをexportするだけです。
