@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--family:head-->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'" />
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <link rel="stylesheet" href="milky-way.css" />
+  </head>
+  <body>
+    <main>
+      <!--family:header--><!--frame:header-->
+      <!--family:unreviewed-->
+      <section class="mw" aria-labelledby="mw-heading">
+        <h1 id="mw-heading" class="kids-title" data-say="pageMilky"></h1>
+        <div class="mw-fields">
+          <label><span data-say="ms_where"></span><select id="mw-place" class="fam-field">
+            <option value="tokyo" data-say="ms_tokyo"></option>
+            <option value="vancouver" data-say="ms_vancouver"></option>
+            <option value="sydney" data-say="ms_sydney"></option>
+            <option value="capetown" data-say="ms_capetown"></option>
+            <option value="reykjavik" data-say="ms_reykjavik"></option>
+            <option value="own" data-say="ms_own"></option>
+          </select></label>
+          <label><span data-say="mw_date"></span><input id="mw-date" type="date" class="fam-field" min="0100-01-01" max="9999-12-31" value="2026-06-15" required /></label>
+          <label><span data-say="ms_latitude"></span><input id="mw-lat" class="fam-field" type="number" min="-90" max="90" step="any" required /></label>
+          <label><span data-say="ms_longitude"></span><input id="mw-lon" class="fam-field" type="number" min="-180" max="180" step="any" required /></label>
+          <label><span data-say="mw_offset"></span><input id="mw-offset" class="fam-field" type="number" min="-12" max="14" step="0.25" required /></label>
+        </div>
+        <p id="mw-error" role="alert" hidden data-say="mw_error"></p>
+        <div id="mw-plan">
+          <div class="mw-sky">
+            <div id="mw-view" aria-hidden="true">
+              <svg id="mw-flat" viewBox="0 0 180 90"></svg>
+            </div>
+            <svg id="mw-lights" viewBox="0 0 180 90" aria-hidden="true"></svg>
+            <div class="mw-compass" aria-hidden="true"></div>
+          </div>
+          <div class="mw-info" role="status">
+            <div><span data-say="mw_time"></span><strong id="mw-clock"></strong></div>
+            <div><span data-say="mw_core"></span><strong id="mw-core"></strong></div>
+            <div><span data-say="mw_moon"></span><strong id="mw-moon-now"></strong></div>
+            <div><span data-say="mw_sun"></span><strong id="mw-sun"></strong></div>
+          </div>
+          <div class="mw-timeline">
+            <label for="mw-minute" data-say="mw_time"></label>
+            <input id="mw-minute" type="range" min="0" max="1440" step="1" />
+            <div class="mw-ticks" aria-hidden="true"><span>12:00</span><span>18:00</span><span>00:00</span><span>06:00</span><span>12:00</span></div>
+            <span data-say="mw_up"></span><div class="mw-track" id="mw-up" aria-hidden="true"></div><span id="mw-up-times"></span>
+            <span data-say="mw_dark"></span><div class="mw-track" id="mw-dark" aria-hidden="true"></div><span id="mw-dark-times"></span>
+            <span data-say="mw_moonUp"></span><div class="mw-track" id="mw-moon" aria-hidden="true"></div><span id="mw-moon-times"></span>
+          </div>
+          <div class="fam-row mw-actions">
+            <button id="mw-best" type="button" class="fam-button" data-say="mw_best"></button>
+            <span id="mw-note"></span>
+          </div>
+          <p class="fam-fine" data-say="mw_help"></p>
+        </div>
+      </section>
+      <!--frame:credits-->
+      <!--family:footer-->
+    </main>
+    <!--family:scripts-->
+  </body>
+</html>

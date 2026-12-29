@@ -14,6 +14,7 @@
 - The Tonight page shows its list of the brightest stars only when a star can be seen. / 「今夜見える星」のページは、見える星があるときだけ、明るい星の一覧を表示します。
 - The demo calls the star HR 5958 by its name, T CrB. / デモで、星 HR 5958 を T CrB という名前で表示します。
 - On a phone the star filters on the My sky and Flight pages start folded so the sky shows. When they are open on My sky, the lines about where you are facing stay above them. / スマートフォンでは、「空を見上げる」と「星の間を飛ぶ」のページの星の絞り込みは、空が見えるようにたたんで始まります。「空を見上げる」で開いているときも、向いている方角の表示は隠れません。
+- The Milky Way photo planner in Explore shows when the galactic centre is above the horizon, where to aim your camera and how moonlight changes the view. / 「見てまわる」の天の川の撮影プランで、天の川の中心が地平線の上に出る時刻、カメラを向ける方角、月明かりで空がどう変わるかがわかります。
 
 ## [1.5.0] - 2026-12-28
 
