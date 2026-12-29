@@ -1,5 +1,6 @@
 // The words on the constellation in 3D: a star's name, and its distance as a number, a range or a plain "unknown". Pure: the words come in as a function, so a test can use the real table.
 import type { StarIn3D } from "../src/constellation-3d.ts";
+import { hrName } from "./hr-name.ts";
 import type { Lang } from "./thumbs.ts";
 
 export type Say = (key: string, values?: Record<string, string | number>) => string;
@@ -11,7 +12,7 @@ export function lightYearsText(n: number, lang: Lang): string {
 }
 
 /** The star's name in a language: the common name, else its Bayer letter or Flamsteed number, else its catalogue number. */
-export const nameOf = (one: StarIn3D, lang: Lang): string => (lang === "ja" ? one.star.nameJa : undefined) ?? one.star.name ?? one.star.designation ?? `HR ${one.star.hr}`;
+export const nameOf = (one: StarIn3D, lang: Lang): string => (lang === "ja" ? one.star.nameJa : undefined) ?? one.star.name ?? one.star.designation ?? hrName(one.star.hr);
 
 export interface StarWords {
   name: string;

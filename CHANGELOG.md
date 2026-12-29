@@ -11,6 +11,8 @@
 - **Sky charts.** The demo has a red night mode. Save the current view as PNG or SVG, or print a black-on-white chart with a grid and names on A4 or Letter paper. / **星図。** デモに夜間の赤い表示を追加しました。表示中の星図をPNGまたはSVGで保存できます。A4またはレター用紙に、白地に黒で、経緯線と名前を入れた星図を印刷できます。
 - Pick a constellation or a named star in the demo to read a short story or learn what its name means. Each card shows where the story comes from. / デモで星座や名前のある星を選ぶと、短いお話や名前の意味が読めます。どの文化のお話かもカードに表示します。
 - **How accurate is the sky?** Compare two cities in the English or Japanese guide. Change the date, time and sky brightness to see which stars and planets are up. / **星図はどれくらい正確？** 英語と日本語のガイドで、2つの街の空を見比べられます。日付や時刻、空の明るさを変えて、どの星や惑星が出ているか確かめられます。
+- The Tonight page shows its list of the brightest stars only when a star can be seen. / 「今夜見える星」のページは、見える星があるときだけ、明るい星の一覧を表示します。
+- The demo calls the star HR 5958 by its name, T CrB. / デモで、星 HR 5958 を T CrB という名前で表示します。
 
 ## [1.5.0] - 2026-12-28
 

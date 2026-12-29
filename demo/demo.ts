@@ -52,6 +52,7 @@ import { starComparison, starPortrait } from "../src/portrait.ts";
 import { starCode, starFrameCode, starHeightFor, starQuery, type StarChoice } from "./star-code.ts";
 import { showPictureCredits } from "./picture-credits.ts";
 import { chartOutput } from "./chart-output.ts";
+import { hrName } from "./hr-name.ts";
 import { lookOf } from "../src/chart/sky-labels-svg.ts";
 import { createOverlay, LOOK_IDS, lookIdOf, type LookId } from "./sky-overlay.ts";
 import { CONSTELLATION_LINES_ATTRIBUTE, lineStrengthFromAttribute, STAR_NAMES_ATTRIBUTES, starNamesFromAttributes, type SkyProjector, type StarNamesSettings } from "../src/sky-labels.ts";
@@ -793,7 +794,7 @@ const fold = (text: string): string =>
 /** A star of the sky seen from another star, by the key a pick has (the HR number or `sun`); `undefined` for the Earth's sky. */
 const seenOf = (id: string): SeenStar | undefined => sky?.find((star) => keyOfSeen(star.id) === id);
 
-const starName = (star: Star): string => (lang() === "ja" ? star.nameJa : undefined) ?? star.name ?? star.designation ?? `HR ${star.hr}`;
+const starName = (star: Star): string => (lang() === "ja" ? star.nameJa : undefined) ?? star.name ?? star.designation ?? hrName(star.hr);
 
 interface Found {
   label: string;
@@ -1339,7 +1340,7 @@ panel.kinds = ["module", "html", "react", "vue", "angular", "svelte", "iframe"];
 function starChoiceNow(): StarChoice | undefined {
   if (picked === null || !picked.startsWith("S:") || picked === "S:sun") return undefined;
   const star = starByHr(Number(picked.slice(2))) as Star | undefined;
-  return star === undefined ? undefined : { hr: star.hr, name: star.name ?? star.designation ?? `HR ${star.hr}`, view: profileView, lang: lang() };
+  return star === undefined ? undefined : { hr: star.hr, name: star.name ?? star.designation ?? hrName(star.hr), view: profileView, lang: lang() };
 }
 const starMode = (): StarChoice | undefined => (embedWhat === "star" ? starChoiceNow() : undefined);
 panel.generate = ({ kind, size, preview }) => {

@@ -7,6 +7,7 @@ import { WORDS } from "../scripts/page-words.ts";
 import { starColour } from "../src/stars.ts";
 import { nightOf, type SkyLimit, starsBelowHorizon, sunAltitude, type TonightSky, type Twilight, twilightOf, type VisibleStar, visibleStars } from "../src/tonight.ts";
 import { nightDate } from "../src/when.ts";
+import { hrName } from "./hr-name.ts";
 import { REGION_COUNTRIES, regionFlag, regionPoints } from "./places.ts";
 import { attachSkyPlay } from "./sky-play.ts";
 
@@ -107,7 +108,7 @@ function atBelow(altitude: number, azimuth: number): { x: number; y: number } {
   return { x: MIDDLE - r * Math.sin(a), y: MIDDLE - r * Math.cos(a) };
 }
 const radiusOf = (magnitude: number): number => Math.max(1.2, Math.min(6.5, 4.6 - 1.1 * magnitude));
-const nameOf = (one: VisibleStar): string => (lang() === "ja" ? (one.star.nameJa ?? one.star.name) : one.star.name) ?? one.star.designation ?? `HR ${one.star.hr}`;
+const nameOf = (one: VisibleStar): string => (lang() === "ja" ? (one.star.nameJa ?? one.star.name) : one.star.name) ?? one.star.designation ?? hrName(one.star.hr);
 const compass = (azimuth: number): string => say("tn_compass").split(",")[Math.round(azimuth / 45) % 8]!;
 
 function drawChart(sky: TonightSky, visible: VisibleStar[], where: string, dimmed: { altitude: number; azimuth: number; hr: number; colour: string }[]): SVGElement {
@@ -199,6 +200,7 @@ async function render(): Promise<void> {
     $("#tn-summary").textContent = say("tn_pick");
     $("#tn-chart").replaceChildren();
     $("#tn-rows").replaceChildren();
+    $(".tn-list-box").hidden = true;
     $("#tn-drawn").textContent = "";
     return;
   }
@@ -222,6 +224,8 @@ async function render(): Promise<void> {
   $("#tn-summary").textContent = visible.length === 0 ? say(empty, { twilight, place: where }) : say(summary, { twilight, place: where, n: visible.length, name: nameOf(visible[0]!) });
   $("#tn-summary").dataset["twilight"] = real;
   $("#tn-chart").replaceChildren(drawChart(sky, visible, where, dimmed));
+  // by day nothing can be seen: a heading over an empty table says nothing the summary has not
+  $(".tn-list-box").hidden = visible.length === 0;
   $("#tn-rows").replaceChildren(...visible.slice(0, 12).map((one) => {
     const row = document.createElement("tr");
     row.dataset["hr"] = String(one.star.hr);

@@ -7,6 +7,7 @@ import { deepSkyObject } from "../src/deep-sky.ts";
 import { starProfile, type ProfileInput } from "../src/profile.ts";
 import { absoluteMagnitude, starByHr, starColour, starDistance, stars, type Star } from "../src/stars.ts";
 import { WORDS } from "../scripts/page-words.ts";
+import { hrName } from "./hr-name.ts";
 import { AXES, hrPoints, place, scaleOf, SHOWS, SUN, type Axes, type HrPoint, type Show } from "./hr-points.ts";
 import { examples } from "./life-examples.ts";
 import { AVERAGE, MASSIVE, pathFor, planetaryShell, stageArt, surfaceScale, trackPoint, type Stage } from "./life-stages.ts";
@@ -28,7 +29,7 @@ const state: { axes: Axes; show: Show; pick: number | null } = {
   pick: starParam === "sun" ? SUN_HR : Number.isInteger(Number(starParam)) && Number(starParam) > 0 ? Number(starParam) : null,
 };
 
-const nameOf = (star: Star): string => (lang() === "ja" ? (star.nameJa ?? star.name) : star.name) ?? star.designation ?? `HR ${star.hr}`;
+const nameOf = (star: Star): string => (lang() === "ja" ? (star.nameJa ?? star.name) : star.name) ?? star.designation ?? hrName(star.hr);
 const SVG = "http://www.w3.org/2000/svg";
 function el(name: string, attributes: Record<string, string | number>, text?: string): SVGElement {
   const node = document.createElementNS(SVG, name);

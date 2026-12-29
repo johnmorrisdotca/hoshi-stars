@@ -9,6 +9,7 @@ import { makeCard, paintCard } from "./constellation-card.ts";
 import { cardsOf, faceOf, figureReading, pictureOf, writeFaceName, type FigureCard } from "./culture-cards.ts";
 import { CULTURE_IDS, DEFAULT_CULTURE, cultureOf, type CultureId } from "./cultures.ts";
 import { counterpart, figureFor, figureHref, neighboursOf, sameSky, starsOfFigure } from "./figure-sky.ts";
+import { hrName } from "./hr-name.ts";
 import { writeJapaneseName } from "./readings.ts";
 import { langNow, lookNow, nameIn, onLook, thumbSrc, type Lang, type Look } from "./thumbs.ts";
 import { monthName, say } from "./words.ts";
@@ -27,7 +28,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<H
   return el;
 }
 
-const starName = (star: Star, lang: Lang): string => (lang === "ja" ? star.nameJa : undefined) ?? star.name ?? star.designation ?? `HR ${star.hr}`;
+const starName = (star: Star, lang: Lang): string => (lang === "ja" ? star.nameJa : undefined) ?? star.name ?? star.designation ?? hrName(star.hr);
 const mapHref = (query: Record<string, string | number>): string => `./?${new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)])).toString()}`;
 const skyWord = (culture: CultureId): string => say(`culture${culture[0]!.toUpperCase()}${culture.slice(1)}`);
 
