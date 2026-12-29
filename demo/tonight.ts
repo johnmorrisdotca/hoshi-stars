@@ -31,7 +31,7 @@ interface State {
   /** A fixed moment in milliseconds, or null for now. */
   t: number | null;
   limit: Limit;
-  /** Which sky is drawn: the exact moment, the darkest moment of that night, or the stars even when the Sun is up. */
+  /** Which sky is drawn: the exact moment, the darkest moment if it is daytime, or the stars even when the Sun is up. */
   daylight: Daylight;
   /** When on, stars below the horizon are drawn dimmed for this place and moment. Off by default. */
   below: boolean;
@@ -109,7 +109,7 @@ const radiusOf = (magnitude: number): number => Math.max(1.2, Math.min(6.5, 4.6 
 const nameOf = (one: VisibleStar): string => (lang() === "ja" ? (one.star.nameJa ?? one.star.name) : one.star.name) ?? one.star.designation ?? `HR ${one.star.hr}`;
 const compass = (azimuth: number): string => say("tn_compass").split(",")[Math.round(azimuth / 45) % 8]!;
 
-function drawChart(sky: TonightSky, where: string, dimmed: { altitude: number; azimuth: number; hr: number; colour: string }[]): SVGElement {
+function drawChart(sky: TonightSky, visible: VisibleStar[], where: string, dimmed: { altitude: number; azimuth: number; hr: number; colour: string }[]): SVGElement {
   const svg = el("svg", { viewBox: `0 0 ${SIZE} ${SIZE}`, role: "img", "aria-label": say("tn_chartLabel", { place: where }) });
   svg.append(el("rect", { width: SIZE, height: SIZE, fill: "#05080f" }));
   svg.append(el("circle", { cx: MIDDLE, cy: MIDDLE, r: RADIUS, fill: BACKGROUND[sky.twilight], stroke: "#9fb4d8", "stroke-width": 1.5 }));
@@ -130,10 +130,11 @@ function drawChart(sky: TonightSky, where: string, dimmed: { altitude: number; a
   const stars = el("g", { "data-testid": "tn-stars" });
   for (const one of sky.stars) {
     const spot = at(one.altitude, one.azimuth);
-    stars.append(el("circle", { cx: spot.x.toFixed(1), cy: spot.y.toFixed(1), r: radiusOf(one.apparentMagnitude).toFixed(1), fill: starColour(one.star), "fill-opacity": one.ease === "easy" ? 1 : 0.6, "data-hr": one.star.hr }));
+    const opacity = one.ease === "not tonight" ? 0.25 : one.ease === "easy" ? 1 : 0.6;
+    stars.append(el("circle", { cx: spot.x.toFixed(1), cy: spot.y.toFixed(1), r: radiusOf(one.apparentMagnitude).toFixed(1), fill: starColour(one.star), "fill-opacity": opacity, "data-hr": one.star.hr }));
   }
   svg.append(stars);
-  for (const one of sky.stars.slice(0, 14)) {
+  for (const one of visible.slice(0, 14)) {
     const spot = at(one.altitude, one.azimuth);
     svg.append(el("text", { x: (spot.x + radiusOf(one.apparentMagnitude) + 3).toFixed(1), y: (spot.y + 3).toFixed(1), fill: "#e6edf9", "font-size": 10, "paint-order": "stroke", stroke: "#05080f", "stroke-width": 2.5, "stroke-linejoin": "round" }, nameOf(one)));
   }
@@ -202,20 +203,24 @@ async function render(): Promise<void> {
   }
   const limit: SkyLimit = state.limit;
   const observer = { latitude: spot.lat, longitude: spot.lon };
-  const night = state.daylight === "night" ? nightOf(observer, ms) : null;
-  const drawn = night === null ? ms : night.when;
-  const real = twilightOf(sunAltitude(observer, drawn));
-  const sky = visibleStars({ observer, when: drawn, sky: state.daylight === "stars" ? { limit, sunAltitude: -90 } : { limit } });
+  const requested = twilightOf(sunAltitude(observer, ms));
+  const night = state.daylight === "night" && requested === "day" ? nightOf(observer, ms) : null;
+  const drawn = night?.when ?? ms;
+  const real = night?.twilight ?? requested;
+  const sky = visibleStars({ observer, when: drawn, sky: state.daylight === "stars" ? { limit, sunAltitude: -90 } : { limit, all: real === "day" } });
+  const visible = sky.stars.filter((one) => one.ease !== "not tonight");
   const dimmed = state.below
     ? starsBelowHorizon({ observer, when: drawn, magnitude: sky.limitingMagnitude }).map((one) => ({ altitude: one.altitude, azimuth: one.azimuth, hr: one.star.hr, colour: starColour(one.star) }))
     : [];
   const where = placeName();
   const twilight = say(`tn_${real}`);
   $("#tn-drawn").textContent = drawnLine(drawn, state.daylight === "stars" && real === "day", night !== null && !night.dark);
-  $("#tn-summary").textContent = sky.stars.length === 0 ? say("tn_none", { twilight, place: where }) : say("tn_summary", { twilight, place: where, n: sky.stars.length, name: nameOf(sky.stars[0]!) });
+  const empty = real === "day" ? "tn_dayDots" : "tn_none";
+  const summary = state.daylight === "stars" ? "tn_shown" : "tn_summary";
+  $("#tn-summary").textContent = visible.length === 0 ? say(empty, { twilight, place: where }) : say(summary, { twilight, place: where, n: visible.length, name: nameOf(visible[0]!) });
   $("#tn-summary").dataset["twilight"] = real;
-  $("#tn-chart").replaceChildren(drawChart(sky, where, dimmed));
-  $("#tn-rows").replaceChildren(...sky.stars.slice(0, 12).map((one) => {
+  $("#tn-chart").replaceChildren(drawChart(sky, visible, where, dimmed));
+  $("#tn-rows").replaceChildren(...visible.slice(0, 12).map((one) => {
     const row = document.createElement("tr");
     row.dataset["hr"] = String(one.star.hr);
     for (const [text, className] of [[nameOf(one), ""], [`${Math.round(one.altitude)}°`, "tn-num"], [compass(one.azimuth), ""], [one.ease === "easy" ? say("tn_easy") : say("tn_adapt"), ""]] as const) {

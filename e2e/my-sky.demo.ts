@@ -186,9 +186,9 @@ test("Sydney opens facing north, toward the equator, and Japanese words follow t
   await expect(sky(page).locator(".facing")).toHaveText("南を向いて、35°見上げています");
 });
 
-test("at noon the Sun is up, the stars are hidden by daylight and the panel says so", async ({ page }) => {
+test("at noon the Sun is up and the panel explains the faint dots", async ({ page }) => {
   await ready(page, NOON);
-  await expect(sky(page).locator(".note")).toContainText("It is daytime");
+  await expect(sky(page).locator(".note")).toContainText("The faint dots show where the stars are");
   expect(await sky(page).evaluate((el) => (el as SkyElement).sky!.limit)).toBe(-3);
   // the sky is the blue of day, not the black-blue of night
   const pixels = await brightPixels(page);
@@ -252,6 +252,7 @@ test("daylight: exact draws the moment, night the darkest moment of that night, 
   await sky(page).evaluate((el) => el.setAttribute("daylight", "stars"));
   await expect(sky(page).locator(".note")).toBeHidden();
   await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 13:00 GMT-7 on Nov 12");
+  await expect.poll(async () => (await brightPixels(page)).top[2]!).toBeLessThan(60);
   await sky(page).evaluate((el) => el.setAttribute("daylight", "show"));
   await expect(sky(page).locator(".note")).toBeHidden();
   await sky(page).evaluate((el) => el.setAttribute("daylight", "night"));
@@ -270,4 +271,13 @@ test("daylight: exact draws the moment, night the darkest moment of that night, 
     el.setAttribute("daylight", "night");
   });
   await expect(sky(page).locator(".drawn")).toHaveText(/^描いた時刻: 11月13日 00:5\d GMT-7$/);
+});
+
+test("night keeps an evening time and explains a summer night that stays light", async ({ page }) => {
+  await ready(page, EVENING);
+  await sky(page).evaluate((el) => el.setAttribute("daylight", "night"));
+  await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 21:00 GMT-7 on Nov 16");
+  await sky(page).evaluate((el) => el.setAttribute("time", "2026-06-21T20:00:00Z"));
+  await expect(sky(page).locator(".note")).toContainText("This is the darkest it gets");
+  await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 01:14 GMT-7 on Jun 22");
 });

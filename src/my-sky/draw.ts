@@ -110,7 +110,7 @@ function remember(owner: object, key: string, change: () => void): void {
   change();
 }
 
-function paintBackdrop(ctx: CanvasRenderingContext2D, scene: Scene, axesSun: Direction): void {
+function paintBackdrop(ctx: CanvasRenderingContext2D, scene: Scene, axesSun: Direction, sunAltitude: number): void {
   const { camera } = scene;
   const cell = 3;
   const columns = Math.ceil(camera.width / cell);
@@ -122,7 +122,7 @@ function paintBackdrop(ctx: CanvasRenderingContext2D, scene: Scene, axesSun: Dir
   }
   const small = backdrop.getContext("2d")!;
   const image = small.createImageData(columns, rows);
-  paintBackground(image.data, columns, rows, cell, camera, { altitude: scene.report.sun.altitude, direction: axesSun });
+  paintBackground(image.data, columns, rows, cell, camera, { altitude: sunAltitude, direction: axesSun });
   small.putImageData(image, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(backdrop, 0, 0, columns * cell, rows * cell);
@@ -153,9 +153,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
   const axes = cameraAxes(camera.heading, camera.pitch);
   const words = mySkyWords(lang);
   const sunDirection = directionOf(report.sun.altitude, report.sun.azimuth);
+  const sunAltitude = scene.daylight ? -90 : report.sun.altitude;
   const limit = scene.daylight ? 6 : report.limit;
   ctx.clearRect(0, 0, width, height);
-  paintBackdrop(ctx, scene, sunDirection);
+  paintBackdrop(ctx, scene, sunDirection, sunAltitude);
 
   const spot = { x: 0, y: 0 };
   const place = (direction: Direction): boolean => projectDirection(camera, axes, direction, spot);
@@ -237,6 +238,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
   // the stars
   const { stars } = scene;
   const kept = scene.filter === undefined ? undefined : brightShown(scene.filter);
+  const starLimit = Math.max(3, limit);
+  const opacity = Math.min(1, (limit + 5) / 8);
   for (let i = 0; i < stars.count; i++) {
     const up = stars.up[i]!;
     if (up <= 0) continue;
@@ -244,11 +247,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
     const magnitude = stars.magnitude[i]!;
     const altitude = Math.asin(up) / RAD;
     // the air near the horizon dims a star by up to two magnitudes
-    const reach = limit - (altitude < 15 ? ((15 - altitude) / 15) * 2 : 0);
+    const reach = starLimit - (altitude < 15 ? ((15 - altitude) / 15) * 2 : 0);
     if (magnitude > reach) continue;
     if (!projectDirection(camera, axes, { east: stars.east[i]!, north: stars.north[i]!, up }, spot)) continue;
     if (spot.x < -6 || spot.x > width + 6 || spot.y < -6 || spot.y > height + 6) continue;
-    ctx.globalAlpha = Math.max(0.15, Math.min(1, (reach - magnitude + 0.5) / 1.6));
+    ctx.globalAlpha = opacity * Math.max(0.15, Math.min(1, (reach - magnitude + 0.5) / 1.6));
     ctx.fillStyle = stars.colour[i]!;
     ctx.beginPath();
     ctx.arc(spot.x, spot.y, 0.55 + 3.4 * Math.exp(-0.35 * (magnitude + 1.5)), 0, Math.PI * 2);
@@ -329,7 +332,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
     drawn.push({ kind: "planet", id: planet.id, x: planet.x, y: planet.y, r: PLANET_REACH, name: named.box });
   }
   // the Sun
-  if (report.sun.altitude > -2 && place(sunDirection)) {
+  if (sunAltitude > -2 && place(sunDirection)) {
     drawSun(ctx, spot.x, spot.y, 13);
     drawn.push({ kind: "sun", id: "sun", x: spot.x, y: spot.y, r: 24 });
     if (scene.picked === "sun") ring(ctx, spot.x, spot.y, 22);
@@ -353,7 +356,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
     }
     if (x > -40 && x < width + 40 && y > -40 && y < height + 40) {
       drawMoonGlow(ctx, x, y, radius, moon.phase.illuminated);
-      drawMoonDisc(ctx, x, y, radius, moon.phase.phaseAngle, limb, Math.max(0, Math.min(1, -report.sun.altitude / 12)));
+      drawMoonDisc(ctx, x, y, radius, moon.phase.phaseAngle, limb, Math.max(0, Math.min(1, -sunAltitude / 12)));
       ctx.textAlign = "left";
       halo(ctx, words.moon, x + radius + 5, y + 4, "rgba(255, 250, 230, 0.95)");
       drawn.push({ kind: "moon", id: "moon", x, y, r: Math.max(24, radius + 8) });

@@ -32,7 +32,7 @@ The element fills its container, so give the container a height. Without `time` 
 | `star-names` | The number of star names, or `off`. The default depends on the size. |
 | `distance-min`, `distance-max`, `magnitude-limit` | Show only stars at least or at most this far from Earth, in light-years, and no fainter than this apparent magnitude. Stars with no known distance are hidden while a distance limit is set. Constellation lines stay. See [Filter by distance and brightness](sky-chart.md#filter-by-distance-and-brightness). |
 | `filter-bar` | Shows the distance and brightness sliders over the sky. They start collapsed in a narrow container, and `filter-bar="open"` keeps them open. A slider sets the three attributes and fires `hoshi-filter`. |
-| `daylight` | Which sky to draw. `exact` (the default) is the sky at that moment, so stars are hidden in daylight. `night` is the darkest moment of that date's night (solar midnight, found by `nightOf`). `stars` draws the stars even when the Sun is up. The older name `show` still works. A line at the bottom of the sky gives the moment drawn, in the `timezone`, as in "Drawn at 00:56 GMT-7 on Nov 13". |
+| `daylight` | Which sky to draw. `exact` (the default) shows the chosen moment with faint stars by day. `night` moves a daytime view to solar midnight, the darkest moment found by `nightOf`. After sunset it keeps the chosen time. The panel says if the sky never gets dark that night. `stars` draws the chosen moment without sunlight. The older name `show` still works. A line at the bottom of the sky gives the moment drawn, in the `timezone`, as in "Drawn at 00:56 GMT-7 on Nov 13". |
 | `target` | An object to turn to and circle: see [See it in my sky](#see-it-in-my-sky). |
 
 The element has these members:
@@ -41,7 +41,7 @@ The element has these members:
 - **Events:** `hoshi-sky-view` (`MySkyViewDetail`: `heading`, `pitch`, `fov`, `final`) as the view turns, and `hoshi-sky-pick` (`MySkyPick`: `kind` is `sun`, `moon`, `planet`, `figure` or `none`, plus `id`) when you tap something.
 - **Class and tag:** the class is `HoshiMySkyElement`, the tag name is `MY_SKY_TAG` (`hoshi-my-sky`) and `defineMySky()` registers it. Importing `@johnmorrisdotca/hoshi-stars/my-sky/define` registers it for you. `/my-sky/element` only exports the class.
 
-Drag, pinch, Ctrl with the mouse wheel, the arrow keys (with Shift for a bigger step), + and - and Home all work, using this family's shared view controls from `@johnmorrisdotca/kazoku-ui`. The sky uses the stereographic projection, which preserves shapes in views up to 130 degrees across, so the horizon is a curve. As in most pictures of the sky, the Moon and planets are drawn larger than their true size. Stars fade out as the Sun rises (a star is drawn only if it is brighter than a limit that falls from magnitude 6 in the dark to -3 in daylight), and they are dimmed by the atmosphere near the horizon.
+Drag, pinch, Ctrl with the mouse wheel, the arrow keys (with Shift for a bigger step), + and - and Home all work, using this family's shared view controls from `@johnmorrisdotca/kazoku-ui`. The sky uses the stereographic projection, which preserves shapes in views up to 130 degrees across, so the horizon is a curve. As in most pictures of the sky, the Moon and planets are drawn larger than their true size. Stars fade as the Sun rises. The limit for seeing stars falls from magnitude 6 in the dark to -3 in daylight. Faint dots still mark the brighter stars by day. The air dims stars near the horizon.
 
 ## Fonts and parts
 

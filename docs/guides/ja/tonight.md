@@ -65,7 +65,7 @@ console.log(june.twilight, june.dark); // astronomical false
 console.log(new Date(nightOf(vancouver, new Date("2026-03-08T20:00:00Z"), { ...zone, at: "22:00" }).when).toISOString()); // 2026-03-09T05:00:00.000Z
 ```
 
-`<hoshi-my-sky daylight="night">` と、「今夜見える星」のページの3つのボタン(その時刻、その夜、星だけ見る)がこれを使います。どちらも、描いた時刻を、既定では見ている人の端末のタイムゾーンで表示します。
+「今夜見える星」のページで「その時刻」を選ぶと、選んだ時刻の空を描きます。昼は星の位置を薄い点で示し、見える星の一覧は空になります。「その夜」は昼だけ `nightOf` を使います。日が沈んでいれば、選んだ時刻のままです。「星だけ見る」は選んだ時刻の空を太陽の光なしで描きます。`<hoshi-my-sky>` でも `daylight` で同じ3つの空を選べます。どちらも描いた時刻を端末のタイムゾーンで表示します。`<hoshi-my-sky>` では `timezone` で変更できます。
 
 ## 季節の明るい星
 

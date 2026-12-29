@@ -17,7 +17,7 @@ import { FONT, STYLE } from "./style.ts";
 import { brightCount } from "../star-filter-bright.ts";
 import { filterOf, FILTER_BAR_STYLE, mountFilterBar, setFilterOf, type FilterBar, type StarFilterDetail } from "../star-filter-bar.ts";
 import { STAR_FILTER_ATTRIBUTES } from "../star-filter.ts";
-import { nightOf } from "../tonight.ts";
+import { nightOf, sunAltitude, twilightOf } from "../tonight.ts";
 import type { MySkyMarkDetail, MySkyPick, MySkyReport, MySkyTargetDetail, MySkyTargetReport, MySkyViewDetail } from "./types.ts";
 
 /**
@@ -64,7 +64,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * Attributes: `latitude` and `longitude` (degrees, north and east positive: both are needed), `time` (ISO text or milliseconds; without it, the sky is live and follows the clock), `lang` (`en` or `ja`, otherwise the `lang` of the nearest ancestor, which is watched for changes),
  * `heading` (the compass direction to face at first, 0 north, 90 east; by default toward the equator: south in the northern hemisphere and north in the southern), `pitch` (degrees above the horizon, 35 by default), `fov` (degrees across the smaller side, 20 to 130, 90 by default),
  * `timezone` (an IANA name such as `America/Vancouver` for the rise and set times; by default the reader's own), `info="none"` (hide the panel of the Moon and the planets), `constellation-lines` (a strength 0 to 1, or `off`; the default is a faint 0.32),
- * `star-names` (how many names, or `off`; the default fits the size) and `daylight`: `exact` (the default: the sky as it is at the moment, with daylight hiding the stars), `night` (the darkest moment of that date's night, by solar midnight, from `nightOf`) or `stars` (the stars drawn even when the Sun is up, as a chart; `show` means the same). A line at the bottom shows which moment is drawn, in the `timezone`.
+ * `star-names` (how many names, or `off`; the default fits the size) and `daylight`: `exact` (the default, with faint stars by day), `night` (in daylight, use solar midnight for that date) or `stars` (draw the sky without sunlight at the chosen time). `show` also means `stars`. A line at the bottom shows which moment is drawn, in the `timezone`.
  *
  * Star filters: `distance-min` and `distance-max` (light-years from the Earth; a star with no known distance is hidden while either is set) and `magnitude-limit` (hide stars fainter than it) filter the star dots and star names; the constellation
  * lines stay. `filter-bar` shows two bars for them (distance range, brightness) over the sky (collapsed in a narrow box; `filter-bar="open"` keeps them open). Each bar sets the attributes and sends `hoshi-filter` (`StarFilterDetail`, with `final`).
@@ -88,7 +88,7 @@ export class HoshiMySkyElement extends Base {
   #facing: HTMLElement | undefined;
   #drawnAt: HTMLElement | undefined;
   #drawnKey = "";
-  #night: { key: string; when: number } | undefined;
+  #night: { key: string; when: number | undefined; noDark: boolean } | undefined;
   #message: HTMLElement | undefined;
   #icon: HTMLCanvasElement | undefined;
   #title: HTMLElement | undefined;
@@ -434,14 +434,18 @@ export class HoshiMySkyElement extends Base {
     this.#fixed = Number.isFinite(ms) ? ms : undefined;
   }
 
-  /** The moment shown: the fixed one, or now; with `daylight="night"`, the darkest moment of that date's night at the place. */
+  /** Move to solar midnight only if the chosen moment is in daylight. */
   #when(): number {
     const at = this.#fixed ?? Date.now();
     if (this.getAttribute("daylight") !== "night" || this.#latitude === undefined || this.#longitude === undefined) return at;
     const zone = this.#zone();
-    const key = [this.#latitude, this.#longitude, zone, Math.floor(at / 60_000)].join("|");
-    if (this.#night?.key !== key) this.#night = { key, when: nightOf({ latitude: this.#latitude, longitude: this.#longitude }, at, { timeZone: zone }).when };
-    return this.#night.when;
+    const key = [this.#latitude, this.#longitude, zone, this.#fixed ?? Math.floor(at / 60_000)].join("|");
+    if (this.#night?.key !== key) {
+      const observer = { latitude: this.#latitude, longitude: this.#longitude };
+      const night = twilightOf(sunAltitude(observer, at)) === "day" ? nightOf(observer, at, { timeZone: zone }) : null;
+      this.#night = { key, when: night?.when, noDark: night !== null && !night.dark };
+    }
+    return this.#night.when ?? at;
   }
 
   /** The `timezone` attribute if it names a time zone, otherwise `undefined` (the reader's own zone). */
@@ -873,7 +877,9 @@ export class HoshiMySkyElement extends Base {
       return li;
     }));
     const day = report.sun.altitude > -0.833 && this.getAttribute("daylight") !== "stars" && this.getAttribute("daylight") !== "show";
-    const note = [day ? words.daytime : "", this.#pickText].filter((t) => t !== "").join(". ");
+    const noDark = this.getAttribute("daylight") === "night" && this.#night?.noDark;
+    const darkest = lang === "ja" ? "その夜は空が暗くなりません。これがいちばん暗い時刻です" : "The sky never gets dark that night. This is the darkest it gets";
+    const note = [noDark ? darkest : day ? words.daytime : "", this.#pickText].filter((t) => t !== "").join(". ");
     this.#note!.textContent = note;
     this.#note!.hidden = note === "";
   }

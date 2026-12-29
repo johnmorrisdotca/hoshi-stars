@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The daytime charts show faint stars. “That night” moves a daytime view to solar midnight and keeps a time after sunset. “Show stars anyway” draws the sky without sunlight. / 昼の星図に星を薄く描きます。「その夜」を選ぶと、昼は太陽がいちばん低くなる時刻の空を描き、日が沈んでいれば選んだ時刻のままです。「星だけ見る」では、太陽の光がない空を描きます。
+
 ## [1.4.2] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
