@@ -70,7 +70,7 @@ We take no data from SIMBAD or from Aladin's HiPS tiles: the CDS licenses both u
 
 ## Stories on the demo's pick card
 
-The English and Japanese in `demo/pick-stories.ts` are our own words, written on 2026-12-28. Each label names the tradition of the story or the language of the name. A star may have a different name today. A story about its place in a figure tells what people saw there. The questions and things to imagine are ours.
+The English and Japanese in `demo/pick-stories.ts` are our own words, written on 2026-12-28. Each label names the tradition of the story or the language of the name. A star may have a different name today. A story about its place in a figure tells what people saw there. The questions and things to imagine are ours. The facts about Almach, Rotanev and Sualocin were checked against Wikipedia's articles on Gamma Andromedae and Alpha Delphini, and the Chinese group for Zibal against the article 天苑, on 2026-12-29.
 
 - The star names, figures and positions come from the tables credited above. The Chinese groups use the CC0 facts in `src/data/culture-chinese.ts`. The Japanese names and the stars they name are facts in `src/data/culture-japanese.ts`. The old tales are told in our own words. No Wikipedia text, modern translation or atlas picture is used.
 - The public-domain references for the Greek and Roman figures are Aratus, *Phaenomena*, Ptolemy, *Almagest* VII–VIII, Hyginus, *Astronomica* II, and Ovid, *Metamorphoses*. For the dove see Genesis 8. For the later figures see Bayer, *Uranometria* (1603), Hevelius, *Firmamentum Sobiescianum* (1690), and Lacaille, *Coelum Australe Stelliferum* (1763).

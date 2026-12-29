@@ -23,7 +23,7 @@ Stars are so far away that a trip between cities barely changes the direction to
 
 **Sydney and Perth** are 35.35° apart in longitude. At the same moment, the sky has turned that much farther in Sydney. At 10 pm in both cities in July, Perth has had two more hours to catch up. Earth turns 30.1° in those two hours, leaving just 5.3° between the skies.
 
-Try 1 January. Sydney is on summer time, so when it is 10 pm there, Perth reads 7 pm. Switching to the same moment turns Perth's sky back 45.1°. A rough estimate of 48° would mean about 3 hours 12 minutes of rotation. The charts use the actual clock difference and Earth's turn relative to the stars.
+Try 1 January. Sydney is on summer time, so when it is 10 pm there, Perth reads 7 pm. Switching to the same moment turns Perth's sky back 45.1°. The charts use the actual clock difference and Earth's turn relative to the stars.
 
 ## Why can two months look alike?
 
@@ -33,7 +33,7 @@ As Earth travels around the Sun, a star crosses the meridian about four minutes 
 
 Check the hour first. A star rises in the east and moves west as the night passes. Even at the same hour, leap years shift the date a little relative to Earth's orbit. The Moon and planets move among the stars from year to year.
 
-The stars move too. Arcturus changes its declination by nearly two arcseconds a year, about 200 arcseconds in a century. The charts apply each star's recorded motion and allow for the slow change in the direction of Earth's axis, called precession.
+The stars move too. Arcturus's declination changes by about 19 arcseconds a year, about 1,900 arcseconds in a century. About 2 of the 19 are the star's own motion. The rest comes from the slow change in the direction of Earth's axis, called precession. The charts apply both.
 
 ## What changes in the southern hemisphere?
 
