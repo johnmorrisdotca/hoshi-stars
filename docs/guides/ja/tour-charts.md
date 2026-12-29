@@ -78,7 +78,7 @@ console.log("subaru.svg", svg.length > 10000, svg.includes('aria-label="星図"'
 // subaru.svg true true
 ```
 
-`@johnmorrisdotca/hoshi-stars/chart`（`chartSvg`）は minify して gzip で 224.2 kB、`/chart/element` と `/chart/define` は 245.4 kB です。境界、図、天の川、ブラックホールを含む明るい星のカタログ（146.7 kB）で、NGC と IC、近くの星、暗い星は含みません。星図、My sky、飛行のカスタム要素は、このパッケージのただ1つの依存である、ファミリー共通の表示操作 `@johnmorrisdotca/kazoku-ui` を使います。属性、イベント、フレームワークは[自分のページに星図を置く](sky-chart.md)にあります。
+`@johnmorrisdotca/hoshi-stars/chart`（`chartSvg`）は minify して gzip で 228.0 kB、`/chart/element` と `/chart/define` は 243.1 kB です。境界、図、天の川、ブラックホールを含む明るい星のカタログ（147.9 kB）で、NGC と IC、近くの星、暗い星は含みません。星図、My sky、飛行のカスタム要素は、このパッケージのただ1つの依存である、ファミリー共通の表示操作 `@johnmorrisdotca/kazoku-ui` を使います。属性、イベント、フレームワークは[自分のページに星図を置く](sky-chart.md)にあります。
 
 日付のある自分の点（観測の記録、彗星の通り道）も置けます。期間の指定、点のグループを結ぶ線、どれを押したかを伝えるクリックがあります。[自分の点を星図に置く](sky-chart-markers.md)と、デモの[目印のページ](https://johnmorrisdotca.github.io/hoshi-stars/markers.html)をご覧ください。
 

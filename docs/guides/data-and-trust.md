@@ -27,7 +27,7 @@ console.log(starAccuracy(starByName("Rigel")!).grade);                       // 
 console.log(stars({ minGrade: "A" }).length, stars().length);                 // 68 5080
 ```
 
-`@johnmorrisdotca/hoshi-stars/catalogue` combines the tiers into one list with each star once, under a stable id (`hr-2491` for Sirius, `gctp-3278` for Proxima Centauri), with its grade and distance range. It loads only the bright stars (147 kB gzipped). The nearby stars (`nearbyLayer` from `/catalogue/nearby`, 242 kB more) and the faint stars your page has loaded (`faintLayer(stars)` from `/catalogue/faint`, 36 kB more) are passed in as `layers`. Counts by tier and grade:
+`@johnmorrisdotca/hoshi-stars/catalogue` combines the tiers into one list with each star once, under a stable id (`hr-2491` for Sirius, `gctp-3278` for Proxima Centauri), with its grade and distance range. It loads only the bright stars (149 kB gzipped). The nearby stars (`nearbyLayer` from `/catalogue/nearby`, 247 kB more) and the faint stars your page has loaded (`faintLayer(stars)` from `/catalogue/faint`, 37 kB more) are passed in as `layers`. Counts by tier and grade:
 
 | Tier | Stars | Grade A | Grade B | Grade C | Source | Licence |
 | --- | --- | --- | --- | --- | --- | --- |
