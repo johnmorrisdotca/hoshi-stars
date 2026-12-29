@@ -71,7 +71,7 @@ export function sharedFlightSky(three: FlightThree, stage: HTMLElement, host: Fl
       view.resize?.(stage.clientWidth, stage.clientHeight);
       return false;
     },
-    credits: () => [{ text: "Yale Bright Star Catalogue, GCTP, Wikidata, RC3 and HEASARC", textJa: "イェール輝星表、GCTP、ウィキデータ、RC3、HEASARC" }],
+    credits: () => [{ text: "Yale Bright Star Catalogue, GCTP, Wikidata, RC3 and HEASARC", textJa: "イェール輝星カタログ、GCTP、ウィキデータ、RC3、HEASARC" }],
     dispose() {
       taps.dispose();
       view.dispose?.();
