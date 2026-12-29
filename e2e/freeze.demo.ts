@@ -217,6 +217,7 @@ async function open(page: Page, query = ""): Promise<void> {
   await page.addInitScript(COUNT_SCRIPT);
   await page.goto(`${PAGE}${query}`);
   await page.locator("#sp-stage[data-state=live]").waitFor({ timeout: 60_000 });
+  await page.getByTestId("sp-stage").scrollIntoViewIfNeeded();
   await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(0);
   await page.waitForTimeout(800);
 }
@@ -536,18 +537,19 @@ test.describe("the star in 3D", () => {
   });
 });
 
-// The sky by distance in 3D asks no more than the constellation does: the same rules, on its own page. Each wait is on what the page reports: the limit it drew, its frame counts at rest, its canvas size.
+// The sky by distance in 3D asks no more than the constellation does: the same rules on the shared page. Each wait is on what the page reports: the limit it drew, its frame counts at rest, its canvas size.
 test.describe("the sky by distance in 3D", () => {
-  const LAYERS = "/hoshi-stars/layers-3d.html";
+  const LAYERS = `${PAGE}?mode=distance`;
   async function openLayers(page: Page, query = ""): Promise<void> {
     await page.addInitScript(COUNT_SCRIPT);
     await page.goto(`${LAYERS}${query}`);
     await page.locator("#sp-stage[data-state=live]").waitFor({ timeout: 60_000 });
+    await page.getByTestId("sp-stage").scrollIntoViewIfNeeded();
     await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(0);
   }
 
   test("held still, at rest nothing is drawn and no frame is asked for", async ({ page }) => {
-    await openLayers(page, "?spin=off");
+    await openLayers(page, "&spin=off");
     await untilStill(page, drawCounts);
     const rest = await bounded(page, 3000);
     expect(rest.draws).toBe(0);
@@ -620,8 +622,36 @@ test.describe("the sky by distance in 3D", () => {
     await context.close();
   });
 
+  test("switching between the two views leaves one canvas and one context and gives back the old scene", async ({ page }) => {
+    test.setTimeout(120_000);
+    await openLayers(page, "&spin=off");
+    const settled: number[] = [];
+    for (let round = 0; round < 6; round += 1) {
+      for (const mode of ["constellation", "distance"]) {
+        const before = await framesDrawn(page);
+        await page.getByTestId(`sp-${mode}`).click();
+        await page.locator("#sp-stage[data-state=live]").waitFor({ timeout: 60_000 });
+        await page.getByTestId("sp-stage").scrollIntoViewIfNeeded();
+        await expect.poll(() => framesDrawn(page), { timeout: 20_000 }).toBeGreaterThan(before);
+        await untilStill(page, drawCounts);
+        expect((await canvasSize(page)).count).toBe(1);
+        expect((await readCounts(page)).contexts).toBe(1);
+      }
+      await expect.poll(() => page.locator("#sp-view").evaluate((el) => {
+        const { entries, refs } = (Reflect.get(el, "stats") as { assets: { entries: number; refs: number } }).assets;
+        return entries - refs;
+      }), { timeout: 30_000 }).toBe(0);
+      await untilStill(page, async (p) => gpuObjects(await readCounts(p)), { quietMs: 500, timeoutMs: 20_000 });
+      settled.push(gpuObjects(await readCounts(page)));
+    }
+    expect(Math.max(...settled.slice(2))).toBeLessThanOrEqual(settled[2]! + 4);
+    const rest = await bounded(page, 2000);
+    expect(rest.draws).toBe(0);
+    expect(rest.frames).toBe(0);
+  });
+
   test("stepping the limit out and in over and over gives back what it took: GPU objects stay flat in the one context", async ({ page }) => {
-    await openLayers(page, "?spin=off");
+    await openLayers(page, "&spin=off");
     const steps = ["10", "50", "100", "500", "1000", "all"];
     const settled: number[] = [];
     for (let round = 0; round < 24; round += 1) {

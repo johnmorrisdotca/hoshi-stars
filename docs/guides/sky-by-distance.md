@@ -7,7 +7,7 @@ description: Show the stars and galaxies out to 10, 50, 100, 500 or 1,000 light-
 
 [日本語](ja/sky-by-distance.md)
 
-`@johnmorrisdotca/hoshi-stars/distance` answers the question "what is in the sky out to X light-years?" It takes the stars, nearby stars and galaxies your page has already loaded, so you pay only for the tables you use, and returns those closer than a limit, each with its distance band. The demo uses it twice: on the sky map (a **Distance** row of choices, a colour for each band and a legend with counts) and in 3D (`layers-3d.html`: the Earth in the middle and shells at 10, 50, 100, 500 and 1,000 light-years, which you step out one at a time).
+`@johnmorrisdotca/hoshi-stars/distance` answers the question "what is in the sky out to X light-years?" It takes the stars, nearby stars and galaxies your page has already loaded, so you pay only for the tables you use, and returns those closer than a limit, each with its distance band. The demo uses it twice: on the sky map (a **Distance** row of choices, a colour for each band and a legend with counts) and in 3D (`constellation-3d.html?mode=distance`: the Earth in the middle and shells at 10, 50, 100, 500 and 1,000 light-years, which you step out one at a time).
 
 ## How things are placed in bands
 
@@ -58,7 +58,7 @@ The demo's map has a **Distance** row: Off, 10, 50, 100, 500, 1,000, All, with N
 
 ## In 3D
 
-`layers-3d.html` draws the same layers around the Earth. Out to 1,000 light-years the scale is linear and true. Beyond that it is compressed, with each ring standing for ten times the distance of the one inside it. The page says which you are seeing. Drag to turn the view, step the limit out to fill the sky shell by shell, and use the shared view controls. It starts out turning, and Pause stops it (`spin=off`); a reader who prefers reduced motion gets it still, with a Play button. It uses one WebGL context, draws at most 30 frames a second, and draws nothing while idle or out of sight. The embed page (`embed-layers.html?dist=100`) has the same view with Nearer and Farther buttons and a legend.
+Choose **By distance** on the 3D page to see the same layers around Earth. Choose **Constellation** to return to the figure you were viewing. Out to 1,000 light-years the scale is linear and true. Beyond that it is compressed, with each ring standing for ten times the distance of the one inside it. The page says which you are seeing. Drag to turn the view, step the limit out to fill the sky shell by shell, and use the shared view controls. It starts out turning, and Pause stops it (`spin=off`); a reader who prefers reduced motion gets it still, with a Play button. It uses one WebGL context, draws at most 30 frames a second, and draws nothing while idle or out of sight. The embed page (`embed-layers.html?dist=100`) has the same view with Nearer and Farther buttons and a legend.
 
 ```html
 <!doctype html>

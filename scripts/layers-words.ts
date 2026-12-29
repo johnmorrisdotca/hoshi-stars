@@ -1,9 +1,7 @@
-// The words of the sky-by-distance page in 3D and its embed, in English and Japanese, added to the demo's table by gallery-words.ts. The map's own words (the distance row, the legend) are in page-words.ts.
+// The words of the sky by distance in 3D and its embed, in English and Japanese, added to the demo's table by gallery-words.ts. The map's own words (the distance row, the legend) are in page-words.ts.
 export const LAYERS_WORDS = {
   en: {
     pageDistance: "By distance",
-    ly_title: "The sky by distance, in 3D: shell by shell out from the Earth",
-    ly_description: "See the stars and galaxies out to 10, 50, 100, 500 or 1,000 light-years, or all of them, at their real distances in 3D, each distance band in its own colour. Turn it, step out shell by shell, and see which distances are uncertain.",
     ly_heading: "The sky by distance, in 3D",
     ly_lede: "The Earth is in the middle. Each ring is a distance: stars and galaxies sit at their real distances, coloured by which ring they are in. Step the limit out to fill the sky shell by shell.",
     ly_view: "The sky out to {limit} in 3D. Drag to turn it; the key lists how many are in each layer.",
@@ -21,8 +19,6 @@ export const LAYERS_WORDS = {
   },
   ja: {
     pageDistance: "距離で見る",
-    ly_title: "距離で見る空を立体で：地球から外へ、層ごとに",
-    ly_description: "10・50・100・500・1,000光年までの星と銀河、またはすべてを、本当の距離のとおりに、立体で見られます。距離の帯ごとに色が違います。回したり、層を1つずつ外へ進めたり、距離がはっきりしないものを確かめたりできます。",
     ly_heading: "距離で見る空を立体で",
     ly_lede: "真ん中が地球です。輪は距離を表します。星と銀河は本当の距離の場所にあり、どの輪の中にあるかで色が変わります。上限を広げると、空が層ごとに埋まっていきます。",
     ly_view: "{limit}までの空の立体図です。ドラッグで回せます。凡例に、各層の数があります。",

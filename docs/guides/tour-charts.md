@@ -201,7 +201,7 @@ console.log(labelStyleVars({ size: 14, case: "upper" })["--hoshi-label-size"]);
 
 ## The sky by distance
 
-`@johnmorrisdotca/hoshi-stars/distance` returns the stars and galaxies within a limit (10, 50, 100, 500 or 1,000 light-years, or all), grouped into distance bands. Stars with uncertain distances are listed separately, with the range that their error allows, and stars with no distance are counted but not placed. The demo shows these layers on the sky map (a **Distance** row, a colour for each band, a legend with counts and `dist=100` in the address) and in 3D (`layers-3d.html`, with the Earth in the middle and shells around it that you step through one at a time). This module adds no data. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the rules.
+`@johnmorrisdotca/hoshi-stars/distance` returns the stars and galaxies within a limit (10, 50, 100, 500 or 1,000 light-years, or all), grouped into distance bands. Stars with uncertain distances are listed separately, with the range that their error allows, and stars with no distance are counted but not placed. The demo shows these layers on the sky map (a **Distance** row, a colour for each band, a legend with counts and `dist=100` in the address) and in 3D (`constellation-3d.html?mode=distance`, with the Earth in the middle and shells around it that you step through one at a time). This module adds no data. The [guide](https://johnmorrisdotca.github.io/hoshi-stars/docs/) has the rules.
 
 ```js
 import { stars } from "@johnmorrisdotca/hoshi-stars";

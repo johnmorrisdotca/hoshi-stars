@@ -189,7 +189,7 @@ console.log(labelStyleVars({ size: 14, case: "upper" })["--hoshi-label-size"]);
 
 ## 距離で見る空
 
-`@johnmorrisdotca/hoshi-stars/distance` は、限界（10、50、100、500、1,000光年、またはすべて）までの星と銀河を、距離の帯に分けて返します。距離が不確かな星は、誤差が許す範囲を付けて分けておき、距離のない星は数えるだけで配置しません。デモは星図（**Distance** の列、帯ごとの色、数の凡例、アドレスの `dist=100`）と、立体（`layers-3d.html`。地球を中心に殻を重ね、1つずつ外へ広げます）に描きます。ここで追加するデータはありません。ルールは[ガイド](https://johnmorrisdotca.github.io/hoshi-stars/docs/)にあります。
+`@johnmorrisdotca/hoshi-stars/distance` は、限界（10、50、100、500、1,000光年、またはすべて）までの星と銀河を、距離の帯に分けて返します。距離が不確かな星は、誤差が許す範囲を付けて分けておき、距離のない星は数えるだけで配置しません。デモは星図（**Distance** の列、帯ごとの色、数の凡例、アドレスの `dist=100`）と、立体（`constellation-3d.html?mode=distance`。地球を中心に殻を重ね、1つずつ外へ広げます）に描きます。ここで追加するデータはありません。ルールは[ガイド](https://johnmorrisdotca.github.io/hoshi-stars/docs/)にあります。
 
 ```js
 import { stars } from "@johnmorrisdotca/hoshi-stars";

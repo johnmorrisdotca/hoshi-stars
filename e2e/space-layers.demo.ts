@@ -1,18 +1,63 @@
 // The sky by distance in 3D: it draws the layers out to the limit round the Earth, the shells are named, the limit steps out and in and is kept in the address, a thing whose distance is uncertain is a streak and never a dot, and the embed does the same.
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGE = "/hoshi-stars/layers-3d.html";
+const PAGE = "/hoshi-stars/constellation-3d.html";
 const EMBED = "/hoshi-stars/embed-layers.html";
 const param = (page: Page, name: string): string | null => new URL(page.url()).searchParams.get(name);
 
 async function open(page: Page, query = ""): Promise<void> {
-  await page.goto(`${PAGE}${query}`);
+  await page.goto(`${PAGE}?mode=distance${query}`);
   await page.locator("#sp-stage[data-state=live]").waitFor({ timeout: 60_000 });
 }
 const things = async (page: Page, where = "#sp-stage"): Promise<number> => Number(await page.locator(where).getAttribute("data-things"));
 
+test("the old link opens the distance view with its settings and fragment", async ({ page }) => {
+  await page.goto("/hoshi-stars/layers-3d.html?dist=50&lang=ja&spin=off&yaw=-90&tilt=10&zoom=2#sp-stage", { waitUntil: "commit" });
+  await expect(page).toHaveURL(/constellation-3d\.html\?/);
+  await expect(page.getByTestId("sp-distance")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#sp-stage")).toHaveAttribute("data-limit", "50", { timeout: 60_000 });
+  await expect(page.getByTestId("sp-distance")).toHaveText("距離で見る");
+  const url = new URL(page.url());
+  expect(url.pathname).toBe(PAGE);
+  expect(url.hash).toBe("#sp-stage");
+  expect(Object.fromEntries(url.searchParams)).toMatchObject({ mode: "distance", dist: "50", lang: "ja", spin: "off", yaw: "-90", tilt: "10", zoom: "2" });
+});
+
+test("switching views keeps the camera and each choice, and changes the code to copy", async ({ page }) => {
+  await page.goto(`${PAGE}?c=UMa&from=HR5459&spin=off&yaw=-90`);
+  const stage = page.getByTestId("sp-stage");
+  const yaw = () => page.getByTestId("sp-controls").evaluate((el) => (Reflect.get(el, "state") as { yaw: number }).yaw);
+  const code = page.getByTestId("embed-panel").locator("pre, textarea, code").first();
+  await expect(stage).toHaveAttribute("data-state", "live", { timeout: 60_000 });
+  await expect(page.getByTestId("sp-heading")).toContainText("Ursa Major");
+  await page.getByTestId("sp-distance").click();
+  await expect(stage).toHaveAttribute("data-limit", "100", { timeout: 60_000 });
+  await expect(page.getByTestId("sp-table")).toBeHidden();
+  await expect(code).toContainText("layersByDistance");
+  expect(await yaw()).toBe(-90);
+  await page.getByTestId("dist-nearer").click();
+  await expect(stage).toHaveAttribute("data-limit", "50", { timeout: 60_000 });
+  await expect.poll(() => param(page, "dist")).toBe("50");
+  await page.getByTestId("sp-constellation").click();
+  await expect(stage).toHaveAttribute("data-state", "live", { timeout: 60_000 });
+  await expect(page.getByTestId("sp-heading")).toContainText("Ursa Major");
+  await expect(page.getByTestId("sp-from")).toHaveValue("HR5459");
+  await expect(page.getByTestId("sp-table")).toBeVisible();
+  await expect(page.getByTestId("dist-legend")).toBeHidden();
+  await expect(page.locator("#sp-labels [data-shell]")).toHaveCount(0);
+  await expect(code).toContainText("constellationIn3D");
+  expect(await yaw()).toBe(-90);
+  expect(param(page, "mode")).toBeNull();
+  expect(param(page, "yaw")).toBe("-90");
+  expect(param(page, "spin")).toBe("off");
+  await page.getByTestId("sp-distance").click();
+  await expect(stage).toHaveAttribute("data-limit", "50", { timeout: 60_000 });
+  expect(param(page, "mode")).toBe("distance");
+  expect(new URL(page.url()).pathname).toBe(PAGE);
+});
+
 test("it opens at 100 light-years, drawn, with the shells named and the distances to scale", async ({ page }) => {
-  await open(page, "?spin=off");
+  await open(page, "&spin=off");
   expect(await things(page)).toBeGreaterThan(500);
   await expect(page.locator("#sp-stage")).toHaveAttribute("data-scale", "linear");
   await expect(page.getByTestId("ly-scale")).toContainText("to scale");
@@ -24,7 +69,7 @@ test("it opens at 100 light-years, drawn, with the shells named and the distance
 });
 
 test("stepping the limit out fills the sky shell by shell and is kept in the address; all is compressed and says so", async ({ page }) => {
-  await open(page, "?spin=off");
+  await open(page, "&spin=off");
   let before = await things(page);
   await page.getByTestId("dist-farther").click();
   await expect.poll(() => param(page, "dist")).toBe("500");
@@ -48,7 +93,7 @@ test("stepping the limit out fills the sky shell by shell and is kept in the add
 });
 
 test("the summary says how many are in the layers, how many are streaks and how many have no distance and are not drawn", async ({ page }) => {
-  await open(page, "?dist=500&spin=off");
+  await open(page, "&dist=500&spin=off");
   const text = (await page.getByTestId("ly-summary").textContent())!;
   const numbers = (text.match(/[\d,]+/g) ?? []).map((n) => Number(n.replace(/,/g, "")));
   expect(numbers[0]).toBe(await things(page));
@@ -58,7 +103,7 @@ test("the summary says how many are in the layers, how many are streaks and how 
 });
 
 test("the page is in Japanese on a Japanese address, and the open link goes to the map at the same limit", async ({ page }) => {
-  await open(page, "?lang=ja&dist=50&spin=off");
+  await open(page, "&lang=ja&dist=50&spin=off");
   await expect(page.getByTestId("dist-seg").getByRole("button", { name: "すべて" })).toBeVisible();
   await expect(page.getByTestId("ly-scale")).toContainText("光年");
   await expect(page.locator('#sp-labels [data-shell="50"]')).toContainText("光年");

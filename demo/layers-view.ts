@@ -137,6 +137,9 @@ export function mountLayers(options: LayersMountOptions): LayersMount {
     },
     dispose() {
       token += 1;
+      waiting = undefined;
+      layout = undefined;
+      live = false;
       view?.dispose();
       view = undefined;
       scene = undefined;

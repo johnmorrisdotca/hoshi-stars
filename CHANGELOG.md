@@ -20,6 +20,7 @@
 - The demo calls the star HR 5958 by its name, T CrB. / デモで、星 HR 5958 を T CrB という名前で表示します。
 - On a phone the star filters on the My sky and Flight pages start folded so the sky shows. When they are open on My sky, the lines about where you are facing stay above them. / スマートフォンでは、「空を見上げる」と「星の間を飛ぶ」のページの星の絞り込みは、空が見えるようにたたんで始まります。「空を見上げる」で開いているときも、向いている方角の表示は隠れません。
 - The Milky Way photo planner in Explore shows when the galactic centre is above the horizon, where to aim your camera and how moonlight changes the view. / 「見てまわる」の天の川の撮影プランで、天の川の中心部が地平線の上に出ている時間帯、カメラを向ける方角、月明かりで空の見え方がどう変わるかがわかります。
+- Choose **Constellation** or **By distance** on the same 3D page. Old `layers-3d.html` links open the distance view with their settings. / 同じ立体図のページで「星座」と「距離で見る」を切り替えられます。以前の `layers-3d.html` のリンクは、設定を引き継いで「距離で見る」を開きます。
 
 ## [1.5.0] - 2026-12-28
 

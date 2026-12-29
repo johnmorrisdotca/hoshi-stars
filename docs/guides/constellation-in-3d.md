@@ -7,7 +7,7 @@ description: Place a constellation's stars in space using their parallaxes, with
 
 [日本語](ja/constellation-in-3d.md)
 
-Seen from Earth, a constellation looks flat, but its stars are at very different distances. `@johnmorrisdotca/hoshi-stars/constellation-3d` places the stars of a figure in space, each with the range that its parallax error allows, so a page can draw the figure from the side, rotate it or show how well each distance is known. (Parallax is the small shift in a star's apparent position as the Earth orbits the Sun, and gives its distance.) The demo's `constellation-3d.html` does this with WebGL, and its embed page, `embed-3d.html`, puts the same rotatable view in your page.
+Seen from Earth, a constellation looks flat, but its stars are at very different distances. `@johnmorrisdotca/hoshi-stars/constellation-3d` places the stars of a figure in space, each with the range that its parallax error allows, so a page can draw the figure from the side, rotate it or show how well each distance is known. (Parallax is the small shift in a star's apparent position as the Earth orbits the Sun, and gives its distance.) The demo's `constellation-3d.html` does this with WebGL, and its embed page, `embed-3d.html`, puts the same rotatable view in your page. Choose **By distance** on the same page to see stars and galaxies in layers around Earth.
 
 ## Distance quality
 
