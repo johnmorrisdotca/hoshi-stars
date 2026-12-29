@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { clock, inView, noon, planNight, skyAt } from "../demo/milky-night.ts";
+import { clock, inView, noon, planNight, skyAt, zoneOffset } from "../demo/milky-night.ts";
 import { flatSky, lights } from "../demo/milky-picture.ts";
 import { horizontal } from "../src/sky.ts";
 import { moonGlare, sunAltitude } from "../src/tonight.ts";
@@ -16,6 +16,14 @@ test("noon and the clock use the chosen offset across midnight and the date line
   assert.equal(noon("2026-02-29", 0), undefined);
   assert.equal(clock(1439.8), "00:00");
   assert.equal(clock(1441), "00:01");
+});
+
+test("a preset's offset follows summer time on the chosen date", () => {
+  assert.equal(zoneOffset("Australia/Sydney", "2026-12-15"), 11);
+  assert.equal(zoneOffset("Australia/Sydney", "2026-06-15"), 10);
+  assert.equal(zoneOffset("Atlantic/Reykjavik", "2026-06-15"), 0);
+  assert.equal(zoneOffset("Asia/Tokyo", "1850-01-01"), 9.25);
+  assert.equal(zoneOffset("Australia/Sydney", "2026-02-29"), undefined);
 });
 
 test("the ends of the bands match the horizon and the end of astronomical twilight", () => {

@@ -12,6 +12,15 @@ export const noon = (date: string, offset: number): number | undefined => {
   return wall === undefined ? undefined : wall - offset * 60 * minute;
 };
 
+/** Hours from UTC in a time zone on the evening of a date, summer time included, to the quarter hour the offset field steps by. */
+export function zoneOffset(zone: string, date: string): number | undefined {
+  const time = noon(date, 0);
+  if (time === undefined) return;
+  const name = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longOffset" }).formatToParts(time).find((part) => part.type === "timeZoneName")!.value;
+  const [, sign, hours, minutes] = /([+-])(\d\d):(\d\d)/.exec(name) ?? [];
+  return sign ? (sign === "-" ? -1 : 1) * (Math.round((Number(hours) + Number(minutes) / 60) * 4) / 4) : 0;
+}
+
 export function clock(minutes: number): string {
   const m = Math.round(minutes) % 1440;
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;

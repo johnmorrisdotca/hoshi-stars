@@ -1,16 +1,16 @@
 import { WORDS } from "../scripts/page-words.ts";
 import type { Observer } from "../src/sky.ts";
-import { clock, noon, planNight, type Sky, skyAt } from "./milky-night.ts";
+import { clock, noon, planNight, type Sky, skyAt, zoneOffset } from "./milky-night.ts";
 import { flatSky, lights } from "./milky-picture.ts";
 import { milkyScene } from "./milky-scene.ts";
 import { pageRenderer } from "./page-renderer.ts";
 
-const places: Record<string, [number, number, number]> = {
-  tokyo: [35.68, 139.69, 9],
-  vancouver: [49.28, -123.12, -7],
-  sydney: [-33.87, 151.21, 10],
-  capetown: [-33.92, 18.42, 2],
-  reykjavik: [64.15, -21.94, 0],
+const places: Record<string, [number, number, string]> = {
+  tokyo: [35.68, 139.69, "Asia/Tokyo"],
+  vancouver: [49.28, -123.12, "America/Vancouver"],
+  sydney: [-33.87, 151.21, "Australia/Sydney"],
+  capetown: [-33.92, 18.42, "Africa/Johannesburg"],
+  reykjavik: [64.15, -21.94, "Atlantic/Reykjavik"],
 };
 const words = () => WORDS[document.documentElement.lang === "ja" ? "ja" : "en"];
 const $ = <T extends Element = HTMLElement>(id: string) => document.querySelector<T>(`#mw-${id}`)!;
@@ -48,7 +48,7 @@ function describe(): void {
   const altitude = (height: number) => `${height.toFixed(1)}°`;
   $("core").textContent = `${bearing(centre.azimuth)} · ${altitude(centre.altitude)}`;
   const moonPosition = moon.altitude > 0 ? `${bearing(moon.azimuth)} · ${altitude(moon.altitude)}` : text.mw_below;
-  $("moon-now").textContent = `${Math.round(lit * 100)}% ${text.mw_lit} · ${moonPosition}`;
+  $("moon-now").textContent = `${text.mw_lit.replace("{n}", String(Math.round(lit * 100)))} · ${moonPosition}`;
   $("sun").textContent = altitude(sun);
   document.querySelector(".mw-compass")!.innerHTML = [-90, -45, 0, 45, 90].map((d) => `<span>${bearing((heading + d + 360) % 360)}</span>`).join("");
   $("note").textContent = plan.visible ? text.mw_choice : !plan.up.length ? text.mw_noCore : !plan.dark.length ? text.mw_noDark : text.mw_noOverlap;
@@ -71,6 +71,9 @@ function chooseBest(): void {
 }
 
 function update(): void {
+  const zone = places[place.value]?.[2];
+  const hours = zone ? zoneOffset(zone, date.value) : undefined;
+  if (hours !== undefined) offset.value = String(hours);
   const time = noon(date.value, offset.valueAsNumber);
   const invalid = time === undefined || [date, latitude, longitude, offset].some((field) => !field.validity.valid);
   $("error").hidden = !invalid;
@@ -90,7 +93,7 @@ function update(): void {
 
 function pick(): void {
   const preset = places[place.value];
-  if (preset) [latitude.value, longitude.value, offset.value] = preset.map(String);
+  if (preset) [latitude.value, longitude.value] = preset.map(String);
   update();
 }
 
