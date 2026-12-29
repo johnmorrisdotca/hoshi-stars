@@ -7,6 +7,7 @@ test("the best view, the next morning and the full Moon use the chosen place and
   const sky = page.locator("#mw-view");
   await expect(sky).toHaveAttribute("data-live", /true|false/, { timeout: 60_000 });
   await expect(page.locator("#mw-core")).toContainText("S 180°");
+  for (const bar of ["up", "dark", "moon"]) expect((await page.locator(`#mw-${bar}`).boundingBox())!.width, `${bar} has the width of the timeline`).toBeGreaterThan(200);
   await expect(page.locator("#mw-moon-now")).toContainText("Below horizon");
   const slider = page.locator("#mw-minute");
   const best = await slider.inputValue();
