@@ -4,6 +4,9 @@ import { test } from "vitest";
 import { starGrade } from "../src/accuracy.ts";
 import { absoluteMagnitude, starByHr, starByName, stars } from "../src/stars.ts";
 import { hrPoints, place, placeable, scaleOf, SUN } from "../demo/hr-points.ts";
+import { examples } from "../demo/life-examples.ts";
+import { AVERAGE, MASSIVE, pathFor, stageArt, trackPoint } from "../demo/life-stages.ts";
+import { WORDS } from "../scripts/page-words.ts";
 
 test("absolute magnitude is the brightness from 10 parsecs: the Sun 4.83, Sirius 1.45, and nothing without a parallax", () => {
   assert.ok(Math.abs(absoluteMagnitude(SUN)! - 4.83) < 0.02);
@@ -50,6 +53,60 @@ test("the scales cover every point and label whole numbers", () => {
       assert.ok(scale.ticks.every((t) => t.value >= scale.min - 1e-9 && t.value <= scale.max + 1e-9));
     }
   }
+});
+
+test("the full catalogue view keeps every usable point, including lower grades, and leaves missing distances out", () => {
+  const catalogue = stars();
+  assert.equal(catalogue.length, 5080);
+  for (const axes of ["colour", "physical"] as const) {
+    const points = hrPoints(axes, "all");
+    assert.ok(!points.some((point) => point.hr === 4853), "Mimosa has no upper distance limit");
+    const usable = catalogue.filter((star) => placeable(star) && place(star, axes) !== undefined);
+    assert.deepEqual(points.map((point) => point.hr), usable.map((star) => star.hr));
+    assert.ok(points.length > hrPoints(axes).length);
+    assert.ok(points.length < catalogue.length);
+    assert.ok(points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
+  }
+});
+
+test("the distance needs a finite far limit when the parallax has a stated error", () => {
+  const star = starByHr(4853)!;
+  assert.equal(star.parallaxMas, 2);
+  assert.equal(star.parallaxErrorMas, 11.9);
+  assert.equal(placeable(star), false);
+  assert.equal(placeable({ ...star, parallaxErrorMas: 2 }), false);
+  assert.equal(placeable({ ...star, parallaxErrorMas: 1.9 }), true);
+});
+
+test("the two paths cross the Sun and the giants, and end at the last visible surface", () => {
+  const sun = trackPoint(AVERAGE[2]!, "physical")!;
+  const giant = trackPoint(AVERAGE[4]!, "physical")!;
+  const dwarf = trackPoint(AVERAGE[6]!, "physical")!;
+  assert.equal(sun.y, 0);
+  assert.ok(giant.x < sun.x && giant.y > sun.y);
+  assert.ok(dwarf.x > sun.x && dwarf.y < sun.y);
+  assert.equal(trackPoint(AVERAGE[0]!, "physical"), undefined);
+  assert.equal(trackPoint(MASSIVE[2]!, "physical"), undefined);
+  assert.deepEqual(pathFor("neutron").map((stage) => stage.key), ["hot", "supergiant", "supernova", "neutron"]);
+  assert.deepEqual(pathFor("hole").map((stage) => stage.key), ["hot", "supergiant", "supernova", "hole"]);
+  assert.ok(stageArt(AVERAGE[4]!).includes(`r="${34 / 44}"`));
+});
+
+test("each illustrated stage has a time, a line and a real example in both languages", () => {
+  for (const stage of [...AVERAGE, ...MASSIVE]) {
+    const art = stageArt(stage);
+    assert.ok(art.length > 0, stage.key);
+    if (stage.hr) assert.ok(art.includes("<image "), stage.key);
+    for (const words of [WORDS.en, WORDS.ja]) {
+      const text = words as Record<string, string>;
+      for (const part of ["stage", "time", "note"]) assert.ok(text[`hr_${part}_${stage.key}`], stage.key);
+      if (stage.object) assert.ok(text[`hr_ex_${stage.key}`], stage.key);
+    }
+    if (stage.object?.startsWith("N:")) assert.ok(examples.has(stage.object));
+    for (const hr of stage.hr ?? []) if (hr !== 0) assert.ok(starByHr(hr));
+  }
+  assert.equal(examples.get("N:sirius-b")?.spectralType, "DA2");
+  assert.equal(examples.get("N:gctp-961.01")?.name, "T Tauri");
 });
 
 test("a parallax the catalogue rounds to a whole milliarcsecond is not plotted when the rounding alone is over 20%: Adhara is left off, Aldebaran and Betelgeuse stay", () => {

@@ -129,10 +129,11 @@ test("the dots are reached by keyboard: Tab to the diagram, arrows between dots,
   await expect(page.locator("#hr-found")).toContainText("No star of that name");
 });
 
-test("the two lives name their examples: the stars pick on the diagram, the objects open on the sky map, the missing say so", async ({ page }) => {
+test("the two lives name their examples: stars pick on the diagram and objects open on the sky map", async ({ page }) => {
   await page.goto(PAGE);
   const lives = page.getByTestId("hr-lives");
-  await expect(lives.locator("[data-stage]")).toHaveCount(10);
+  await expect(lives.locator("[data-stage]")).toHaveCount(12);
+  await expect(lives.locator("[data-stage] svg")).toHaveCount(12);
   await lives.locator('[data-stage="giant"] button').click();
   await expect(page.getByTestId("hr-card").locator("h2")).toHaveText("Aldebaran");
   await lives.locator('[data-stage="supergiant"] button').click();
@@ -142,7 +143,122 @@ test("the two lives name their examples: the stars pick on the diagram, the obje
   await expect.poll(() => param(page, "star")).toBe("sun");
   await expect(lives.locator('[data-stage="planetary"] a')).toHaveAttribute("href", /pick=D:M57/);
   await expect(lives.locator('[data-stage="supernova"] a')).toHaveAttribute("href", /pick=D:M1&/);
-  await expect(lives.locator('[data-stage="ttauri"]')).toContainText("not in our data");
+  await expect(lives.locator('[data-stage="nebula"] a')).toHaveAttribute("href", /pick=D:M42&/);
+  await expect(lives.locator('[data-stage="neutron"] a')).toHaveAttribute("href", /pick=D:M1&/);
+  await expect(lives.locator('[data-stage="hole"] a')).toHaveAttribute("href", /pick=B:cygnus-x-1&/);
+  await expect(lives.locator('[data-stage="giant"]')).toContainText("44 times");
+  await lives.locator('[data-stage="hole"] a').click();
+  await expect(page.locator("#picked h3")).toHaveText("Cygnus X-1");
+  await expect(page.locator('#chart [data-hole="cygnus-x-1"] circle')).toHaveAttribute("stroke", "#ff7a59");
+});
+
+test("the young star and the white dwarf each open their own card and ring on the map", async ({ page }) => {
+  for (const [stage, name] of [["ttauri", "T Tauri"], ["dwarf", "Sirius B"]] as const) {
+    await page.goto(PAGE);
+    await page.locator(`[data-stage="${stage}"] a`).click();
+    await expect(page.locator("#picked h3")).toHaveText(name);
+    await expect(page.locator("#chart [data-example]")).toHaveAttribute("data-example", param(page, "pick")!);
+    if (stage === "dwarf") await expect(page.locator("#picked")).toContainText("Sirius system");
+    await page.getByTestId("from").selectOption("HR5459");
+    await expect.poll(() => param(page, "pick")).toBeNull();
+    await expect(page.locator("#chart [data-example]")).toHaveCount(0);
+    await expect(page.locator("#picked")).toContainText("Tap the chart");
+  }
+});
+
+test("an unknown nearby star opens the empty card", async ({ page }) => {
+  await page.goto("/hoshi-stars/?pick=N:unknown");
+  await expect.poll(() => param(page, "pick")).toBeNull();
+  await expect(page.locator("#picked")).toContainText("Tap the chart");
+  await expect(page.locator("#picked h3, #picked dl")).toHaveCount(0);
+});
+
+test("both paths fit the full catalogue view and the count accounts for all 5,080 stars", async ({ page }) => {
+  await page.goto(`${PAGE}?axes=physical&show=all`);
+  const n = await dots(page).count();
+  await expect(page.getByTestId("hr-count")).toContainText(`${n} of 5080 stars drawn. ${5080 - n}`);
+  const lines = page.locator("#hr-chart polyline[data-track]");
+  await expect(lines).toHaveCount(2);
+  await expect(lines.first()).toHaveAttribute("stroke-dasharray", "none");
+  await expect(lines.last()).toHaveAttribute("stroke-dasharray", "8 5");
+  await expect(lines.first()).toHaveAttribute("points", /^(\S+ ){5}\S+$/);
+  await expect(lines.last()).toHaveAttribute("points", /^\S+ \S+$/);
+});
+
+test("play advances the star without replacing the dots and stops when motion is reduced", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install({ time: new Date("2026-11-10T08:59:00Z") });
+  await page.clock.pauseAt(new Date("2026-11-10T09:00:00Z"));
+  await page.goto(PAGE);
+  const first = await dots(page).first().elementHandle();
+  await page.locator("#hr-play").click();
+  await page.clock.runFor(2400);
+  await expect(page.locator("#hr-now")).toContainText("T Tauri");
+  await expect(page.getByTestId("hr-marker")).toHaveAttribute("display", "inline");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("#hr-play")).toBeHidden();
+  await expect(page.locator(".hr-player")).not.toHaveClass(/playing/);
+  await page.clock.runFor(2500);
+  await expect(page.locator("#hr-now")).toContainText("T Tauri");
+  const path = page.locator('polyline[data-track="average"]');
+  const vertices = (await path.getAttribute("points"))!.split(" ");
+  const checkMarker = async (index: number) => {
+    const [x, y] = vertices[index]!.split(",").map(Number);
+    const centre = await page.getByTestId("hr-marker").evaluate((ring) => {
+      const transform = new DOMMatrix(getComputedStyle(ring).transform);
+      return { x: transform.e, y: transform.f };
+    });
+    expect(centre.x).toBeCloseTo(x!, 2);
+    expect(centre.y).toBeCloseTo(y!, 2);
+  };
+  await checkMarker(0);
+  await page.locator("#hr-next").click();
+  await expect(page.locator("#hr-now")).toContainText("main sequence");
+  await checkMarker(1);
+  await expect(page.locator("#hr-core")).toHaveAttribute("style", /scale\(0\.24\)/);
+  expect(await first!.evaluate((dot) => dot.isConnected)).toBe(true);
+});
+
+test("the cutaway names visible layers and the exposed core shrinks to a white dwarf", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(PAGE);
+  const next = page.locator("#hr-next");
+  const legend = page.locator("#hr-layers");
+  await next.click();
+  await expect(legend).toContainText("red");
+  await expect(legend).not.toContainText(/white|gold/);
+  for (let i = 0; i < 4; i++) await next.click();
+  await expect(page.locator("#hr-now")).toContainText("planetary nebula");
+  const core = page.locator("#hr-surface");
+  const before = (await core.boundingBox())!.width;
+  await next.click();
+  await expect(page.locator("#hr-now")).toContainText("white dwarf");
+  const after = (await core.boundingBox())!.width;
+  expect(after).toBeGreaterThan(0);
+  expect(after).toBeLessThan(before);
+  await expect(page.locator("#hr-event ellipse")).toHaveCount(0);
+  await page.locator("#hr-path").selectOption("neutron");
+  await expect(legend).toContainText("white");
+  await expect(legend).toContainText("gold");
+  await expect(legend).not.toContainText("red");
+});
+
+test("the massive star can be stepped to either ending without motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(PAGE);
+  await expect(page.locator("#hr-play")).toBeHidden();
+  for (const [path, end] of [["neutron", "A neutron star"], ["hole", "A black hole"]] as const) {
+    await page.locator("#hr-path").selectOption(path);
+    await expect(page.locator("#hr-now")).toContainText("hot main-sequence");
+    await page.locator("#hr-next").click();
+    await expect(page.locator("#hr-now")).toContainText("red supergiant");
+    await page.locator("#hr-next").click();
+    await expect(page.locator("#hr-now")).toContainText("supernova");
+    await expect(page.getByTestId("hr-marker")).toHaveAttribute("display", "none");
+    await page.locator("#hr-next").click();
+    await expect(page.locator("#hr-now")).toContainText(end);
+    await expect(page.locator("#hr-next")).toBeDisabled();
+  }
 });
 
 test("Japanese words, and the page keeps to the width of a phone", async ({ page }) => {

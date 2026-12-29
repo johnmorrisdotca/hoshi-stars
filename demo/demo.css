@@ -137,6 +137,7 @@ kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface);
 /* the constellation quiz */
 /* the life of a star page: the Hertzsprung-Russell diagram, its card and the two lives */
 .hr-count { margin: 6px 0 10px; }
+.hr .fam-seg { flex-wrap: wrap; max-width: 100%; }
 .hr-body { display: grid; grid-template-columns: minmax(0, 700px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .hr-chart svg { width: 100%; height: auto; display: block; border-radius: 8px; touch-action: manipulation; }
 .hr-chart circle[data-hr] { cursor: pointer; }
@@ -150,10 +151,26 @@ kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface);
 .hr-lives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .hr-lives h3 { margin: 0 0 6px; font-size: 1rem; }
 .hr-lives ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.hr-stage { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.hr-player { display: grid; grid-template-columns: minmax(100px, 180px) minmax(0, 1fr); align-items: center; gap: 16px; margin: 16px 0; }
+.hr-player svg, .hr-stage svg { width: 100%; display: block; background: #070b17; border-radius: 8px; }
+.hr-player .fam-row { flex-wrap: wrap; }
+.hr-player label, .hr-player select { min-width: 0; max-width: 100%; }
+.hr-player button[hidden] { display: none; }
+.hr-player p { margin: 6px 0; }
+#hr-star, #hr-radiation, #hr-core { transform-origin: 50px 50px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hr-player.playing #hr-star, .hr-player.playing #hr-core, .hr-player.playing #hr-radiation, .hr-chart .playing { transition: transform 1.2s ease-in-out; }
+  .hr-player.playing #hr-surface { transition: fill 1.2s ease-in-out; }
+}
+.hr-stage { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.hr-stage svg { grid-row: 1 / span 4; align-self: center; }
+.hr-stage > :not(svg) { grid-column: 2; }
+.hr-stage.current strong { text-decoration: underline; text-underline-offset: 4px; }
+.hr-stage.current svg { outline: 2px solid var(--accent); }
 .hr-stage strong { font-size: .95rem; }
-.hr-stage .fam-button { justify-self: start; min-height: 44px; }
+.hr-stage .fam-button { justify-self: start; min-height: 44px; max-width: 100%; white-space: normal; }
 @media (max-width: 720px) { .hr-body, .hr-lives { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .hr-player { grid-template-columns: minmax(0, 1fr); } .hr-player svg { max-width: 140px; justify-self: center; } }
 /* The planisphere: the printable wheel's black line work takes the page's ink, its white halo the sky, so the one drawing is a paper wheel in the light page and a night one in the dark. */
 .pl-wheel { --pl-sky: #f1ebdb; --pl-ink: #1f2320; --pl-plate: #bdb7a4; --pl-ring: #e4ddc8; --pl-focus: var(--accent); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; border-radius: 50%; }
 .pl-wheel:active { cursor: grabbing; }

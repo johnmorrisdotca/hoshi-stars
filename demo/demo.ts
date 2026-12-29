@@ -71,6 +71,7 @@ let view: View = { ...DEFAULT_VIEW };
 let magnitude = DEFAULT_MAGNITUDE;
 let layers: Set<Layer> = layersOf(null);
 let picked: string | null = null;
+let examples: typeof import("./life-examples.ts").examples | undefined;
 let by: By = "sky";
 let galaxyOrder: Order | null = null;
 let from: Star | undefined;
@@ -159,6 +160,22 @@ function read(): void {
   culture = cultureOf(address.get("culture")) ?? western;
   if (picked?.startsWith("C:") && figureById(picked.slice(2), culture) === undefined) picked = null;
   if (picked?.startsWith("B:") && blackHole(picked.slice(2)) === undefined) picked = null;
+  if (picked?.startsWith("N:") && (sky !== undefined || examples?.has(picked) === false)) {
+    picked = null;
+    address.set("pick", null);
+  }
+  if (picked?.startsWith("N:") && examples === undefined) {
+    void import("./life-examples.ts").then((data) => {
+      examples = data.examples;
+      if (!picked?.startsWith("N:")) return;
+      if (!examples.has(picked)) {
+        pick(null);
+        return;
+      }
+      details();
+      schedule();
+    });
+  }
   // An address that picks a figure and says nothing of where to look (a link, a card shared without its view) opens on the figure, not on the default sky where it may be out of sight.
   if (picked?.startsWith("C:") && !address.has("ra") && !address.has("dec")) {
     const place = placeOf(picked);
@@ -221,7 +238,7 @@ function draw(): void {
   overlay.update(projector, { width, height }, keepClear);
   const layered = limit === undefined || sky !== undefined ? undefined : layersFor(limit);
   const nearby = sky === undefined ? nearbyFor(layers, schedule) : undefined;
-  const out = chart({ ...view, nearby, overlay: overlay.on ? { lines: overlay.lines, names: layered === undefined ? overlay.names : undefined } : undefined, ...(layered === undefined ? {} : { distance: { layers: layered, colours: BAND_COLOURS, uncertain: UNCERTAIN_COLOUR } }), width, height, magnitude, filter, layers, lang: lang(), keepClear, highlight: hover ?? pickedConstellation(), showUncertainty, bodies: showBodies ? SAMPLE_BODIES : undefined, culture, near: nearKeys, picked: picked !== null && picked.slice(0, 1) !== "C" && picked.slice(0, 1) !== "B" ? picked.slice(2) : undefined, pickedHole: picked?.startsWith("B:") ? picked.slice(2) : undefined, sky, faint, catalogue: fetcher.catalogue(), shapeOf: fetcher.shapeOf(), readyPictures: fetcher.ready, pictureBase: "./", previousPictures: chosenPictures });
+  const out = chart({ ...view, nearby, overlay: overlay.on ? { lines: overlay.lines, names: layered === undefined ? overlay.names : undefined } : undefined, ...(layered === undefined ? {} : { distance: { layers: layered, colours: BAND_COLOURS, uncertain: UNCERTAIN_COLOUR } }), width, height, magnitude, filter, layers, lang: lang(), keepClear, highlight: hover ?? pickedConstellation(), showUncertainty, bodies: showBodies ? SAMPLE_BODIES : undefined, culture, near: nearKeys, picked: picked !== null && picked.slice(0, 1) !== "C" && picked.slice(0, 1) !== "B" && picked.slice(0, 1) !== "N" ? picked.slice(2) : undefined, pickedHole: picked?.startsWith("B:") ? picked.slice(2) : undefined, sky, faint, catalogue: fetcher.catalogue(), shapeOf: fetcher.shapeOf(), readyPictures: fetcher.ready, pictureBase: "./", previousPictures: chosenPictures });
   chosenPictures = new Set(out.wanted);
   // names were kept clear of the line as it was: when it changes, draw once more so that they keep clear of it as it is now
   if (showPictureCredits($("picture-credits"), out.pictures, lang() === "ja")) schedule();
@@ -231,6 +248,21 @@ function draw(): void {
   const kept = new Map<string, Element>();
   svg.querySelectorAll("image[data-pic]").forEach((node) => { kept.set(node.getAttribute("data-pic")!, node); });
   svg.innerHTML = out.svg;
+  const example = picked === null || sky !== undefined ? undefined : examples?.get(picked);
+  if (example !== undefined) {
+    const at = toScreen(view, width, height, example);
+    if (at !== undefined) {
+      const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      ring.setAttribute("data-example", picked!);
+      ring.setAttribute("cx", String(at[0]));
+      ring.setAttribute("cy", String(at[1]));
+      ring.setAttribute("r", "12");
+      ring.setAttribute("fill", "none");
+      ring.setAttribute("stroke", "#ffd86b");
+      ring.setAttribute("stroke-width", "2");
+      svg.append(ring);
+    }
+  }
   svg.querySelectorAll("image[data-pic]").forEach((node) => {
     const old = kept.get(node.getAttribute("data-pic")!);
     if (old === undefined) return;
@@ -520,6 +552,10 @@ $("from").addEventListener("change", () => {
   address.set("from", $<HTMLSelectElement>("from").value || null);
   from = viewpointOf(address.get("from"));
   sky = skyOf(from);
+  if (sky !== undefined && picked?.startsWith("N:")) {
+    picked = null;
+    address.set("pick", null);
+  }
   details();
   everything();
   settled();
@@ -978,7 +1014,7 @@ function details(): void {
   galaxiesPanel();
   const host = $("picked");
   host.replaceChildren();
-  if (picked === null) {
+  if (picked === null || (picked.startsWith("N:") && examples === undefined)) {
     host.append(Object.assign(document.createElement("p"), { className: "fam-fine", textContent: say("nothingPicked") }));
     return;
   }
@@ -987,7 +1023,13 @@ function details(): void {
   list.className = "facts";
   const title = document.createElement("h3");
   host.append(title, list);
-  if (picked === "S:sun") {
+  if (picked.startsWith("N:")) {
+    const example = examples?.get(picked);
+    if (example === undefined) return;
+    title.textContent = lang() === "ja" ? example.nameJa : example.name;
+    fact(list, "fieldClass", example.spectralType);
+    if (example.note) host.append(Object.assign(document.createElement("p"), { textContent: say(example.note) }));
+  } else if (picked === "S:sun") {
     const sun = seenOf("sun");
     title.textContent = say("sun");
     if (sun === undefined) return;
@@ -1270,7 +1312,7 @@ function galaxiesPanel(): void {
 
 // ----- the code to copy -----
 const panel = $<EmbedPanelElement>("embed-panel");
-const choice = (size = width): Choice => ({ ...view, zoom: (view.zoom * fitScale(view.projection, width, height) * size) / width / fitScale(view.projection, size, heightFor(size)), ra: Math.round(view.ra * 100) / 100, dec: Math.round(view.dec * 100) / 100, magnitude, layers, lang: lang(), ...(!starFilterActive(filter) || (limit !== undefined && sky === undefined) ? {} : { filter }), ...(starNames === undefined || sky !== undefined ? {} : { starNames }), ...(lineStrength === undefined || sky !== undefined ? {} : { lineStrength }), ...(labelLook === "display" || starNames === undefined ? {} : { labelLook }), ...(limit === undefined || sky !== undefined ? {} : { limit }), ...(from === undefined ? {} : { from: fromText(from) }), ...(cultureText(culture) === null ? {} : { cultureId: culture.id }), ...(pickedConstellation() === undefined ? {} : { highlight: pickedConstellation() }), ...(picked === null || picked.startsWith("B:") ? {} : { nearTo: picked, ...(by === "space" ? { nearBy: by } : {}) }) });
+const choice = (size = width): Choice => ({ ...view, zoom: (view.zoom * fitScale(view.projection, width, height) * size) / width / fitScale(view.projection, size, heightFor(size)), ra: Math.round(view.ra * 100) / 100, dec: Math.round(view.dec * 100) / 100, magnitude, layers, lang: lang(), ...(!starFilterActive(filter) || (limit !== undefined && sky === undefined) ? {} : { filter }), ...(starNames === undefined || sky !== undefined ? {} : { starNames }), ...(lineStrength === undefined || sky !== undefined ? {} : { lineStrength }), ...(labelLook === "display" || starNames === undefined ? {} : { labelLook }), ...(limit === undefined || sky !== undefined ? {} : { limit }), ...(from === undefined ? {} : { from: fromText(from) }), ...(cultureText(culture) === null ? {} : { cultureId: culture.id }), ...(pickedConstellation() === undefined ? {} : { highlight: pickedConstellation() }), ...(picked === null || picked.startsWith("B:") || picked.startsWith("N:") ? {} : { nearTo: picked, ...(by === "space" ? { nearBy: by } : {}) }) });
 panel.kinds = ["module", "html", "react", "vue", "angular", "svelte", "iframe"];
 /** The picked star as a choice for the star's code, or `undefined` where no star with a catalogue number is picked (the Sun, a constellation, nothing). */
 function starChoiceNow(): StarChoice | undefined {

@@ -8,6 +8,7 @@
 ## [1.5.0] - 2026-12-28
 
 - The daytime charts show faint stars. “That night” uses solar midnight by day and keeps the chosen time after sunset. If the sky never gets dark, it shows the darkest moment and says so. “Show stars anyway” draws the sky without sunlight. / 昼の星図にも、星を薄く描くようになりました。「その夜」を選ぶと、昼は太陽がいちばん低くなる時刻の空を描き、日が沈んでいれば選んだ時刻のままです。一晩中暗くならないときは、いちばん暗い時刻の空を描き、そのことを知らせます。「星だけ見る」では、太陽の光がない空を描きます。
+- **The life of a star.** Follow two illustrated paths across the Hertzsprung-Russell diagram. Play or step through the stages, find examples on the sky map and see how many of the 5,080 stars have enough data to plot. / **星の一生。** ヘルツシュプルング・ラッセル図で、星の一生を2本の線と絵でたどれます。動画の再生や1段階ずつの表示ができ、星空の地図で例を探せます。5,080個の星のうち、図に描ける星の数もわかります。
 
 ## [1.4.2] - 2026-12-28
 
