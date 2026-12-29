@@ -71,7 +71,8 @@ export function planNight(observer: Observer, start: number) {
     const moonless = visible && moonAltitudeAt(m) <= 0;
     const rank = moonless ? 3 : visible ? 2 : night ? 1 : 0;
     const value = rank === 0 ? -sun : height;
-    if (rank > priority || (rank === priority && value > highest)) {
+    // a sidereal day is four minutes short of this one, so the first noon and its repeat stand equally high: the earlier one is kept
+    if (rank > priority || (rank === priority && value > highest + 1e-4)) {
       best = m;
       priority = rank;
       highest = value;
