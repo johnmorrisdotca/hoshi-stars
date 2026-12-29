@@ -78,6 +78,10 @@ export function mountLayers(options: LayersMountOptions): LayersMount {
   }
 
   function place(frame: LayersFrame): void {
+    if (scene !== undefined) {
+      const yaw = String(scene.now.yaw);
+      if (host.dataset["yaw"] !== yaw) host.dataset["yaw"] = yaw;
+    }
     for (const point of frame.points) {
       const el = elements.get(point.key);
       if (el === undefined) continue;
@@ -138,6 +142,7 @@ export function mountLayers(options: LayersMountOptions): LayersMount {
     dispose() {
       token += 1;
       waiting = undefined;
+      delete host.dataset["yaw"];
       layout = undefined;
       live = false;
       view?.dispose();

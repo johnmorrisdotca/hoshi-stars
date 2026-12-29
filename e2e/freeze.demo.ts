@@ -548,6 +548,36 @@ test.describe("the sky by distance in 3D", () => {
     await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(0);
   }
 
+  async function hideStage(page: Page): Promise<void> {
+    await page.evaluate(() => {
+      const spacer = document.createElement("div");
+      spacer.style.height = "6000px";
+      document.body.prepend(spacer);
+      window.scrollTo(0, 0);
+    });
+    await expect.poll(async () => page.locator("#sp-view").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(1000);
+    await untilStill(page, drawCounts);
+  }
+
+  test("a distance change queued out of sight cannot replace the constellation on return", async ({ page }) => {
+    await openLayers(page, "&spin=off");
+    await hideStage(page);
+    const stage = page.getByTestId("sp-stage");
+    await page.getByTestId("dist-farther").evaluate((el) => (el as HTMLButtonElement).click());
+    await expect(stage).toHaveAttribute("data-limit", "500");
+    await expect(page.locator('#sp-labels [data-shell="500"]')).toHaveCount(1);
+    await page.getByTestId("sp-constellation").evaluate((el) => (el as HTMLButtonElement).click());
+    await expect(stage).toHaveAttribute("data-state", "live", { timeout: 60_000 });
+    const before = await framesDrawn(page);
+    await stage.scrollIntoViewIfNeeded();
+    await expect.poll(() => framesDrawn(page), { timeout: 20_000 }).toBeGreaterThan(before);
+    await untilStill(page, drawCounts);
+    await expect(stage).toHaveAttribute("data-across", "0.00");
+    await expect(page.getByTestId("sp-view")).toHaveAttribute("aria-label", /Orion/);
+    await expect(page.locator("#sp-labels [data-star]")).not.toHaveCount(0);
+    await expect(page.locator("#sp-labels [data-shell]")).toHaveCount(0);
+  });
+
   test("held still, at rest nothing is drawn and no frame is asked for", async ({ page }) => {
     await openLayers(page, "&spin=off");
     await untilStill(page, drawCounts);
@@ -576,14 +606,7 @@ test.describe("the sky by distance in 3D", () => {
 
     test("out of sight, and in a hidden tab, it draws nothing and asks for nothing", async ({ page }) => {
       await openLayers(page);
-      await page.evaluate(() => {
-        const spacer = document.createElement("div");
-        spacer.style.height = "6000px";
-        document.body.prepend(spacer);
-        window.scrollTo(0, 0);
-      });
-      await expect.poll(async () => page.locator("#sp-view").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(1000);
-      await untilStill(page, drawCounts);
+      await hideStage(page);
       const away = await bounded(page, 2500, async () => {
         await page.getByTestId("dist-farther").evaluate((el) => (el as HTMLButtonElement).click());
         await expect(page.getByTestId("dist-seg").locator('button[data-value="500"]')).toHaveAttribute("aria-pressed", "true");

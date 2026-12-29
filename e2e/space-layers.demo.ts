@@ -23,37 +23,64 @@ test("the old link opens the distance view with its settings and fragment", asyn
   expect(Object.fromEntries(url.searchParams)).toMatchObject({ mode: "distance", dist: "50", lang: "ja", spin: "off", yaw: "-90", tilt: "10", zoom: "2" });
 });
 
+test("the old distance heading opens at the shared heading", async ({ page }) => {
+  await page.goto("/hoshi-stars/layers-3d.html?dist=50#ly-heading", { waitUntil: "commit" });
+  await expect(page).toHaveURL(/constellation-3d\.html\?.*#sp-heading$/);
+  await expect(page.locator(":target")).toHaveText("The sky by distance, in 3D");
+  await expect(page.getByTestId("sp-stage")).toHaveAttribute("data-limit", "50", { timeout: 60_000 });
+});
+
 test("switching views keeps the camera and each choice, and changes the code to copy", async ({ page }) => {
   await page.goto(`${PAGE}?c=UMa&from=HR5459&spin=off&yaw=-90`);
   const stage = page.getByTestId("sp-stage");
-  const yaw = () => page.getByTestId("sp-controls").evaluate((el) => (Reflect.get(el, "state") as { yaw: number }).yaw);
+  const view = page.getByTestId("sp-view");
   const code = page.getByTestId("embed-panel").locator("pre, textarea, code").first();
   await expect(stage).toHaveAttribute("data-state", "live", { timeout: 60_000 });
   await expect(page.getByTestId("sp-heading")).toContainText("Ursa Major");
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toHaveAttribute("data-across", "1.00");
   await page.getByTestId("sp-distance").click();
   await expect(stage).toHaveAttribute("data-limit", "100", { timeout: 60_000 });
   await expect(page.getByTestId("sp-table")).toBeHidden();
   await expect(code).toContainText("layersByDistance");
-  expect(await yaw()).toBe(-90);
+  await stage.scrollIntoViewIfNeeded();
+  await expect(view).toHaveAttribute("data-yaw", "-90");
+  expect(param(page, "yaw")).toBe("-90");
   await page.getByTestId("dist-nearer").click();
   await expect(stage).toHaveAttribute("data-limit", "50", { timeout: 60_000 });
   await expect.poll(() => param(page, "dist")).toBe("50");
+  await expect(code).toContainText("{ limit: 50 }");
+  await page.getByTestId("sp-front").click();
+  await expect(view).toHaveAttribute("data-yaw", "0");
   await page.getByTestId("sp-constellation").click();
   await expect(stage).toHaveAttribute("data-state", "live", { timeout: 60_000 });
+  await stage.scrollIntoViewIfNeeded();
+  await expect(stage).toHaveAttribute("data-across", "0.00");
   await expect(page.getByTestId("sp-heading")).toContainText("Ursa Major");
   await expect(page.getByTestId("sp-from")).toHaveValue("HR5459");
   await expect(page.getByTestId("sp-table")).toBeVisible();
   await expect(page.getByTestId("dist-legend")).toBeHidden();
   await expect(page.locator("#sp-labels [data-shell]")).toHaveCount(0);
-  await expect(code).toContainText("constellationIn3D");
-  expect(await yaw()).toBe(-90);
+  await expect(code).toContainText('constellationIn3D("UMa", { from: starByHr(5459) })');
   expect(param(page, "mode")).toBeNull();
-  expect(param(page, "yaw")).toBe("-90");
+  await expect.poll(() => param(page, "yaw")).toBeNull();
   expect(param(page, "spin")).toBe("off");
   await page.getByTestId("sp-distance").click();
   await expect(stage).toHaveAttribute("data-limit", "50", { timeout: 60_000 });
   expect(param(page, "mode")).toBe("distance");
   expect(new URL(page.url()).pathname).toBe(PAGE);
+});
+
+test("Wide can be turned off after switching to distance", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${PAGE}?spin=off`);
+  const button = page.getByTestId("wide-toggle").locator("button");
+  await button.click();
+  await expect(page.locator("html")).toHaveAttribute("data-wide", "on");
+  await page.getByTestId("sp-distance").click();
+  await expect(page.getByTestId("sp-stage")).toHaveAttribute("data-limit", "100", { timeout: 60_000 });
+  await button.click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-wide", "on");
 });
 
 test("it opens at 100 light-years, drawn, with the shells named and the distances to scale", async ({ page }) => {

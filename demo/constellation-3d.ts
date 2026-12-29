@@ -179,6 +179,8 @@ async function load(): Promise<void> {
     if (from === undefined) address.set("from", null);
   }
   void figureView.show(abbreviation, from);
+  if (figureView.figure !== undefined) describeFigure(figureView.figure);
+  note();
   fromChoices();
   if (picker === undefined) picker = mountPicker(pickerOptions);
   else picker.refresh();
