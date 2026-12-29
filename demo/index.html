@@ -2,12 +2,17 @@
 <html lang="en">
   <head>
     <!--family:head-->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; base-uri 'self'; form-action 'none'" />
     <link rel="stylesheet" href="family.css" />
     <link rel="stylesheet" href="demo.css" />
     <link rel="stylesheet" href="gallery.css" />
   </head>
   <body>
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <filter id="red-light" color-interpolation-filters="sRGB">
+        <feColorMatrix values="0.2 0.45 0.1 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+      </filter>
+    </svg>
     <main>
       <!--family:header-->
       <!--family:unreviewed-->
@@ -44,6 +49,18 @@
               <p class="picture-credits" id="picture-credits" data-testid="picture-credits" hidden></p>
             </div>
             <div class="controls">
+              <div class="fam-row chart-output">
+                <button type="button" class="fam-button" id="red-night" aria-pressed="false" data-say="redNight"></button>
+                <kazoku-save-image for="chart" name="hoshi-stars" formats="png" no-inline-styles></kazoku-save-image>
+                <kazoku-save-image for="chart" name="hoshi-stars" formats="svg" no-inline-styles></kazoku-save-image>
+                <label class="fam-label" for="chart-paper" data-say="chartPaper"></label>
+                <select class="fam-field" id="chart-paper">
+                  <option value="a4">A4</option>
+                  <option value="letter" data-say="chartLetter"></option>
+                </select>
+                <button type="button" class="fam-button" id="print-chart" data-say="printChart"></button>
+              </div>
+              <p class="fam-fine" id="save-error" role="status" hidden data-say="chartSaveError"></p>
               <div class="fam-row"><span class="fam-label" data-say="projection"></span><span class="fam-seg proj-seg" id="seg-projection" data-testid="projections" role="group" data-say-label="projection"></span></div>
               <div class="fam-row"><span class="fam-label" data-say="layers"></span><span class="fam-seg" id="seg-layers" data-testid="layers" role="group" data-say-label="layers"></span></div>
               <div class="fam-row ol-row" role="group" data-say-label="olLabel" data-testid="overlay-row">
