@@ -7,11 +7,11 @@ import { absoluteMagnitude, stars, type Star } from "../src/stars.ts";
 
 /** The two pairs of axes: `"colour"` is B-V across and absolute magnitude up; `"physical"` is temperature across and luminosity up. Hot is on the left in both, as astronomers draw it. */
 export type Axes = "colour" | "physical";
-/** Which stars are shown: the graded ones (A and B), only grade A, or only the stars that have a name. */
-export type Show = "graded" | "a" | "named";
+/** The full catalogue, grades A and B, grade A alone, or named stars of grades A and B. */
+export type Show = "graded" | "a" | "named" | "all";
 
 export const AXES: readonly Axes[] = ["colour", "physical"];
-export const SHOWS: readonly Show[] = ["graded", "a", "named"];
+export const SHOWS: readonly Show[] = ["graded", "a", "named", "all"];
 
 /** The Sun, as the reference point: G2V, B-V 0.65, magnitude -26.74, 1 astronomical unit away. Its figures are the IAU's, the same ones the package's profile tests use. */
 export const SUN: ProfileInput = { magnitude: -26.74, colourIndex: 0.65, spectralType: "G2V", luminosityClass: "V", parallaxMas: 206_264_806.2, parallaxErrorMas: 1, parallaxSource: "GCTP" };
@@ -45,6 +45,7 @@ export function place(star: ProfileInput, axes: Axes): { x: number; y: number } 
 
 /** Whether a star is shown under a filter. */
 export function shown(star: Star, show: Show): boolean {
+  if (show === "all") return true;
   const minimum: StarGrade = show === "a" ? "A" : "B";
   return gradeAtLeast(starGrade(star), minimum) && (show !== "named" || star.name !== undefined);
 }
@@ -59,10 +60,10 @@ export function placeable(star: Pick<Star, "parallaxMas" | "parallaxSource">): b
   return !rounded || 0.5 / star.parallaxMas <= QUALITY_LIMITS.rough;
 }
 
-/** The stars of the graded set (A and B by default) that have both numbers on these axes, with where each lies. */
+/** The stars with both numbers on these axes, using grades A and B by default. */
 export function hrPoints(axes: Axes, show: Show = "graded"): HrPoint[] {
   const out: HrPoint[] = [];
-  for (const star of stars({ minGrade: "B" })) {
+  for (const star of show === "all" ? stars() : stars({ minGrade: "B" })) {
     if (!shown(star, show) || !placeable(star)) continue;
     const at = place(star, axes);
     if (at !== undefined) out.push({ hr: star.hr, ...at });

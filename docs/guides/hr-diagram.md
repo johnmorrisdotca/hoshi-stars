@@ -38,11 +38,14 @@ Betelgeuse: B-V 1.85, absolute magnitude -5.6, 3700 K, 52266 suns
 ## What the page does
 
 - **Click a dot, or press Enter on it, to select a star.** Its card shows the type, colour, brightness, temperature, luminosity, grade and distance, with a link that opens the sky map on that star. Tab to the diagram and use the arrow keys to step through the dots from hottest to coolest, or type in "Find a star by name".
-- **Stars** chooses the graded set (A and B), grade A only, or only the named stars. A star with no colour or no usable distance in the catalogue has no place on the diagram, and its card says which is missing.
+- **Stars** starts with grades A and B. Choose grade A alone, named stars of grades A and B, or all 5,080 stars. The last choice includes less certain distances and counts the stars left out because the axes need more data.
 - **The Sun** is drawn as a diamond: it is not a catalogue star but a reference point from the Sun's own figures.
-- **The address** stores the axes (`axes=physical`), the filter (`show=a` or `show=named`) and the selected star (`star=2491`, or `star=sun`), so a link opens the same view.
-- **Two lives** lists the stages of a star like the Sun (nebula, young T Tauri star, main sequence, subgiant, red giant, planetary nebula, white dwarf) and of a massive star (red supergiant, supernova remnant, neutron star), each with an example from our data: Alpha Centauri A or the Sun, Aldebaran, Betelgeuse, M57 and M1. Choosing a star opens its card; choosing any other object opens it on the sky map. Our data has no separate entry for T Tauri or Sirius B, and the page says so.
+- **The address** stores the axes (`axes=physical`), the filter (`show=a`, `show=named` or `show=all`) and the selected star (`star=2491`, or `star=sun`), so a link opens the same view.
 
-## What it does not do yet
+## Two lives
 
-It does not draw the path a star takes across the diagram or show how long it spends at each stage. The package has stars as they are now, not how a star changes, and it uses no figures from elsewhere: Hipparcos and Gaia data and stellar-evolution tracks are under licences an MIT package cannot pass on, or are not ours to copy. Tracks and an animation will come when there is data we may publish.
+The solid gold line follows a star like the Sun from a young T Tauri star to a white dwarf. The dashed blue line follows a massive star up to the red supergiant stage. Choose a neutron star or a black hole for its ending. The lines join rough examples of each stage. For the planetary nebula, the point shows the hot core. On the temperature axes, the sketch uses the square of the radius in Suns times the fourth power of the temperature divided by 5,772 K.
+
+Play moves the ring along the line and changes the star's colour, size and inner layers. Each step takes the same time on screen. The captions give rough spans in years. With reduced motion, use Previous and Next to see each stage at once. The player compresses the size differences. On the red giant card the small dot shows the Sun at the same scale as Aldebaran, about 44 times as wide.
+
+Choose a catalogue star to open its card and follow the link to the sky map. Other examples open the map directly. T Tauri comes from the nearby stars table. The ring for Sirius B marks the Sirius system, which has a single position in the data. M1 shows the remains of a supernova and the location of the Crab pulsar.

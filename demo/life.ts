@@ -1,13 +1,15 @@
-// The life of a star page, step one: a Hertzsprung-Russell diagram of the graded stars (A and B), drawn once for each choice of axes, filter or language and never at rest. The axes switch between colour
-// and brightness (B-V against absolute magnitude, which the catalogue and the parallax give) and temperature and luminosity (which `starProfile` works out); the same stars, in two shapes. A click, or
-// Enter on a dot, picks a star: its card says what is known and links to it on the sky map. Below, the two lives of a star (like the Sun, and massive) each stage with the example of our own data you can pick.
-// The address keeps the axes, the filter and the pick. No tracks are drawn: our data holds stars as they are today, and no figures from elsewhere are used.
+// The catalogue dots stay still while the marker follows the illustrated stages.
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
 import { starGrade } from "../src/accuracy.ts";
+import { blackHole } from "../src/black-holes.ts";
+import { blackBodyColour } from "../src/colour.ts";
+import { deepSkyObject } from "../src/deep-sky.ts";
 import { starProfile, type ProfileInput } from "../src/profile.ts";
 import { absoluteMagnitude, starByHr, starColour, starDistance, stars, type Star } from "../src/stars.ts";
 import { WORDS } from "../scripts/page-words.ts";
 import { AXES, hrPoints, place, scaleOf, SHOWS, SUN, type Axes, type HrPoint, type Show } from "./hr-points.ts";
+import { examples } from "./life-examples.ts";
+import { AVERAGE, MASSIVE, pathFor, stageArt, trackPoint, type Stage } from "./life-stages.ts";
 
 type Lang = "en" | "ja";
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
@@ -46,9 +48,9 @@ let points: HrPoint[] = [];
 let ordered: HrPoint[] = [];
 let cursor = 0;
 let ring: SVGElement | undefined;
+let marker: SVGElement;
 let frame: { sx: (x: number) => number; sy: (y: number) => number } | undefined;
 
-/** The stars named on the diagram so a reader can find them: the Sun, the two the tickets name for a Sun-like life, and the supergiant. */
 const LABELLED = [5459, 1457, 2061, 2491];
 
 const dotColour = (hr: number): string => {
@@ -61,8 +63,10 @@ function drawChart(): void {
   points = hrPoints(state.axes, state.show);
   const sun = place(SUN, state.axes);
   const all = sun === undefined ? points : [...points, { hr: SUN_HR, ...sun }];
-  const xs = scaleOf(state.axes, "x", all.map((p) => p.x));
-  const ys = scaleOf(state.axes, "y", all.map((p) => p.y));
+  const paths = [AVERAGE, MASSIVE].map((list) => list.flatMap((stage) => trackPoint(stage, state.axes) ?? []));
+  const bounds = [...all, ...paths.flat()];
+  const xs = scaleOf(state.axes, "x", bounds.map((p) => p.x));
+  const ys = scaleOf(state.axes, "y", bounds.map((p) => p.y));
   // hot is on the left in both views; a brighter star is higher: absolute magnitude runs the other way up
   const sx = (x: number): number => LEFT + ((W - LEFT - RIGHT) * (state.axes === "colour" ? x - xs.min : xs.max - x)) / (xs.max - xs.min);
   const sy = (y: number): number => (state.axes === "colour" ? TOP + ((H - TOP - BOTTOM) * (y - ys.min)) / (ys.max - ys.min) : TOP + ((H - TOP - BOTTOM) * (ys.max - y)) / (ys.max - ys.min));
@@ -92,12 +96,23 @@ function drawChart(): void {
     group.append(dot);
   }
   svg.append(group);
+  const tracks = el("g", { "pointer-events": "none", "aria-hidden": "true" });
+  for (const [index, path] of paths.entries()) {
+    const colour = index === 0 ? "#ffd86b" : "#61e5f7";
+    const line = path.map((p) => `${sx(p.x)},${sy(p.y)}`).join(" ");
+    tracks.append(el("polyline", { "data-track": index === 0 ? "average" : "massive", points: line, fill: "none", stroke: colour, "stroke-width": 2.5, "stroke-dasharray": index === 0 ? "none" : "8 5" }));
+    for (const point of path) tracks.append(el("circle", { cx: sx(point.x), cy: sy(point.y), r: 4, fill: colour, stroke: "#070b17" }));
+  }
+  marker = el("circle", { "data-testid": "hr-marker", r: 10, fill: "none", stroke: "#fff", "stroke-width": 2 });
+  tracks.append(marker);
+  svg.append(tracks);
   // the named examples: a ring and a label, and the Sun as a diamond
   const marks = el("g", { "pointer-events": "none", "font-size": 12, fill: "#fff", "paint-order": "stroke", stroke: "#070b17", "stroke-width": 3, "stroke-linejoin": "round" });
   const mark = (hr: number, text: string): void => {
     const at = hr === SUN_HR ? sun : points.find((p) => p.hr === hr);
     if (at === undefined) return;
-    marks.append(el("text", { x: (sx(at.x) + 8).toFixed(1), y: (sy(at.y) - 6).toFixed(1) }, text));
+    const left = sx(at.x) > W - 112;
+    marks.append(el("text", { x: (sx(at.x) + (left ? -8 : 8)).toFixed(1), "text-anchor": left ? "end" : "start", y: (sy(at.y) - 6).toFixed(1) }, text));
   };
   mark(SUN_HR, say("hr_sun"));
   for (const hr of LABELLED) mark(hr, nameOf(starByHr(hr)!));
@@ -154,7 +169,9 @@ function drawChart(): void {
     }
   });
   $("#hr-chart").replaceChildren(svg);
-  $("#hr-count").textContent = say("hr_count", { n: points.length, basis: say(state.axes === "colour" ? "hr_basisColour" : "hr_basisPhysical") });
+  const count = stars().length;
+  const basis = say(state.axes === "colour" ? "hr_basisColour" : "hr_basisPhysical");
+  $("#hr-count").textContent = state.show === "all" ? say("hr_allCount", { n: points.length, total: count, missing: count - points.length, basis }) : say("hr_count", { n: points.length, basis });
   $("#hr-count").dataset["n"] = String(points.length);
   moveRing();
 }
@@ -227,29 +244,78 @@ function drawCard(): void {
 }
 
 // ----- the two lives -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-interface Stage {
-  key: string;
-  /** A star of ours the diagram can pick: its catalogue number (0 is the Sun). */
-  hr?: number[];
-  /** A deep-sky object of ours the sky map opens: its id, and the words of its example. */
-  deep?: { id: string; ra: number; dec: number; words: string };
-  /** The words of the example, where it is not the star's name. */
-  words?: string;
+const path = $<HTMLSelectElement>("#hr-path");
+const play = $<HTMLButtonElement>("#hr-play");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let step = 0;
+let timer: number | undefined;
+
+function stop(): void {
+  window.clearInterval(timer);
+  timer = undefined;
+  play.textContent = say("hr_play");
+  play.hidden = motion.matches;
+  $(".hr-player").classList.remove("playing");
+  marker.classList.remove("playing");
 }
-const AVERAGE: Stage[] = [
-  { key: "nebula" },
-  { key: "ttauri", words: "hr_ex_ttauri" },
-  { key: "main", hr: [5459, SUN_HR], words: "hr_ex_main" },
-  { key: "subgiant" },
-  { key: "giant", hr: [1457] },
-  { key: "planetary", deep: { id: "M57", ra: 283.4, dec: 33.03, words: "hr_ex_m57" } },
-  { key: "dwarf", hr: [2491], words: "hr_ex_dwarf" },
-];
-const MASSIVE: Stage[] = [
-  { key: "supergiant", hr: [2061] },
-  { key: "supernova", deep: { id: "M1", ra: 83.63, dec: 22.01, words: "hr_ex_m1" } },
-  { key: "neutron", deep: { id: "M1", ra: 83.63, dec: 22.01, words: "hr_ex_m1" } },
-];
+
+function showStage(): void {
+  const list = pathFor(path.value);
+  const stage = list[step]!;
+  $<HTMLButtonElement>("#hr-prev").disabled = step === 0;
+  $<HTMLButtonElement>("#hr-next").disabled = step === list.length - 1;
+  $("#hr-now").textContent = `${say(`hr_stage_${stage.key}`)} · ${say(`hr_time_${stage.key}`)}`;
+  $("#hr-note").textContent = say(`hr_note_${stage.key}`);
+  const point = trackPoint(stage, state.axes);
+  marker.setAttribute("display", point ? "inline" : "none");
+  if (point && frame) marker.style.transform = `translate(${frame.sx(point.x)}px, ${frame.sy(point.y)}px)`;
+  const star = document.getElementById("hr-star")!;
+  const event = document.getElementById("hr-event")!;
+  star.setAttribute("display", stage.layers ? "inline" : "none");
+  event.innerHTML = stage.layers ? "" : stageArt(stage);
+  if (stage.layers && stage.surface) {
+    const { radius, kelvin } = stage.surface;
+    // Compress the radius so the Sun and the supergiant both fit in the same frame.
+    star.style.transform = `scale(${0.32 + 0.24 * Math.log10(radius)})`;
+    document.getElementById("hr-surface")!.style.fill = blackBodyColour(kelvin);
+    document.getElementById("hr-core")!.style.transform = `scale(${stage.layers[0]})`;
+    document.getElementById("hr-radiation")!.style.transform = `scale(${stage.layers[1]})`;
+  }
+  const size = stage.surface ? say("hr_size", { radius: stage.surface.radius, temp: stage.surface.kelvin }) : "";
+  $("#hr-layers").textContent = stage.layers ? `${size} ${say("hr_cutaway")}` : size;
+  for (const item of document.querySelectorAll<HTMLElement>("[data-stage]")) {
+    item.classList.toggle("current", item.dataset["stage"] === stage.key);
+  }
+}
+
+function moveTo(index: number): void {
+  stop();
+  step = index;
+  showStage();
+}
+
+path.addEventListener("change", () => moveTo(0));
+$("#hr-prev").addEventListener("click", () => moveTo(step - 1));
+$("#hr-next").addEventListener("click", () => moveTo(step + 1));
+play.addEventListener("click", () => {
+  if (timer !== undefined || motion.matches) {
+    stop();
+    return;
+  }
+  const last = pathFor(path.value).length - 1;
+  if (step === last) moveTo(0);
+  play.textContent = say("hr_pause");
+  $(".hr-player").classList.add("playing");
+  marker.classList.add("playing");
+  timer = window.setInterval(() => {
+    step += 1;
+    showStage();
+    if (step === last) stop();
+  }, 2400);
+});
+motion.addEventListener("change", stop);
+document.addEventListener("visibilitychange", stop);
+window.addEventListener("pagehide", stop);
 
 function drawLives(): void {
   const column = (title: string, list: Stage[]): HTMLElement => {
@@ -261,28 +327,41 @@ function drawLives(): void {
       const item = document.createElement("li");
       item.className = "hr-stage";
       item.dataset["stage"] = stage.key;
+      const picture = el("svg", { viewBox: "0 0 100 100", "aria-hidden": "true" });
+      picture.innerHTML = stageArt(stage);
       const name = document.createElement("strong");
       name.textContent = say(`hr_stage_${stage.key}`);
-      item.append(name);
+      const time = document.createElement("span");
+      time.textContent = say(`hr_time_${stage.key}`);
       const note = document.createElement("span");
       note.className = "fam-fine";
-      note.textContent = say(stage.words ?? stage.deep?.words ?? (stage.hr === undefined ? "hr_ex_none" : "hr_ex_star"), { name: stage.hr?.map((hr) => (hr === SUN_HR ? say("hr_sun") : nameOf(starByHr(hr)!))).join(", ") ?? "" });
-      item.append(note);
+      note.textContent = say(`hr_note_${stage.key}`);
+      item.append(picture, name, time, note);
       for (const hr of stage.hr ?? []) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "fam-button";
         button.dataset["pick"] = String(hr);
-        button.textContent = hr === SUN_HR ? say("hr_sun") : nameOf(starByHr(hr)!);
-        button.addEventListener("click", () => choose(hr));
+        button.textContent = hr === SUN_HR ? say("hr_sun") : hr === 5459 ? say("hr_ex_main") : nameOf(starByHr(hr)!);
+        button.addEventListener("click", () => {
+          choose(hr);
+          $("#hr-card").scrollIntoView({ block: "nearest" });
+        });
         item.append(button);
       }
-      if (stage.deep !== undefined) {
+      if (stage.object) {
+        const key = stage.object;
+        const object = key.startsWith("D:") ? deepSkyObject(key.slice(2))! : key.startsWith("B:") ? blackHole(key.slice(2))! : examples.get(key)!;
         const link = document.createElement("a");
         link.className = "fam-button";
-        link.dataset["deep"] = stage.deep.id;
-        link.textContent = say("hr_map");
-        link.href = mapAddress(`D:${stage.deep.id}`, stage.deep.ra, stage.deep.dec, 8);
+        link.textContent = say(`hr_ex_${stage.key}`);
+        link.href = mapAddress(key, object.rightAscension, object.declination, 8);
+        if (key.startsWith("D:")) {
+          link.dataset["deep"] = key.slice(2);
+          link.href += "&layers=milky,lines,names,deep";
+        }
+        if (key.startsWith("B:")) link.href += "&layers=milky,lines,names,holes";
+        if (key.startsWith("N:")) link.href += "&layers=milky,lines,names,nearby";
         item.append(link);
       }
       ol.append(item);
@@ -311,12 +390,12 @@ function drawControls(): void {
     address.set("axes", axes === "colour" ? null : axes);
     redraw();
   });
-  segment("#shows", SHOWS, state.show, (v) => (v === "graded" ? "hr_showGraded" : v === "a" ? "hr_showA" : "hr_showNamed"), (show) => {
+  segment("#shows", SHOWS, state.show, (v) => (v === "graded" ? "hr_showGraded" : v === "a" ? "hr_showA" : v === "all" ? "hr_showAll" : "hr_showNamed"), (show) => {
     state.show = show;
     address.set("show", show === "graded" ? null : show);
     redraw();
   });
-  const names = stars({ minGrade: "B" }).filter((star) => star.name !== undefined).flatMap((star) => [star.name!, ...(star.nameJa === undefined ? [] : [star.nameJa])]);
+  const names = (state.show === "all" ? stars() : stars({ minGrade: "B" })).filter((star) => star.name !== undefined).flatMap((star) => [star.name!, ...(star.nameJa === undefined ? [] : [star.nameJa])]);
   $("#hr-names").replaceChildren(...names.map((name) => Object.assign(document.createElement("option"), { value: name })));
 }
 
@@ -332,13 +411,15 @@ function redraw(): void {
   drawChart();
   drawCard();
   drawLives();
+  stop();
+  showStage();
 }
 
 /** Finds the star named in the box; says so when there is none. */
 function findByName(input: HTMLInputElement): void {
   const text = input.value.trim().toLowerCase();
   if (text === "") return;
-  const found = stars({ minGrade: "B" }).find((star) => [star.name, star.nameJa, star.designation].some((n) => n?.toLowerCase() === text));
+  const found = (state.show === "all" ? stars() : stars({ minGrade: "B" })).find((star) => [star.name, star.nameJa, star.designation].some((n) => n?.toLowerCase() === text));
   $("#hr-found").textContent = found === undefined ? say("hr_findNone") : "";
   if (found !== undefined) choose(found.hr);
 }

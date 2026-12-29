@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **The life of a star.** Follow two illustrated paths across the Hertzsprung-Russell diagram. Play or step through the stages, find examples on the sky map and see how many of the 5,080 stars have enough data to plot. / **星の一生。** ヘルツシュプルング・ラッセル図で、星の一生を2本の線と絵でたどれます。動画の再生や1段階ずつの表示ができ、星空の地図で例を探せます。5,080個の星のうち、図に描ける星の数もわかります。
+
 ## [1.4.2] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
