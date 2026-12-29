@@ -15,12 +15,13 @@ function paperChart(options: ChartOptions): SVGSVGElement {
   paper.setAttribute("viewBox", `0 0 ${options.width} ${options.height}`);
   paper.setAttribute("width", "100%");
   paper.setAttribute("height", "100%");
-  paper.innerHTML = chart({ ...options, layers, keepClear: [], overlay: undefined }).svg;
-  for (const mark of paper.querySelectorAll("[fill], [stroke]")) {
+  paper.innerHTML = chart({ ...options, layers, keepClear: [] }).svg;
+  for (const mark of Array.from(paper.querySelectorAll("[fill], [stroke]"))) {
     for (const paint of ["fill", "stroke"]) {
       const colour = mark.getAttribute(paint);
       if (colour && colour !== "none") mark.setAttribute(paint, colour === "#0b1020" ? "#fff" : "#000");
     }
+    if (mark.matches('[data-shape="disc"] circle')) mark.setAttribute("fill", "#fff");
     if (mark.getAttribute("stroke") === "#000" && mark.getAttribute("stroke-width") === "1") {
       mark.setAttribute("stroke-width", "0.5");
     }
@@ -73,7 +74,7 @@ function addCredits(copy: SVGSVGElement, credits: string): void {
   view.setAttribute("height", String(height));
   view.setAttribute("width", String(width));
   view.setAttribute("overflow", "hidden");
-  view.append(...copy.childNodes);
+  view.append(...Array.from(copy.childNodes));
   const total = height + 16 * lines.length + 6;
   const ground = document.createElementNS(NS, "rect");
   ground.setAttribute("width", String(width));
@@ -102,7 +103,7 @@ export function chartOutput(svg: SVGSVGElement, say: (key: string) => string): (
     }));
   });
 
-  for (const save of document.querySelectorAll<SaveImageElement>('kazoku-save-image[for="chart"]')) {
+  for (const save of Array.from(document.querySelectorAll<SaveImageElement>('kazoku-save-image[for="chart"]'))) {
     save.addEventListener("kazoku-save", () => { save.target = svg; });
     save.addEventListener("kazoku-saveerror", () => {
       save.target = svg;
@@ -113,18 +114,18 @@ export function chartOutput(svg: SVGSVGElement, say: (key: string) => string): (
       if (!event.composedPath().some((node) => node instanceof HTMLButtonElement)) return;
       error.hidden = true;
       const copy = svg.cloneNode(true) as SVGSVGElement;
-      const pictures = copy.querySelectorAll("image");
+      const pictures = Array.from(copy.querySelectorAll<SVGImageElement>("image"));
       const red = night.getAttribute("aria-pressed") === "true";
       if (pictures.length > 0) {
         const source = document.getElementById("picture-credits")!;
-        const links = [...source.querySelectorAll("a")].map((link) => link.href);
+        const links = Array.from(source.querySelectorAll("a"), (link) => link.href);
         const tint = red ? ` ${say("chartTint")}` : "";
         addCredits(copy, `${source.textContent}${tint} ${links.join(" ")}`);
       }
       if (red) {
         const group = document.createElementNS(NS, "g");
         group.setAttribute("filter", "url(#red-light)");
-        group.append(...copy.childNodes);
+        group.append(...Array.from(copy.childNodes));
         copy.append(document.getElementById("red-light")!.cloneNode(true), group);
       }
       save.target = copy;
@@ -132,7 +133,7 @@ export function chartOutput(svg: SVGSVGElement, say: (key: string) => string): (
       event.stopImmediatePropagation();
       save.inert = true;
       try {
-        await Promise.all([...pictures].map(embedPicture));
+        await Promise.all(pictures.map(embedPicture));
         await save.save();
       } catch {
         error.hidden = false;

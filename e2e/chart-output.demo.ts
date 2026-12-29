@@ -57,24 +57,70 @@ test("a saved galaxy has its picture and credit inside the SVG", async ({ page }
   const svg = (await save(page, "SVG")).toString("utf8");
   expect(svg).toContain('href="data:image/');
   expect(svg).not.toContain('href="blob:');
-  expect(svg).toContain("Pictures:");
-  expect(svg).toContain("Shown in red.");
-  expect(svg).toContain("NOTICE.md");
+  const credits = await page.evaluate((text) => {
+    const saved = new DOMParser().parseFromString(text, "image/svg+xml");
+    return [...saved.querySelectorAll("text > tspan")].map((row) => row.textContent).join("");
+  }, svg);
+  expect(credits).toContain("Pictures:");
+  expect(credits).toContain("Sloan Digital Sky Survey, images from NASA's SkyView (CC BY)");
+  expect(credits).toContain("https://www.sdss.org/collaboration/image-use-policy/");
+  expect(credits).toContain("Shown in red.");
+  expect(credits).toContain("NOTICE.md");
+});
+
+async function openForPrint(page: Page, query: string): Promise<void> {
+  await page.addInitScript(() => {
+    window.print = () => { document.documentElement.setAttribute("data-printed", ""); };
+  });
+  await page.goto(`/hoshi-stars/?lang=en&${query}`);
+}
+
+test("the printed Moon keeps its crescent", async ({ page }) => {
+  await openForPrint(page, "bodies=sample&ra=258.14&dec=-27.57&zoom=4");
+  await expect(page.locator("#chart [data-body='moon'][data-phase='0.07'] [data-lit]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Print chart" }).click();
+  const moon = page.locator(".kazoku-body [data-body='moon']");
+  await expect(moon.locator("circle")).toHaveAttribute("fill", "#fff");
+  await expect(moon.locator("circle")).toHaveAttribute("stroke", "#000");
+  await expect(moon.locator("[data-lit]")).toHaveAttribute("fill", "#000");
+});
+
+test("print keeps the chosen star names and faint constellation lines", async ({ page }) => {
+  await openForPrint(page, "ra=84&dec=0&layers=none&constellation-lines=0.4&star-names=12");
+  const names = page.locator("#chart [data-star-name]");
+  await expect(names.first()).toBeAttached();
+  await expect(page.locator("#chart [data-faint-lines]")).toHaveAttribute("stroke-opacity", "0.4");
+  await page.getByRole("button", { name: "Print chart" }).click();
+  const chart = page.locator(".kazoku-body svg");
+  await expect(chart.locator("[data-faint-lines]")).toHaveAttribute("stroke-opacity", "0.4");
+  expect(await chart.locator("[data-star-name]").allTextContents()).toEqual(await names.allTextContents());
+});
+
+test("print leaves out the pictures and Milky Way shown on screen", async ({ page }) => {
+  await openForPrint(page, "ra=202.47&dec=47.195&zoom=500&pick=D:M51&layers=milky,pictures");
+  await expect(page.locator("#chart image[data-pic='M51']")).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.locator("#chart [data-layer='milky']")).toHaveCount(1);
+  await page.getByRole("button", { name: "Print chart" }).click();
+  const chart = page.locator(".kazoku-body svg");
+  await expect(chart).toHaveCount(1);
+  await expect(chart.locator("image, [data-layer='milky']")).toHaveCount(0);
 });
 
 for (const [paper, short, long] of [["a4", 210, 297], ["letter", 215.9, 279.4]] as const) {
   test(`${paper} prints one black and white chart with a grid and labels in night mode`, async ({ page, browserName }) => {
-    await page.addInitScript(() => {
-      window.print = () => { document.documentElement.setAttribute("data-printed", ""); };
-    });
-    await page.goto("/hoshi-stars/?lang=en&ra=84&dec=0&layers=none");
+    await openForPrint(page, "ra=84&dec=0&layers=none");
     await expect(page.locator("#chart circle").first()).toBeVisible();
     await page.locator("#red-night").click();
     await page.getByLabel("Paper").selectOption(paper);
+    const landscape = await page.locator("#chart").evaluate((svg) => {
+      const { width, height } = (svg as SVGSVGElement).viewBox.baseVal;
+      return width > height;
+    });
     await page.getByRole("button", { name: "Print chart" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-printed", "");
     const sheet = page.locator(".kazoku-print-root .kazoku-sheet");
     await expect(sheet).toHaveAttribute("data-page", paper);
+    await expect(sheet).toHaveAttribute("data-orientation", landscape ? "landscape" : "portrait");
     await expect(sheet.locator(".kazoku-page")).toHaveCount(1);
     const chart = sheet.locator(".kazoku-body svg");
     await expect(chart.locator("rect").first()).toHaveAttribute("fill", "#fff");
@@ -89,9 +135,9 @@ for (const [paper, short, long] of [["a4", 210, 297], ["letter", 215.9, 279.4]] 
       const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
       const boxes = [...pdf.toString("latin1").matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/g)];
       expect(boxes).toHaveLength(1);
-      const sides = [Number(boxes[0]![1]), Number(boxes[0]![2])];
-      expect(Math.abs(Math.min(...sides) - short * 72 / 25.4)).toBeLessThan(1.5);
-      expect(Math.abs(Math.max(...sides) - long * 72 / 25.4)).toBeLessThan(1.5);
+      const [width, height] = landscape ? [long, short] : [short, long];
+      expect(Math.abs(Number(boxes[0]![1]) - width * 72 / 25.4)).toBeLessThan(1.5);
+      expect(Math.abs(Number(boxes[0]![2]) - height * 72 / 25.4)).toBeLessThan(1.5);
     }
     await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
     await page.emulateMedia({ media: "screen" });
