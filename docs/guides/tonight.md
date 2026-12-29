@@ -65,7 +65,7 @@ console.log(june.twilight, june.dark); // astronomical false
 console.log(new Date(nightOf(vancouver, new Date("2026-03-08T20:00:00Z"), { ...zone, at: "22:00" }).when).toISOString()); // 2026-03-09T05:00:00.000Z
 ```
 
-On the Tonight page, **That moment** shows the chosen time. By day, faint dots mark the stars and the list of visible stars is empty. **That night** uses `nightOf` only in daylight. It keeps the chosen time after sunset. **Show stars anyway** draws the chosen time without sunlight. `<hoshi-my-sky>` offers the same choices through `daylight`. Both charts show the time drawn in the device’s time zone unless you set `timezone` on the element.
+On the Tonight page, **That moment** shows the chosen time. By day, faint dots mark the stars and the list of visible stars is empty. **That night** uses `nightOf` to find solar midnight by day. After sunset it keeps the chosen time if the sky gets dark that night. If the sky stays light all night, it shows the darkest moment and says so. Before dawn it uses the night that began the previous evening. **Show stars anyway** draws the chosen time without sunlight. `<hoshi-my-sky>` offers the same choices through `daylight`. Both charts show the time drawn in the device’s time zone unless you set `timezone` on the element.
 
 ## The brightest stars of a season
 

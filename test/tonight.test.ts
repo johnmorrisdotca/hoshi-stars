@@ -5,6 +5,7 @@ import { starByName, starPosition } from "../src/stars.ts";
 import { horizontal } from "../src/sky.ts";
 import { moonHorizontal, moonPhase } from "../src/my-sky/moon.ts";
 import { airmass, brightestOfSeason, moonGlare, nightOf, SKY_LIMITS, starsBelowHorizon, sunAltitude, sunPosition, twilightOf, visibleStars } from "../src/tonight.ts";
+import { nightDate } from "../src/when.ts";
 
 const vancouver = { latitude: 49.28, longitude: -123.12 };
 const HOUR = 3_600_000;
@@ -181,6 +182,14 @@ test("nightOf: Vancouver at midsummer has no astronomical night, so the darkest 
   assert.ok(june.sunAltitude < -17 && june.sunAltitude > -18);
   assert.equal(clockIn(june.when, "America/Vancouver"), "01:14");
   assert.equal(nightOf(vancouver, Date.UTC(2026, 5, 21, 20), { ...pacific, at: "22:00" }).dark, false);
+});
+
+test("nightDate uses the previous evening for morning twilight in the chosen zone", () => {
+  const morning = Date.UTC(2026, 5, 22, 9);
+  const evening = Date.UTC(2026, 5, 22, 6);
+  const timeZone = "Etc/GMT+7";
+  assert.equal(nightDate(evening, timeZone), evening);
+  assert.equal(nightOf(vancouver, nightDate(morning, timeZone), { timeZone }).when, nightOf(vancouver, evening, { timeZone }).when);
 });
 
 test("nightOf: Tokyo", () => {

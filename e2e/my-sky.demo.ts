@@ -13,13 +13,20 @@ interface SkyElement extends HTMLElement {
   pitch: number;
   fov: number;
   setView(change: { heading?: number; pitch?: number; fov?: number }): void;
-  sky: { moon: { azimuth: number; altitude: number }; sun: { altitude: number }; limit: number } | undefined;
+  sky: { moon: { azimuth: number; altitude: number }; sun: { azimuth: number; altitude: number }; limit: number } | undefined;
   _stats: { draws: number };
 }
 
 const sky = (page: Page) => page.locator("hoshi-my-sky");
 const view = (page: Page) => sky(page).evaluate((el) => ({ heading: (el as SkyElement).heading, pitch: (el as SkyElement).pitch, fov: (el as SkyElement).fov }));
 const drawn = (page: Page) => sky(page).evaluate((el) => (el as SkyElement)._stats.draws);
+
+const centreRed = (page: Page, offset = 0) =>
+  sky(page).evaluate((el, dx) => {
+    const canvas = el.shadowRoot!.querySelector<HTMLCanvasElement>("canvas.sky")!;
+    const x = Math.floor(canvas.width / 2) + dx;
+    return canvas.getContext("2d")!.getImageData(x, Math.floor(canvas.height / 2), 1, 1).data[0]!;
+  }, offset);
 
 /** The share of a row of the canvas that is brighter than a dim star. */
 const brightPixels = (page: Page) =>
@@ -194,6 +201,12 @@ test("at noon the Sun is up and the panel explains the faint dots", async ({ pag
   const pixels = await brightPixels(page);
   expect(pixels.top[2]!).toBeGreaterThan(120);
   expect(pixels.top[2]!).toBeGreaterThan(pixels.ground[2]! + 60);
+  // Polaris is at 0.03° east of north and 48.66° up. Compare its dot with the sky beside it.
+  await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 0.03, pitch: 48.66, fov: 40 }));
+  await expect.poll(() => centreRed(page)).toBeGreaterThan(85);
+  const contrast = (await centreRed(page)) - (await centreRed(page, 6));
+  expect(contrast).toBeGreaterThan(10);
+  expect(contrast).toBeLessThan(60);
 });
 
 test("nothing is drawn at rest, a fixed sky never ticks, and without a place the element says what it needs", async ({ page }) => {
@@ -249,12 +262,19 @@ test("daylight: exact draws the moment, night the darkest moment of that night, 
   // the zone has no daylight saving (UTC-7), so 20:00 UTC is 13:00 there
   await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 13:00 GMT-7 on Nov 12");
   await expect(sky(page).locator(".note")).toContainText("It is daytime");
+  await sky(page).evaluate((el) => {
+    const s = el as SkyElement;
+    s.setView({ heading: s.sky!.sun.azimuth, pitch: s.sky!.sun.altitude, fov: 40 });
+  });
+  await expect.poll(() => centreRed(page)).toBe(255);
   await sky(page).evaluate((el) => el.setAttribute("daylight", "stars"));
   await expect(sky(page).locator(".note")).toBeHidden();
   await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 13:00 GMT-7 on Nov 12");
   await expect.poll(async () => (await brightPixels(page)).top[2]!).toBeLessThan(60);
+  expect(await centreRed(page)).toBeLessThan(60);
   await sky(page).evaluate((el) => el.setAttribute("daylight", "show"));
   await expect(sky(page).locator(".note")).toBeHidden();
+  await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 180, pitch: 35, fov: 90 }));
   await sky(page).evaluate((el) => el.setAttribute("daylight", "night"));
   // solar midnight over Vancouver after 12 November is about 23:56 Pacific standard time, 00:56 at UTC-7 on the 13th
   await expect(sky(page).locator(".drawn")).toHaveText(/^Drawn at 00:5\d GMT-7 on Nov 13$/);
@@ -277,7 +297,34 @@ test("night keeps an evening time and explains a summer night that stays light",
   await ready(page, EVENING);
   await sky(page).evaluate((el) => el.setAttribute("daylight", "night"));
   await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 21:00 GMT-7 on Nov 16");
+  await sky(page).evaluate((el) => el.setAttribute("time", "2026-11-17T01:00:00Z"));
+  await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 18:00 GMT-7 on Nov 16");
+  await expect(sky(page).locator(".note")).toBeHidden();
   await sky(page).evaluate((el) => el.setAttribute("time", "2026-06-21T20:00:00Z"));
   await expect(sky(page).locator(".note")).toContainText("This is the darkest it gets");
   await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 01:14 GMT-7 on Jun 22");
+  for (const time of ["2026-06-22T06:00:00Z", "2026-06-22T09:00:00Z"]) {
+    const before = await drawn(page);
+    await sky(page).evaluate((el, at) => el.setAttribute("time", at), time);
+    await expect.poll(() => drawn(page)).toBeGreaterThan(before);
+    await expect(sky(page).locator(".drawn")).toHaveText("Drawn at 01:14 GMT-7 on Jun 22");
+    await expect(sky(page).locator(".note")).toContainText("This is the darkest it gets");
+  }
+});
+
+test("a live sky checks sunset again within the same minute", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2000-01-01T12:00:10Z"));
+  await ready(page, "place=vancouver");
+  await sky(page).evaluate((el) => {
+    el.setAttribute("latitude", "0");
+    el.setAttribute("longitude", "91.64");
+    el.setAttribute("timezone", "UTC");
+    el.setAttribute("daylight", "night");
+  });
+  const altitude = () => sky(page).evaluate((el) => (el as SkyElement).sky!.sun.altitude);
+  expect(await altitude()).toBeLessThan(-18);
+  await page.clock.setFixedTime(new Date("2000-01-01T12:00:50Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  expect(await altitude()).toBeCloseTo(-0.94, 2);
+  await expect(sky(page).locator(".drawn")).toContainText("Drawn at 12:00");
 });

@@ -172,6 +172,16 @@ test.describe("the sky drawn for that moment, that night or the stars anyway", (
     await expect(names(page).first()).toHaveText("Sirius");
   });
 
+  test("summer twilight on either side of midnight uses the same darkest moment", async ({ page }) => {
+    await page.goto(`${PAGE}?country=CA&region=CA-BC&t=2026-06-21T20:00:00Z&daylight=night`);
+    await expect(drawnLine(page)).toContainText("this is the darkest it gets");
+    const darkest = await drawnLine(page).innerText();
+    for (const time of ["2026-06-22T07:00:00Z", "2026-06-22T10:00:00Z"]) {
+      await page.goto(`${PAGE}?country=CA&region=CA-BC&t=${time}&daylight=night`);
+      await expect(drawnLine(page)).toHaveText(darkest);
+    }
+  });
+
   test("in Japanese the three buttons and the caption are in Japanese, and where the Sun never gets low the caption says so", async ({ page }) => {
     await page.goto(`${PAGE}?country=CA&region=CA-BC&${DAY}&lang=ja`);
     await expect(row(page)).toHaveText(["その時刻", "その夜", "星だけ見る"]);

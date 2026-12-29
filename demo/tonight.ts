@@ -6,6 +6,7 @@ import { facts } from "@johnmorrisdotca/kuni/facts";
 import { WORDS } from "../scripts/page-words.ts";
 import { starColour } from "../src/stars.ts";
 import { nightOf, starsBelowHorizon, sunAltitude, twilightOf, visibleStars, type SkyLimit, type TonightSky, type Twilight, type VisibleStar } from "../src/tonight.ts";
+import { nightDate } from "../src/when.ts";
 import { regionFlag, regionPoints, REGION_COUNTRIES } from "./places.ts";
 import { attachSkyPlay } from "./sky-play.ts";
 
@@ -31,7 +32,7 @@ interface State {
   /** A fixed moment in milliseconds, or null for now. */
   t: number | null;
   limit: Limit;
-  /** Which sky is drawn: the exact moment, the darkest moment if it is daytime, or the stars even when the Sun is up. */
+  /** Which sky is drawn: the exact moment, that night, or the stars even when the Sun is up. */
   daylight: Daylight;
   /** When on, stars below the horizon are drawn dimmed for this place and moment. Off by default. */
   below: boolean;
@@ -204,9 +205,10 @@ async function render(): Promise<void> {
   const limit: SkyLimit = state.limit;
   const observer = { latitude: spot.lat, longitude: spot.lon };
   const requested = twilightOf(sunAltitude(observer, ms));
-  const night = state.daylight === "night" && requested === "day" ? nightOf(observer, ms) : null;
-  const drawn = night?.when ?? ms;
-  const real = night?.twilight ?? requested;
+  const night = state.daylight === "night" && requested !== "night" ? nightOf(observer, requested === "day" ? ms : nightDate(ms)) : null;
+  const useNight = night !== null && (requested === "day" || !night.dark);
+  const drawn = useNight ? night.when : ms;
+  const real = useNight ? night.twilight : requested;
   const sky = visibleStars({ observer, when: drawn, sky: state.daylight === "stars" ? { limit, sunAltitude: -90 } : { limit, all: real === "day" } });
   const visible = sky.stars.filter((one) => one.ease !== "not tonight");
   const dimmed = state.below
