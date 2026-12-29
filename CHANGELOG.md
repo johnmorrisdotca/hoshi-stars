@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Pick a constellation or a named star in the demo to read a short story or learn what its name means. Each card shows where the story comes from. / デモで星座や名前のある星を選ぶと、短いお話や名前の意味が読めます。どの文化のお話かもカードに表示します。
+- The star Men now has its own story. The two stories about Procyon give a latitude, and Larawag is the second star of the Azure Dragon's tail. / 星のメンに専用のお話をつけました。プロキオンの二つのお話に緯度を加え、ララワグを青い竜の尾の二番目の星としました。
 
 ## [1.4.2] - 2026-12-28
 

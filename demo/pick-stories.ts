@@ -38,7 +38,7 @@ const figures: Record<string, Story> = {
   Cnc: ["greek", "A crab pinched Hercules on the foot while he fought the many-headed Hydra.", "ヘルクレスが頭の多いヘビと戦っていると、カニが足をはさみました。"],
   CVn: ["polish", "Two hunting dogs tug at the leash. Their keeper, Boötes, holds on tight.", "二ひきの猟犬がひもを引っぱります。うしかいはひもをしっかりにぎっています。"],
   CMa: ["greek", "The big dog runs after the hare. Sirius shines at the dog's mouth.", "大きな犬がウサギを追いかけます。犬の口でシリウスが光ります。"],
-  CMi: ["greek", "The little dog rises ahead of the big dog. Its bright star Procyon leads the way.", "小さな犬が大きな犬より先にのぼります。明るい星のプロキオンが先頭です。"],
+  CMi: ["greek", "At 45° north, the little dog's bright star Procyon rises before Sirius in the big dog.", "北緯45度では、小さな犬の明るい星プロキオンが、大きな犬のシリウスより先にのぼります。"],
   Cap: ["greek", "The god Pan jumped into a river to escape a monster. His back legs turned into a fish tail.", "神のパンは怪物から逃げて川に飛びこみました。後ろ足が魚の尾に変わりました。"],
   Car: ["greek", "The ship Argo carried Jason and his friends. The keel runs along the bottom of their ship.", "イアソンと仲間たちが乗った船はアルゴ号です。船の底を前から後ろまでつなぐ骨組みが、りゅうこつです。"],
   Cas: ["greek", "Queen Cassiopeia sits on her throne. As the sky turns, her chair tips upside down.", "カシオペヤ女王はいすに座っています。空が回ると、いすがさかさまになります。"],
@@ -228,7 +228,7 @@ const stars: Record<string, Story> = {
   Gomeisa: ["arabic", "Its name recalls a little dog with wet eyes.", "名前は目をぬらした小さな犬にちなみます。"],
   Castor: ["greek", "Castor was the twin who could tame horses.", "ふたごのカストルは馬をならす名人でした。"],
   Jishui: ["chinese", "The name means water that has gathered in one place.", "名前は「たまった水」という意味です。"],
-  Procyon: ["greek", "Its name means before the dog. It rises before Sirius, the Dog Star.", "名前は「犬より先」。犬の星シリウスより先にのぼります。"],
+  Procyon: ["greek", "Its name means before the dog. At 45° north, it rises before Sirius, the Dog Star.", "名前は「犬より先」。北緯45度では、犬の星シリウスより先にのぼります。"],
   Pollux: ["greek", "Pollux was a boxer. He shared his gift of endless life with Castor.", "ポルックスはこぶしで戦う名人でした。永遠の命をカストルと分け合いました。"],
   Azmidi: ["greek", "This star sits at the back of the ship Argo.", "アルゴ号の後ろの部分にある星です。"],
   Naos: ["greek", "Its name means ship. It is part of the Argo.", "名前は「船」。アルゴ号の一部です。"],
@@ -353,7 +353,7 @@ const stars: Record<string, Story> = {
   Paikauhale: ["chinese", "This star stands beside Antares in the dragon's heart.", "竜の心臓でアンタレスのとなりにある星です。"],
   Rutilicus: ["chinese", "This star is part of a group that stands for order in the sky.", "空のきまりを表す星の仲間です。"],
   Atria: ["latin", "The name shortens Alpha Trianguli Australis, the brightest star of the Southern Triangle.", "みなみのさんかく座でいちばん明るい星のラテン語の名前を短くしたものです。"],
-  Larawag: ["chinese", "This star starts the long tail of the Azure Dragon.", "青い竜の長い尾がここから始まります。"],
+  Larawag: ["chinese", "This is the second star of the Azure Dragon's tail.", "青い竜の尾の二番目の星です。"],
   Xamidimura: ["chinese", "This star shines in the long tail of the Azure Dragon.", "青い竜の長い尾で光る星です。"],
   Pipirima: ["greek", "This star and its close neighbour sit where the scorpion bends its tail to sting Orion.", "この星とすぐとなりの星は、さそりがオリオンをさそうと尾を曲げたところにあります。"],
   Alrakis: ["arabic", "The name means the dancer.", "名前は「おどる人」という意味です。"],
@@ -505,10 +505,10 @@ const otherStories: Record<string, Story[]> = {
 /**
  * Stories for a constellation abbreviation, a star's catalogue name or the Sun, in card order.
  * @example
- * pickStories("Vega", "ja");
+ * pickStories("Vega", "ja", "star");
  */
-export function pickStories(key: string, lang: "en" | "ja"): { culture: string; text: string }[] {
-  const first = figures[key] ?? stars[key];
+export function pickStories(key: string, lang: "en" | "ja", kind: "star" | "constellation"): { culture: string; text: string }[] {
+  const first = kind === "star" ? stars[key] : figures[key];
   if (!Array.isArray(first)) return [];
   return [first, ...(otherStories[key] ?? [])].map(([culture, en, ja]) => ({
     culture: cultures[culture][lang],
