@@ -2,18 +2,19 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 - In the flight view, tap a star or a deep-sky object to fly there. Tap empty sky to turn, or tap twice to jump one parsec. / 飛行画面で星や星雲などの天体をタップすると、そこへ飛べます。何もない空をタップすると向きを変え、2回タップすると1パーセク進みます。
 - Fly up to galaxies, nebulae and star clusters in 3D, including M31, M42 and M13. / M31、M42、M13などの銀河、星雲、星団のそばまで飛び、立体で見られます。
-- Star filters now hide the surface and label of a star they exclude. Turning during a jump clears its speed and remaining distance. / 星を絞り込むと、条件に合わない星の表面と名前も消えます。ジャンプ中に向きを変えると、速さはゼロになり、残りの距離の表示も消えます。
-## [1.5.0] - 2026-12-28
-
-- The daytime charts show faint stars. “That night” uses solar midnight by day and keeps the chosen time after sunset. If the sky never gets dark, it shows the darkest moment and says so. “Show stars anyway” draws the sky without sunlight. / 昼の星図にも、星を薄く描くようになりました。「その夜」を選ぶと、昼は太陽がいちばん低くなる時刻の空を描き、日が沈んでいれば選んだ時刻のままです。一晩中暗くならないときは、いちばん暗い時刻の空を描き、そのことを知らせます。「星だけ見る」では、太陽の光がない空を描きます。
+- Star filters in the flight view now also hide the surface and label of a star they exclude. / 飛行画面で星を絞り込むと、条件に合わない星の表面と名前も消えます。
 - **The life of a star.** Follow two illustrated paths across the Hertzsprung-Russell diagram. Play or step through the stages, find examples on the sky map and see how many of the 5,080 stars have enough data to plot. / **星の一生。** ヘルツシュプルング・ラッセル図で、星の一生を2本の線と絵でたどれます。動画の再生や1段階ずつの表示ができ、星空の地図で例を探せます。5,080個の星のうち、図に描ける星の数もわかります。
 - **Sky charts.** The demo has a red night mode. Save the current view as PNG or SVG, or print a black-on-white chart with a grid and names on A4 or Letter paper. / **星図。** デモに夜間の赤い表示を追加しました。表示中の星図をPNGまたはSVGで保存できます。A4またはレター用紙に、白地に黒で、経緯線と名前を入れた星図を印刷できます。
 - Pick a constellation or a named star in the demo to read a short story or learn what its name means. Each card shows where the story comes from. / デモで星座や名前のある星を選ぶと、短いお話や名前の意味が読めます。どの文化のお話かもカードに表示します。
-- The star Men now has its own story. The two stories about Procyon give a latitude, and Larawag is the second star of the Azure Dragon's tail. / 星のメンに専用のお話をつけました。プロキオンの二つのお話に緯度を加え、ララワグを青い竜の尾の二番目の星としました。
 - **How accurate is the sky?** Compare two cities in the English or Japanese guide. Change the date, time and sky brightness to see which stars and planets are up. / **星図はどれくらい正確？** 英語と日本語のガイドで、2つの街の空を見比べられます。日付や時刻、空の明るさを変えて、どの星や惑星が出ているか確かめられます。
-- **Sky comparison.** The charts round the angle between Sydney and Perth to 35.4° at the same moment. Both guides explain how to hold the chart overhead and which calculation gave the planet comparisons. / **星空の比較。** 同じ瞬間のシドニーとパースの星空の回転の差は、四捨五入して35.4°と表示します。英語と日本語のガイドで、星図を頭の上にかざす向きと、惑星の比較に使った計算方法を説明しました。
+
+## [1.5.0] - 2026-12-28
+
+- The daytime charts show faint stars. “That night” uses solar midnight by day and keeps the chosen time after sunset. If the sky never gets dark, it shows the darkest moment and says so. “Show stars anyway” draws the sky without sunlight. / 昼の星図にも、星を薄く描くようになりました。「その夜」を選ぶと、昼は太陽がいちばん低くなる時刻の空を描き、日が沈んでいれば選んだ時刻のままです。一晩中暗くならないときは、いちばん暗い時刻の空を描き、そのことを知らせます。「星だけ見る」では、太陽の光がない空を描きます。
 
 ## [1.4.2] - 2026-12-28
 
