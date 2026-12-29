@@ -13,6 +13,7 @@
 - **How accurate is the sky?** Compare two cities in the English or Japanese guide. Change the date, time and sky brightness to see which stars and planets are up. / **星図はどれくらい正確？** 英語と日本語のガイドで、2つの街の空を見比べられます。日付や時刻、空の明るさを変えて、どの星や惑星が出ているか確かめられます。
 - The Tonight page shows its list of the brightest stars only when a star can be seen. / 「今夜見える星」のページは、見える星があるときだけ、明るい星の一覧を表示します。
 - The demo calls the star HR 5958 by its name, T CrB. / デモで、星 HR 5958 を T CrB という名前で表示します。
+- On a phone the star filters on the My sky and Flight pages start folded so the sky shows. When they are open on My sky, the lines about where you are facing stay above them. / スマートフォンでは、「空を見上げる」と「星の間を飛ぶ」のページの星の絞り込みは、空が見えるようにたたんで始まります。「空を見上げる」で開いているときも、向いている方角の表示は隠れません。
 
 ## [1.5.0] - 2026-12-28
 
