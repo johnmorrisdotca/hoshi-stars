@@ -12,6 +12,8 @@
 - **Sky charts.** The demo has a red night mode. Save the current view as PNG or SVG, or print a black-on-white chart with a grid and names on A4 or Letter paper. / **星図。** デモに夜間の赤い表示を追加しました。表示中の星図をPNGまたはSVGで保存できます。A4またはレター用紙に、白地に黒で、経緯線と名前を入れた星図を印刷できます。
 - Pick a constellation or a named star in the demo to read a short story or learn what its name means. Each card shows where the story comes from. / デモで星座や名前のある星を選ぶと、短いお話や名前の意味が読めます。どの文化のお話かもカードに表示します。
 - The star Men now has its own story. The two stories about Procyon give a latitude, and Larawag is the second star of the Azure Dragon's tail. / 星のメンに専用のお話をつけました。プロキオンの二つのお話に緯度を加え、ララワグを青い竜の尾の二番目の星としました。
+- **How accurate is the sky?** Compare two cities in the English or Japanese guide. Change the date, time and sky brightness to see which stars and planets are up. / **星図はどれくらい正確？** 英語と日本語のガイドで、2つの街の空を見比べられます。日付や時刻、空の明るさを変えて、どの星や惑星が出ているか確かめられます。
+- **Sky comparison.** The charts round the angle between Sydney and Perth to 35.4° at the same moment. Both guides explain how to hold the chart overhead and which calculation gave the planet comparisons. / **星空の比較。** 同じ瞬間のシドニーとパースの星空の回転の差は、四捨五入して35.4°と表示します。英語と日本語のガイドで、星図を頭の上にかざす向きと、惑星の比較に使った計算方法を説明しました。
 
 ## [1.4.2] - 2026-12-28
 
