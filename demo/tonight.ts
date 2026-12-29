@@ -5,9 +5,9 @@ import { countries, countryName } from "@johnmorrisdotca/kuni";
 import { facts } from "@johnmorrisdotca/kuni/facts";
 import { WORDS } from "../scripts/page-words.ts";
 import { starColour } from "../src/stars.ts";
-import { nightOf, starsBelowHorizon, sunAltitude, twilightOf, visibleStars, type SkyLimit, type TonightSky, type Twilight, type VisibleStar } from "../src/tonight.ts";
+import { nightOf, type SkyLimit, starsBelowHorizon, sunAltitude, type TonightSky, type Twilight, twilightOf, type VisibleStar, visibleStars } from "../src/tonight.ts";
 import { nightDate } from "../src/when.ts";
-import { regionFlag, regionPoints, REGION_COUNTRIES } from "./places.ts";
+import { REGION_COUNTRIES, regionFlag, regionPoints } from "./places.ts";
 import { attachSkyPlay } from "./sky-play.ts";
 
 type Lang = "en" | "ja";

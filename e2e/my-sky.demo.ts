@@ -1,6 +1,6 @@
 // The My sky page and its element: the sky of a fixed moment is drawn (a dark ground under a lit horizon, stars above it), the Moon's panel says its phase, % lit and rise and set, a drag, the arrow keys and a touch turn the view the
 // right way, a tap on the Moon says so, Sydney opens facing north, Japanese words follow the page, nothing is drawn at rest (a live sky ticks once in ten seconds, a minute under reduced motion), and the page fits a phone.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const PAGE = "/hoshi-stars/my-sky.html";
 

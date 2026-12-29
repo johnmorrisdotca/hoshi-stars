@@ -1,9 +1,9 @@
 // What you can see tonight: the Sun against the Almanac's own worked values, the airmass against Kasten and Young's, and Sirius and Polaris from known places and hours.
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { starByName, starPosition } from "../src/stars.ts";
-import { horizontal } from "../src/sky.ts";
 import { moonHorizontal, moonPhase } from "../src/my-sky/moon.ts";
+import { horizontal } from "../src/sky.ts";
+import { starByName, starPosition } from "../src/stars.ts";
 import { airmass, brightestOfSeason, moonGlare, nightOf, SKY_LIMITS, starsBelowHorizon, sunAltitude, sunPosition, twilightOf, visibleStars } from "../src/tonight.ts";
 import { nightDate } from "../src/when.ts";
 

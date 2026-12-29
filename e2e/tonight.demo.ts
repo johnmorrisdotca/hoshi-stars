@@ -1,6 +1,6 @@
 // The Tonight page: a place and a moment give the stars above its horizon that can be seen (Sirius on a November night over Vancouver, nothing in its daylight, Polaris gone from Sydney), by country and region or by
 // location, in English and Japanese, and the page fits a phone.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const PAGE = "/hoshi-stars/tonight.html";
 const NIGHT = "t=2026-11-08T10:00:00Z";

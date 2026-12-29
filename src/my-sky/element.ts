@@ -1,25 +1,25 @@
 // <hoshi-my-sky>: the sky as someone standing outside sees it, at a place and a time, as an element a page drops in. A horizon with N, E, S and W, a drag to turn around and look up and down, the stars and the constellations where they stand for
 // that place and moment, the Moon with its real phase, rise and set, and the planets that are up; the ground below the horizon is dark. The maths is in the other files of this folder (pure, tested); this file reads the attributes, keeps the clock,
 // binds the family's hands (@johnmorrisdotca/kazoku-ui, this package's one dependency) and draws when something changes. At rest it draws nothing and asks for nothing but a tick every ten seconds while the tab is showing.
-import { createFigureLines, createStarNames, lineStrengthFromAttribute, type FigureLines, type StarNames } from "../sky-labels.ts";
+import { createFigureLines, createStarNames, type FigureLines, lineStrengthFromAttribute, type StarNames } from "../sky-labels.ts";
+import { STAR_FILTER_ATTRIBUTES } from "../star-filter.ts";
+import { FILTER_BAR_STYLE, type FilterBar, filterOf, mountFilterBar, type StarFilterDetail, setFilterOf } from "../star-filter-bar.ts";
+import { brightCount } from "../star-filter-bright.ts";
+import { type Night, nightOf, sunAltitude, twilightOf } from "../tonight.ts";
+import { nightDate } from "../when.ts";
 import { drawMoonDisc } from "./bodies-draw.ts";
-import { drawScene, placeStars, type DrawnBody, type PlacedStars, type Scene } from "./draw.ts";
-import { localFrame, type LocalFrame } from "./frame.ts";
+import { type DrawnBody, drawScene, type PlacedStars, placeStars, type Scene } from "./draw.ts";
+import { type LocalFrame, localFrame } from "./frame.ts";
 import { attachSkyHands, type SkyHands, type SkyView } from "./hands.ts";
-import { cleanMarks, sameMarks, type SkyMark } from "./marks.ts";
+import { cleanMarks, type SkyMark, sameMarks } from "./marks.ts";
 import { pickBody } from "./reach.ts";
 import { skyReport } from "./report.ts";
-import { resolveStarId, resolveTarget, type ResolvedTarget } from "./target-stars.ts";
-import { glideView, riseAndSet, targetInSky, viewOfGroup, viewOfObject, type RiseAndSet, type SkyTarget } from "./target.ts";
-import { clampView, openingHeading, type SkyCamera } from "./view.ts";
-import { compassPoint, mySkyWords, say, type MySkyLanguage } from "./words.ts";
 import { FONT, STYLE } from "./style.ts";
-import { brightCount } from "../star-filter-bright.ts";
-import { filterOf, FILTER_BAR_STYLE, mountFilterBar, setFilterOf, type FilterBar, type StarFilterDetail } from "../star-filter-bar.ts";
-import { STAR_FILTER_ATTRIBUTES } from "../star-filter.ts";
-import { nightOf, sunAltitude, twilightOf, type Night } from "../tonight.ts";
-import { nightDate } from "../when.ts";
+import { glideView, type RiseAndSet, riseAndSet, type SkyTarget, targetInSky, viewOfGroup, viewOfObject } from "./target.ts";
+import { type ResolvedTarget, resolveStarId, resolveTarget } from "./target-stars.ts";
 import type { MySkyMarkDetail, MySkyPick, MySkyReport, MySkyTargetDetail, MySkyTargetReport, MySkyViewDetail } from "./types.ts";
+import { clampView, openingHeading, type SkyCamera } from "./view.ts";
+import { compassPoint, type MySkyLanguage, mySkyWords, say } from "./words.ts";
 
 /**
  * The tag, defined by `@johnmorrisdotca/hoshi-stars/my-sky/define`.

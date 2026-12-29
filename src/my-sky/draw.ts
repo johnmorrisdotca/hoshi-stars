@@ -3,18 +3,18 @@
 // and the camera, so a turn of the view redraws without recomputing the sky. Canvas 2D only; nothing is stored here but scratch objects.
 import { constellation } from "../constellations.ts";
 import type { FigureLines, SkyProjector, StarNames } from "../sky-labels.ts";
-import { starColour, stars as catalogue } from "../stars.ts";
+import { type StarFilter, starFilterKey } from "../star-filter.ts";
 import { brightShown } from "../star-filter-bright.ts";
-import { starFilterKey, type StarFilter } from "../star-filter.ts";
+import { stars as catalogue, starColour } from "../stars.ts";
 import { paintBackground } from "./background.ts";
 import { drawMoonDisc, drawMoonGlow, drawPlanet, drawSun, halo, planetRadius, ring } from "./bodies-draw.ts";
 import type { Direction, LocalFrame } from "./frame.ts";
 import type { SkyMark } from "./marks.ts";
-import { nameSpot, PLANET_REACH, type Box } from "./reach.ts";
+import { type Box, nameSpot, PLANET_REACH } from "./reach.ts";
 import type { SkyReport } from "./report.ts";
 import { drawMarks, drawTarget, type SceneTarget } from "./target-draw.ts";
-import { cameraAxes, projectDirection, viewScale, type SkyCamera } from "./view.ts";
-import { COMPASS, mySkyWords, type MySkyLanguage } from "./words.ts";
+import { cameraAxes, projectDirection, type SkyCamera, viewScale } from "./view.ts";
+import { COMPASS, type MySkyLanguage, mySkyWords } from "./words.ts";
 
 const RAD = Math.PI / 180;
 const FONT = '"Hiragino Sans", "Noto Sans JP", system-ui, sans-serif';
