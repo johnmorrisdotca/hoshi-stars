@@ -27,4 +27,7 @@ canvas.sky{position:absolute;inset:0;width:100%;height:100%;display:block}
 :host([filter-bar]) .facing{bottom:60px}
 :host([filter-bar]) .drawn{bottom:86px}
 :host([filter-bar]) .target{bottom:116px}
+:host([filter-bar]) .facing:has(~.filters:not([data-collapsed])){bottom:196px}
+:host([filter-bar]) .drawn:has(~.filters:not([data-collapsed])){bottom:222px}
+:host([filter-bar]) .target:has(~.filters:not([data-collapsed])){bottom:252px}
 [hidden]{display:none!important}`;

@@ -64,7 +64,7 @@ for (const [key, attribute] of [["dmin", "distance-min"], ["dmax", "distance-max
   const asked = address.get(key);
   if (asked !== null) flight.setAttribute(attribute, asked);
 }
-flight.setAttribute("filter-bar", "open");
+flight.setAttribute("filter-bar", "");
 flight.addEventListener("hoshi-filter", (event) => {
   const { distanceMin, distanceMax, magnitudeLimit, final } = (event as CustomEvent<StarFilterDetail>).detail;
   if (final) address.setMany({ dmin: distanceMin === undefined ? null : String(distanceMin), dmax: distanceMax === undefined ? null : String(distanceMax), mlim: magnitudeLimit === undefined ? null : String(magnitudeLimit) });

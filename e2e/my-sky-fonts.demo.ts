@@ -27,7 +27,7 @@ test("a page's label font reaches the names on the canvas, and its sky font the 
   await record(page);
   await page.goto(PAGE);
   const sky = page.locator("hoshi-my-sky");
-  await expect(sky).toHaveAttribute("filter-bar", "open");
+  await expect(sky).toHaveAttribute("filter-bar", "");
   await expect.poll(async () => (await fonts(page)).length).toBeGreaterThan(3);
   const before = await fonts(page);
   expect(before.every((font) => !font.includes("Georgia"))).toBe(true);
