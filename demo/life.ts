@@ -9,7 +9,7 @@ import { absoluteMagnitude, starByHr, starColour, starDistance, stars, type Star
 import { WORDS } from "../scripts/page-words.ts";
 import { AXES, hrPoints, place, scaleOf, SHOWS, SUN, type Axes, type HrPoint, type Show } from "./hr-points.ts";
 import { examples } from "./life-examples.ts";
-import { AVERAGE, MASSIVE, pathFor, stageArt, trackPoint, type Stage } from "./life-stages.ts";
+import { AVERAGE, MASSIVE, pathFor, planetaryShell, stageArt, surfaceScale, trackPoint, type Stage } from "./life-stages.ts";
 
 type Lang = "en" | "ja";
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
@@ -271,21 +271,26 @@ function showStage(): void {
   if (point && frame) marker.style.transform = `translate(${frame.sx(point.x)}px, ${frame.sy(point.y)}px)`;
   const star = document.getElementById("hr-star")!;
   const event = document.getElementById("hr-event")!;
-  star.setAttribute("display", stage.layers ? "inline" : "none");
-  event.innerHTML = stage.layers ? "" : stageArt(stage);
-  if (stage.layers && stage.surface) {
+  star.setAttribute("display", stage.surface ? "inline" : "none");
+  event.innerHTML = stage.key === "planetary" ? planetaryShell : stage.surface ? "" : stageArt(stage);
+  document.getElementById("hr-cutaway")!.setAttribute("display", stage.layers ? "inline" : "none");
+  if (stage.surface) {
     const { radius, kelvin } = stage.surface;
-    // Compress the radius so the Sun and the supergiant both fit in the same frame.
-    star.style.transform = `scale(${0.32 + 0.24 * Math.log10(radius)})`;
+    star.style.transform = `scale(${surfaceScale(radius)})`;
     document.getElementById("hr-surface")!.style.fill = blackBodyColour(kelvin);
-    document.getElementById("hr-core")!.style.transform = `scale(${stage.layers[0]})`;
-    document.getElementById("hr-radiation")!.style.transform = `scale(${stage.layers[1]})`;
+  }
+  let legend = "";
+  if (stage.layers) {
+    const [core, radiation] = stage.layers;
+    document.getElementById("hr-core")!.style.transform = `scale(${core})`;
+    document.getElementById("hr-radiation")!.style.transform = `scale(${radiation})`;
+    legend = say(radiation === 0 ? "hr_cutawayRed" : radiation === 1 ? "hr_cutawayGold" : "hr_cutaway");
   }
   const size = stage.surface ? say("hr_size", { radius: stage.surface.radius, temp: stage.surface.kelvin }) : "";
-  $("#hr-layers").textContent = stage.layers ? `${size} ${say("hr_cutaway")}` : size;
-  for (const item of document.querySelectorAll<HTMLElement>("[data-stage]")) {
+  $("#hr-layers").textContent = `${size} ${legend}`.trim();
+  document.querySelectorAll<HTMLElement>("[data-stage]").forEach((item) => {
     item.classList.toggle("current", item.dataset["stage"] === stage.key);
-  }
+  });
 }
 
 function moveTo(index: number): void {

@@ -60,12 +60,22 @@ test("the full catalogue view keeps every usable point, including lower grades, 
   assert.equal(catalogue.length, 5080);
   for (const axes of ["colour", "physical"] as const) {
     const points = hrPoints(axes, "all");
+    assert.ok(!points.some((point) => point.hr === 4853), "Mimosa has no upper distance limit");
     const usable = catalogue.filter((star) => placeable(star) && place(star, axes) !== undefined);
     assert.deepEqual(points.map((point) => point.hr), usable.map((star) => star.hr));
     assert.ok(points.length > hrPoints(axes).length);
     assert.ok(points.length < catalogue.length);
     assert.ok(points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
   }
+});
+
+test("the distance needs a finite far limit when the parallax has a stated error", () => {
+  const star = starByHr(4853)!;
+  assert.equal(star.parallaxMas, 2);
+  assert.equal(star.parallaxErrorMas, 11.9);
+  assert.equal(placeable(star), false);
+  assert.equal(placeable({ ...star, parallaxErrorMas: 2 }), false);
+  assert.equal(placeable({ ...star, parallaxErrorMas: 1.9 }), true);
 });
 
 test("the two paths cross the Sun and the giants, and end at the last visible surface", () => {

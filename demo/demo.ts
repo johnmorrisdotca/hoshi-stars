@@ -142,15 +142,6 @@ function read(): void {
   const named = address.get("layers");
   layers = layersOf(named === "none" ? "" : named);
   picked = address.get("pick");
-  if (picked?.startsWith("N:") && examples === undefined) {
-    void import("./life-examples.ts").then((data) => {
-      examples = data.examples;
-      if (picked?.startsWith("N:")) {
-        details();
-        schedule();
-      }
-    });
-  }
   showUncertainty = address.get("uncertainty") === "on";
   showBodies = address.get("bodies") === "sample";
   const pview = address.get("pview");
@@ -169,6 +160,22 @@ function read(): void {
   culture = cultureOf(address.get("culture")) ?? western;
   if (picked?.startsWith("C:") && figureById(picked.slice(2), culture) === undefined) picked = null;
   if (picked?.startsWith("B:") && blackHole(picked.slice(2)) === undefined) picked = null;
+  if (picked?.startsWith("N:") && (sky !== undefined || examples?.has(picked) === false)) {
+    picked = null;
+    address.set("pick", null);
+  }
+  if (picked?.startsWith("N:") && examples === undefined) {
+    void import("./life-examples.ts").then((data) => {
+      examples = data.examples;
+      if (!picked?.startsWith("N:")) return;
+      if (!examples.has(picked)) {
+        pick(null);
+        return;
+      }
+      details();
+      schedule();
+    });
+  }
   // An address that picks a figure and says nothing of where to look (a link, a card shared without its view) opens on the figure, not on the default sky where it may be out of sight.
   if (picked?.startsWith("C:") && !address.has("ra") && !address.has("dec")) {
     const place = placeOf(picked);
@@ -545,6 +552,10 @@ $("from").addEventListener("change", () => {
   address.set("from", $<HTMLSelectElement>("from").value || null);
   from = viewpointOf(address.get("from"));
   sky = skyOf(from);
+  if (sky !== undefined && picked?.startsWith("N:")) {
+    picked = null;
+    address.set("pick", null);
+  }
   details();
   everything();
   settled();
@@ -1003,7 +1014,7 @@ function details(): void {
   galaxiesPanel();
   const host = $("picked");
   host.replaceChildren();
-  if (picked === null) {
+  if (picked === null || (picked.startsWith("N:") && examples === undefined)) {
     host.append(Object.assign(document.createElement("p"), { className: "fam-fine", textContent: say("nothingPicked") }));
     return;
   }

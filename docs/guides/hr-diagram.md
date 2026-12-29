@@ -35,6 +35,8 @@ Betelgeuse: B-V 1.85, absolute magnitude -5.6, 3700 K, 52266 suns
 
 `absoluteMagnitude` is `V + 5 + 5 log10(parallax in arc-seconds)`. A star with no parallax has none (`undefined`) and is left out, never guessed. Distances are the package's own: from the Yale parallax catalogue, the Bright Star Catalogue's parallax or a published paper (see `NOTICE.md`); no Hipparcos or Gaia values are used. Neither view corrects for dimming by interstellar dust, so a distant star appears a little too faint and too red. The Bright Star Catalogue gives its parallaxes to a whole milliarcsecond, so the diagram leaves out a star whose parallax from that source is under 2.5 mas (rounding alone would be an error of over 20%).
 
+The diagram also leaves out a star when the stated error is as large as the parallax or larger. Its distance then has no upper limit.
+
 ## What the page does
 
 - **Click a dot, or press Enter on it, to select a star.** Its card shows the type, colour, brightness, temperature, luminosity, grade and distance, with a link that opens the sky map on that star. Tab to the diagram and use the arrow keys to step through the dots from hottest to coolest, or type in "Find a star by name".
@@ -48,4 +50,4 @@ The solid gold line follows a star like the Sun from a young T Tauri star to a w
 
 Play moves the ring along the line and changes the star's colour, size and inner layers. Each step takes the same time on screen. The captions give rough spans in years. With reduced motion, use Previous and Next to see each stage at once. The player compresses the size differences. On the red giant card the small dot shows the Sun at the same scale as Aldebaran, about 44 times as wide.
 
-Choose a catalogue star to open its card and follow the link to the sky map. Other examples open the map directly. T Tauri comes from the nearby stars table. The ring for Sirius B marks the Sirius system, which has a single position in the data. M1 shows the remains of a supernova and the location of the Crab pulsar.
+Choose a catalogue star to open its card and follow the link to the sky map. Other examples open the map directly. T Tauri comes from the nearby stars table. The ring for Sirius B marks the Sirius system, which has a single position in the data. The Crab pulsar lies inside M1, the remains of a supernova. Both links mark the nebula on the map.

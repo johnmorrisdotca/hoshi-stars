@@ -29,7 +29,7 @@ export const MASSIVE: Stage[] = [
   { key: "supergiant", hr: [2061], surface: { kelvin: 3700, radius: 550, bv: 1.85, magnitude: -5.6 }, layers: [0.08, 0.28] },
   { key: "supernova", object: "D:M1" },
   { key: "neutron", object: "D:M1" },
-  { key: "hole", object: "B:Cygnus X-1" },
+  { key: "hole", object: "B:cygnus-x-1" },
 ];
 
 export function trackPoint(stage: Stage, axes: "physical" | "colour"): { x: number; y: number } | undefined {
@@ -44,9 +44,15 @@ export function pathFor(path: string): Stage[] {
   return [...MASSIVE.slice(0, 3), MASSIVE[path === "hole" ? 4 : 3]!];
 }
 
+// Keep the smallest core visible and the supergiant inside the frame.
+export function surfaceScale(radius: number): number {
+  return Math.max(0.05, 0.32 + 0.24 * Math.log10(radius));
+}
+
+export const planetaryShell = '<ellipse cx="50" cy="50" rx="38" ry="31" stroke="#e56b54" stroke-width="10" fill="none"/><ellipse cx="50" cy="50" rx="30" ry="23" stroke="#4cd8ce" stroke-width="9" fill="none"/>';
+
 const art: Record<string, string> = {
   nebula: '<path d="M5 62 Q22 3 52 28 T95 23 Q82 90 55 68 T5 62" fill="#c65d88"/><path d="M9 74 Q29 17 45 47 T90 36 Q77 98 48 73 T9 74" fill="#48b7c5"/><circle cx="45" cy="47" r="6" fill="#fff7dd"/>',
-  planetary: '<ellipse cx="50" cy="50" rx="38" ry="31" stroke="#e56b54" stroke-width="10" fill="none"/><ellipse cx="50" cy="50" rx="30" ry="23" stroke="#4cd8ce" stroke-width="9" fill="none"/><circle cx="50" cy="50" r="3" fill="white"/>',
   supernova: '<path d="M50 2 L58 31 86 11 70 39 98 44 69 55 90 82 61 68 51 98 42 69 12 90 31 59 2 50 30 42 9 17 40 32Z" fill="#ff954d"/><circle cx="50" cy="50" r="19" fill="#fffada"/>',
   neutron: '<path d="M10 7 L46 54 90 93 54 46Z" fill="#83d9fc"/><ellipse cx="50" cy="50" rx="35" ry="10" stroke="#96adff" fill="none"/><circle cx="50" cy="50" r="10" fill="#eef8ff"/>',
   hole: '<g transform="rotate(-20 50 50)"><ellipse cx="50" cy="50" rx="43" ry="14" fill="#f88b39"/><circle cx="50" cy="50" r="23" fill="#020309" stroke="#ffd76b" stroke-width="3"/><path d="M9 50 Q50 80 91 50" fill="none" stroke="#fff1aa" stroke-width="4"/></g>',
@@ -54,6 +60,11 @@ const art: Record<string, string> = {
 
 export function stageArt(stage: Stage): string {
   if (art[stage.key]) return art[stage.key]!;
+  if (stage.surface && !stage.layers) {
+    const { radius, kelvin } = stage.surface;
+    const shell = stage.key === "planetary" ? planetaryShell : "";
+    return `${shell}<circle cx="50" cy="50" r="${44 * surfaceScale(radius)}" fill="${blackBodyColour(kelvin)}"/>`;
+  }
   const profile = starProfile(stage.hr ? starByHr(stage.hr[0]!)! : SUN);
   const { kelvin } = stage.surface!;
   const portrait = starPortrait({
