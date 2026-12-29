@@ -53,6 +53,7 @@
 .results .fam-button[data-primary="true"] .kind { color: inherit; }
 .picked { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: 14px; min-height: 120px; }
 .picked p { margin: 0; }
+.picked .pick-story { margin-top: 8px; font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
 .nearby { margin-top: 12px; min-height: 0; }
 .nearby h3 { margin: 0 0 8px; }
 .nearby ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }

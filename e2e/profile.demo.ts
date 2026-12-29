@@ -69,7 +69,8 @@ test("a star with no parallax says its size is not known and why, and has no com
 });
 
 test("the Sun has a profile too", async ({ page }) => {
-  await open(page, "?pick=S:sun&from=HR5459");
+  await open(page, "?pick=S:sun&from=HR5459&lang=en");
+  await expect(page.getByTestId("pick-story")).toContainText("Amaterasu");
   await expect(facts(page).locator("dd").first()).toContainText("about the Sun's size");
 });
 
