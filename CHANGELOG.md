@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- **Sky charts.** The demo has a red night mode. Save the current view as PNG or SVG, or print a black-on-white chart with a grid and names on A4 or Letter paper. / **星図。** デモに夜間の赤い表示を追加しました。表示中の星図をPNGまたはSVGで保存できます。A4またはレター用紙に、座標線と名前を入れた白地に黒の星図を印刷できます。
+- **Sky charts.** The demo has a red night mode. Save the current view as PNG or SVG, or print a black-on-white chart with a grid and names on A4 or Letter paper. / **星図。** デモに夜間の赤い表示を追加しました。表示中の星図をPNGまたはSVGで保存できます。A4またはレター用紙に、白地に黒で、経緯線と名前を入れた星図を印刷できます。
 
 ## [1.4.2] - 2026-12-28
 
