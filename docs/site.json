@@ -1,4 +1,5 @@
 {
+  "script": "js/docs.js",
   "job": "stars you can see without a telescope, as data and as sky charts",
   "pitch": {
     "en": "The stars you can see without a telescope, with names, colours and distances; the 88 constellations with their lines and boundaries; the Messier objects; and seven map projections to draw them on.",
