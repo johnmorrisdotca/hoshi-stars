@@ -28,7 +28,7 @@ export function sharedFlightSky(three: FlightThree, stage: HTMLElement, host: Fl
   };
   const assets = createAssetCache().scope();
   const view = flightItem({
-    capacity: among.length + 1, frame: () => frame, advance: () => false, onMarks: () => {},
+    capacity: among.length + 1, frame: () => frame, advance: () => false, onMarks: () => undefined,
   }).build({ three, assets, width: stage.clientWidth, height: stage.clientHeight });
   const sky = view.scene;
   sky.rotation.x = -Math.PI / 2;

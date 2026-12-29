@@ -121,7 +121,7 @@ test("a pick uses the nearest visible centre, then brightness, in CSS pixels", (
   );
   const frame: FlightFrame = { stamp: 0, sky, look: { x: 1, y: 0, z: 0 }, fieldOfView: 60, body: undefined, marks: [] };
   const assets = createAssetCache().scope();
-  const scene = flightItem({ capacity: 3, advance: () => false, frame: () => frame, onMarks: () => {} })
+  const scene = flightItem({ capacity: 3, advance: () => false, frame: () => frame, onMarks: () => undefined })
     .build({ three: THREE, width: 800, height: 600, assets });
   try {
     assert.equal(scene.pick(400, 300).id, "bright");
@@ -147,7 +147,7 @@ test("approaching M31 resolves its light into points and keeps the galaxy pickab
   const look = { x: x / distance, y: y / distance, z: z / distance };
   const frame: FlightFrame = { stamp: 0, sky: skyFrom(eye, { among: [] }), eye, look, fieldOfView: 60, body: undefined, marks: [] };
   const assets = createAssetCache().scope();
-  const scene = flightItem({ capacity: 1, advance: () => false, frame: () => frame, onMarks: () => {} })
+  const scene = flightItem({ capacity: 1, advance: () => false, frame: () => frame, onMarks: () => undefined })
     .build({ three: THREE, width: 800, height: 600, assets });
   try {
     const light = scene.scene.children[1];
@@ -173,7 +173,7 @@ test("inside M42 the first wisp is visible and pickable without a centre", () =>
   const look = new THREE.Vector3().fromArray(samples).normalize();
   const frame: FlightFrame = { stamp: 0, sky: skyFrom(eye, { among: [] }), eye, look, fieldOfView: 1, body: undefined, marks: [] };
   const assets = createAssetCache().scope();
-  const scene = flightItem({ capacity: 1, advance: () => false, frame: () => frame, onMarks: () => {} })
+  const scene = flightItem({ capacity: 1, advance: () => false, frame: () => frame, onMarks: () => undefined })
     .build({ three: THREE, width: 800, height: 600, assets });
   try {
     assert.equal(scene.pick(400, 300).id, "M42");
