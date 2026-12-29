@@ -93,6 +93,71 @@ test.describe("flying", () => {
   });
 });
 
+test("a click sends the galaxy to the card before travel, and the card can keep the camera still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await flightPage(page, `<hoshi-flight at="pc_0_0_0" ra="10.6847" dec="41.2688" style="width:640px;height:400px"></hoshi-flight>`);
+  await flight(page, (el) => {
+    document.addEventListener("hoshi-pick", (event) => {
+      const { id, kind, object } = (event as CustomEvent).detail;
+      el.dataset.picked = [id, kind, object.type, el.status.at].join(" ");
+    });
+    el.addEventListener("hoshi-pick", (event) => event.preventDefault(), { once: true });
+  });
+  await page.mouse.click(320, 200);
+  await expect(page.locator("hoshi-flight")).toHaveAttribute("data-picked", "M31 deep-sky galaxy pc_0_0_0");
+  expect((await status(page)).at).toBe("pc_0_0_0");
+  await page.mouse.click(320, 200);
+  expect((await status(page)).at).toBe("M31");
+  expect(await flight(page, (el) => el.goTo("M42"))).toBe(true);
+  const orion = await status(page);
+  expect(orion.place?.id).toBe("M42");
+  expect(orion.at).toMatch(/^pc_/);
+  expect(fromSun(orion.position)).toBeGreaterThan(480);
+  expect(fromSun(orion.position)).toBeLessThan(500);
+});
+
+test("a drag turns without picking, and a touch on Vega sends its catalogue star", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await flightPage(page, `<hoshi-flight at="pc_0_0_0" style="width:640px;height:400px"></hoshi-flight>`);
+  await flight(page, (el) => {
+    el.addEventListener("hoshi-pick", (event) => {
+      const { kind, object } = (event as CustomEvent).detail;
+      el.dataset.picked = `${kind} ${object.hr}`;
+    });
+  });
+  await page.mouse.move(320, 200);
+  await page.mouse.down();
+  await page.mouse.move(400, 200, { steps: 5 });
+  await page.mouse.up();
+  expect(await page.locator("hoshi-flight").getAttribute("data-picked")).toBeNull();
+  expect((await status(page)).at).toBe("pc_0_0_0");
+  await flight(page, (el) => el.lookAt("hr-7001"));
+  await page.waitForTimeout(300);
+  await flight(page, (el) => {
+    const stage = el.shadowRoot!.querySelector(".stage")!;
+    for (const type of ["pointerdown", "pointerup"]) {
+      stage.dispatchEvent(new PointerEvent(type, { pointerId: 5, pointerType: "touch", isPrimary: true, clientX: 320, clientY: 200 }));
+    }
+  });
+  await expect(page.locator("hoshi-flight")).toHaveAttribute("data-picked", "star 7001");
+  expect((await status(page)).at).toBe("hr-7001");
+});
+
+test("one empty tap turns in place and a double tap jumps along the first ray", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await flightPage(page, `<hoshi-flight at="pc_0_0_0" ra="0" dec="-70" magnitude-limit="-20" style="width:640px;height:400px"></hoshi-flight>`);
+  await page.mouse.click(360, 200);
+  expect((await status(page)).at).toBe("pc_0_0_0");
+  await page.waitForTimeout(400);
+  await page.mouse.dblclick(320, 200);
+  const { position, place, moving } = await status(page);
+  expect(place).toBeUndefined();
+  expect(moving).toBe(false);
+  expect(fromSun(position)).toBeCloseTo(1, 8);
+  expect(position.y).toBeGreaterThan(0.1);
+  expect(position.z).toBeLessThan(-0.9);
+});
+
 test("with reduced motion goTo is one step: one change, arrived, and it is there", async ({ page }) => {
   await flightPage(page, `<hoshi-flight style="width:640px;height:400px"></hoshi-flight>`);
   await flight(page, (el) => el.goTo("hr-7001"));

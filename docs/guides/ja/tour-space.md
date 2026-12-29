@@ -79,7 +79,7 @@ console.log(flightAddress("HR-7001")?.at);                                      
 | `flightPlace(thing)`、`flightPlaceById(id)`、`flightPlaces()`（`/flight/places`） | 星、近くの星、メシエの銀河から `FlightPlace`（`id`、`name`、`kind`、`position`、`lightYears`、`lightYearsError`、`certainty`）。ID（`sun`、`hr-7001`、`gctp-3278`、`M31`）で指定。近い順の短い一覧 |
 | `flightAddress(text)`（`/flight/places`） | アドレスから読んだカメラの場所：場所の ID か点と、書き戻す唯一の形 `at` |
 
-デモの[飛行のページ](https://johnmorrisdotca.github.io/hoshi-stars/flight.html)は、これらを使って太陽からベガへ飛んで戻ります。空はカメラの位置から描き直し、遠くからは太陽も星になり、近くの明るい星は球になります。限界：位置はパーセクの64ビットの数なので、太陽の近くではメートル、アンドロメダ銀河では数千キロメートルの細かさです。星団は表に自身の距離がありません（プレアデスはアルキオネの値を使います）。
+デモの[飛行のページ](https://johnmorrisdotca.github.io/hoshi-stars/flight.html)は、これらを使って太陽からベガへ飛んで戻ります。空はカメラの位置から描き直し、遠くからは太陽も星になり、近くの明るい星は球になります。位置はパーセクの64ビットの数なので、太陽の近くではメートル、アンドロメダ銀河では数千キロメートルの細かさです。飛行画面ではメシエの星団や星雲までのおおよその距離も使います。プレアデス星団にはアルキオネの距離を使います。
 
 飛ぶ画面は要素です。`<hoshi-flight at="sun"></hoshi-flight>`（`/flight/element`、定義は `/flight/define`）には、`goTo(id)`、`lookAt(id)`、`status`、`moving`、`arrived`、太陽の停止点の `home`（距離は `sun-stop` で指定）を伝える `hoshi-flight` イベントがあります。パッケージの任意の peer 依存の three.js で描き（`npm install three`）、デモの `embed-flight.html` は iframe に入れたものです。属性、イベント、フレームワークは[自分のページで星の間を飛ぶ](flight.md)にあります。
 

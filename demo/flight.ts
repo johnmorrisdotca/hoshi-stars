@@ -4,6 +4,7 @@
 // Everything drawn is the package's <hoshi-flight> (src/flight-element.ts); this file is the page around it, and calls its `goTo(id)` and `lookAt(id)` as a site would.
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
 import "../src/flight-define.ts";
+import { deepStop } from "../src/flight-deep.ts";
 import { setThreeLoader, type FlightChange, type FlightStatus, type HoshiFlightElement } from "../src/flight-element.ts";
 import type { StarFilterDetail } from "../src/star-filter-bar.ts";
 import { flightPlaceById, flightPlaces, type FlightPlace } from "../src/flight-places.ts";
@@ -18,6 +19,9 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getEl
 
 const nameOf = (place: FlightPlace): string => {
   if (place.id === "sun") return words.sun;
+  if (lang === "ja" && place.id === "M42") return "M42 オリオン大星雲";
+  if (lang === "ja" && place.id === "M13") return "M13 ヘルクレス座の球状星団";
+  if (lang === "ja" && place.kind === "deep-sky") return place.id;
   const hr = /^hr-(\d+)$/.exec(place.id);
   const star = hr === null ? undefined : starByHr(Number(hr[1]));
   return (lang === "ja" ? star?.nameJa : undefined) ?? place.name ?? place.id;
@@ -29,7 +33,7 @@ function say(): void {
 say();
 
 // The Sun, Vega and the package's short list, nearest first.
-const places = [flightPlaceById("sun")!, flightPlaceById("hr-7001")!, ...flightPlaces()].sort((a, b) => a.lightYears - b.lightYears);
+const places = [flightPlaceById("sun")!, flightPlaceById("hr-7001")!, ...flightPlaces(), deepStop("M42")!.place, deepStop("M13")!.place].sort((a, b) => a.lightYears - b.lightYears);
 const select = $<HTMLSelectElement>("fl-to");
 const placeText = (place: FlightPlace): string => (place.id === "sun" ? nameOf(place) : `${nameOf(place)} (${distanceText(place.lightYears / 3.261563777, lang)})`);
 for (const place of places) select.append(Object.assign(document.createElement("option"), { value: place.id, textContent: placeText(place) }));

@@ -62,6 +62,22 @@ Drag to look around, and pinch or use Ctrl (Command) with the mouse wheel to nar
 | `sunStop` | The `sun-stop` value as a number, in astronomical units. |
 | `live`, `stats` | `live` is `true` while it draws in 3D. `stats` has the number of stars drawn as points, the star drawn as a ball and the renderer's own counts. |
 
+## Picking a destination
+
+Click or tap a star, galaxy, cluster or nebula to fly there. The nearest centre within six CSS pixels wins, with the brighter object first at equal distances. You can also pick the visible surface of a star or the light spread across a larger object. The star filters apply to picking too.
+
+A tap on empty sky turns the camera. Tap again within 350 milliseconds and 24 pixels to travel one parsec in the first direction. Drag to turn and pinch to zoom.
+
+The element sends a bubbling `hoshi-pick` before it flies. The detail contains `id`, `kind` (`star`, `nearby` or `deep-sky`), `object` (the catalogue entry, or the Sun's place) and `place` (the destination). Call `event.preventDefault()` to show a card and stay where you are.
+
+## What the flight draws
+
+The flight draws 107 Messier objects using their positions, types, sizes and distances. The three entries marked “other” (M24, M40 and M73) are left out. Try `goTo("M31")`, `goTo("M42")` or `goTo("M13")`. The camera stops three radii from the centre. For the extra stops in this view, the address records the camera's point in parsecs. The Pleiades use Alcyone's distance.
+
+- **Galaxies** use the diameters and position angle from `deepSkyShape`. A thin disc tilted by the arccosine of the minor-to-major ratio gives the observed outline. The nearer edge, thickness, arms and light are drawn. A missing angle gives a round view.
+- **Nebulae** use the catalogue diameter. The wisps, depth and colour are drawn. Planetary nebulae have a hollow centre.
+- **Clusters** use the catalogue diameter. The drawn stars have depth and a denser centre in globular clusters. The sky also shows measured stars at their own positions. The drawing assigns no membership to those stars.
+
 ## Events
 
 The element fires `hoshi-flight` while it moves and when it stops. The event's `detail` is a `FlightChange`: the status plus `change`.
@@ -243,4 +259,4 @@ export class FlightComponent {
 
 ## Current limitations
 
-A nearby star with no radius in the tables stays a point when the flight stops next to it. Galaxies and clusters are not drawn (a flight to M31 ends at its position, in empty space), and stars with no measured distance are left out of the sky. The element loads the bright star catalogue and the nearby stars, which make up most of its size.
+A nearby star with no radius in the tables stays a point when the flight stops next to it. Stars with no measured distance are left out of the sky. The element loads the bright star catalogue and the nearby stars, which make up most of its size.

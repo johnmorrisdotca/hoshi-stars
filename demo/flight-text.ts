@@ -28,7 +28,7 @@ export const FLIGHT_WORDS = {
     hours: "hours",
     days: "days",
     years: "years",
-    note: "Each star is drawn where it would be seen from here, calculated from its measured distance, so a star with no measured distance is left out. Beside the Sun or a bright star you see it as a ball; a nearby star with no radius here stays a point, and galaxies and clusters are not drawn yet.",
+    note: "Tap a star or a deep-sky object to fly there. Tap empty sky to turn, or tap twice to jump one parsec. Drag to look around. The galaxies, nebulae and clusters use catalogue sizes and distances. Their details and the cluster stars are illustrations.",
   },
   ja: {
     title: "星の間を飛ぶ",
@@ -54,7 +54,7 @@ export const FLIGHT_WORDS = {
     hours: "時間",
     days: "日",
     years: "年",
-    note: "星は、はかった距離から計算して、ここから見える場所にかいています。距離がわからない星はかいていません。太陽や明るい星のそばでは球に見えます。半径がわからない近くの星は点のままで、銀河や星団はまだかいていません。",
+    note: "星や星雲などの天体をタップすると、そこへ飛びます。何もない空をタップすると向きを変え、2回タップすると1パーセク進みます。ドラッグで見回せます。銀河、星雲、星団にはカタログの大きさと距離を使います。細部や星団の星は絵で表しています。",
   },
 } as const;
 

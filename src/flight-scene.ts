@@ -3,8 +3,10 @@
 // placed in units of its own radius from the camera (the floating origin: `fromCamera`), so it grows from the point it was; its point fades as the ball takes over, and the ball hides the stars behind it.
 // The element (flight-element.ts) moves the flight: `advance` is called before each draw and says whether it is still moving. Nothing is drawn while it is not.
 import type * as THREE from "three";
-import type { BuildContext, Item3D, Scene3D } from "@johnmorrisdotca/kazoku-ui/renderer";
+import type { BuildContext, Scene3D } from "@johnmorrisdotca/kazoku-ui/renderer";
 import { blackBodyColour, starTemperatureK } from "./colour.ts";
+import { cloud, placeCloud, SAMPLES } from "./flight-cloud.ts";
+import { flightDeep } from "./flight-deep.ts";
 import type { FlightPoint } from "./flight.ts";
 import type { SeenSky } from "./sky-from.ts";
 import { starBody, type BodyThree, type StarBody, type StarLook } from "./star-body.ts";
@@ -19,7 +21,7 @@ const WIDEST = 14;
 /** The ball is drawn once it is this many of its radii away or nearer: under a pixel wide before that. */
 export const BALL_WITHIN = 600;
 /** The sky's points are this far from the camera, in scene units: a direction, not a distance. */
-const SKY = 50;
+export const SKY = 50;
 
 /** The star the camera is beside. */
 export interface FlightBody {
@@ -49,6 +51,7 @@ export interface FlightMarkPlace {
 export interface FlightFrame {
   stamp: number;
   sky: SeenSky;
+  eye?: FlightPoint;
   /** The direction the camera faces: a vector of length 1 on the flight's axes. */
   look: FlightPoint;
   /** The view's height in degrees. */
@@ -69,6 +72,8 @@ export interface FlightSceneInput {
 
 /** The scene, with what a test reads of it. */
 export interface FlightScene extends Scene3D {
+  scene: THREE.Scene;
+  pick(x: number, y: number): { id: string | undefined; direction: FlightPoint };
   /** Stars drawn as points now. */
   readonly points: number;
   /** The id of the star drawn as a ball now. */
@@ -90,7 +95,7 @@ const FRAGMENT = /* glsl */ `
 varying vec4 vColour;
 void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
-  float soft = smoothstep(1.0, 0.25, r);
+  float soft = 1.0 - smoothstep(0.25, 1.0, r);
   gl_FragColor = vec4(vColour.rgb * vColour.a * soft, 1.0);
 }`;
 
@@ -108,7 +113,7 @@ function colourOf(colourIndex: number | undefined): [number, number, number] {
 
 const RADIANS = Math.PI / 180;
 
-export function flightItem(input: FlightSceneInput): Item3D<FlightThree> {
+export function flightItem(input: FlightSceneInput): { key: string; build(context: BuildContext<FlightThree>): FlightScene } {
   return {
     key: "flight",
     build({ three: T, width, height }: BuildContext<FlightThree>): FlightScene {
@@ -131,6 +136,105 @@ export function flightItem(input: FlightSceneInput): Item3D<FlightThree> {
       let count = 0;
       let body: { id: string; made: StarBody } | undefined;
       const corner = new T.Vector3();
+      const clouds = input.frame().eye === undefined ? [] : flightDeep.map(cloud);
+      const slots = clouds.length * (SAMPLES + 1);
+      const centres = new Float32Array(slots * 3);
+      const widths = new Float32Array(slots);
+      const lights = new Float32Array(slots * 4);
+      const deep = new T.BufferGeometry();
+      deep.setAttribute("position", new T.BufferAttribute(centres, 3));
+      deep.setAttribute("aSize", new T.BufferAttribute(widths, 1));
+      deep.setAttribute("aColour", new T.BufferAttribute(lights, 4));
+      const mist = new T.Points(deep, material);
+      mist.frustumCulled = false;
+      if (slots > 0) scene.add(mist);
+      let last: FlightFrame;
+      const ranges = new Map<string, { start: number; end: number }>();
+
+      const drawDeep = (eye: FlightPoint, field: number): void => {
+        let used = 0;
+        ranges.clear();
+        for (const entry of clouds) {
+          placeCloud(entry, eye);
+          const { item, centre, distance, samples } = entry;
+          if (distance === 0) continue;
+          const start = used;
+          const radius = field * item.radius / distance;
+          const cluster = item.form === "open" || item.form === "globular";
+          const nebula = item.form === "cloud" || item.form === "shell";
+          // A distant object needs only its central glow. Nearer, project each point from its own depth.
+          const count = radius < 3 ? 0 : Math.min(SAMPLES, Math.ceil(radius * 24));
+          for (let i = -1; i < count; i += 1) {
+            const core = i < 0;
+            const x = centre.x + (core ? 0 : samples[i * 4]!);
+            const y = centre.y + (core ? 0 : samples[i * 4 + 1]!);
+            const z = centre.z + (core ? 0 : samples[i * 4 + 2]!);
+            const length = Math.hypot(x, y, z);
+            if (length === 0) continue;
+            const scale = SKY / length;
+            centres[used * 3] = x * scale;
+            centres[used * 3 + 1] = y * scale;
+            centres[used * 3 + 2] = z * scale;
+            widths[used] = core ? Math.max(4, Math.min(48, radius * 0.65)) : cluster ? 1.5 + samples[i * 4 + 3]! * 1.6 : Math.min(64, Math.max(2, field * item.radius / length * (nebula ? 0.24 : 0.12)));
+            lights[used * 4] = nebula ? 0.44 : core ? 1 : 0.72;
+            lights[used * 4 + 1] = nebula ? 0.77 : 0.82;
+            lights[used * 4 + 2] = 1;
+            lights[used * 4 + 3] = core ? (count === 0 ? 0.55 : cluster ? 0.12 : 0.48) : samples[i * 4 + 3]! * (cluster ? 0.9 : 0.075);
+            if (core && count > 0 && item.form === "shell") lights[used * 4 + 3] = 0;
+            used += 1;
+          }
+          ranges.set(item.object.id, { start, end: used });
+        }
+        deep.setDrawRange(0, used);
+        for (const name of ["position", "aSize", "aColour"]) deep.getAttribute(name)!.needsUpdate = true;
+      };
+
+      const pick = (x: number, y: number) => {
+        const ray = new T.Vector3(2 * x / size.width - 1, 1 - 2 * y / size.height, 0).unproject(camera).normalize();
+        const direction = { x: ray.x, y: ray.y, z: ray.z };
+        const near = last.body;
+        if (body !== undefined && near !== undefined) {
+          corner.set(...near.offset);
+          if (corner.dot(ray) > 0 && corner.cross(ray).lengthSq() <= 1) return { id: near.id, direction };
+        }
+        let id: string | undefined;
+        let closest = Infinity;
+        let brightest = Infinity;
+        const consider = (key: string, magnitude: number, reach: number): void => {
+          corner.project(camera);
+          if (corner.z < -1 || corner.z > 1 || Math.abs(corner.x) > 1 || Math.abs(corner.y) > 1) return;
+          const pixels = Math.hypot((corner.x + 1) * size.width / 2 - x, (1 - corner.y) * size.height / 2 - y);
+          if (pixels <= reach && (pixels < closest || (pixels === closest && magnitude < brightest))) {
+            closest = pixels;
+            brightest = magnitude;
+            id = key;
+          }
+        };
+        for (let i = 0; i < count; i += 1) {
+          const star = last.sky[i]!;
+          corner.fromArray(positions, i * 3);
+          consider(star.id, star.magnitude, Math.max(6, sizes[i]! / 2));
+        }
+        for (const entry of clouds) {
+          const key = entry.item.object.id;
+          const range = ranges.get(key);
+          if (!range) continue;
+          corner.fromArray(centres, range.start * 3);
+          consider(key, entry.magnitude, Math.max(6, widths[range.start]! / 2));
+        }
+        if (closest <= 6) return { id, direction };
+        // A distant centre can still have visible light under the pointer.
+        for (const entry of clouds) {
+          const key = entry.item.object.id;
+          const range = ranges.get(key);
+          if (!range) continue;
+          for (let i = range.start + 1; i < range.end; i += 1) {
+            corner.fromArray(centres, i * 3);
+            consider(key, entry.magnitude, widths[i]! / 2);
+          }
+        }
+        return { id, direction };
+      };
 
       const dropBody = (): void => {
         if (body === undefined) return;
@@ -142,12 +246,14 @@ export function flightItem(input: FlightSceneInput): Item3D<FlightThree> {
       const place = (): void => {
         const frame = input.frame();
         if (frame.stamp === drawn) return;
+        last = frame;
         drawn = frame.stamp;
         camera.fov = frame.fieldOfView;
         camera.updateProjectionMatrix();
         camera.lookAt(frame.look.x, frame.look.y, frame.look.z);
         camera.updateMatrixWorld();
         const perRadian = size.height / 2 / Math.tan((frame.fieldOfView * RADIANS) / 2);
+        if (frame.eye !== undefined) drawDeep(frame.eye, perRadian);
 
         // The ball, and how much of its star's point is left: all of it while the ball is a speck, none once the ball is wider than a point can be.
         const near = frame.body;
@@ -201,6 +307,7 @@ export function flightItem(input: FlightSceneInput): Item3D<FlightThree> {
       return {
         scene,
         camera,
+        pick,
         get points() {
           return count;
         },
@@ -221,6 +328,7 @@ export function flightItem(input: FlightSceneInput): Item3D<FlightThree> {
         },
         dispose() {
           dropBody();
+          deep.dispose();
           geometry.dispose();
           material.dispose();
         },

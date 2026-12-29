@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- In the flight view, tap a star or a deep-sky object to fly there. Tap empty sky to turn, or tap twice to jump one parsec. / 飛行画面で星や星雲などの天体をタップすると、そこへ飛べます。何もない空をタップすると向きを変え、2回タップすると1パーセク進みます。
+- Fly up to galaxies, nebulae and star clusters in 3D, including M31, M42 and M13. / M31、M42、M13などの銀河、星雲、星団のそばまで飛び、立体で見られます。
+
 ## [1.4.2] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
