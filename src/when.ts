@@ -26,3 +26,17 @@ export function moment(when: When, name = "when"): number {
   } else throw new TypeError(`${name} must be a Date or a number of milliseconds since 1970, got ${typeof when}`);
   throw new RangeError(`${name} must be a valid Date or a finite number of milliseconds since 1970, got ${String(when)}`);
 }
+
+/**
+ * A moment on the date to pass to `nightOf`. In twilight before local noon,
+ * use the previous evening. Eighteen hours back leaves room for a clock change.
+ *
+ * @example
+ * ```ts
+ * nightDate(Date.UTC(2026, 5, 22, 9), "Etc/GMT+7"); // June 21 in Vancouver
+ * ```
+ */
+export function nightDate(ms: number, timeZone?: string): number {
+  const hour = new Intl.DateTimeFormat("en-CA", { timeZone, hourCycle: "h23", hour: "numeric" }).format(ms);
+  return Number(hour) < 12 ? ms - 18 * 3_600_000 : ms;
+}

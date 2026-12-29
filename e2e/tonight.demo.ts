@@ -1,6 +1,6 @@
 // The Tonight page: a place and a moment give the stars above its horizon that can be seen (Sirius on a November night over Vancouver, nothing in its daylight, Polaris gone from Sydney), by country and region or by
 // location, in English and Japanese, and the page fits a phone.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const PAGE = "/hoshi-stars/tonight.html";
 const NIGHT = "t=2026-11-08T10:00:00Z";
@@ -27,7 +27,8 @@ test("pick Canada and British Columbia and see Sirius on a night, no stars in th
   await page.goto(`${PAGE}?country=CA&region=CA-BC&${DAY}`);
   await expect(summary(page)).toContainText("Day at British Columbia");
   await expect(summary(page)).toContainText("no stars visible now");
-  await expect(page.locator('[data-testid="tn-stars"] circle')).toHaveCount(0);
+  await expect(polaris(page)).toHaveAttribute("fill-opacity", "0.25");
+  await expect(names(page)).toHaveCount(0);
   // Use my location: Sydney, where Polaris never rises; the place is not put in the address
   test.skip(browserName === "webkit", "WebKit has no switch for a test location");
   await context.grantPermissions(["geolocation"]);
@@ -135,18 +136,21 @@ test.describe("the sky drawn for that moment, that night or the stars anyway", (
     await page.goto(`${PAGE}?country=CA&region=CA-BC&${DAY}`);
     await expect(row(page)).toHaveText(["That moment", "That night", "Show stars anyway"]);
     await expect(row(page).first()).toHaveAttribute("aria-pressed", "true");
-    // the exact moment: noon by the device's clock, the Sun up, nothing to see
+    // The chart shows where the stars are even when none are visible.
     await expect(drawnLine(page)).toHaveText("Drawn at 12:00 on Nov 8, your device's time (GMT-8).");
     await expect(summary(page)).toContainText("Day at British Columbia");
-    await expect(page.locator('[data-testid="tn-stars"] circle')).toHaveCount(0);
+    await expect(summary(page)).toContainText("Faint dots");
+    await expect(polaris(page)).toHaveAttribute("fill-opacity", "0.25");
+    await expect(names(page)).toHaveCount(0);
     expect(param(page, "daylight")).toBeNull();
     // the stars anyway: the same moment, the stars drawn, and the caption says the Sun is up
     await row(page).nth(2).click();
     await expect.poll(() => param(page, "daylight")).toBe("stars");
     await expect(drawnLine(page)).toContainText("Drawn at 12:00 on Nov 8, your device's time (GMT-8).");
     await expect(drawnLine(page)).toContainText("they are drawn anyway");
+    await expect(summary(page)).toContainText("The chart shows");
     expect(await page.locator('[data-testid="tn-stars"] circle').count()).toBeGreaterThan(300);
-    await expect(polaris(page)).toHaveCount(1);
+    await expect(polaris(page)).toHaveAttribute("fill-opacity", "1");
     // that night: the darkest moment of the night after that date, about solar midnight and not noon; Sirius is only just up then and dimmed by the air, so Capella is the brightest
     await row(page).nth(1).click();
     await expect.poll(() => param(page, "daylight")).toBe("night");
@@ -162,10 +166,27 @@ test.describe("the sky drawn for that moment, that night or the stars anyway", (
     await expect(drawnLine(page)).toContainText("Drawn at 12:00 on Nov 8");
   });
 
+  test("that night keeps the selected time when the Sun is already down", async ({ page }) => {
+    await page.goto(`${PAGE}?country=CA&region=CA-BC&${NIGHT}&daylight=night`);
+    await expect(drawnLine(page)).toHaveText("Drawn at 02:00 on Nov 8, your device's time (GMT-8).");
+    await expect(names(page).first()).toHaveText("Sirius");
+  });
+
+  test("summer twilight on either side of midnight uses the same darkest moment", async ({ page }) => {
+    await page.goto(`${PAGE}?country=CA&region=CA-BC&t=2026-06-21T20:00:00Z&daylight=night`);
+    await expect(drawnLine(page)).toContainText("this is the darkest it gets");
+    const darkest = await drawnLine(page).innerText();
+    for (const time of ["2026-06-22T07:00:00Z", "2026-06-22T10:00:00Z"]) {
+      await page.goto(`${PAGE}?country=CA&region=CA-BC&t=${time}&daylight=night`);
+      await expect(drawnLine(page)).toHaveText(darkest);
+    }
+  });
+
   test("in Japanese the three buttons and the caption are in Japanese, and where the Sun never gets low the caption says so", async ({ page }) => {
     await page.goto(`${PAGE}?country=CA&region=CA-BC&${DAY}&lang=ja`);
     await expect(row(page)).toHaveText(["その時刻", "その夜", "星だけ見る"]);
     await expect(drawnLine(page)).toHaveText("11月8日 12:00 の空です（この端末の時刻、GMT-8）。");
+    await expect(summary(page)).toContainText("薄い点は星の位置を示しています");
     // Svalbard at midsummer: the midnight Sun, so the darkest moment is still day
     await page.goto(`${PAGE}?country=SJ&t=2026-06-21T12:00:00Z&daylight=night`);
     await expect(drawnLine(page)).toContainText("this is the darkest it gets");

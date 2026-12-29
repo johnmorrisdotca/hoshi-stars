@@ -3,277 +3,277 @@
   "entries": {
     ".": {
       "minified": 337605,
-      "gzip": 145820
+      "gzip": 147934
     },
     "./constellations": {
       "minified": 338241,
-      "gzip": 146991
+      "gzip": 148698
     },
     "./lines": {
       "minified": 341597,
-      "gzip": 148728
+      "gzip": 150693
     },
     "./culture": {
       "minified": 757,
-      "gzip": 507
+      "gzip": 505
     },
     "./cultures/western": {
       "minified": 20927,
-      "gzip": 8545
+      "gzip": 8477
     },
     "./cultures/japanese": {
       "minified": 20847,
-      "gzip": 8458
+      "gzip": 8379
     },
     "./cultures/chinese": {
       "minified": 25182,
-      "gzip": 10252
+      "gzip": 10348
     },
     "./sheets": {
       "minified": 375966,
-      "gzip": 161091
+      "gzip": 162821
     },
     "./chart": {
       "minified": 563451,
-      "gzip": 226689
+      "gzip": 227998
     },
     "./chart/element": {
       "minified": 254088,
-      "gzip": 90052,
+      "gzip": 88825,
       "chunks": {
         "count": 4,
         "minified": 381698,
-        "gzip": 164168,
-        "largestGzip": 152234
+        "gzip": 166341,
+        "largestGzip": 154316
       }
     },
     "./chart/define": {
       "minified": 254174,
-      "gzip": 90086,
+      "gzip": 88863,
       "chunks": {
         "count": 4,
         "minified": 381698,
-        "gzip": 163992,
-        "largestGzip": 152058
+        "gzip": 166441,
+        "largestGzip": 154417
       }
     },
     "./my-sky": {
-      "minified": 32163,
-      "gzip": 12879,
+      "minified": 32152,
+      "gzip": 12761,
       "chunks": {
         "count": 2,
         "minified": 358037,
-        "gzip": 154990,
-        "largestGzip": 145928
+        "gzip": 156963,
+        "largestGzip": 148014
       }
     },
     "./my-sky/element": {
-      "minified": 113451,
-      "gzip": 41612,
+      "minified": 113849,
+      "gzip": 41792,
       "chunks": {
         "count": 2,
-        "minified": 359673,
-        "gzip": 155904,
-        "largestGzip": 146844
+        "minified": 359821,
+        "gzip": 157884,
+        "largestGzip": 148937
       }
     },
     "./my-sky/define": {
-      "minified": 113536,
-      "gzip": 41629,
+      "minified": 113934,
+      "gzip": 41818,
       "chunks": {
         "count": 2,
-        "minified": 359673,
-        "gzip": 155904,
-        "largestGzip": 146844
+        "minified": 359821,
+        "gzip": 157884,
+        "largestGzip": 148937
       }
     },
     "./boundaries": {
       "minified": 33456,
-      "gzip": 11365
+      "gzip": 11203
     },
     "./deep-sky": {
       "minified": 15366,
-      "gzip": 6282
+      "gzip": 6266
     },
     "./black-holes": {
       "minified": 64896,
-      "gzip": 23108
+      "gzip": 23256
     },
     "./deep-sky/ngc-ic": {
       "minified": 718640,
-      "gzip": 222128
+      "gzip": 224169
     },
     "./deep-sky/shape": {
       "minified": 5184,
-      "gzip": 2242
+      "gzip": 2225
     },
     "./deep-sky/ngc-ic-shape": {
       "minified": 159237,
-      "gzip": 54078
+      "gzip": 54127
     },
     "./deep-sky/pictures": {
       "minified": 37579,
-      "gzip": 9257
+      "gzip": 9288
     },
     "./deep-sky/members": {
       "minified": 331048,
-      "gzip": 143668
+      "gzip": 145914
     },
     "./projection": {
       "minified": 4161,
-      "gzip": 1687
+      "gzip": 1679
     },
     "./all-sky": {
       "minified": 9467,
-      "gzip": 3424
+      "gzip": 3408
     },
     "./milky-way": {
       "minified": 19810,
-      "gzip": 9693
+      "gzip": 9398
     },
     "./sky": {
       "minified": 5981,
-      "gzip": 2446
+      "gzip": 2424
     },
     "./nearest": {
       "minified": 374861,
-      "gzip": 159261
+      "gzip": 161477
     },
     "./nearby": {
       "minified": 520448,
-      "gzip": 240171
+      "gzip": 244988
     },
     "./faint": {
       "minified": 13626,
-      "gzip": 5958
+      "gzip": 5929
     },
     "./sky-labels": {
       "minified": 354411,
-      "gzip": 154575
+      "gzip": 156285
     },
     "./distance": {
       "minified": 2769,
-      "gzip": 1171
+      "gzip": 1173
     },
     "./door": {
       "minified": 16220,
-      "gzip": 7054
+      "gzip": 7011
     },
     "./star-filter": {
       "minified": 2193,
-      "gzip": 952
+      "gzip": 940
     },
     "./star-filter/bright": {
       "minified": 332282,
-      "gzip": 144554
+      "gzip": 146674
     },
     "./star-filter/bar": {
       "minified": 9465,
-      "gzip": 3530
+      "gzip": 3495
     },
     "./sky-from": {
       "minified": 333005,
-      "gzip": 144518
+      "gzip": 146689
     },
     "./sky-from/nearby": {
       "minified": 852206,
-      "gzip": 383691
+      "gzip": 391089
     },
     "./flight": {
       "minified": 3921,
-      "gzip": 1615
+      "gzip": 1612
     },
     "./flight/places": {
       "minified": 868581,
-      "gzip": 390995
+      "gzip": 397488
     },
     "./flight/element": {
       "minified": 972826,
-      "gzip": 432125,
+      "gzip": 439419,
       "chunks": {
         "count": 2,
         "minified": 742931,
-        "gzip": 190516,
-        "largestGzip": 190169
+        "gzip": 189118,
+        "largestGzip": 188769
       }
     },
     "./flight/define": {
       "minified": 972870,
-      "gzip": 432141,
+      "gzip": 439435,
       "chunks": {
         "count": 2,
         "minified": 742931,
-        "gzip": 190516,
-        "largestGzip": 190169
+        "gzip": 189118,
+        "largestGzip": 188769
       }
     },
     "./constellation-3d": {
       "minified": 345399,
-      "gzip": 150465
+      "gzip": 152249
     },
     "./profile": {
       "minified": 39065,
-      "gzip": 17130
+      "gzip": 17111
     },
     "./portrait": {
       "minified": 9007,
-      "gzip": 3639
+      "gzip": 3601
     },
     "./thumbnails": {
       "minified": 379482,
-      "gzip": 161353
+      "gzip": 163903
     },
     "./constellation-facts": {
       "minified": 377419,
-      "gzip": 160333
+      "gzip": 162797
     },
     "./near-stars": {
       "minified": 36895,
-      "gzip": 8867
+      "gzip": 8918
     },
     "./accuracy": {
       "minified": 4630,
-      "gzip": 1614
+      "gzip": 1620
     },
     "./catalogue": {
       "minified": 338530,
-      "gzip": 146874
+      "gzip": 148823
     },
     "./catalogue/nearby": {
       "minified": 526272,
-      "gzip": 242407
+      "gzip": 247194
     },
     "./catalogue/faint": {
       "minified": 76906,
-      "gzip": 36278
+      "gzip": 37161
     },
     "./exoplanet-hosts": {
       "minified": 39291,
-      "gzip": 8628
+      "gzip": 8677
     },
     "./tonight": {
       "minified": 340863,
-      "gzip": 148420
+      "gzip": 150117
     },
     "./names": {
       "minified": 357571,
-      "gzip": 154609
+      "gzip": 157416
     },
     "./names/named": {
       "minified": 66119,
-      "gzip": 26235
+      "gzip": 26250
     },
     "./names/ngc-ic": {
       "minified": 729894,
-      "gzip": 227381
+      "gzip": 229173
     },
     "./provenance": {
       "minified": 22167,
-      "gzip": 8818
+      "gzip": 8703
     },
     "./provenance/ngc-ic": {
       "minified": 166359,
-      "gzip": 40341
+      "gzip": 40290
     }
   }
 }
