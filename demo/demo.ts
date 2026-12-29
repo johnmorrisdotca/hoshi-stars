@@ -50,6 +50,7 @@ import { starProfile } from "../src/profile.ts";
 import { starComparison, starPortrait } from "../src/portrait.ts";
 import { starCode, starFrameCode, starHeightFor, starQuery, type StarChoice } from "./star-code.ts";
 import { showPictureCredits } from "./picture-credits.ts";
+import { chartOutput } from "./chart-output.ts";
 import { lookOf } from "../src/chart/sky-labels-svg.ts";
 import { createOverlay, LOOK_IDS, lookIdOf, type LookId } from "./sky-overlay.ts";
 import { CONSTELLATION_LINES_ATTRIBUTE, lineStrengthFromAttribute, STAR_NAMES_ATTRIBUTES, starNamesFromAttributes, type SkyProjector, type StarNamesSettings } from "../src/sky-labels.ts";
@@ -191,6 +192,7 @@ function writeView(): void {
 
 // ----- drawing -----
 const svg = $("chart") as unknown as SVGSVGElement;
+const output = chartOutput(svg, say);
 const box = $("chart-box");
 let width = Math.max(200, Math.round(box.clientWidth)) || 800;
 let height = Math.max(200, Math.round(box.clientHeight)) || 560;
@@ -238,7 +240,9 @@ function draw(): void {
   overlay.update(projector, { width, height }, keepClear);
   const layered = limit === undefined || sky !== undefined ? undefined : layersFor(limit);
   const nearby = sky === undefined ? nearbyFor(layers, schedule) : undefined;
-  const out = chart({ ...view, nearby, overlay: overlay.on ? { lines: overlay.lines, names: layered === undefined ? overlay.names : undefined } : undefined, ...(layered === undefined ? {} : { distance: { layers: layered, colours: BAND_COLOURS, uncertain: UNCERTAIN_COLOUR } }), width, height, magnitude, filter, layers, lang: lang(), keepClear, highlight: hover ?? pickedConstellation(), showUncertainty, bodies: showBodies ? SAMPLE_BODIES : undefined, culture, near: nearKeys, picked: picked !== null && picked.slice(0, 1) !== "C" && picked.slice(0, 1) !== "B" && picked.slice(0, 1) !== "N" ? picked.slice(2) : undefined, pickedHole: picked?.startsWith("B:") ? picked.slice(2) : undefined, sky, faint, catalogue: fetcher.catalogue(), shapeOf: fetcher.shapeOf(), readyPictures: fetcher.ready, pictureBase: "./", previousPictures: chosenPictures });
+  const options = { ...view, nearby, overlay: overlay.on ? { lines: overlay.lines, names: layered === undefined ? overlay.names : undefined } : undefined, ...(layered === undefined ? {} : { distance: { layers: layered, colours: BAND_COLOURS, uncertain: UNCERTAIN_COLOUR } }), width, height, magnitude, filter, layers, lang: lang(), keepClear, highlight: hover ?? pickedConstellation(), showUncertainty, bodies: showBodies ? SAMPLE_BODIES : undefined, culture, near: nearKeys, picked: picked !== null && picked.slice(0, 1) !== "C" && picked.slice(0, 1) !== "B" && picked.slice(0, 1) !== "N" ? picked.slice(2) : undefined, pickedHole: picked?.startsWith("B:") ? picked.slice(2) : undefined, sky, faint, catalogue: fetcher.catalogue(), shapeOf: fetcher.shapeOf(), readyPictures: fetcher.ready, pictureBase: "./", previousPictures: chosenPictures };
+  const out = chart(options);
+  output(options);
   chosenPictures = new Set(out.wanted);
   // names were kept clear of the line as it was: when it changes, draw once more so that they keep clear of it as it is now
   if (showPictureCredits($("picture-credits"), out.pictures, lang() === "ja")) schedule();

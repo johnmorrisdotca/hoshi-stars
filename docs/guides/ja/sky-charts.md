@@ -9,6 +9,12 @@ description: 7種類の図法で、星、星座の線、境界を平らな図に
 
 パッケージが返すのは星図の数値と計算で、描くのはあなたです（SVG、キャンバス、印刷など）。[デモ](https://johnmorrisdotca.github.io/hoshi-stars/)がその一例で、ソースはリポジトリの`demo/demo.ts`と`src/chart/`にあります。
 
+## 望遠鏡で観察するとき
+
+デモの星図の下にある**夜間の赤い表示**を選ぶと、ページが暗くなり、赤い光で表示されます。**PNGで保存**または**SVGで保存**を選ぶと、今の色で星図を保存できます。写真が表示されているときは、写真と出典も一緒に保存します。
+
+**用紙**で**A4**または**レター**を選び、**星図を印刷**を押します。白い紙に黒で、経緯線と名前を入れた星図を印刷します。写真と天の川は省きます。用紙の向きは星図に合わせて自動で決まります。
+
 ## 7種類の図法
 
 `/projection`には、`stereographic`、`orthographic`、`gnomonic`、`equidistant`、`equirectangular`、`mollweide`、`hammer`があります。`project(kind, point, { centre, scale })`は空の点の図上の位置を返し、`unproject`はその逆です。

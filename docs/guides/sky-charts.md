@@ -9,6 +9,12 @@ description: Draw stars, constellation lines and boundaries on a flat chart with
 
 The package provides the data and calculations for a chart, and you do the drawing (SVG, canvas or print). The [demo](https://johnmorrisdotca.github.io/hoshi-stars/) is one example. Its source is in `demo/demo.ts` and `src/chart/` in the repository.
 
+## At the telescope
+
+Turn on **Red night mode** below the chart in the demo to dim the page and show it in red. Choose **Save PNG** or **Save SVG** to keep the view in its current colours. If the chart shows photos, the file includes them and their credits.
+
+Choose **A4** or **Letter** under **Paper**, then **Print chart**. The printout uses black ink on white paper and adds the coordinate grid and names. It leaves out the photos and the Milky Way. The demo picks the paper orientation to match the chart.
+
 ## The seven projections
 
 `/projection` has `stereographic`, `orthographic`, `gnomonic`, `equidistant`, `equirectangular`, `mollweide` and `hammer`. `project(kind, point, { centre, scale })` returns the chart position of a point in the sky, and `unproject` does the reverse:
