@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - **Meteor showers.** In My sky and Tonight, see where meteors appear to come from and how many you might see in an hour. Play a short illustration of the streaks. / **流星群。** 「空を見上げる」と「今夜見える星」で、流れ星がどこから飛んでくるように見えるか、1時間に何個くらい見えるかを確かめられます。流れ星の動きもアニメーションで見られます。
+- The chart counts stars that pass all the filters and ignores taps and hover behind the ridge. In My sky, a target chosen off screen is reached at once. A turn follows the target's latest position. / 星図では、すべての条件に合う星を数えます。丘の裏の星はタップやマウスで選べません。「空を見上げる」では、画面外で天体を選ぶとすぐにそちらを向きます。向きを変えている間に天体が動くと、新しい位置に合わせます。
 - Adjust the Milky Way's brightness and add zodiacal light and a low ridge on the chart and in My sky. The live sky now rests until you change the view, return to the page or turn on twinkling. / 星図と「空を見上げる」で天の川の明るさを調整し、黄道光と地平線の低い丘を表示できます。現在の空は、視点を変えるか、ページに戻るか、星のまたたきをオンにしたときに描き直します。
 - Try twilight colours and compare dark skies with city skies on the chart and in My sky. In live My sky, you can also turn on twinkling. / 星図と「空を見上げる」で、朝夕の空の色を試したり、暗い空と街の空を見比べたりできます。「空を見上げる」で現在の空を見るときは、星のまたたきもオンにできます。
 

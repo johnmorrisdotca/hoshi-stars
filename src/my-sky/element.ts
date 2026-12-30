@@ -532,7 +532,7 @@ export class HoshiMySkyElement extends Base {
     this.#placed = placeStars(this.#frameOf);
     this.#version += 1;
     this.#schedule();
-    if (this.#toGlide && this.#report.target !== null) {
+    if ((this.#toGlide || this.#glide !== undefined) && this.#report.target !== null) {
       this.#toGlide = false;
       this.#startGlide();
     }
@@ -590,7 +590,7 @@ export class HoshiMySkyElement extends Base {
     } else found(first);
   }
 
-  /** Turn the view to the target: an object is centred and a constellation is framed whole; the view glides there, or jumps when the reader prefers reduced motion, the page is hidden or the element has no size yet (a dialog not yet open). */
+  /** Turn the view to the target, or jump there when motion is reduced or the sky is hidden. */
   #startGlide(): void {
     const target = this.#report?.target;
     const resolved = this.#resolved;
@@ -604,8 +604,13 @@ export class HoshiMySkyElement extends Base {
       to = viewOfGroup(resolved.figure.stars.map((star) => ({ ...frame.fromJ2000(star.rightAscension, star.declination, spot) })));
     }
     const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-    if (reduced || this.ownerDocument.visibilityState !== "visible" || this.#size.width === 0 || this.#size.height === 0) {
+    if (reduced || this.ownerDocument.visibilityState !== "visible" || (this.#sight !== undefined && !this.#inSight) || this.#size.width === 0 || this.#size.height === 0) {
       this.#land(to);
+      return;
+    }
+    // A clock refresh can move the target during a turn. Keep the original arrival time.
+    if (this.#glide !== undefined) {
+      this.#glide.to = to;
       return;
     }
     const turn = Math.abs(((((to.heading - from.heading) % 360) + 540) % 360) - 180) + Math.abs(to.pitch - from.pitch);
@@ -620,7 +625,6 @@ export class HoshiMySkyElement extends Base {
     if (glide.began < 0) glide.began = now;
     const fraction = (now - glide.began) / glide.duration;
     if (fraction >= 1) {
-      this.#glide = undefined;
       this.#land(glide.to);
       return;
     }
@@ -631,6 +635,7 @@ export class HoshiMySkyElement extends Base {
 
   /** The view has arrived (or jumped): set it, tell the view controller and the page, and draw once. */
   #land(to: SkyView): void {
+    this.#glide = undefined;
     this.#moved(to, true);
     this.#hands?.sync();
     this.#reached(true);

@@ -392,6 +392,36 @@ test("the freeze rule: at rest nothing is drawn and no frame is asked for; the s
   expect((await stats(page)).draws).toBe(after);
 });
 
+test("a live turn follows the updated Moon and a target off screen arrives without a draw", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.setFixedTime(new Date(EVENING_MS));
+  await ready(page, "place=vancouver");
+  await sky(page).evaluate((el) => el.setAttribute("data-twinkle", ""));
+  const start = (await stats(page)).draws;
+  await expect.poll(async () => (await stats(page)).draws).toBeGreaterThan(start + 1);
+  await listen(page);
+  await sky(page).evaluate((el) => {
+    const live = el as SkyElement;
+    live.target = "moon";
+    live.time = new Date(Date.now() + 3_600_000);
+  });
+  await expect.poll(async () => (await heard(page)).length).toBe(1);
+  const moon = await aimed(page);
+  expect(gap((await view(page)).heading, moon!.azimuth)).toBeLessThan(0.5);
+  await sky(page).evaluate((el) => {
+    const live = el as SkyElement;
+    live.time = null;
+    el.style.transform = "translateY(6000px)";
+  });
+  await untilStill(page, async (p) => (await stats(p)).draws, { quietMs: 500 });
+  const away = (await stats(page)).draws;
+  await listen(page);
+  await aim(page, "sun");
+  expect(await heard(page)).toEqual([expect.objectContaining({ target: "sun", reached: true })]);
+  expect((await stats(page)).gliding).toBe(false);
+  expect((await stats(page)).draws).toBe(away);
+});
+
 test("a glide asks for one frame at a time, stops once it has arrived, and a hand on the sky stops it and says it did not get there", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "the timings of a glide are held to in Chromium");
   await page.addInitScript(COUNT_SCRIPT);

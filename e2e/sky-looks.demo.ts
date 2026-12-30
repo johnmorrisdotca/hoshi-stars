@@ -41,8 +41,34 @@ test("the chart compares a dark sky, a city and twilight without changing the li
   expect(page.url()).toBe(url);
 });
 
+test("the count uses both the brightness and distance limits in a city sky", async ({ page }) => {
+  await page.goto("/hoshi-stars/?lang=en&layers=milky&mag=6&mlim=1");
+  await expect(page.locator("#shown")).toHaveText("15 stars shown");
+  await slide(page, "#bortle", 9);
+  await expect(page.locator("#bortle-out")).toContainText("3.5");
+  await expect(page.locator("#shown")).toHaveText("15 stars shown");
+  await page.goto("/hoshi-stars/?lang=en&layers=milky&mag=6&mlim=1&dmax=1");
+  await expect(page.locator("#shown")).toHaveText("0 stars shown");
+});
+
+test("the ridge hides Arcturus from both hover and taps", async ({ page }) => {
+  await page.goto("/hoshi-stars/?lang=en&ra=213.915&dec=19.18&mag=6&layers=milky");
+  const chart = page.locator("#chart");
+  await expect(chart.locator("circle").first()).toBeVisible();
+  await page.locator("#horizon").click();
+  await expect(chart.locator('image[data-layer="horizon"]')).toHaveCount(1);
+  await chart.hover();
+  await expect(page.locator("#under")).toHaveText("");
+  await chart.click();
+  expect(new URL(page.url()).searchParams.get("pick")).toBeNull();
+  await page.locator("#horizon").click();
+  await expect(chart.locator('image[data-layer="horizon"]')).toHaveCount(0);
+  await chart.click();
+  await expect.poll(() => new URL(page.url()).searchParams.get("pick")).toBe("S:5340");
+});
+
 test("the chart keeps the sample sky behind the stars and the ridge in front", async ({ page }) => {
-  await page.goto("/hoshi-stars/?lang=en&layers=milky&mag=6");
+  await page.goto("/hoshi-stars/?lang=en&layers=milky&mag=6&ra=90&dec=23.44&zoom=1");
   const url = page.url();
   const glow = page.locator('#chart image[data-layer="zodiacal"]');
   const ridge = page.locator('#chart image[data-layer="horizon"]');
@@ -56,6 +82,26 @@ test("the chart keeps the sample sky behind the stars and the ridge in front", a
   await expect(ridge).toHaveAttribute("href", /^data:image\/png;base64,/);
   await expect(page.locator('#chart image[data-layer="zodiacal"] ~ g > circle').first()).toBeVisible();
   await expect(page.locator("#chart > :last-child")).toHaveAttribute("data-layer", "horizon");
+  // The centre is on the ecliptic. The left edge looks east, below the ridge.
+  const alpha = (href: string) => page.evaluate(async (url) => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(image, 0, 0);
+    const row = Math.floor(canvas.height / 2);
+    return {
+      centre: ctx.getImageData(Math.floor(canvas.width / 2), row, 1, 1).data[3],
+      left: ctx.getImageData(Math.floor(canvas.width / 10), row, 1, 1).data[3],
+    };
+  }, href);
+  expect(await alpha((await ridge.getAttribute("href"))!)).toEqual({ centre: 0, left: 255 });
+  const light = await alpha((await glow.getAttribute("href"))!);
+  expect(light.centre).toBeGreaterThan(0);
+  expect(light.left).toBe(0);
   await slide(page, "#bortle", 9);
   await expect(glow).toHaveCount(0);
   await expect(ridge).toHaveCount(1);

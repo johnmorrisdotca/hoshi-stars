@@ -132,7 +132,12 @@ test("the live sky rests between changes and twinkling stops out of sight, with 
   await expect.poll(draws).toBeGreaterThan(hidden + 1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(button).toBeDisabled();
+  const reduced = await draws();
+  await sky.evaluate((el) => el.setAttribute("data-twinkle", ""));
+  await sky.scrollIntoViewIfNeeded();
+  await expect.poll(draws).toBeGreaterThan(reduced);
   await rests();
+  await sky.evaluate((el) => el.removeAttribute("data-twinkle"));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await button.click();
   await sky.scrollIntoViewIfNeeded();

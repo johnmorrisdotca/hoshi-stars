@@ -203,16 +203,18 @@ const looks = skyControls(say, () => {
 });
 const skyAppearance = () => sky === undefined && limit === undefined ? looks.look() : undefined;
 
-function shadeChart(look: ReturnType<typeof looks.look>): void {
+let covered: ((x: number, y: number) => boolean) | undefined;
+function shadeChart(look: ReturnType<typeof looks.look>) {
   const strength = look.milky * looks.milky.valueAsNumber / 100;
   if (strength !== 1) svg.querySelector('[data-layer="milky"]')?.setAttribute("opacity", String(strength));
-  shadeSample(svg, view, width, height, looks.dust() ? look.milky : 0, looks.ridge());
-  if (look.colours === undefined) return;
+  const below = shadeSample(svg, view, width, height, looks.dust() ? look.milky : 0, looks.ridge());
+  if (look.colours === undefined) return below;
   const rgb = (channels: number[]) => `rgb(${channels.map(Math.round).join(",")})`;
   const { zenith, horizon } = look.colours;
   const ground = svg.querySelector("rect")!;
   ground.setAttribute("fill", "url(#hoshi-twilight)");
   ground.insertAdjacentHTML("beforebegin", `<defs><linearGradient id="hoshi-twilight" x2="0" y2="1"><stop stop-color="${rgb(zenith)}"/><stop offset="1" stop-color="${rgb(horizon)}"/></linearGradient></defs>`);
+  return below;
 }
 const output = chartOutput(svg, say);
 const box = $("chart-box");
@@ -278,7 +280,6 @@ function draw(): void {
   const kept = new Map<string, Element>();
   svg.querySelectorAll("image[data-pic]").forEach((node) => { kept.set(node.getAttribute("data-pic")!, node); });
   svg.innerHTML = out.svg;
-  if (look !== undefined) shadeChart(look);
   const example = picked === null || sky !== undefined ? undefined : examples?.get(picked);
   if (example !== undefined) {
     const at = toScreen(view, width, height, example);
@@ -301,7 +302,9 @@ function draw(): void {
     old.setAttribute("opacity", node.getAttribute("opacity")!);
     node.replaceWith(old);
   });
-  hits = out.hits;
+  const below = look === undefined ? undefined : shadeChart(look);
+  covered = below;
+  hits = below === undefined ? out.hits : out.hits.filter((hit) => !below(hit.x, hit.y));
   if (out.wanted.length > 0) {
     fetcher.want(out.wanted);
     if (out.wanted.some((id) => !id.startsWith("M"))) void fetcher.loadTier();
@@ -416,8 +419,14 @@ function pressed(): void {
   $("magnitude-out").textContent = magnitude.toFixed(1);
   distancePanel();
   filterPanel();
-  const sample = Math.min(magnitude, skyAppearance()?.limit ?? Infinity);
-  $("shown").textContent = limit !== undefined && sky === undefined && layersFor(limit) !== undefined ? say("distShown").replace("{n}", layersFor(limit)!.things.length.toLocaleString(lang())).replace("{limit}", limit === Infinity ? say("distAllWords") : say("distLimitText").replace("{n}", limit.toLocaleString(lang()))) : `${(sky === undefined ? stars({ magnitude: sample }).length : sky.filter((star) => star.magnitude <= magnitude).length).toLocaleString(lang())} ${say("sampleCount")}`;
+  const bands = limit === undefined || sky !== undefined ? undefined : layersFor(limit);
+  if (bands !== undefined && limit !== undefined) {
+    $("shown").textContent = say("distShown").replace("{n}", bands.things.length.toLocaleString(lang())).replace("{limit}", limit === Infinity ? say("distAllWords") : say("distLimitText").replace("{n}", limit.toLocaleString(lang()));
+  } else {
+    const sample = { ...filter, magnitudeLimit: Math.min(magnitude, filter.magnitudeLimit ?? Infinity, skyAppearance()?.limit ?? Infinity) };
+    const count = sky === undefined ? brightCount(sample).shown : sky.filter((star) => starPasses(sample, star.magnitude, star.lightYears)).length;
+    $("shown").textContent = `${count.toLocaleString(lang())} ${say("sampleCount")}`;
+  }
   fromChoices();
 }
 /** The names and lines row: which choice is on in each group. */
@@ -675,7 +684,7 @@ $("reset").addEventListener("click", () => {
 
 /** The figure of the sky culture under a pixel: an asterism near a line or star of it, else (in a sky with constellations) the constellation whose boundary holds the pixel. */
 function figureAt(x: number, y: number): CultureFigure | undefined {
-  if (sky !== undefined) return undefined;
+  if (sky !== undefined || covered?.(x, y)) return undefined;
   const near = figureUnder(view, width, height, x, y, culture);
   if (near !== undefined) return near;
   if (culture.id === "chinese") return undefined;
@@ -693,6 +702,7 @@ function hovering(at: Touch): void {
 }
 
 function tap(x: number, y: number): void {
+  if (covered?.(x, y)) return;
   let best: Hit | undefined;
   let near = 22 * 22;
   for (const hit of hits) {

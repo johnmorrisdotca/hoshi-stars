@@ -7,14 +7,15 @@ import { SAMPLE_BODIES_MOMENT } from "./bodies-sample.ts";
 
 /**
  * Shade the chart's sample sky in the current projection. The glow goes
- * behind the stars and the silhouette in front of them.
+ * behind the stars and the silhouette in front of them. Return the ridge
+ * test for this frame so picking uses the same sky as the drawing.
  *
  * @example
  * ```ts no-run
  * shadeSample(svg, view, 800, 600, 1, true);
  * ```
  */
-export function shadeSample(svg: SVGSVGElement, view: View, width: number, height: number, light: number, horizon: boolean): void {
+export function shadeSample(svg: SVGSVGElement, view: View, width: number, height: number, light: number, horizon: boolean): ((x: number, y: number) => boolean) | undefined {
   if (!horizon && light === 0) return;
   const ms = Date.parse(SAMPLE_BODIES_MOMENT);
   const frame = localFrame({ latitude: 0, longitude: 0 }, ms);
@@ -29,13 +30,18 @@ export function shadeSample(svg: SVGSVGElement, view: View, width: number, heigh
   const sky = ctx.createImageData(canvas.width, canvas.height);
   const ground = ctx.createImageData(canvas.width, canvas.height);
   const ray = { east: 0, north: 0, up: 0 };
+  function directionAt(x: number, y: number) {
+    const point = fromScreen(view, width, height, x, y);
+    return point === undefined ? undefined : frame.fromJ2000(point.rightAscension, point.declination, ray);
+  }
+  const below = (east: number, north: number, up: number) => up < Math.sin(ridgeHeight(Math.atan2(east, north) * 180 / Math.PI) * Math.PI / 180);
   for (let row = 0; row < canvas.height; row++) {
     for (let col = 0; col < canvas.width; col++) {
-      const point = fromScreen(view, width, height, (col + 0.5) * width / canvas.width, (row + 0.5) * height / canvas.height);
-      if (point === undefined) continue;
-      const { east, north, up } = frame.fromJ2000(point.rightAscension, point.declination, ray);
+      const at = directionAt((col + 0.5) * width / canvas.width, (row + 0.5) * height / canvas.height);
+      if (at === undefined) continue;
+      const { east, north, up } = at;
       const i = (row * canvas.width + col) * 4;
-      if (horizon && up < Math.sin(ridgeHeight(Math.atan2(east, north) * 180 / Math.PI) * Math.PI / 180)) {
+      if (horizon && below(east, north, up)) {
         ground.data[i] = 3;
         ground.data[i + 1] = 5;
         ground.data[i + 2] = 9;
@@ -53,7 +59,12 @@ export function shadeSample(svg: SVGSVGElement, view: View, width: number, heigh
     return `<image data-layer="${name}" pointer-events="none" width="${width}" height="${height}" preserveAspectRatio="none" href="${canvas.toDataURL()}"/>`;
   };
   if (light > 0) svg.querySelector("rect")!.insertAdjacentHTML("afterend", layer("zodiacal", sky));
-  if (horizon) svg.insertAdjacentHTML("beforeend", layer("horizon", ground));
+  if (!horizon) return;
+  svg.insertAdjacentHTML("beforeend", layer("horizon", ground));
+  return (x, y) => {
+    const at = directionAt(x, y);
+    return at !== undefined && below(at.east, at.north, at.up);
+  };
 }
 
 /** The controls stay on this page, outside the chart and place settings.
