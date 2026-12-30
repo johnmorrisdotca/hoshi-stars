@@ -188,6 +188,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
   const aboveRidge = (body: { altitude: number; azimuth: number }): boolean => !scene.horizon || body.altitude >= ridgeHeight(body.azimuth);
 
   // the horizon, a line round the whole sky with a tick every 15 degrees
+  // The canvas keeps the last frame's ends and joins: start each frame the same.
+  ctx.lineCap = "butt";
+  ctx.lineJoin = "miter";
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = "rgba(210, 225, 255, 0.45)";
   ctx.beginPath();
