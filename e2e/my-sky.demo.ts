@@ -66,7 +66,7 @@ test("the Geminids move with the view and disappear by day", async ({ page }) =>
   await expect(marker).not.toHaveAttribute("transform", initial!);
   await sky(page).evaluate((el) => el.setAttribute("time", "2026-12-14T20:00:00Z"));
   await expect(marker).toHaveCount(0);
-  await expect(note).toContainText("見える流星群はありません");
+  await expect(note).toContainText("流星群の流星は見えません");
 });
 
 test("a clock redraw keeps the streak and a turn clears it", async ({ page }) => {
@@ -75,6 +75,9 @@ test("a clock redraw keeps the streak and a turn clears it", async ({ page }) =>
   await page.locator("#meteors").click();
   const play = page.locator("#streaks");
   await expect(play).toHaveText("Play streaks");
+  // The click can scroll the sky out of sight, which stops the streaks.
+  await sky(page).scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await play.evaluate((button: HTMLButtonElement) => {
     Math.random = () => 0.5;
     button.click();

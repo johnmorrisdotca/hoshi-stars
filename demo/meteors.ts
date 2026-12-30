@@ -164,7 +164,9 @@ export function attachMeteors(host: HTMLElement, turned?: HoshiMySkyElement): (s
     if (turned === undefined || aimed === undefined) return;
     const lang = document.documentElement.lang === "ja" ? "ja" : "en";
     const towards = mySkyWords(lang).direction[compassPoint(aimed.heading)];
-    turned.setAttribute("data-facing", words().meteor_toward.replace("{direction}", towards).replace("{name}", showerName(aimed.rate)));
+    const facing = words().meteor_toward.replace("{direction}", towards).replace("{name}", showerName(aimed.rate));
+    // Writing the same words again would redraw the sky, which calls this again.
+    if (turned.getAttribute("data-facing") !== facing) turned.setAttribute("data-facing", facing);
   }
 
   function leave(): void {

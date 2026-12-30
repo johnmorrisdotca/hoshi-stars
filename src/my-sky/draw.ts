@@ -178,8 +178,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
   const words = mySkyWords(lang);
   const sunDirection = directionOf(report.sun.altitude, report.sun.azimuth);
   const sunAltitude = scene.daylight ? -90 : report.sun.altitude;
-  const look = scene.bortle || scene.twilight || scene.zodiacal || scene.milky !== undefined ? skyLook(scene.bortle ?? 0, sunAltitude) : undefined;
-  const limit = Math.min(scene.daylight ? 6 : report.limit, look?.limit ?? Infinity);
+  const look = scene.bortle || scene.twilight || scene.zodiacal || scene.milky ? skyLook(scene.bortle ?? 0, sunAltitude) : undefined;
+  const limit = Math.min(scene.daylight ? 6 : report.limit, scene.bortle ? look!.limit : Infinity);
   ctx.clearRect(0, 0, width, height);
   paintBackdrop(ctx, scene, sunDirection, sunAltitude, look);
 
