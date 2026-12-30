@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Choose **Constellation** or **By distance** on the same 3D page. Old `layers-3d.html` links open the distance view with their settings. / 同じ立体図のページで「星座」と「距離で見る」を切り替えられます。以前の `layers-3d.html` のリンクは、設定を引き継いで「距離で見る」を開きます。
 - **Meteor showers.** In My sky and Tonight, see where meteors appear to come from and how many you might see in an hour. Play a short illustration of the streaks. / **流星群。** 「空を見上げる」と「今夜見える星」で、流れ星がどこから飛んでくるように見えるか、1時間に何個くらい見えるかを確かめられます。流れ星の動きもアニメーションで見られます。
 - The chart counts stars that pass all the filters and ignores taps and hover behind the ridge. In My sky, a target chosen off screen is reached at once. A turn follows the target's latest position. / 星図では、すべての条件に合う星を数えます。丘の裏の星はタップやマウスで選べません。「空を見上げる」では、画面外で天体を選ぶとすぐにそちらを向きます。向きを変えている間に天体が動くと、新しい位置に合わせます。
 - Adjust the Milky Way's brightness and add zodiacal light and a low ridge on the chart and in My sky. The live sky now rests until you change the view, return to the page or turn on twinkling. / 星図と「空を見上げる」で天の川の明るさを調整し、黄道光と地平線の低い丘を表示できます。現在の空は、視点を変えるか、ページに戻るか、星のまたたきをオンにしたときに描き直します。
@@ -20,7 +21,6 @@
 - The demo calls the star HR 5958 by its name, T CrB. / デモで、星 HR 5958 を T CrB という名前で表示します。
 - On a phone the star filters on the My sky and Flight pages start folded so the sky shows. When they are open on My sky, the lines about where you are facing stay above them. / スマートフォンでは、「空を見上げる」と「星の間を飛ぶ」のページの星の絞り込みは、空が見えるようにたたんで始まります。「空を見上げる」で開いているときも、向いている方角の表示は隠れません。
 - The Milky Way photo planner in Explore shows when the galactic centre is above the horizon, where to aim your camera and how moonlight changes the view. / 「見てまわる」の天の川の撮影プランで、天の川の中心部が地平線の上に出ている時間帯、カメラを向ける方角、月明かりで空の見え方がどう変わるかがわかります。
-- Choose **Constellation** or **By distance** on the same 3D page. Old `layers-3d.html` links open the distance view with their settings. / 同じ立体図のページで「星座」と「距離で見る」を切り替えられます。以前の `layers-3d.html` のリンクは、設定を引き継いで「距離で見る」を開きます。
 
 ## [1.5.0] - 2026-12-28
 
