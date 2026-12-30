@@ -421,7 +421,7 @@ function pressed(): void {
   filterPanel();
   const bands = limit === undefined || sky !== undefined ? undefined : layersFor(limit);
   if (bands !== undefined && limit !== undefined) {
-    $("shown").textContent = say("distShown").replace("{n}", bands.things.length.toLocaleString(lang())).replace("{limit}", limit === Infinity ? say("distAllWords") : say("distLimitText").replace("{n}", limit.toLocaleString(lang()));
+    $("shown").textContent = say("distShown").replace("{n}", bands.things.length.toLocaleString(lang())).replace("{limit}", limit === Infinity ? say("distAllWords") : say("distLimitText").replace("{n}", limit.toLocaleString(lang())));
   } else {
     const sample = { ...filter, magnitudeLimit: Math.min(magnitude, filter.magnitudeLimit ?? Infinity, skyAppearance()?.limit ?? Infinity) };
     const count = sky === undefined ? brightCount(sample).shown : sky.filter((star) => starPasses(sample, star.magnitude, star.lightYears)).length;
