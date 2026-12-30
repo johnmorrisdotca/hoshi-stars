@@ -50,7 +50,7 @@ const BACK = [{ href: "./", say: "pageMap" }, { href: "./#explore", say: "pageEx
 /** The Explore tab: every page of the site, by kind, with a constellation's picture on its card. A page's name is its `page…` word, and its line the `ex_…` word of the same end. */
 const EXPLORE: readonly { say: string; pages: readonly (readonly [file: string, word: string, picture: string])[] }[] = [
   { say: "ex_look", pages: [["whole-sky", "WholeSky", "Cyg"], ["constellations", "Gallery", "Ori"], ["constellation-list", "List", "Cas"], ["tonight", "Tonight", "Peg"], ["my-sky", "MySky", "UMa"], ["milky-way", "Milky", "Sgr"], ["markers", "Markers", "Gem"]] },
-  { say: "ex_space", pages: [["constellation-3d", "Space", "Leo"], ["layers-3d", "Distance", "Tau"], ["flight", "Flight", "Lyr"]] },
+  { say: "ex_space", pages: [["constellation-3d", "Space", "Leo"], ["flight", "Flight", "Lyr"]] },
   { say: "ex_learn", pages: [["life", "Life", "Sco"], ["birthday", "Birthday", "Sgr"], ["quiz", "Quiz", "Aql"], ["planisphere", "Wheel", "UMi"], ["tap-dots", "Tap", "Del"], ["kids", "Kids", "Cru"]] },
 ];
 
@@ -173,7 +173,7 @@ export function renderConstellationPage(file: string, title: string, description
     .replace("<!--family:scripts-->", `<script src="family-boot.js"></script>\n    <script type="module" src="kazoku-parts.js"></script>\n    <script type="module" src="js/${script}.js"></script>`);
 }
 
-/** The constellation in 3D page. */
+/** The 3D space page. */
 export function renderSpace(): string {
   const html = readFileSync(new URL("../demo/constellation-3d.html", import.meta.url), "utf8");
   const words = ALL_WORDS.en as Record<string, string>;
@@ -186,17 +186,9 @@ export function renderSpace(): string {
     .replace("<!--family:scripts-->", `<script src="family-boot.js"></script>\n    <script type="module" src="kazoku-parts.js"></script>\n    <script type="module" src="js/constellation-3d.js"></script>`);
 }
 
-/** The sky by distance in 3D page. */
+/** The old address for the sky by distance. */
 export function renderLayers(): string {
-  const html = readFileSync(new URL("../demo/layers-3d.html", import.meta.url), "utf8");
-  const words = ALL_WORDS.en as Record<string, string>;
-  const japanese = ALL_WORDS.ja as Record<string, string>;
-  return frame(html, words["ly_title"]!, words["ly_description"]!, japanese["ly_title"], japanese["ly_description"])
-    .replace("<!--family:head-->", familyHead({ id, title: words["ly_title"]!, description: words["ly_description"]! }))
-    .replace("<!--family:header-->", header("layers-3d.html"))
-    .replace("<!--family:unreviewed-->", familyUnreviewed({ id }))
-    .replace("<!--family:footer-->", () => footer)
-    .replace("<!--family:scripts-->", `<script src="family-boot.js"></script>\n    <script type="module" src="kazoku-parts.js"></script>\n    <script type="module" src="js/layers-3d.js"></script>`);
+  return frameFile("layers-3d.html");
 }
 
 /** The classic script that defines familyLanguage and fills the header. An external file, so the page's script policy stays 'self'. It tells the page's own script when the language changes. */

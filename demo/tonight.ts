@@ -4,10 +4,13 @@ import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
 import { countries, countryName } from "@johnmorrisdotca/kuni";
 import { facts } from "@johnmorrisdotca/kuni/facts";
 import { WORDS } from "../scripts/page-words.ts";
+import { altitudeAzimuth } from "../src/my-sky/frame.ts";
 import { starColour } from "../src/stars.ts";
 import { nightOf, type SkyLimit, starsBelowHorizon, sunAltitude, type TonightSky, type Twilight, twilightOf, type VisibleStar, visibleStars } from "../src/tonight.ts";
 import { nightDate } from "../src/when.ts";
 import { hrName } from "./hr-name.ts";
+import { direction } from "./meteor-track.ts";
+import { attachMeteors } from "./meteors.ts";
 import { REGION_COUNTRIES, regionFlag, regionPoints } from "./places.ts";
 import { attachSkyPlay } from "./sky-play.ts";
 
@@ -86,6 +89,7 @@ function placeName(): string {
 const SIZE = 400;
 const MIDDLE = SIZE / 2;
 const RADIUS = 176;
+const showers = attachMeteors($("#tn-chart"));
 const BACKGROUND: Record<Twilight, string> = { day: "#7aa6d8", civil: "#3f5f92", nautical: "#223a66", astronomical: "#142241", night: "#0a1226" };
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -199,6 +203,7 @@ async function render(): Promise<void> {
   if (spot === null) {
     $("#tn-summary").textContent = say("tn_pick");
     $("#tn-chart").replaceChildren();
+    showers(null);
     $("#tn-rows").replaceChildren();
     $(".tn-list-box").hidden = true;
     $("#tn-drawn").textContent = "";
@@ -223,7 +228,28 @@ async function render(): Promise<void> {
   const summary = state.daylight === "stars" ? "tn_shown" : "tn_summary";
   $("#tn-summary").textContent = visible.length === 0 ? say(empty, { twilight, place: where }) : say(summary, { twilight, place: where, n: visible.length, name: nameOf(visible[0]!) });
   $("#tn-summary").dataset["twilight"] = real;
-  $("#tn-chart").replaceChildren(drawChart(sky, visible, where, dimmed));
+  // Keep the meteor layer attached while the clock redraws the stars.
+  const chart = $("#tn-chart");
+  const image = drawChart(sky, visible, where, dimmed);
+  if (chart.firstElementChild === null) chart.append(image);
+  else chart.firstElementChild.replaceWith(image);
+  showers({
+    observer,
+    when: drawn,
+    limit,
+    view: {
+      width: SIZE,
+      height: SIZE,
+      project: (dir) => {
+        const { altitude, azimuth } = altitudeAzimuth(dir);
+        return at(altitude, azimuth);
+      },
+      directionAt: (x, y) => direction({
+        altitude: 90 - (90 * Math.hypot(x - MIDDLE, y - MIDDLE)) / RADIUS,
+        azimuth: (Math.atan2(MIDDLE - x, MIDDLE - y) * 180) / Math.PI,
+      }),
+    },
+  });
   // by day nothing can be seen: a heading over an empty table says nothing the summary has not
   $(".tn-list-box").hidden = visible.length === 0;
   $("#tn-rows").replaceChildren(...visible.slice(0, 12).map((one) => {

@@ -69,9 +69,21 @@ export function skyColours(sunAltitude: number): { zenith: [number, number, numb
  * ```
  */
 export function paintBackground(data: Uint8ClampedArray, columns: number, rows: number, cell: number, camera: SkyCamera, sun: { altitude: number; direction: Direction }): void {
+  paintSky(data, columns, rows, cell, camera, sun);
+}
+
+/**
+ * Shade the demo sky with an optional palette and a glow in local directions.
+ *
+ * @example
+ * ```ts
+ * const camera = { heading: 0, pitch: 90, fov: 60, width: 1, height: 1 };
+ * paintSky(new Uint8ClampedArray(4), 1, 1, 1, camera, { altitude: -20, direction: { east: 0, north: 0, up: -1 } });
+ * ```
+ */
+export function paintSky(data: Uint8ClampedArray, columns: number, rows: number, cell: number, camera: SkyCamera, sun: { altitude: number; direction: Direction }, colours = skyColours(sun.altitude), milky?: (east: number, north: number, up: number) => number, zodiacal?: (east: number, north: number, up: number) => number): void {
   const axes = cameraAxes(camera.heading, camera.pitch);
   const scale = viewScale(camera);
-  const colours = skyColours(sun.altitude);
   const f = axes.forward;
   const r = axes.right;
   const u = axes.up;
@@ -100,15 +112,29 @@ export function paintBackground(data: Uint8ClampedArray, columns: number, rows: 
         red = colours.zenith[0] + (colours.horizon[0] - colours.zenith[0]) * t;
         green = colours.zenith[1] + (colours.horizon[1] - colours.zenith[1]) * t;
         blue = colours.zenith[2] + (colours.horizon[2] - colours.zenith[2]) * t;
-        if (glow > 0) {
+        if (glow > 0 || milky !== undefined || zodiacal !== undefined) {
           const east = depth * f.east + across * r.east + high * u.east;
           const north = depth * f.north + across * r.north + high * u.north;
-          const cos = Math.max(-1, Math.min(1, east * sd.east + north * sd.north + up * sd.up));
-          const away = Math.acos(cos) * (180 / Math.PI);
-          const strength = glow * Math.exp(-((away / 32) ** 2)) * Math.exp(-altitude / 40) * 0.75;
-          red += (255 - red) * strength;
-          green += (140 - green) * strength * 0.8;
-          blue += (60 - blue) * strength * 0.6;
+          if (milky !== undefined && up > 0) {
+            const light = milky(east, north, up) * Math.min(1, up * 4);
+            red += light * 82;
+            green += light * 91;
+            blue += light * 108;
+          }
+          if (zodiacal !== undefined && up > 0) {
+            const light = zodiacal(east, north, up) * Math.min(1, up * 14);
+            red += light * 84;
+            green += light * 74;
+            blue += light * 56;
+          }
+          if (glow > 0) {
+            const cos = Math.max(-1, Math.min(1, east * sd.east + north * sd.north + up * sd.up));
+            const away = Math.acos(cos) * (180 / Math.PI);
+            const strength = glow * Math.exp(-((away / 32) ** 2)) * Math.exp(-altitude / 40) * 0.75;
+            red += (255 - red) * strength;
+            green += (140 - green) * strength * 0.8;
+            blue += (60 - blue) * strength * 0.6;
+          }
         }
         if (up < edge) {
           const k = (up + edge) / (2 * edge);

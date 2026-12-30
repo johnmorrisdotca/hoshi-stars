@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-29
+
+- Choose **Constellation** or **By distance** on the same 3D page. Old `layers-3d.html` links open the distance view with their settings. / 同じ立体図のページで「星座」と「距離で見る」を切り替えられます。以前の `layers-3d.html` のリンクは、設定を引き継いで「距離で見る」を開きます。
+- **Meteor showers.** In My sky and Tonight, see where meteors appear to come from and how many you might see in an hour. Play a short illustration of the streaks. / **流星群。** 「空を見上げる」と「今夜見える星」で、流星がどの方向から飛んでくるように見えるか、1時間に何個くらい見えるかを確かめられます。流星が流れる様子は、短いアニメーションでも見られます。
+- The chart counts stars that pass all the filters and ignores taps and hover behind the ridge. In My sky, a target chosen off screen is reached at once. A turn follows the target's latest position. / 星図では、すべての絞り込み条件に合う星だけを数えます。丘に隠れた星は、タップしてもマウスを重ねても反応しません。「空を見上げる」では、空の表示が画面の外にあるときに天体を選ぶと、すぐにその方向へ向きが変わります。向きを変えている途中で天体が動いても、最新の位置に向かいます。
+- Adjust the Milky Way's brightness and add zodiacal light and a low ridge on the chart and in My sky. The live sky now rests until you change the view, return to the page or turn on twinkling. / 星図と「空を見上げる」で天の川の明るさを調整し、黄道光と地平線の低い丘を表示できます。現在の空は、ふだんは描き直さず、視点を変えたとき、ページに戻ったとき、星のまたたきをオンにしたときに描き直すようになりました。
+- Try twilight colours and compare dark skies with city skies on the chart and in My sky. In live My sky, you can also turn on twinkling. / 星図と「空を見上げる」で、朝夕の空の色を試したり、暗い空と街の空を見比べたりできます。「空を見上げる」で現在の空を見るときは、星のまたたきもオンにできます。
+
 ## [1.6.0] - 2026-12-29
 
 - In the flight view, tap a star or a deep-sky object to fly there. Tap empty sky to turn, or tap twice to jump one parsec. / 飛行画面で星や星雲などの天体をタップすると、そこへ飛べます。何もない空をタップすると向きを変え、2回タップすると1パーセク進みます。

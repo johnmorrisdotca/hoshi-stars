@@ -92,6 +92,33 @@ test("dimming stars below the horizon is one control, off until it is turned on"
   await expect(page.getByText("その等級表からは何も写していません。")).toBeVisible();
 });
 
+test("the shower layer follows the time drawn and the darkness of the site", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${PAGE}?country=CA&region=CA-BC&t=2026-08-13T10:00:00Z`);
+  const toggle = page.locator("#meteors");
+  const note = page.locator("#meteor-note");
+  const layer = page.locator(".meteor-layer");
+  await expect(summary(page)).toContainText("British Columbia");
+  await expect(layer).toHaveCount(0);
+  await toggle.click();
+  await expect(note).toContainText("Illustration, not a forecast");
+  await expect(note).toContainText(/Perseids, (about \d+|1 or 2) an hour/);
+  await expect(layer.locator("text").filter({ hasText: "Perseids" })).toHaveCount(1);
+  await expect(page.locator("#streaks")).toBeHidden();
+  const before = await note.innerText();
+  await page.locator("#limits button").first().click();
+  await expect(note).not.toHaveText(before);
+  await toggle.click();
+  await expect(layer).toHaveCount(0);
+  await expect(note).toHaveText("");
+  await page.goto(`${PAGE}?country=CA&region=CA-BC&t=2026-12-14T20:00:00Z`);
+  await expect(summary(page)).toContainText("Day");
+  await toggle.click();
+  await expect(note).toHaveText("No shower meteors visible here at this time.");
+  await page.locator("#daylights button").nth(1).click();
+  await expect(note).toContainText("Geminids, ");
+});
+
 test("Play moves the moment, Pause holds it, and Back returns to the chosen time", async ({ page }) => {
   await page.goto(`${PAGE}?country=CA&region=CA-BC&${NIGHT}`);
   const moment = page.locator("#moment");

@@ -7,7 +7,11 @@ import type { HoshiMySkyElement, MySkyMarkDetail, StarFilterDetail } from "../sr
 import { mySkyWords } from "../src/my-sky/words.ts";
 import { starByName } from "../src/stars.ts";
 import { WORDS } from "../scripts/page-words.ts";
+import { cameraAxes, directionAt, projectDirection, type SkyCamera } from "../src/my-sky/view.ts";
+import type { Observer } from "../src/sky.ts";
+import { attachMeteors, type MeteorBox } from "./meteors.ts";
 import { attachSkyPlay } from "./sky-play.ts";
+import { skyControls } from "./sky-looks.ts";
 
 type Lang = "en" | "ja";
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
@@ -40,6 +44,47 @@ const SAMPLE_MARKS = (): Array<{ id: string; azimuth: number; altitude: number; 
 ];
 
 const sky = $<HoshiMySkyElement>("#sky");
+const showers = attachMeteors($(".mysky-frame"), sky);
+sky.addEventListener("hoshi-sky-drawn", (event) => {
+  const detail = (event as CustomEvent<{ observer: Observer; when: number; camera: SkyCamera; taken: MeteorBox[] } | null>).detail;
+  if (detail === null) return showers(null);
+  const { observer, when, camera, taken } = detail;
+  const axes = cameraAxes(camera.heading, camera.pitch);
+  showers({
+    observer,
+    when,
+    camera,
+    taken,
+    view: {
+      width: camera.width,
+      height: camera.height,
+      directionAt: (x, y) => directionAt(camera, axes, x, y, { east: 0, north: 0, up: 0 }),
+      project: (dir) => {
+        const spot = { x: 0, y: 0 };
+        return projectDirection(camera, axes, dir, spot) ? spot : null;
+      },
+    },
+  });
+});
+const looks = skyControls(say, () => {
+  sky.setAttribute("data-bortle", looks.site.value);
+  sky.toggleAttribute("data-twilight", looks.on());
+  sky.toggleAttribute("data-zodiacal", looks.dust());
+  sky.toggleAttribute("data-horizon", looks.ridge());
+  sky.setAttribute("data-milky", looks.milky.value);
+});
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const twinkle = $<HTMLButtonElement>("#twinkle");
+function syncTwinkle(): void {
+  twinkle.disabled = sky.time !== null || motion.matches;
+  if (twinkle.disabled) sky.removeAttribute("data-twinkle");
+  twinkle.setAttribute("aria-pressed", String(sky.hasAttribute("data-twinkle")));
+}
+twinkle.addEventListener("click", () => {
+  sky.toggleAttribute("data-twinkle");
+  syncTwinkle();
+});
+motion.addEventListener("change", syncTwinkle);
 // the star filters: the bars are the element's own, and what they set is kept in the address as short numbers (`dmin`, `dmax` in light-years, `mlim` a magnitude)
 for (const [key, attribute] of [["dmin", "distance-min"], ["dmax", "distance-max"], ["mlim", "magnitude-limit"]] as const) {
   const asked = address.get(key);
@@ -104,6 +149,7 @@ function showMoment(ms: number): void {
   state.t = ms;
   momentInput.value = localInput(ms);
   sky.setAttribute("time", new Date(ms).toISOString());
+  syncTwinkle();
 }
 
 const play = attachSkyPlay({
@@ -124,6 +170,7 @@ function render(): void {
   sky.setAttribute("longitude", String(state.lon));
   if (state.t === null) sky.removeAttribute("time");
   else sky.setAttribute("time", new Date(state.t).toISOString());
+  syncTwinkle();
   sky.setAttribute("aria-label", say("ms_frame"));
   address.set("place", state.place === "" || state.here ? null : state.place);
   address.set("lat", state.place === "" && !state.here ? String(state.lat) : null);

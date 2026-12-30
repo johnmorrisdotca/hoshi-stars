@@ -1,5 +1,5 @@
 // The My sky page and its element: the sky of a fixed moment is drawn (a dark ground under a lit horizon, stars above it), the Moon's panel says its phase, % lit and rise and set, a drag, the arrow keys and a touch turn the view the
-// right way, a tap on the Moon says so, Sydney opens facing north, Japanese words follow the page, nothing is drawn at rest (a live sky ticks once in ten seconds, a minute under reduced motion), and the page fits a phone.
+// right way, a tap on the Moon says so, Sydney opens facing north, Japanese words follow the page, nothing is drawn at rest, and the page fits a phone.
 import { expect, type Page, test } from "@playwright/test";
 
 const PAGE = "/hoshi-stars/my-sky.html";
@@ -47,6 +47,52 @@ async function ready(page: Page, query: string): Promise<void> {
   // the Moon's times are written in the `timezone` of the element (else the device's): name one with no daylight saving (UTC-7), so the words are the same on every machine
   await sky(page).evaluate((el) => el.setAttribute("timezone", "Etc/GMT+7"));
 }
+
+test("the Geminids move with the view and disappear by day", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page, "place=vancouver&t=2026-12-14T10:00:00Z&lang=ja");
+  await page.locator("#meteors").click();
+  const note = page.locator("#meteor-note");
+  await expect(note).toContainText("ふたご座流星群");
+  await expect(note).toContainText("予報ではありません");
+  // The view turns to the radiant and the line under the sky says so, until the view is turned away.
+  await expect(sky(page).locator(".facing")).toContainText("ふたご座流星群の方向を見ています");
+  await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 180, pitch: 90 }));
+  const marker = page.locator(".meteor-layer g g");
+  await expect(sky(page).locator(".facing")).not.toContainText("流星群");
+  await expect(marker).toHaveText("ふたご座流星群");
+  const initial = await marker.getAttribute("transform");
+  await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 270 }));
+  await expect(marker).not.toHaveAttribute("transform", initial!);
+  await sky(page).evaluate((el) => el.setAttribute("time", "2026-12-14T20:00:00Z"));
+  await expect(marker).toHaveCount(0);
+  await expect(note).toContainText("流星群の流星は見えません");
+});
+
+test("a clock redraw keeps the streak and a turn clears it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await ready(page, "place=vancouver&t=2026-12-14T10:00:00Z");
+  await page.locator("#meteors").click();
+  const play = page.locator("#streaks");
+  await expect(play).toHaveText("Play streaks");
+  // The click can scroll the sky out of sight, which stops the streaks.
+  await sky(page).scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await play.evaluate((button: HTMLButtonElement) => {
+    Math.random = () => 0.5;
+    button.click();
+    // Hold the animation so its own finish cannot hide a missed cleanup.
+    document.querySelector(".meteor-layer path")!.getAnimations()[0]!.pause();
+  });
+  const path = page.locator(".meteor-layer path");
+  const before = await drawn(page);
+  await sky(page).evaluate((el) => el.setAttribute("time", "2026-12-14T10:00:00.250Z"));
+  await expect.poll(() => drawn(page)).toBeGreaterThan(before);
+  await expect(path).toHaveCount(1);
+  await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 270 }));
+  await expect(path).toHaveCount(0);
+  await play.click();
+});
 
 test("an evening in Vancouver: stars over a dark ground, the Moon's phase, % lit, rise and set, and the planet that is up", async ({ page }) => {
   await ready(page, EVENING);
@@ -193,6 +239,26 @@ test("Sydney opens facing north, toward the equator, and Japanese words follow t
   await expect(sky(page).locator(".facing")).toHaveText("南を向いて、35°見上げています");
 });
 
+test("twilight warms the sky at sunset and city lights hide faint stars after dark", async ({ page }) => {
+  await ready(page, "place=vancouver&t=2026-11-17T01:00:00Z");
+  const red = async () => (await brightPixels(page)).top[0]!;
+  const initial = await red();
+  const twilight = page.locator("#twilight");
+  await twilight.click();
+  await expect.poll(red).toBeGreaterThan(initial);
+  await twilight.click();
+  await expect.poll(red).toBe(initial);
+  await sky(page).evaluate((el) => el.setAttribute("time", "2026-11-17T04:00:00Z"));
+  await expect.poll(red).toBeLessThan(30);
+  const dark = (await brightPixels(page)).bright;
+  const site = page.locator("#bortle");
+  await site.focus();
+  await site.press("End");
+  await expect.poll(async () => (await brightPixels(page)).bright).toBeLessThan(dark);
+  await site.press("Home");
+  await expect.poll(async () => (await brightPixels(page)).bright).toBe(dark);
+});
+
 test("at noon the Sun is up and the panel explains the faint dots", async ({ page }) => {
   await ready(page, NOON);
   await expect(sky(page).locator(".note")).toContainText("The faint dots show where the stars are");
@@ -218,8 +284,8 @@ test("nothing is drawn at rest, a fixed sky never ticks, and without a place the
   await page.goto(`${PAGE}?place=vancouver`);
   await expect(sky(page).locator(".title")).not.toHaveText("");
   await expect.poll(() => drawn(page)).toBeGreaterThan(0);
+  await page.waitForTimeout(400);
   const live = await drawn(page);
-  // reduced motion is on in every project: a live sky waits a minute, not ten seconds
   await page.waitForTimeout(2000);
   expect(await drawn(page)).toBe(live);
   await page.evaluate(() => {

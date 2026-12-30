@@ -1,4 +1,5 @@
-/* The constellation in 3D page. After demo.css and gallery.css; the family's variables. */
+/* The 3D space page. After demo.css and gallery.css; the family's variables. */
+.space[data-mode="distance"] [data-figure], .space[data-mode="constellation"] [data-distance] { display: none; }
 .sp-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 960px) { .sp-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); } }
 .sp-main { display: grid; gap: 10px; min-width: 0; }

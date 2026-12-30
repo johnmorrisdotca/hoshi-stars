@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/hoshi-stars",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Hoshi 星: stars you can see without a telescope, as data and as sky charts. 5,080 stars with names, distances and colours, the 88 constellations with lines and boundaries, the Messier objects and seven map projections. The data is typed, and it and the SVG chart have no dependencies.",
   "keywords": [
     "stars",
@@ -186,6 +186,11 @@
       "types": "./dist/all-sky.d.ts",
       "import": "./dist/all-sky.js",
       "default": "./dist/all-sky.js"
+    },
+    "./meteors": {
+      "types": "./dist/meteors.d.ts",
+      "import": "./dist/meteors.js",
+      "default": "./dist/meteors.js"
     },
     "./milky-way": {
       "types": "./dist/milky-way.d.ts",

@@ -12,10 +12,17 @@
     <main>
       <!--family:header--><!--frame:header-->
       <!--family:unreviewed-->
-      <section class="space" aria-labelledby="sp-heading">
+      <section class="space" id="space" data-mode="constellation" aria-labelledby="sp-heading">
+        <div class="fam-row sp-row">
+          <span class="fam-seg" role="group" data-say-label="pageSpace">
+            <button type="button" id="sp-constellation" data-testid="sp-constellation" aria-pressed="true" data-say="sp_constellation"></button>
+            <button type="button" id="sp-distance" data-testid="sp-distance" aria-pressed="false" data-say="pageDistance"></button>
+          </span>
+        </div>
         <h1 id="sp-heading" class="gl-title" data-testid="sp-heading"></h1>
-        <p class="lead" data-say="sp_lede"></p>
-        <div class="picker" id="picker" data-testid="picker">
+        <p class="lead" data-figure data-say="sp_lede"></p>
+        <p class="lead" data-distance data-say="ly_lede"></p>
+        <div data-figure class="picker" id="picker" data-testid="picker">
           <div class="fam-row">
             <label class="fam-label" for="picker-search" data-say="pk_label"></label>
             <input id="picker-search" type="search" class="fam-field" data-testid="picker-search" autocomplete="off" enterkeyhint="search" />
@@ -24,37 +31,61 @@
           <div class="picker-strip" id="picker-strip" data-testid="picker-strip" role="group" data-say-label="pk_label"></div>
           <p class="fam-fine" data-pick-none data-say="pk_none" hidden></p>
         </div>
+        <div data-distance class="fam-row sp-row dist-row">
+          <span class="fam-label" data-say="distLabel"></span>
+          <span class="fam-seg" id="seg-dist" data-testid="dist-seg" role="group" data-say-label="distLabel"></span>
+          <button type="button" class="fam-button" id="dist-nearer" data-testid="dist-nearer" data-say="distNearer"></button>
+          <button type="button" class="fam-button" id="dist-farther" data-testid="dist-farther" data-say="distFarther"></button>
+        </div>
+        <div data-distance class="fam-row sp-row dist-row">
+          <label class="fam-label" for="dist-slider" data-say="distSlider"></label>
+          <input id="dist-slider" class="fam-range" data-testid="dist-slider" type="range" min="0" max="1000" step="1" value="500" />
+          <output id="dist-out" class="fam-chip" for="dist-slider" data-testid="dist-out"></output>
+          <a class="fam-button" id="ly-open" data-testid="ly-open" href="./" data-say="ly_open"></a>
+        </div>
         <div class="sp-grid">
           <div class="sp-main">
             <div class="fam-row sp-row">
-              <button type="button" class="fam-button" data-primary="true" id="sp-turn" data-testid="sp-turn" data-say="sp_turn"></button>
+              <button data-figure type="button" class="fam-button" data-primary="true" id="sp-turn" data-testid="sp-turn" data-say="sp_turn"></button>
               <button type="button" class="fam-button" id="sp-front" data-testid="sp-front" data-say="sp_front"></button>
-              <label class="fam-label" for="sp-from" data-say="sp_from"></label>
-              <select id="sp-from" class="fam-field" data-testid="sp-from"></select>
+              <label data-figure class="fam-label" for="sp-from" data-say="sp_from"></label>
+              <select data-figure id="sp-from" class="fam-field" data-testid="sp-from"></select>
             </div>
             <div class="sp-stage" id="sp-stage" data-testid="sp-stage" data-state="loading" data-look="night">
               <div class="sp-view" id="sp-view" data-testid="sp-view" role="group" tabindex="0"></div>
               <div class="sp-labels" id="sp-labels" data-testid="sp-labels" aria-hidden="true"></div>
               <div class="sp-fallback" id="sp-fallback" data-testid="sp-fallback" hidden>
-                <img id="sp-picture" width="320" height="320" alt="" />
-                <p data-say="sp_noGl"></p>
+                <img data-figure id="sp-picture" width="320" height="320" alt="" />
+                <p data-figure data-say="sp_noGl"></p>
+                <p data-distance data-say="ly_noGl"></p>
               </div>
-              <p class="sp-loading" data-say="sp_loading"></p>
+              <p class="sp-loading" data-figure data-say="sp_loading"></p>
+              <p class="sp-loading" data-distance data-say="ly_loading"></p>
               <kazoku-wide-toggle id="sp-wide" class="sp-wide" address theme="dark" data-testid="wide-toggle"></kazoku-wide-toggle>
             </div>
             <kazoku-view-controls id="sp-controls" data-testid="sp-controls" for="sp-view" tilt-max="85" zoom-min="0.5" zoom-max="10" address></kazoku-view-controls>
-            <p class="fam-fine sp-note" id="sp-note" data-testid="sp-note" role="status"></p>
-            <p class="fam-fine" id="sp-from-note" data-testid="sp-from-note" hidden></p>
-            <p class="fam-fine" data-say="sp_legend"></p>
+            <p data-figure class="fam-fine sp-note" id="sp-note" data-testid="sp-note" role="status"></p>
+            <p data-figure class="fam-fine" id="sp-from-note" data-testid="sp-from-note" hidden></p>
+            <p data-figure class="fam-fine" data-say="sp_legend"></p>
+            <p data-distance class="fam-fine sp-note" id="ly-scale" data-testid="ly-scale" role="status"></p>
+            <p data-distance class="fam-fine" data-say="ly_streak"></p>
           </div>
-          <aside class="sp-side" aria-labelledby="sp-key-heading">
-            <h2 id="sp-key-heading" data-say="sp_keyHeading"></h2>
-            <ul class="sp-key" id="sp-key" data-testid="sp-key"></ul>
-            <p class="fam-fine" id="sp-summary" data-testid="sp-summary"></p>
-            <p class="sp-poor" id="sp-poor" data-testid="sp-poor" role="note" data-say="sp_poor" hidden></p>
-            <h2 data-say="sp_tableHeading"></h2>
-            <div class="sp-table-box"><table class="sp-table" id="sp-table" data-testid="sp-table"></table></div>
-            <p class="fam-fine" data-say="sp_method"></p>
+          <aside id="sp-side" class="sp-side" aria-labelledby="sp-key-heading">
+            <div data-figure>
+              <h2 id="sp-key-heading" data-say="sp_keyHeading"></h2>
+              <ul class="sp-key" id="sp-key" data-testid="sp-key"></ul>
+              <p class="fam-fine" id="sp-summary" data-testid="sp-summary"></p>
+              <p class="sp-poor" id="sp-poor" data-testid="sp-poor" role="note" data-say="sp_poor" hidden></p>
+              <h2 data-say="sp_tableHeading"></h2>
+              <div class="sp-table-box"><table class="sp-table" id="sp-table" data-testid="sp-table"></table></div>
+              <p class="fam-fine" data-say="sp_method"></p>
+            </div>
+            <div data-distance>
+              <h2 id="ly-key-heading" data-say="ly_keyHeading"></h2>
+              <ul class="dist-legend" id="dist-legend" data-testid="dist-legend"></ul>
+              <p class="fam-fine" id="ly-summary" data-testid="ly-summary" aria-live="polite"></p>
+              <p class="fam-fine" data-say="ly_method"></p>
+            </div>
           </aside>
         </div>
       </section>

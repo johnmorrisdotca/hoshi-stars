@@ -2,7 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openTab } from "./tabs.ts";
 
-const ADDRESSES = ["/hoshi-stars/", "/hoshi-stars/#explore", "/hoshi-stars/#use", "/hoshi-stars/?lang=ja", "/hoshi-stars/embed.html", "/hoshi-stars/docs/index.html", "/hoshi-stars/docs/ja/index.html", "/hoshi-stars/constellations.html", "/hoshi-stars/constellations.html?lang=ja", "/hoshi-stars/constellation.html?c=Ori", "/hoshi-stars/constellation-list.html", "/hoshi-stars/constellation-list.html?lang=ja", "/hoshi-stars/birthday.html?date=2020-12-01", "/hoshi-stars/birthday.html?date=2020-12-01&lang=ja", "/hoshi-stars/layers-3d.html?spin=off", "/hoshi-stars/layers-3d.html?spin=off&lang=ja"] as const;
+const ADDRESSES = ["/hoshi-stars/", "/hoshi-stars/#explore", "/hoshi-stars/#use", "/hoshi-stars/?lang=ja", "/hoshi-stars/embed.html", "/hoshi-stars/docs/index.html", "/hoshi-stars/docs/ja/index.html", "/hoshi-stars/constellations.html", "/hoshi-stars/constellations.html?lang=ja", "/hoshi-stars/constellation.html?c=Ori", "/hoshi-stars/constellation-list.html", "/hoshi-stars/constellation-list.html?lang=ja", "/hoshi-stars/birthday.html?date=2020-12-01", "/hoshi-stars/birthday.html?date=2020-12-01&lang=ja", "/hoshi-stars/constellation-3d.html?mode=distance&spin=off", "/hoshi-stars/constellation-3d.html?mode=distance&spin=off&lang=ja"] as const;
 const SCHEMES = ["light", "dark"] as const;
 
 /** Visible controls that still look as the browser draws them: the same border, ground and corners as a fresh, unstyled control of the same kind. */

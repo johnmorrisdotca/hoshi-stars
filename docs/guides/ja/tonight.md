@@ -75,6 +75,27 @@ console.log(new Date(nightOf(vancouver, new Date("2026-03-08T20:00:00Z"), { ...z
 
 北極星は北半球の中緯度ではどの夜も見え、南の遠くからは見えません(赤道では地平線上にあり、大気で消えます)。シリウスは北緯73度より北では昇らず、昼間はどの緯度でもリストに入りません。どちらもパッケージのテストにあります。
 
+## 流星群
+
+「今夜見える星」か「空を見上げる」で「流星群」を選びます。丸印は放射点（流星がそこから飛び出してくるように見える点）です。数は、空全体で1時間に見える流星数の目安です。「流星の動きを再生」を押すと、まず例が1本すぐに流れ、その後は見積もった間隔で流れます。流星の動きはイメージで、予報ではありません。「空を見上げる」では、流星がいちばん多い流星群の放射点が地平線より上にあると、視点がそちらを向きます。1時間に1個未満の流星群は表示しません。
+
+```ts
+import { METEOR_SHOWERS, meteorRadiant, meteorRates, type MeteorRate, type MeteorStream } from "@johnmorrisdotca/hoshi-stars/meteors";
+
+const place = { latitude: 49.28, longitude: -123.12 };
+const when = Date.UTC(2026, 7, 13, 10);
+const shower: MeteorStream = METEOR_SHOWERS.find((s) => s.code === "PER")!;
+console.log(shower.parent, meteorRadiant(shower, when));
+const rates: MeteorRate[] = meteorRates(place, when, "dark");
+for (const rate of rates) console.log(rate.shower.name, rate.perHour.toFixed(1));
+```
+
+13の流星群について、[国際流星機構の2026年版流星カレンダー](https://www.imo.net/files/meteor-shower/cal2026.pdf)と[国際天文学連合の流星データセンター](https://www.ta3.sk/IAUC22DB/MDC2022/)のデータを使います。[出典](../../../NOTICE.md)もご覧ください。日付は2026年の協定世界時です。他の年は地球が軌道上の同じ区間を通る時期に合わせます。`meteorRadiant` は、日々の移動を反映した放射点の座標を、J2000の値（度）で返します。活動期間外は `null` です。
+
+天頂出現数（ZHR）は、放射点が天頂にあり、6.5等の星まで見える空を想定した、1時間あたりの流星数です。活動期間の端に向かう数の減り方は、極大から端までの軌道上の区間のうち、まだ残っている割合を2乗して見積もります。さらに、放射点の高度の正弦と、光度比の「限界等級 − 6.5」乗を掛けます。観測地の空の明るさは、指定がなければ「いなか」（6等まで見える空）です。薄明と月明かりの影響は、星の場合と同じです。
+
+活動期間中の流星群は、昼間や放射点が地平線の下にあるときも、0個として結果に含まれます。散在流星や突発的な出現増加は含みません。実際の数は大きく変わることがあり、特に10月りゅう座流星群としし座流星群は変動が大きいです。
+
 ## 限界
 
 限界はおおまかな近似で、「オリオン座は見えるか」には向きますが、ぎりぎりの暗い星には向きません。月は `moonPenalty` を省くとこちらで求めます。位置は The Astronomical Almanac の低精度の式(D節)、位相角は Meeus『Astronomical Algorithms』第2版第48章の式48.3です。まぶしさの曲線はこちらの見積もりで、地平線の下では 0、上では照らされている割合の 2 倍です(三日月でおよそ 0.5、満月で空にあるときは 2)。自分の値にするときは `moonPenalty` を渡してください。カタログは6.0等までなので、暗い場所でもリストにある星より多くは見えません([暗い星](faint-stars.md)はもっと深くまで届きます)。惑星はリストに入りません。

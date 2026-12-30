@@ -3,6 +3,7 @@
 // more than one WebGL context, and a canvas past 6 million pixels or 4096 a side on a 5K screen at a pixel ratio of 2. `pnpm test:freeze` runs it; CI and the release run it.
 import { canvasSize, COUNT_SCRIPT, drainGpu, drawCounts, gpuObjects, readCounts, untilStill, withinPixelBudget } from "@johnmorrisdotca/kazoku-ui/testing";
 import { expect, test, type Page } from "@playwright/test";
+import { meteorRates } from "../src/meteors.ts";
 
 test.beforeEach(({ browserName }, info) => {
   test.skip(browserName !== "chromium" || info.project.name !== "chromium-desk", "WebGL is drawn in the desk Chromium here, in software");
@@ -10,6 +11,143 @@ test.beforeEach(({ browserName }, info) => {
 test.describe.configure({ mode: "serial" });
 
 const PAGE = "/hoshi-stars/constellation-3d.html";
+
+test("meteor streaks leave the sky at rest between flashes, on pause and out of sight", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const when = new Date("2026-12-14T10:00:00Z");
+  await page.clock.install({ time: when });
+  await page.goto(`/hoshi-stars/my-sky.html?place=vancouver&t=${when.toISOString()}`);
+  // Count requests through the clock's frame scheduler.
+  await page.evaluate(COUNT_SCRIPT);
+  const sky = page.locator("hoshi-my-sky");
+  const play = page.locator("#streaks");
+  const path = page.locator(".meteor-layer path");
+  const draws = () => sky.evaluate((el) => (Reflect.get(el, "_stats") as { draws: number }).draws);
+  await expect(sky.locator(".title")).not.toHaveText("");
+  await page.locator("#meteors").click();
+  await expect(play).toHaveText("Play streaks");
+  await sky.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    Math.random = () => 0.5;
+  });
+  await page.waitForTimeout(300);
+  const still = async (advanceClock = false) => {
+    const before = await draws();
+    const counts = await readCounts(page);
+    if (advanceClock) await page.clock.runFor(1000);
+    else await page.waitForTimeout(1000);
+    expect(await draws()).toBe(before);
+    expect((await readCounts(page)).rafRequests).toBe(counts.rafRequests);
+    await expect(path).toHaveCount(0);
+  };
+  await still();
+  await page.clock.pauseAt(new Date(when.getTime() + 60_000));
+  const click = () => play.evaluate((button: HTMLButtonElement) => button.click());
+  await click();
+  await expect(path).toHaveCount(1);
+  await expect(path).toHaveCount(0);
+  const rates = meteorRates({ latitude: 49.28, longitude: -123.12 }, when).filter((rate) => rate.perHour >= 1);
+  const interval = Math.ceil(3_600_000 / rates.reduce((sum, rate) => sum + rate.perHour, 0));
+  await page.clock.fastForward(interval - 1001);
+  await still(true);
+  await page.clock.fastForward(1);
+  await expect(path).toHaveCount(1);
+  await click();
+  await expect(path).toHaveCount(0);
+  await page.clock.resume();
+  const paused = await play.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    const streak = document.querySelector(".meteor-layer path")!;
+    button.click();
+    return streak.isConnected;
+  });
+  expect(paused).toBe(false);
+  await still();
+  await play.click();
+  await sky.evaluate((el) => {
+    el.parentElement!.style.transform = "translateY(200vh)";
+  });
+  await expect(play).toHaveText("Play streaks");
+  await expect(path).toHaveCount(0);
+  await still();
+});
+
+test("the live sky rests between changes and twinkling stops out of sight, with reduced motion or at a fixed time", async ({ page }) => {
+  await page.addInitScript(COUNT_SCRIPT);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.setFixedTime(new Date("2026-11-17T04:00:00Z"));
+  await page.goto("/hoshi-stars/my-sky.html?lang=en&place=vancouver");
+  const sky = page.locator("hoshi-my-sky");
+  const button = page.locator("#twinkle");
+  const draws = () => sky.evaluate((el) => (Reflect.get(el, "_stats") as { draws: number }).draws);
+  const picture = () => sky.evaluate((el) => el.shadowRoot!.querySelector<HTMLCanvasElement>("canvas.sky")!.toDataURL());
+  async function rests(ms = 450): Promise<void> {
+    await page.waitForTimeout(350);
+    const stopped = await draws();
+    await page.waitForTimeout(ms);
+    expect(await draws()).toBe(stopped);
+  }
+  await sky.scrollIntoViewIfNeeded();
+  await expect.poll(draws).toBeGreaterThan(0);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await sky.evaluate((el) => el.setAttribute("timezone", "UTC"));
+  await expect(sky.locator(".drawn")).toContainText("04:00");
+  // Let the first draws finish, or a late one takes the new time.
+  await rests();
+  await page.clock.setFixedTime(new Date("2026-11-17T04:01:00Z"));
+  // Cross the old ten-second clock interval without a draw.
+  await rests(10_500);
+  await expect(sky.locator(".drawn")).toContainText("04:00");
+  await sky.evaluate((el) => el.setAttribute("heading", "190"));
+  await expect(sky.locator(".drawn")).toContainText("04:01");
+  await button.click();
+  await sky.scrollIntoViewIfNeeded();
+  const start = await draws();
+  await expect.poll(draws).toBeGreaterThan(start + 1);
+  const first = await picture();
+  const during = await readCounts(page);
+  expect(during.rafRequests - during.rafCallbacks).toBeLessThanOrEqual(1);
+  await expect.poll(draws).toBeGreaterThan(start + 3);
+  expect(await picture()).not.toBe(first);
+  await button.click();
+  await sky.scrollIntoViewIfNeeded();
+  await rests();
+  await button.click();
+  await sky.scrollIntoViewIfNeeded();
+  const restarted = await draws();
+  await expect.poll(draws).toBeGreaterThan(restarted + 1);
+  await sky.evaluate((el) => { el.style.transform = "translateY(6000px)"; });
+  await rests();
+  const away = await draws();
+  await sky.evaluate((el) => { el.style.transform = ""; });
+  await expect.poll(draws).toBeGreaterThan(away + 1);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await rests();
+  const hidden = await draws();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(draws).toBeGreaterThan(hidden + 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(button).toBeDisabled();
+  const reduced = await draws();
+  await sky.evaluate((el) => el.setAttribute("data-twinkle", ""));
+  await sky.scrollIntoViewIfNeeded();
+  await expect.poll(draws).toBeGreaterThan(reduced);
+  await rests();
+  await sky.evaluate((el) => el.removeAttribute("data-twinkle"));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await button.click();
+  await sky.scrollIntoViewIfNeeded();
+  const resumed = await draws();
+  await expect.poll(draws).toBeGreaterThan(resumed + 1);
+  await sky.evaluate((el) => el.setAttribute("time", "2026-11-17T04:00:00Z"));
+  await rests();
+});
 
 test("the Milky Way draws on demand, keeps one set of objects and rests out of sight", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 2 });
@@ -81,6 +219,7 @@ async function open(page: Page, query = ""): Promise<void> {
   await page.addInitScript(COUNT_SCRIPT);
   await page.goto(`${PAGE}${query}`);
   await page.locator("#sp-stage[data-state=live]").waitFor({ timeout: 60_000 });
+  await page.getByTestId("sp-stage").scrollIntoViewIfNeeded();
   await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(0);
   await page.waitForTimeout(800);
 }
@@ -400,18 +539,49 @@ test.describe("the star in 3D", () => {
   });
 });
 
-// The sky by distance in 3D asks no more than the constellation does: the same rules, on its own page. Each wait is on what the page reports: the limit it drew, its frame counts at rest, its canvas size.
+// The sky by distance in 3D asks no more than the constellation does: the same rules on the shared page. Each wait is on what the page reports: the limit it drew, its frame counts at rest, its canvas size.
 test.describe("the sky by distance in 3D", () => {
-  const LAYERS = "/hoshi-stars/layers-3d.html";
+  const LAYERS = `${PAGE}?mode=distance`;
   async function openLayers(page: Page, query = ""): Promise<void> {
     await page.addInitScript(COUNT_SCRIPT);
     await page.goto(`${LAYERS}${query}`);
     await page.locator("#sp-stage[data-state=live]").waitFor({ timeout: 60_000 });
+    await page.getByTestId("sp-stage").scrollIntoViewIfNeeded();
     await expect.poll(async () => (await readCounts(page)).draws).toBeGreaterThan(0);
   }
 
+  async function hideStage(page: Page): Promise<void> {
+    await page.evaluate(() => {
+      const spacer = document.createElement("div");
+      spacer.style.height = "6000px";
+      document.body.prepend(spacer);
+      window.scrollTo(0, 0);
+    });
+    await expect.poll(async () => page.locator("#sp-view").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(1000);
+    await untilStill(page, drawCounts);
+  }
+
+  test("a distance change queued out of sight cannot replace the constellation on return", async ({ page }) => {
+    await openLayers(page, "&spin=off");
+    await hideStage(page);
+    const stage = page.getByTestId("sp-stage");
+    await page.getByTestId("dist-farther").evaluate((el) => (el as HTMLButtonElement).click());
+    await expect(stage).toHaveAttribute("data-limit", "500");
+    await expect(page.locator('#sp-labels [data-shell="500"]')).toHaveCount(1);
+    await page.getByTestId("sp-constellation").evaluate((el) => (el as HTMLButtonElement).click());
+    await expect(stage).toHaveAttribute("data-state", "live", { timeout: 60_000 });
+    const before = await framesDrawn(page);
+    await stage.scrollIntoViewIfNeeded();
+    await expect.poll(() => framesDrawn(page), { timeout: 20_000 }).toBeGreaterThan(before);
+    await untilStill(page, drawCounts);
+    await expect(stage).toHaveAttribute("data-across", "0.00");
+    await expect(page.getByTestId("sp-view")).toHaveAttribute("aria-label", /Orion/);
+    await expect(page.locator("#sp-labels [data-star]")).not.toHaveCount(0);
+    await expect(page.locator("#sp-labels [data-shell]")).toHaveCount(0);
+  });
+
   test("held still, at rest nothing is drawn and no frame is asked for", async ({ page }) => {
-    await openLayers(page, "?spin=off");
+    await openLayers(page, "&spin=off");
     await untilStill(page, drawCounts);
     const rest = await bounded(page, 3000);
     expect(rest.draws).toBe(0);
@@ -438,14 +608,7 @@ test.describe("the sky by distance in 3D", () => {
 
     test("out of sight, and in a hidden tab, it draws nothing and asks for nothing", async ({ page }) => {
       await openLayers(page);
-      await page.evaluate(() => {
-        const spacer = document.createElement("div");
-        spacer.style.height = "6000px";
-        document.body.prepend(spacer);
-        window.scrollTo(0, 0);
-      });
-      await expect.poll(async () => page.locator("#sp-view").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(1000);
-      await untilStill(page, drawCounts);
+      await hideStage(page);
       const away = await bounded(page, 2500, async () => {
         await page.getByTestId("dist-farther").evaluate((el) => (el as HTMLButtonElement).click());
         await expect(page.getByTestId("dist-seg").locator('button[data-value="500"]')).toHaveAttribute("aria-pressed", "true");
@@ -484,8 +647,36 @@ test.describe("the sky by distance in 3D", () => {
     await context.close();
   });
 
+  test("switching between the two views leaves one canvas and one context and gives back the old scene", async ({ page }) => {
+    test.setTimeout(120_000);
+    await openLayers(page, "&spin=off");
+    const settled: number[] = [];
+    for (let round = 0; round < 6; round += 1) {
+      for (const mode of ["constellation", "distance"]) {
+        const before = await framesDrawn(page);
+        await page.getByTestId(`sp-${mode}`).click();
+        await page.locator("#sp-stage[data-state=live]").waitFor({ timeout: 60_000 });
+        await page.getByTestId("sp-stage").scrollIntoViewIfNeeded();
+        await expect.poll(() => framesDrawn(page), { timeout: 20_000 }).toBeGreaterThan(before);
+        await untilStill(page, drawCounts);
+        expect((await canvasSize(page)).count).toBe(1);
+        expect((await readCounts(page)).contexts).toBe(1);
+      }
+      await expect.poll(() => page.locator("#sp-view").evaluate((el) => {
+        const { entries, refs } = (Reflect.get(el, "stats") as { assets: { entries: number; refs: number } }).assets;
+        return entries - refs;
+      }), { timeout: 30_000 }).toBe(0);
+      await untilStill(page, async (p) => gpuObjects(await readCounts(p)), { quietMs: 500, timeoutMs: 20_000 });
+      settled.push(gpuObjects(await readCounts(page)));
+    }
+    expect(Math.max(...settled.slice(2))).toBeLessThanOrEqual(settled[2]! + 4);
+    const rest = await bounded(page, 2000);
+    expect(rest.draws).toBe(0);
+    expect(rest.frames).toBe(0);
+  });
+
   test("stepping the limit out and in over and over gives back what it took: GPU objects stay flat in the one context", async ({ page }) => {
-    await openLayers(page, "?spin=off");
+    await openLayers(page, "&spin=off");
     const steps = ["10", "50", "100", "500", "1000", "all"];
     const settled: number[] = [];
     for (let round = 0; round < 24; round += 1) {

@@ -75,6 +75,27 @@ On the Tonight page, **That moment** shows the chosen time. By day, faint dots m
 
 Polaris is up every night from northern middle latitudes and never from the far south (from the equator it sits on the horizon, where the air hides it). Sirius is never up north of latitude 73, and it is not listed in daylight at any latitude. The package's tests check both.
 
+## Meteor showers
+
+Choose **Meteor showers** in Tonight or My sky. The rings mark the radiants, the points the meteors seem to come from. The counts cover the whole sky. **Play streaks** shows one example straight away and then uses the estimated interval between meteors. The paths are an illustration, not a forecast. In My sky, the view turns to the strongest shower's radiant when it is above the horizon. Showers with fewer than one meteor an hour are left out.
+
+```ts
+import { METEOR_SHOWERS, meteorRadiant, meteorRates, type MeteorRate, type MeteorStream } from "@johnmorrisdotca/hoshi-stars/meteors";
+
+const place = { latitude: 49.28, longitude: -123.12 };
+const when = Date.UTC(2026, 7, 13, 10);
+const shower: MeteorStream = METEOR_SHOWERS.find((s) => s.code === "PER")!;
+console.log(shower.parent, meteorRadiant(shower, when));
+const rates: MeteorRate[] = meteorRates(place, when, "dark");
+for (const rate of rates) console.log(rate.shower.name, rate.perHour.toFixed(1));
+```
+
+The 13 showers use the [IMO 2026 calendar](https://www.imo.net/files/meteor-shower/cal2026.pdf) and [IAU Meteor Data Center](https://www.ta3.sk/IAUC22DB/MDC2022/) solutions. See [the source notes](../../NOTICE.md). The dates are UTC for 2026. In other years the season follows the same stretch of Earth's orbit. `meteorRadiant` gives J2000 coordinates in degrees, allowing for daily drift, or `null` outside the season.
+
+The zenithal hourly rate (ZHR) assumes a radiant overhead and a limiting magnitude of 6.5. We estimate how it falls off by squaring the fraction of the orbital arc left to the edge of the season, measured from the peak. We multiply by the sine of the radiant's altitude and by the population index raised to the power of the limiting magnitude minus 6.5. The site defaults to rural. Twilight and the Moon dim the sky as for the stars above.
+
+The estimates include active showers with a zero count by day or below the horizon. They omit sporadic meteors and outbursts. Actual rates can vary widely, especially for the Draconids and Leonids.
+
 ## Limits
 
 The limit is an approximation: good for "will I see Orion?", not for deciding about the faintest star at the threshold. The Moon is calculated when `moonPenalty` is omitted. Its position comes from the Astronomical Almanac's low-precision series (section D) and its phase angle from Meeus, *Astronomical Algorithms*, 2nd ed., chapter 48, equation 48.3. The glare is our own estimate: 0 when the Moon is down, otherwise twice the lit fraction of the disc (about 0.5 for a crescent, 2 when it is full and up). Pass `moonPenalty` to use your own. The catalogue stops at magnitude 6.0, so a dark site shows nothing fainter (the [faint stars](faint-stars.md) go deeper). Planets are not listed.

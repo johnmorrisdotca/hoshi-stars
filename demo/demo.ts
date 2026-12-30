@@ -43,6 +43,7 @@ import { pickStories } from "./pick-stories.ts";
 import { mountReadings, writeJapaneseName, writeReadings } from "./readings.ts";
 import { lookNow, onLook } from "./thumbs.ts";
 import { faintFor } from "./faint.ts";
+import { shadeSample, skyControls } from "./sky-looks.ts";
 import { nearbyFor } from "./nearby-layer.ts";
 import { BAND_COLOURS, layersFor, loadDistances, renderLegend, UNCERTAIN_COLOUR } from "./distance-layers.ts";
 import { DISTANCE_LIMITS, limitAtSlider, limitFromText, limitText, sliderOfLimit, stepLimit } from "../src/distance.ts";
@@ -90,22 +91,24 @@ let lineStrength: number | undefined;
 let labelLook: LookId = "display";
 const overlay = createOverlay();
 /** What the overlay was last set to: it is set again only when one of these changes, never on a frame that only moves the sky. */
-const overlayWas = { set: false, names: undefined as StarNamesSettings | undefined, strength: undefined as number | undefined, look: "", lang: "", maxLength: undefined as number | undefined };
-function configureOverlay(): void {
+const overlayWas = { set: false, cutoff: Infinity, names: undefined as StarNamesSettings | undefined, strength: undefined as number | undefined, look: "", lang: "", maxLength: undefined as number | undefined };
+function configureOverlay(cutoff: number): void {
   const sky3 = sky === undefined;
   const names = sky3 ? starNames : undefined;
   const strength = sky3 ? lineStrength : undefined;
   const language = lang();
   const maxLength = view.projection === "equirectangular" || view.projection === "mollweide" || view.projection === "hammer" ? width / 2 : undefined;
   const was = overlayWas;
-  if (was.set && was.names === names && was.strength === strength && was.look === labelLook && was.lang === language && was.maxLength === maxLength) return;
+  if (was.set && was.cutoff === cutoff && was.names === names && was.strength === strength && was.look === labelLook && was.lang === language && was.maxLength === maxLength) return;
   was.set = true;
+  was.cutoff = cutoff;
   was.names = names;
   was.strength = strength;
   was.look = labelLook;
   was.lang = language;
   was.maxLength = maxLength;
-  overlay.configure({ names, strength, look: labelLook, style: lookOf(document.documentElement, new URLSearchParams(location.search)), lang: language, maxLength });
+  const visible = names === undefined || cutoff === Infinity ? names : { ...names, magnitude: Math.min(names.magnitude ?? Infinity, cutoff) };
+  overlay.configure({ names: visible, strength, look: labelLook, style: lookOf(document.documentElement, new URLSearchParams(location.search)), lang: language, maxLength });
 }
 const projector: SkyProjector = (ra, dec, o) => {
   const at = toScreen(view, width, height, { rightAscension: ra, declination: dec });
@@ -194,6 +197,25 @@ function writeView(): void {
 
 // ----- drawing -----
 const svg = $("chart") as unknown as SVGSVGElement;
+const looks = skyControls(say, () => {
+  pressed();
+  schedule();
+});
+const skyAppearance = () => sky === undefined && limit === undefined ? looks.look() : undefined;
+
+let covered: ((x: number, y: number) => boolean) | undefined;
+function shadeChart(look: ReturnType<typeof looks.look>) {
+  const strength = look.milky * looks.milky.valueAsNumber / 100;
+  if (strength !== 1) svg.querySelector('[data-layer="milky"]')?.setAttribute("opacity", String(strength));
+  const below = shadeSample(svg, view, width, height, looks.dust() ? look.milky : 0, looks.ridge());
+  if (look.colours === undefined) return below;
+  const rgb = (channels: number[]) => `rgb(${channels.map(Math.round).join(",")})`;
+  const { zenith, horizon } = look.colours;
+  const ground = svg.querySelector("rect")!;
+  ground.setAttribute("fill", "url(#hoshi-twilight)");
+  ground.insertAdjacentHTML("beforebegin", `<defs><linearGradient id="hoshi-twilight" x2="0" y2="1"><stop stop-color="${rgb(zenith)}"/><stop offset="1" stop-color="${rgb(horizon)}"/></linearGradient></defs>`);
+  return below;
+}
 const output = chartOutput(svg, say);
 const box = $("chart-box");
 let width = Math.max(200, Math.round(box.clientWidth)) || 800;
@@ -235,20 +257,24 @@ function draw(): void {
   const shown = view.zoom / opening();
   // from a thousand on, whole numbers with a thousands separator: "2,837×" is the width of "177.3×"
   $("zoom-readout").textContent = shown >= 1000 ? `${Math.round(shown).toLocaleString(lang())}×` : zoomText(shown);
-  const faint = sky === undefined ? faintFor(view, width, height, magnitude, layers, schedule) : undefined;
+  const look = skyAppearance();
+  const cutoff = look?.limit ?? Infinity;
+  const faint = sky === undefined && cutoff === Infinity ? faintFor(view, width, height, magnitude, layers, schedule) : undefined;
   if ((layers.has("deep") && view.zoom >= TIER_ZOOM) || (picked?.startsWith("D:") === true && deepSkyObject(picked.slice(2)) === undefined)) void fetcher.loadTier();
-  configureOverlay();
+  configureOverlay(cutoff);
   const keepClear = clear();
   overlay.update(projector, { width, height }, keepClear);
   const layered = limit === undefined || sky !== undefined ? undefined : layersFor(limit);
-  const nearby = sky === undefined ? nearbyFor(layers, schedule) : undefined;
+  const marks = sky === undefined ? nearbyFor(layers, schedule) : undefined;
+  const nearby = cutoff === Infinity ? marks : marks?.filter((star) => star.magnitude !== undefined && star.magnitude <= cutoff);
   const options = { ...view, nearby, overlay: overlay.on ? { lines: overlay.lines, names: layered === undefined ? overlay.names : undefined } : undefined, ...(layered === undefined ? {} : { distance: { layers: layered, colours: BAND_COLOURS, uncertain: UNCERTAIN_COLOUR } }), width, height, magnitude, filter, layers, lang: lang(), keepClear, highlight: hover ?? pickedConstellation(), showUncertainty, bodies: showBodies ? SAMPLE_BODIES : undefined, culture, near: nearKeys, picked: picked !== null && picked.slice(0, 1) !== "C" && picked.slice(0, 1) !== "B" && picked.slice(0, 1) !== "N" ? picked.slice(2) : undefined, pickedHole: picked?.startsWith("B:") ? picked.slice(2) : undefined, sky, faint, catalogue: fetcher.catalogue(), shapeOf: fetcher.shapeOf(), readyPictures: fetcher.ready, pictureBase: "./", previousPictures: chosenPictures };
-  const out = chart(options);
-  output(options);
+  const frame = cutoff === Infinity ? options : { ...options, filter: { ...filter, magnitudeLimit: Math.min(filter.magnitudeLimit ?? Infinity, cutoff) } };
+  const out = chart(frame);
+  output(frame);
   chosenPictures = new Set(out.wanted);
   // names were kept clear of the line as it was: when it changes, draw once more so that they keep clear of it as it is now
   if (showPictureCredits($("picture-credits"), out.pictures, lang() === "ja")) schedule();
-  faintNote(out.faint, faint?.state);
+  faintNote(out.faint, faint?.state, cutoff);
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   // a picture already on the page keeps its element across a redraw, so it is never blank for a frame while the browser decodes it again
   const kept = new Map<string, Element>();
@@ -276,17 +302,19 @@ function draw(): void {
     old.setAttribute("opacity", node.getAttribute("opacity")!);
     node.replaceWith(old);
   });
-  hits = out.hits;
+  const below = look === undefined ? undefined : shadeChart(look);
+  covered = below;
+  hits = below === undefined ? out.hits : out.hits.filter((hit) => !below(hit.x, hit.y));
   if (out.wanted.length > 0) {
     fetcher.want(out.wanted);
     if (out.wanted.some((id) => !id.startsWith("M"))) void fetcher.loadTier();
   }
 }
 /** The line under the chart about the faint stars: the depth reached here, or what is missing. */
-function faintNote(drawn: { drawn: number; depth: number } | undefined, state: "ready" | "loading" | "failed" | undefined): void {
+function faintNote(drawn: { drawn: number; depth: number } | undefined, state: "ready" | "loading" | "failed" | undefined, cutoff: number): void {
   const note = $("faint-note");
   let text = "";
-  if (layers.has("faint") && sky === undefined) {
+  if (layers.has("faint") && sky === undefined && cutoff === Infinity) {
     if (state === undefined || drawn === undefined) text = say("faintHint");
     else if (state === "loading") text = say("faintLoading");
     else if (state === "failed") text = say("faintFailed");
@@ -362,6 +390,7 @@ function projectionIcon(kind: string): string {
   return svg;
 }
 function pressed(): void {
+  $("sky-looks").hidden = sky !== undefined || limit !== undefined;
   $("seg-projection").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.value === view.projection)); });
   $("seg-layers").querySelectorAll("button").forEach((b) => { b.setAttribute("aria-pressed", String(layers.has(b.dataset.value as Layer))); });
   // the mansions' hour circles are the Chinese sky's own division: their switch is there only in that sky
@@ -390,7 +419,14 @@ function pressed(): void {
   $("magnitude-out").textContent = magnitude.toFixed(1);
   distancePanel();
   filterPanel();
-  $("shown").textContent = limit !== undefined && sky === undefined && layersFor(limit) !== undefined ? say("distShown").replace("{n}", layersFor(limit)!.things.length.toLocaleString(lang())).replace("{limit}", limit === Infinity ? say("distAllWords") : say("distLimitText").replace("{n}", limit.toLocaleString(lang()))) : `${(sky === undefined ? stars({ magnitude }).length : sky.filter((star) => star.magnitude <= magnitude).length).toLocaleString(lang())} ${say("sampleCount")}`;
+  const bands = limit === undefined || sky !== undefined ? undefined : layersFor(limit);
+  if (bands !== undefined && limit !== undefined) {
+    $("shown").textContent = say("distShown").replace("{n}", bands.things.length.toLocaleString(lang())).replace("{limit}", limit === Infinity ? say("distAllWords") : say("distLimitText").replace("{n}", limit.toLocaleString(lang())));
+  } else {
+    const sample = { ...filter, magnitudeLimit: Math.min(magnitude, filter.magnitudeLimit ?? Infinity, skyAppearance()?.limit ?? Infinity) };
+    const count = sky === undefined ? brightCount(sample).shown : sky.filter((star) => starPasses(sample, star.magnitude, star.lightYears)).length;
+    $("shown").textContent = `${count.toLocaleString(lang())} ${say("sampleCount")}`;
+  }
   fromChoices();
 }
 /** The names and lines row: which choice is on in each group. */
@@ -648,7 +684,7 @@ $("reset").addEventListener("click", () => {
 
 /** The figure of the sky culture under a pixel: an asterism near a line or star of it, else (in a sky with constellations) the constellation whose boundary holds the pixel. */
 function figureAt(x: number, y: number): CultureFigure | undefined {
-  if (sky !== undefined) return undefined;
+  if (sky !== undefined || covered?.(x, y)) return undefined;
   const near = figureUnder(view, width, height, x, y, culture);
   if (near !== undefined) return near;
   if (culture.id === "chinese") return undefined;
@@ -666,6 +702,7 @@ function hovering(at: Touch): void {
 }
 
 function tap(x: number, y: number): void {
+  if (covered?.(x, y)) return;
   let best: Hit | undefined;
   let near = 22 * 22;
   for (const hit of hits) {

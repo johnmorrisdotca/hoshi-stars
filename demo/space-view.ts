@@ -265,6 +265,12 @@ export function mountSpace(options: MountOptions): SpaceMount {
     },
     dispose() {
       token += 1;
+      live = false;
+      figure = undefined;
+      lastFrame = undefined;
+      entries = [];
+      leaders = undefined;
+      delete host.dataset["close"];
       view?.dispose();
       view = undefined;
       scene = undefined;

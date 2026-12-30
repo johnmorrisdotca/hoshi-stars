@@ -9,6 +9,12 @@ description: Draw stars, constellation lines and boundaries on a flat chart with
 
 The package provides the data and calculations for a chart, and you do the drawing (SVG, canvas or print). The [demo](https://johnmorrisdotca.github.io/hoshi-stars/) is one example. Its source is in `demo/demo.ts` and `src/chart/` in the repository.
 
+## Sky conditions
+
+In the demo, choose **Twilight colours** and move **Sun altitude** to see the sky change from night to day. The Bortle scale runs from 1 for a dark site to 9 for a city centre. It sets an estimated limit for faint stars and fades the Milky Way and zodiacal light. Turn on **Milky Way** to adjust its brightness.
+
+**Horizon** and **Zodiacal light** show a sample sky at the equator, 0° longitude, on 12 November 2026 at 00:00 UTC. The zodiacal light is drawn as a cone along the ecliptic, wide at the horizon and fading away from the Sun. It shows where to look, not how bright it is. These controls are local to the page.
+
 ## At the telescope
 
 Turn on **Red night mode** below the chart in the demo to dim the page and show it in red. Choose **Save PNG** or **Save SVG** to keep the view in its current colours. If the chart shows photos, the file includes them and their credits.
@@ -86,7 +92,7 @@ console.log(paths.length > 1000);
 // true
 ```
 
-Each strip is the polygon formed by `upper` forward and then `lower` backward. Fill the levels one after another at low opacity so that they build up, and blur the group a little for soft edges. You have to cut a strip that crosses the edge of an `equirectangular`, `mollweide` or `hammer` map, or that reaches the far side of a hemisphere (`milkyWay` in `src/chart/milky-layer.ts` shows how). The demo's **Milky Way** button turns the layer on and off, and `layers=milky` appears in the address, also on the embed page. The chart is always a night sky, so the bands are pale on a dark background in both light and dark pages.
+Each strip is the polygon formed by `upper` forward and then `lower` backward. Fill the levels one after another at low opacity so that they build up, and blur the group a little for soft edges. You have to cut a strip that crosses the edge of an `equirectangular`, `mollweide` or `hammer` map, or that reaches the far side of a hemisphere (`milkyWay` in `src/chart/milky-layer.ts` shows how). The demo's **Milky Way** button turns the layer on and off, and `layers=milky` appears in the address, also on the embed page. The bands are pale on a dark background by default.
 
 The grid has cells of 1 degree of galactic longitude by 0.5 degrees of latitude, with 32 brightness levels. It is meant for shading, not measurement. `toGalactic` and `fromGalactic` convert between right ascension and declination and galactic longitude and latitude. [Data and licences](data-and-licences.md) says where the data comes from.
 

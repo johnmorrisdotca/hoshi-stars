@@ -2,8 +2,9 @@
 export const SPACE_WORDS = {
   en: {
     pageSpace: "In 3D",
-    sp_title: "A constellation in 3D: turn it to see the real distances",
-    sp_description: "Pick a constellation and see it as from the Earth, with its lines. Then turn it to see each star at its distance in light-years, with an error bar for how well that distance is known. Stars with no distance are drawn as lines of sight, never at a guessed distance.",
+    sp_constellation: "Constellation",
+    sp_title: "Constellations and the sky by distance in 3D",
+    sp_description: "Turn a constellation to see how far away its stars are, or explore the stars and galaxies in layers around Earth.",
     sp_heading: "A constellation in 3D",
     sp_lede: "From the Earth a constellation is a flat pattern. Turn it and its stars separate, each at its distance in light-years. A bar shows how well the distance is known.",
     sp_view: "{name} in 3D. Drag to turn it; the table lists every star and its distance.",
@@ -50,8 +51,9 @@ export const SPACE_WORDS = {
   },
   ja: {
     pageSpace: "立体で見る",
-    sp_title: "立体の星座: 回して本当の距離を見る",
-    sp_description: "星座を選ぶと、星座の線つきで、地球から見たとおりの姿が見えます。回すと、星がそれぞれの距離（光年）のところに並び、その距離がどれくらいたしかかを棒で示します。距離がわからない星は視線だけを描き、推測した場所には置きません。",
+    sp_constellation: "星座",
+    sp_title: "星座と、距離ごとの星空を立体で見る",
+    sp_description: "星座を回して星までの距離を見たり、地球からの距離ごとに星や銀河を見たりできます。",
     sp_heading: "立体の星座",
     sp_lede: "地球から見る星座は平らな模様です。回してみると、星はばらばらになって、それぞれの距離（光年）のところに並びます。棒は、その距離がどれくらいたしかかを表します。",
     sp_view: "{name}の立体表示。ドラッグで回せます。下の表に、すべての星と距離がのっています。",
