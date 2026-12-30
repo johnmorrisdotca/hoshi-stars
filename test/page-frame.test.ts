@@ -19,7 +19,7 @@ test("the home page's Explore tab has a card for every page of the site", () => 
 
 test("one stage has both choices and the old address links to the distance view", () => {
   const html = renderSpace();
-  assert.equal(html.match(/id="sp-stage"/g)?.length, 1);
+  assert.equal(html.match(/ id="sp-stage"/g)?.length, 1);
   assert.match(html, /id="sp-constellation"/);
   assert.match(html, /id="sp-distance"/);
   const old = renderLayers();

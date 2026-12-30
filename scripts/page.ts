@@ -188,7 +188,7 @@ export function renderSpace(): string {
 
 /** The old address for the sky by distance. */
 export function renderLayers(): string {
-  return readFileSync(new URL("../demo/layers-3d.html", import.meta.url), "utf8");
+  return frameFile("layers-3d.html");
 }
 
 /** The classic script that defines familyLanguage and fills the header. An external file, so the page's script policy stays 'self'. It tells the page's own script when the language changes. */
