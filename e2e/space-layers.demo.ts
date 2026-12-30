@@ -71,6 +71,15 @@ test("switching views keeps the camera and each choice, and changes the code to 
   expect(new URL(page.url()).pathname).toBe(PAGE);
 });
 
+test("the picture of the code to copy has a size in both views", async ({ page }) => {
+  for (const query of ["", "&mode=distance"]) {
+    await page.goto(`${PAGE}?c=Ori${query}`);
+    const picture = page.getByTestId("embed-panel").locator('[part="preview"] svg');
+    await expect.poll(async () => (await picture.boundingBox())?.width ?? 0).toBeGreaterThan(200);
+    expect((await picture.boundingBox())!.height).toBeGreaterThan(100);
+  }
+});
+
 test("Wide can be turned off after switching to distance", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${PAGE}?spin=off`);

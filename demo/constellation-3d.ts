@@ -384,6 +384,8 @@ panel.preview = ({ kind, size }) => {
   const holder = document.createElement("div");
   holder.style.cssText = `width: ${size}px; max-width: 100%; line-height: 0`;
   holder.innerHTML = byDistance ? layersSvg(layersChoice(), size) : spaceSvg(choice(), size, fromStar());
+  // The panel sizes every svg it holds as an icon, so the picture states its own.
+  holder.querySelector("svg")?.setAttribute("style", "display:block;width:100%;height:auto");
   return holder;
 };
 panel.credits = say("credit");
