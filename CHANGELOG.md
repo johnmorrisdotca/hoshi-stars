@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-29
+
 - Choose **Constellation** or **By distance** on the same 3D page. Old `layers-3d.html` links open the distance view with their settings. / 同じ立体図のページで「星座」と「距離で見る」を切り替えられます。以前の `layers-3d.html` のリンクは、設定を引き継いで「距離で見る」を開きます。
 - **Meteor showers.** In My sky and Tonight, see where meteors appear to come from and how many you might see in an hour. Play a short illustration of the streaks. / **流星群。** 「空を見上げる」と「今夜見える星」で、流星がどの方向から飛んでくるように見えるか、1時間に何個くらい見えるかを確かめられます。流星が流れる様子は、短いアニメーションでも見られます。
 - The chart counts stars that pass all the filters and ignores taps and hover behind the ridge. In My sky, a target chosen off screen is reached at once. A turn follows the target's latest position. / 星図では、すべての絞り込み条件に合う星だけを数えます。丘に隠れた星は、タップしてもマウスを重ねても反応しません。「空を見上げる」では、空の表示が画面の外にあるときに天体を選ぶと、すぐにその方向へ向きが変わります。向きを変えている途中で天体が動いても、最新の位置に向かいます。
