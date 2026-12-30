@@ -2,7 +2,7 @@
 // horizon), the names of the brightest, the planets, the Sun and the Moon with its phase. Only what is above the horizon is drawn; the ground below it is dark. Everything comes from numbers made once for a moment (`placeStars`, the report)
 // and the camera, so a turn of the view redraws without recomputing the sky. Canvas 2D only; nothing is stored here but scratch objects.
 import { constellation } from "../constellations.ts";
-import { milkyGlow, skyLook } from "../sky-looks.ts";
+import { eclipticPole, milkyGlow, ridgeHeight, skyLook, zodiacalGlow } from "../sky-looks.ts";
 import type { FigureLines, SkyProjector, StarNames } from "../sky-labels.ts";
 import { type StarFilter, starFilterKey } from "../star-filter.ts";
 import { brightShown } from "../star-filter-bright.ts";
@@ -87,6 +87,10 @@ export interface Scene {
   daylight: boolean;
   bortle?: number;
   twilight?: boolean;
+  milky?: number;
+  zodiacal?: boolean;
+  horizon?: boolean;
+  when?: number;
   twinkle?: number | undefined;
   /** Only stars that pass this filter (a distance range and a faintest magnitude) are drawn and named; the figures' lines stay. All stars if omitted. */
   filter?: StarFilter;
@@ -121,7 +125,7 @@ function paintBackdrop(ctx: CanvasRenderingContext2D, scene: Scene, axesSun: Dir
   const columns = Math.ceil(camera.width / cell);
   const rows = Math.ceil(camera.height / cell);
   // Only the star dots change between twinkles. Reuse the sky until the view or light changes.
-  const key = scene.twinkle === undefined ? "" : `${camera.width} ${camera.height} ${camera.heading} ${camera.pitch} ${camera.fov} ${sunAltitude} ${scene.bortle} ${scene.twilight}`;
+  const key = scene.twinkle === undefined ? "" : `${camera.width} ${camera.height} ${camera.heading} ${camera.pitch} ${camera.fov} ${sunAltitude} ${scene.bortle} ${scene.twilight} ${scene.zodiacal} ${scene.milky}`;
   if (scene.twinkle !== undefined && lastBackdrop?.frame === scene.frame && lastBackdrop.key === key && backdrop !== undefined) {
     ctx.drawImage(backdrop, 0, 0, columns * cell, rows * cell);
     return;
@@ -133,9 +137,13 @@ function paintBackdrop(ctx: CanvasRenderingContext2D, scene: Scene, axesSun: Dir
   }
   const small = backdrop.getContext("2d")!;
   const image = small.createImageData(columns, rows);
-  const strength = scene.bortle ? look?.milky ?? 0 : 0;
+  const darkness = look?.milky ?? 0;
+  const strength = darkness * (scene.milky ?? (scene.bortle ? 1 : 0));
   const glow = strength > 0 ? milkyGlow(scene.frame) : undefined;
-  paintSky(image.data, columns, rows, cell, camera, { altitude: sunAltitude, direction: axesSun }, scene.twilight ? look?.colours : undefined, glow === undefined ? undefined : (east, north, up) => glow(east, north, up) * strength);
+  const dust = scene.zodiacal && darkness > 0 ? zodiacalGlow(axesSun, eclipticPole(scene.frame, scene.when ?? 0)) : undefined;
+  paintSky(image.data, columns, rows, cell, camera, { altitude: sunAltitude, direction: axesSun }, scene.twilight ? look?.colours : undefined,
+    glow === undefined ? undefined : (east, north, up) => glow(east, north, up) * strength,
+    dust === undefined ? undefined : (east, north, up) => dust(east, north, up) * darkness);
   small.putImageData(image, 0, 0);
   lastBackdrop = scene.twinkle === undefined ? undefined : { frame: scene.frame, key };
   ctx.imageSmoothingEnabled = true;
@@ -168,13 +176,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
   const words = mySkyWords(lang);
   const sunDirection = directionOf(report.sun.altitude, report.sun.azimuth);
   const sunAltitude = scene.daylight ? -90 : report.sun.altitude;
-  const look = scene.bortle || scene.twilight ? skyLook(scene.bortle ?? 0, sunAltitude) : undefined;
+  const look = scene.bortle || scene.twilight || scene.zodiacal || scene.milky !== undefined ? skyLook(scene.bortle ?? 0, sunAltitude) : undefined;
   const limit = Math.min(scene.daylight ? 6 : report.limit, look?.limit ?? Infinity);
   ctx.clearRect(0, 0, width, height);
   paintBackdrop(ctx, scene, sunDirection, sunAltitude, look);
 
   const spot = { x: 0, y: 0 };
   const place = (direction: Direction): boolean => projectDirection(camera, axes, direction, spot);
+  const aboveRidge = (body: { altitude: number; azimuth: number }): boolean => !scene.horizon || body.altitude >= ridgeHeight(body.azimuth);
 
   // the horizon, a line round the whole sky with a tick every 15 degrees
   ctx.lineWidth = 1.5;
@@ -220,9 +229,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
   const boxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
   const covers: { x0: number; y0: number; x1: number; y1: number }[] = [];
   for (const planet of report.planets) {
-    if (planet.up && place(directionOf(planet.altitude, planet.azimuth))) covers.push({ x0: spot.x - 14, y0: spot.y - 14, x1: spot.x + 70, y1: spot.y + 14 });
+    if (planet.up && aboveRidge(planet) && place(directionOf(planet.altitude, planet.azimuth))) covers.push({ x0: spot.x - 14, y0: spot.y - 14, x1: spot.x + 70, y1: spot.y + 14 });
   }
-  if (report.moon.altitude > -1 && place(directionOf(report.moon.altitude, report.moon.azimuth))) covers.push({ x0: spot.x - 36, y0: spot.y - 36, x1: spot.x + 80, y1: spot.y + 36 });
+  if (report.moon.altitude > -1 && aboveRidge(report.moon) && place(directionOf(report.moon.altitude, report.moon.azimuth))) covers.push({ x0: spot.x - 36, y0: spot.y - 36, x1: spot.x + 80, y1: spot.y + 36 });
   const clear = scene.keepClear;
   const covered = (x: number, y: number): boolean => covers.some((c) => x > c.x0 && x < c.x1 && y > c.y0 && y < c.y1) || (clear !== undefined && x > clear.x0 && x < clear.x1 && y > clear.y0 && y < clear.y1);
   boxes.push(...covers);
@@ -333,7 +342,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
   const here: Array<{ id: (typeof report.planets)[number]["id"]; x: number; y: number; radius: number }> = [];
   const taken: Box[] = [];
   for (const planet of report.planets) {
-    if (!planet.up || !place(directionOf(planet.altitude, planet.azimuth))) continue;
+    if (!planet.up || !aboveRidge(planet) || !place(directionOf(planet.altitude, planet.azimuth))) continue;
     const x = spot.x;
     const y = spot.y;
     if (x < -20 || x > width + 20 || y < -20 || y > height + 20) continue;
@@ -351,14 +360,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
     drawn.push({ kind: "planet", id: planet.id, x: planet.x, y: planet.y, r: PLANET_REACH, name: named.box });
   }
   // the Sun
-  if (sunAltitude > -2 && place(sunDirection)) {
+  if (sunAltitude > -2 && aboveRidge(report.sun) && place(sunDirection)) {
     drawSun(ctx, spot.x, spot.y, 13);
     drawn.push({ kind: "sun", id: "sun", x: spot.x, y: spot.y, r: 24 });
     if (scene.picked === "sun") ring(ctx, spot.x, spot.y, 22);
   }
   // the Moon, turned so its lit side faces the Sun
   const moon = report.moon;
-  if (moon.altitude > -1 && place(directionOf(moon.altitude, moon.azimuth))) {
+  if (moon.altitude > -1 && aboveRidge(moon) && place(directionOf(moon.altitude, moon.azimuth))) {
     const x = spot.x;
     const y = spot.y;
     const radius = Math.max(11, Math.min(30, 0.83 * ppd));
@@ -381,6 +390,31 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
       drawn.push({ kind: "moon", id: "moon", x, y, r: Math.max(24, radius + 8) });
       if (scene.picked === "moon") ring(ctx, x, y, radius + 7);
     }
+  }
+
+  if (scene.horizon) {
+    // Project short strips between the ridge and the true horizon. A strip
+    // behind the camera must never close across the front of the sky.
+    const ground = { x: 0, y: 0 };
+    const crest = { x: 0, y: 0 };
+    let previous: { ground: typeof ground; crest: typeof crest } | undefined;
+    ctx.beginPath();
+    for (let az = 0; az <= 360; az++) {
+      if (!projectDirection(camera, axes, directionOf(0, az), ground) || !projectDirection(camera, axes, directionOf(ridgeHeight(az), az), crest)) {
+        previous = undefined;
+        continue;
+      }
+      if (previous !== undefined) {
+        ctx.moveTo(previous.ground.x, previous.ground.y);
+        ctx.lineTo(previous.crest.x, previous.crest.y);
+        ctx.lineTo(crest.x, crest.y);
+        ctx.lineTo(ground.x, ground.y);
+        ctx.closePath();
+      }
+      previous = { ground: { ...ground }, crest: { ...crest } };
+    }
+    ctx.fillStyle = "#030509";
+    ctx.fill();
   }
 
   // what the page asked for: the ring round the target and its name, then the page's own marks over everything of the sky

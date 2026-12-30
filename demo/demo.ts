@@ -43,7 +43,7 @@ import { pickStories } from "./pick-stories.ts";
 import { mountReadings, writeJapaneseName, writeReadings } from "./readings.ts";
 import { lookNow, onLook } from "./thumbs.ts";
 import { faintFor } from "./faint.ts";
-import { skyControls } from "./sky-looks.ts";
+import { shadeSample, skyControls } from "./sky-looks.ts";
 import { nearbyFor } from "./nearby-layer.ts";
 import { BAND_COLOURS, layersFor, loadDistances, renderLegend, UNCERTAIN_COLOUR } from "./distance-layers.ts";
 import { DISTANCE_LIMITS, limitAtSlider, limitFromText, limitText, sliderOfLimit, stepLimit } from "../src/distance.ts";
@@ -204,7 +204,9 @@ const looks = skyControls(say, () => {
 const skyAppearance = () => sky === undefined && limit === undefined ? looks.look() : undefined;
 
 function shadeChart(look: ReturnType<typeof looks.look>): void {
-  if (look.milky !== 1) svg.querySelector('[data-layer="milky"]')?.setAttribute("opacity", String(look.milky));
+  const strength = look.milky * looks.milky.valueAsNumber / 100;
+  if (strength !== 1) svg.querySelector('[data-layer="milky"]')?.setAttribute("opacity", String(strength));
+  shadeSample(svg, view, width, height, looks.dust() ? look.milky : 0, looks.ridge());
   if (look.colours === undefined) return;
   const rgb = (channels: number[]) => `rgb(${channels.map(Math.round).join(",")})`;
   const { zenith, horizon } = look.colours;

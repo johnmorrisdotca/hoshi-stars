@@ -14,7 +14,9 @@ description: "The sky as seen by a person standing outside: the <hoshi-my-sky> e
 <hoshi-my-sky latitude="49.28" longitude="-123.12" timezone="America/Vancouver" style="height: 80vh"></hoshi-my-sky>
 ```
 
-The element fills its container, so give the container a height. Without `time` it is live: it follows the clock and redraws every ten seconds while the page is visible (every minute for a user who prefers reduced motion). With a fixed time, it redraws only when something changes.
+The element fills its container, so give the container a height. Without `time`, the live sky reads the clock when it opens, when you return to the page and as you move the view. It rests between changes. In the demo, choose **Now** to refresh the time. **Twinkling** keeps the live sky moving while it is in sight. A fixed time or a preference for reduced motion turns twinkling off.
+
+In the demo, choose a Bortle class from 1 for a dark site to 9 for a city centre. The brighter sky hides faint stars and washes out the Milky Way and zodiacal light. Adjust **Milky Way brightness** to see the band on its own. **Twilight colours** follow the Sun's altitude. **Horizon** adds a low ridge.
 
 ## Attributes
 
@@ -53,7 +55,7 @@ The text drawn on the canvas of `<hoshi-my-sky>` (names of stars, constellations
 | `--hoshi-label-size`, `--hoshi-label-weight` | the size and weight of star and constellation names |
 | `--hoshi-sky-font` | the font of the compass letters and the filter bars |
 
-If they are not set, the package's font stack is used (Hiragino Sans, Noto Sans JP, then the system font). They are read on every draw, so a change takes effect the next time the view turns or the clock ticks.
+If they are not set, the package's font stack is used (Hiragino Sans, Noto Sans JP, then the system font). They are read on every draw, so a change takes effect on the next draw.
 
 ```css
 hoshi-my-sky { --hoshi-label-font: "Georgia", serif; --hoshi-label-size: 13px; --hoshi-sky-font: system-ui; }
@@ -123,7 +125,7 @@ If your page mentions a star, planet or constellation, it can open My sky facing
 What happens when you set it:
 
 - **The view turns to the target.** A star, planet, the Moon, the Sun or a point is centred, and the field of view stays the same unless it was wider than 90 degrees. A constellation is framed whole: the view faces the middle of its stars, is wide enough for the farthest one (between 20 and 130 degrees) and highlights its lines. The movement takes under a second, requests at most one animation frame at a time, and nothing is drawn after it arrives until something changes. A drag, the wheel or a key stops it. Setting the same target again repeats the movement, and `null` removes the circle.
-- **The target is circled and labelled**, and a card gives its position and set time: `Saturn: 40° above the horizon, south-east`. The circle stays on the object as the sky moves. A live sky recalculates the position every ten seconds (every minute with reduced motion), and rise and set times are recalculated only after they have passed.
+- **The target is circled and labelled**, and a card gives its position and set time: `Saturn: 40° above the horizon, south-east`. The circle stays on the object as the sky moves. The position updates with the live sky. Rise and set times are recalculated only after they have passed.
 - **If it is below the horizon**, the card says how far and in which direction (`Sirius is below the horizon: 25° down, toward the east`) and when it next rises (`Rises 11:31 p.m.`). The view faces that way with the horizon visible, and a marker on the horizon shows where it will appear. For a star that never rises at that location, the card says `never rises from here`, and for one that never sets, `is always above the horizon here`. The card also says when a planet, the Moon or the Sun does not rise in the next day. A constellation counts as up when the middle of its stars is up.
 - **Your page is notified.** The element fires `hoshi-sky-target` (`MySkyTargetDetail`) with `reached: true` when the view arrives, or `reached: false` if a user action or a new target stops it first. The detail has the target as you set it, its `kind`, its `label` in the current language, and `altitude`, `azimuth` and `up`. `sky.target` (a `MySkyTargetReport`, inside `MySkyReport`) has the same, plus the next `rise` and `set` (milliseconds since 1970, or `null`) and `always` and `never`. It is `null` when there is no target or the id matches nothing (the card then says `Nothing called … was found`).
 - **A target waits for the location.** If you set it before `latitude` and `longitude`, the view turns once they arrive. If the element has no size yet (in a closed dialog), the view jumps, so it is already facing the target when the dialog opens.

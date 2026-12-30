@@ -3,7 +3,8 @@ import { test } from "vitest";
 import { fromGalactic, milkyWayBrightness } from "../src/milky-way.ts";
 import { paintSky } from "../src/my-sky/background.ts";
 import { localFrame, paintBackground, skyColours } from "../src/my-sky/index.ts";
-import { milkyGlow, skyLook } from "../src/sky-looks.ts";
+import { sunPlace } from "../src/my-sky/sun.ts";
+import { eclipticPole, milkyGlow, ridgeHeight, skyLook, zodiacalGlow } from "../src/sky-looks.ts";
 
 test("off leaves the sky alone, and each Bortle class hides more stars", () => {
   const off = { limit: Infinity, milky: 1, colours: undefined };
@@ -57,4 +58,45 @@ test("the glow lights the sky above the horizon and leaves the ground alone", ()
   paintSky(lit, 1, 2, 1, camera, sun, undefined, () => 1);
   assert.ok(lit[2]! > plain[2]!);
   assert.deepEqual(lit.slice(4), plain.slice(4));
+  paintSky(lit, 1, 2, 1, camera, sun, undefined, undefined, () => 1);
+  assert.ok(lit[0]! - plain[0]! > lit[2]! - plain[2]!);
+  assert.deepEqual(lit.slice(4), plain.slice(4));
+});
+
+test("zodiacal light narrows towards the ecliptic and fades away from the Sun", () => {
+  const glow = zodiacalGlow({ east: 1, north: 0, up: 0 }, { east: 0, north: 0, up: 1 });
+  const ray = (degrees: number) => {
+    const angle = degrees * Math.PI / 180;
+    return glow(Math.cos(angle), Math.sin(angle), 0);
+  };
+  assert.equal(ray(10), 0);
+  assert.ok(ray(30) > 0);
+  assert.ok(ray(45) > ray(90));
+  assert.ok(ray(90) > ray(150));
+  assert.ok(ray(90) > glow(0, 0, 1));
+  assert.equal(glow(0, 0, 1), glow(0, 0, -1));
+  // Looking straight out, the integral of r^(-1.34 - 2) from 1 to infinity is 1 / 2.34.
+  assert.ok(Math.abs(ray(180) - 1 / (5 * 2.34)) < 0.001);
+});
+
+test("the Sun lies in the local ecliptic in both hemispheres", () => {
+  for (const latitude of [49, -34]) {
+    for (const month of [0, 6]) {
+      const ms = Date.UTC(2026, month, 15);
+      const frame = localFrame({ latitude, longitude: 23 }, ms);
+      const pole = eclipticPole(frame, ms);
+      const sun = sunPlace(ms);
+      const ray = frame.fromDate(sun.rightAscension, sun.declination, { east: 0, north: 0, up: 0 });
+      assert.ok(Math.abs(ray.east * pole.east + ray.north * pole.north + ray.up * pole.up) < 1e-6);
+    }
+  }
+});
+
+test("the ridge wraps around the observer and stays low", () => {
+  for (let az = 0; az < 360; az += 5) {
+    const height = ridgeHeight(az);
+    assert.ok(height > 0 && height < 5);
+    assert.ok(Math.abs(height - ridgeHeight(az + 360)) < 1e-10);
+  }
+  assert.notEqual(ridgeHeight(0), ridgeHeight(90));
 });

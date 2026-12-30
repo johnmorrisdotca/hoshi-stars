@@ -41,6 +41,63 @@ test("the chart compares a dark sky, a city and twilight without changing the li
   expect(page.url()).toBe(url);
 });
 
+test("the chart keeps the sample sky behind the stars and the ridge in front", async ({ page }) => {
+  await page.goto("/hoshi-stars/?lang=en&layers=milky&mag=6");
+  const url = page.url();
+  const glow = page.locator('#chart image[data-layer="zodiacal"]');
+  const ridge = page.locator('#chart image[data-layer="horizon"]');
+  await expect(page.locator("#sky-sample")).toBeHidden();
+  await slide(page, "#milky-strength", 25);
+  await expect(page.locator('#chart [data-layer="milky"]')).toHaveAttribute("opacity", "0.25");
+  await page.locator("#zodiacal").click();
+  await page.locator("#horizon").click();
+  await expect(page.locator("#sky-sample")).toBeVisible();
+  await expect(glow).toHaveAttribute("href", /^data:image\/png;base64,/);
+  await expect(ridge).toHaveAttribute("href", /^data:image\/png;base64,/);
+  await expect(page.locator('#chart image[data-layer="zodiacal"] ~ g > circle').first()).toBeVisible();
+  await expect(page.locator("#chart > :last-child")).toHaveAttribute("data-layer", "horizon");
+  await slide(page, "#bortle", 9);
+  await expect(glow).toHaveCount(0);
+  await expect(ridge).toHaveCount(1);
+  await slide(page, "#bortle", 0);
+  await expect(glow).toHaveCount(1);
+  await page.locator("#zodiacal").click();
+  await page.locator("#horizon").click();
+  await expect(ridge).toHaveCount(0);
+  await expect(glow).toHaveCount(0);
+  expect(page.url()).toBe(url);
+});
+
+test("a fixed sky can show the ridge and zodiacal light independently", async ({ page }) => {
+  await page.goto("/hoshi-stars/my-sky.html?lang=en&place=vancouver&t=2026-11-12T00:00:00Z");
+  const sky = page.locator("#sky");
+  await sky.evaluate((el) => {
+    el.setAttribute("latitude", "0");
+    el.setAttribute("longitude", "0");
+    el.setAttribute("heading", "90");
+    el.setAttribute("pitch", "25");
+    el.setAttribute("fov", "90");
+  });
+  const canvas = sky.locator("canvas.sky");
+  await expect(canvas).toBeVisible();
+  const picture = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  await expect(sky.locator(".drawn")).not.toHaveText("");
+  await page.waitForTimeout(400);
+  const plain = await picture();
+  await page.locator("#horizon").click();
+  await expect.poll(picture).not.toBe(plain);
+  const ridge = await picture();
+  await page.locator("#zodiacal").click();
+  await expect.poll(picture).not.toBe(ridge);
+  await page.locator("#horizon").click();
+  await page.locator("#zodiacal").click();
+  await expect.poll(picture).toBe(plain);
+  await slide(page, "#milky-strength", 100);
+  await expect.poll(picture).not.toBe(plain);
+  await slide(page, "#milky-strength", 0);
+  await expect.poll(picture).toBe(plain);
+});
+
 test("a fixed sky in Japanese can change its light pollution but cannot twinkle", async ({ page }) => {
   await page.goto("/hoshi-stars/my-sky.html?lang=ja&place=vancouver&t=2026-11-17T04:00:00Z");
   await expect(page.locator("#twinkle")).toBeDisabled();

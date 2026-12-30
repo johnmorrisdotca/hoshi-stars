@@ -272,7 +272,7 @@ export interface TargetInSky extends RiseAndSet {
  * @param locator - What to find.
  * @param observer - Latitude north and longitude east in degrees.
  * @param when - The moment, a `Date` or milliseconds since 1970.
- * @param times - Rise and set times already calculated for a recent moment (a page that asks every ten seconds can keep them, since they stay valid until they pass); if omitted, they are calculated.
+ * @param times - Rise and set times already calculated for a recent moment. They stay valid until they pass. If omitted, they are calculated.
  * @returns The place and the times. With `times` given, `up` is still read from the place at `when`.
  * @throws TypeError or RangeError for an observer or moment that is not valid.
  *

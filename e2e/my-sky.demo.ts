@@ -1,5 +1,5 @@
 // The My sky page and its element: the sky of a fixed moment is drawn (a dark ground under a lit horizon, stars above it), the Moon's panel says its phase, % lit and rise and set, a drag, the arrow keys and a touch turn the view the
-// right way, a tap on the Moon says so, Sydney opens facing north, Japanese words follow the page, nothing is drawn at rest (a live sky ticks once in ten seconds, a minute under reduced motion), and the page fits a phone.
+// right way, a tap on the Moon says so, Sydney opens facing north, Japanese words follow the page, nothing is drawn at rest, and the page fits a phone.
 import { expect, type Page, test } from "@playwright/test";
 
 const PAGE = "/hoshi-stars/my-sky.html";
@@ -278,8 +278,8 @@ test("nothing is drawn at rest, a fixed sky never ticks, and without a place the
   await page.goto(`${PAGE}?place=vancouver`);
   await expect(sky(page).locator(".title")).not.toHaveText("");
   await expect.poll(() => drawn(page)).toBeGreaterThan(0);
+  await page.waitForTimeout(400);
   const live = await drawn(page);
-  // reduced motion is on in every project: a live sky waits a minute, not ten seconds
   await page.waitForTimeout(2000);
   expect(await drawn(page)).toBe(live);
   await page.evaluate(() => {

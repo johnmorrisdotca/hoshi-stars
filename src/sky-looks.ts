@@ -2,9 +2,74 @@ import { milkyWayBrightness } from "./milky-way.ts";
 import { skyColours } from "./my-sky/background.ts";
 import type { Direction, LocalFrame } from "./my-sky/frame.ts";
 import { limitingMagnitude } from "./my-sky/report.ts";
+import { centuriesSince2000, obliquity } from "./my-sky/sun.ts";
 
 // Round estimates for the eye, with the same city, suburb and country limits as Tonight.
 const limits = [7, 6.5, 6.25, 6, 5.5, 5, 4.5, 4, 3.5];
+
+/**
+ * Relative zodiacal light from a smooth dust cloud, with the Earth one au from
+ * the Sun. The density follows Kelsall et al. (1998), ApJ 508, 44, table 2.
+ * Use the ecliptic as the midplane and isotropic scattering for this drawing.
+ *
+ * @example
+ * ```ts
+ * const sun = { east: 1, north: 0, up: 0 };
+ * const light = zodiacalGlow(sun, { east: 0, north: 0, up: 1 });
+ * console.log(light(0, 1, 0) > light(0, 0, 1)); // true
+ * ```
+ */
+export function zodiacalGlow(sun: Direction, pole: Direction) {
+  return (east: number, north: number, up: number): number => {
+    const cosine = east * sun.east + north * sun.north + up * sun.up;
+    // At opposition the angular interval and its sine both vanish.
+    const elongation = Math.min(Math.PI - 1e-6, Math.acos(Math.max(-1, Math.min(1, cosine))));
+    // The inner glow is lost in the Sun's glare. Fade it in from 15 to 30 degrees.
+    const glare = Math.min(1, (elongation * 180 / Math.PI - 15) / 15);
+    if (glare <= 0) return 0;
+    const latitude = Math.abs(east * pole.east + north * pole.north + up * pole.up);
+    const sine = Math.sin(elongation);
+    // Integrate density times sunlight along the ray. With scattering angle
+    // theta, ds / r² = dtheta / sin(elongation). This resolves the near Sun.
+    const step = (Math.PI - elongation) / 12;
+    let sum = 0;
+    for (let i = 0; i < 12; i++) {
+      const offset = (i + 0.5) * step;
+      const inverseRadius = Math.sin(elongation + offset) / sine;
+      const height = latitude * Math.sin(offset) / sine;
+      const profile = height < 0.189 ? height * height / (2 * 0.189) : height - 0.189 / 2;
+      sum += inverseRadius ** 1.34 * Math.exp(-4.14 * profile ** 0.942);
+    }
+    return glare * Math.min(1, sum * step / (5 * sine));
+  };
+}
+
+/**
+ * The ecliptic's north pole in the sky of a place and moment.
+ *
+ * @example
+ * ```ts
+ * import { localFrame } from "./my-sky/frame.ts";
+ * const frame = localFrame({ latitude: 0, longitude: 0 }, 0);
+ * console.log(eclipticPole(frame, 0).north > 0);
+ * ```
+ */
+export function eclipticPole(frame: LocalFrame, ms: number): Direction {
+  return frame.fromDate(270, 90 - obliquity(centuriesSince2000(ms)), { east: 0, north: 0, up: 0 });
+}
+
+/**
+ * The height in degrees of a low, continuous ridge around the observer.
+ *
+ * @example
+ * ```ts
+ * console.log(ridgeHeight(0) > 0);
+ * ```
+ */
+export function ridgeHeight(azimuth: number): number {
+  const a = azimuth * Math.PI / 180;
+  return 2.5 + 1.1 * Math.sin(3 * a) + 0.7 * Math.cos(7 * a) + 0.3 * Math.sin(19 * a);
+}
 
 /**
  * The demo's star cutoff, Milky Way strength and sky colours. Zero switches off

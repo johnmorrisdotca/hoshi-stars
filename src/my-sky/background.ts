@@ -81,7 +81,7 @@ export function paintBackground(data: Uint8ClampedArray, columns: number, rows: 
  * paintSky(new Uint8ClampedArray(4), 1, 1, 1, camera, { altitude: -20, direction: { east: 0, north: 0, up: -1 } });
  * ```
  */
-export function paintSky(data: Uint8ClampedArray, columns: number, rows: number, cell: number, camera: SkyCamera, sun: { altitude: number; direction: Direction }, colours = skyColours(sun.altitude), milky?: (east: number, north: number, up: number) => number): void {
+export function paintSky(data: Uint8ClampedArray, columns: number, rows: number, cell: number, camera: SkyCamera, sun: { altitude: number; direction: Direction }, colours = skyColours(sun.altitude), milky?: (east: number, north: number, up: number) => number, zodiacal?: (east: number, north: number, up: number) => number): void {
   const axes = cameraAxes(camera.heading, camera.pitch);
   const scale = viewScale(camera);
   const f = axes.forward;
@@ -112,7 +112,7 @@ export function paintSky(data: Uint8ClampedArray, columns: number, rows: number,
         red = colours.zenith[0] + (colours.horizon[0] - colours.zenith[0]) * t;
         green = colours.zenith[1] + (colours.horizon[1] - colours.zenith[1]) * t;
         blue = colours.zenith[2] + (colours.horizon[2] - colours.zenith[2]) * t;
-        if (glow > 0 || milky !== undefined) {
+        if (glow > 0 || milky !== undefined || zodiacal !== undefined) {
           const east = depth * f.east + across * r.east + high * u.east;
           const north = depth * f.north + across * r.north + high * u.north;
           if (milky !== undefined && up > 0) {
@@ -120,6 +120,12 @@ export function paintSky(data: Uint8ClampedArray, columns: number, rows: number,
             red += light * 82;
             green += light * 91;
             blue += light * 108;
+          }
+          if (zodiacal !== undefined && up > 0) {
+            const light = zodiacal(east, north, up) * Math.min(1, up * 4);
+            red += light * 84;
+            green += light * 74;
+            blue += light * 56;
           }
           if (glow > 0) {
             const cos = Math.max(-1, Math.min(1, east * sd.east + north * sd.north + up * sd.up));

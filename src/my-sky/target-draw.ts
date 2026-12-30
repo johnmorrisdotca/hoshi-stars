@@ -1,5 +1,5 @@
 // Draws what a page asked "my sky" to show: the ring around the target with its name (or a whole constellation figure highlighted), the horizon marker for a target that is below it, and the page's own marks. Canvas 2D only; no state is kept
-// here. Drawing uses the camera and numbers calculated when the target or marks changed (or the clock ticked), so turning the view recalculates nothing.
+// here. Drawing uses the camera and the positions calculated for the current sky.
 import { halo } from "./bodies-draw.ts";
 import type { DrawnBody } from "./draw.ts";
 import type { Direction, LocalFrame } from "./frame.ts";

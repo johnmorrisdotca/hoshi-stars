@@ -114,7 +114,7 @@ export function chartOutput(svg: SVGSVGElement, say: (key: string) => string): (
       if (!event.composedPath().some((node) => node instanceof HTMLButtonElement)) return;
       error.hidden = true;
       const copy = svg.cloneNode(true) as SVGSVGElement;
-      const pictures = Array.from(copy.querySelectorAll<SVGImageElement>("image"));
+      const pictures = Array.from(copy.querySelectorAll<SVGImageElement>("image[data-pic]"));
       const red = night.getAttribute("aria-pressed") === "true";
       if (pictures.length > 0) {
         const source = document.getElementById("picture-credits")!;

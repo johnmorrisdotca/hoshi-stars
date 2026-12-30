@@ -1,6 +1,6 @@
 // <hoshi-my-sky>: the sky as someone standing outside sees it, at a place and a time, as an element a page drops in. A horizon with N, E, S and W, a drag to turn around and look up and down, the stars and the constellations where they stand for
 // that place and moment, the Moon with its real phase, rise and set, and the planets that are up; the ground below the horizon is dark. The maths is in the other files of this folder (pure, tested); this file reads the attributes, keeps the clock,
-// binds the family's hands (@johnmorrisdotca/kazoku-ui, this package's one dependency) and draws when something changes. At rest it draws nothing and asks for nothing but a tick every ten seconds while the tab is showing.
+// binds the family's hands (@johnmorrisdotca/kazoku-ui, this package's one dependency) and draws when something changes. Only twinkling needs another frame at rest.
 import { createFigureLines, createStarNames, type FigureLines, lineStrengthFromAttribute, type StarNames } from "../sky-labels.ts";
 import { STAR_FILTER_ATTRIBUTES } from "../star-filter.ts";
 import { FILTER_BAR_STYLE, type FilterBar, filterOf, mountFilterBar, type StarFilterDetail, setFilterOf } from "../star-filter-bar.ts";
@@ -42,9 +42,8 @@ export type { MySkyMarkDetail, MySkyPick, MySkyReport, MySkyTargetDetail, MySkyT
 const OPENING_FOV = 90;
 /** The initial pitch: 35 degrees up, so the horizon is in view and most of the picture is sky. */
 const OPENING_PITCH = 35;
-/** How often a live sky redraws as the Earth turns: the sky moves a quarter of a degree a minute. */
-const TICK_MS = 10_000;
-const TICK_REDUCED_MS = 60_000;
+/** Reuse the same positions through a drag or a series of twinkles. */
+const REFRESH_MS = 10_000;
 
 
 /** How long the view takes to glide to a target: at least this long, and up to twice this for a long turn. */
@@ -72,7 +71,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * The properties `distanceMin`, `distanceMax` and `magnitudeLimit` set the attributes.
  *
  * Properties: `latitude`, `longitude`, `time` (a `Date` or `null` for live), `heading`, `pitch`, `fov`, the read-only `sky` (the Sun, the Moon and the planets as `SkyReport`) and `setView`. It sends `hoshi-sky-view` as the view turns and `hoshi-sky-pick` when a tap lands
- * on the Sun, the Moon, a planet or a constellation. By default a live sky redraws every ten seconds (every minute for a reader who prefers reduced motion) while the page is visible, and a sky with a fixed `time` does not redraw on its own.
+ * on the Sun, the Moon, a planet or a constellation. The live sky checks the clock when the view changes or the page returns. Only `data-twinkle` animates the sky at rest, and only in live mode with motion allowed.
  *
  * @example
  * ```html
@@ -81,7 +80,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * ```
  */
 export class HoshiMySkyElement extends Base {
-  static observedAttributes = ["latitude", "longitude", "time", "lang", "heading", "pitch", "fov", "timezone", "info", "constellation-lines", "star-names", "daylight", "target", "distance-min", "distance-max", "magnitude-limit", "filter-bar", "data-bortle", "data-twilight", "data-twinkle"];
+  static observedAttributes = ["latitude", "longitude", "time", "lang", "heading", "pitch", "fov", "timezone", "info", "constellation-lines", "star-names", "daylight", "target", "distance-min", "distance-max", "magnitude-limit", "filter-bar", "data-bortle", "data-twilight", "data-twinkle", "data-horizon", "data-zodiacal", "data-milky"];
 
   #canvas: HTMLCanvasElement | undefined;
   #ctx: CanvasRenderingContext2D | null = null;
@@ -107,7 +106,7 @@ export class HoshiMySkyElement extends Base {
   #resize: ResizeObserver | undefined;
   #langWatch: MutationObserver | undefined;
   #langNow: MySkyLanguage | undefined;
-  #timer: ReturnType<typeof setInterval> | undefined;
+  #checkedAt = 0;
   #twinkle: ReturnType<typeof setTimeout> | undefined;
   #motion: MediaQueryList | undefined;
   #sight: IntersectionObserver | undefined;
@@ -141,7 +140,7 @@ export class HoshiMySkyElement extends Base {
   /** The view has not yet turned to a new target: it is waiting for a place and the sky's numbers. */
   #toGlide = false;
   #glide: { from: SkyView; to: SkyView; began: number; duration: number } | undefined;
-  /** The next rise and set of the target with when and for what they were calculated: a rise stays valid until it has passed, so a tick does not recalculate it. */
+  /** The next rise and set of the target with when and for what they were calculated: a rise stays valid until it has passed, so a redraw can reuse it. */
   #times: Pick<RiseAndSet, "rise" | "set" | "always" | "never"> | undefined;
   #timesKey = "";
   #timesAt = 0;
@@ -211,7 +210,6 @@ export class HoshiMySkyElement extends Base {
     this.#measure();
     if (this.#hands === undefined) this.#bindHands();
     this.#recompute();
-    this.#startTicking();
   }
 
   disconnectedCallback(): void {
@@ -229,7 +227,6 @@ export class HoshiMySkyElement extends Base {
     this.#langWatch?.disconnect();
     this.#langWatch = undefined;
     this.ownerDocument.removeEventListener("visibilitychange", this.#visible);
-    this.#stopTicking();
     this.#hands?.destroy();
     this.#hands = undefined;
     this.#bar?.destroy();
@@ -252,7 +249,6 @@ export class HoshiMySkyElement extends Base {
     }
     if (name === "time") {
       this.#readTime();
-      this.#startTicking();
     }
     if (this.#canvas === undefined) return;
     if (name === "data-twinkle" || name === "time") this.#watchTwinkle();
@@ -519,7 +515,7 @@ export class HoshiMySkyElement extends Base {
     this.#schedule();
   }
 
-  /** The place or time changed, or the clock ticked: recalculate, then draw. */
+  /** The time shown can be solar midnight, so keep the last clock reading separately. */
   #recompute(): void {
     if (this.#latitude === undefined || this.#longitude === undefined) {
       this.#frameOf = undefined;
@@ -528,6 +524,7 @@ export class HoshiMySkyElement extends Base {
       return;
     }
     const observer = { latitude: this.#latitude, longitude: this.#longitude };
+    this.#checkedAt = Date.now();
     const now = this.#when(observer);
     this.#drawnTime = now;
     this.#frameOf = localFrame(observer, now);
@@ -664,20 +661,6 @@ export class HoshiMySkyElement extends Base {
     this.#schedule();
   }
 
-  #startTicking(): void {
-    this.#stopTicking();
-    if (!this.isConnected || this.#fixed !== undefined) return;
-    const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-    this.#timer = setInterval(() => {
-      if (this.ownerDocument.visibilityState === "visible") this.#recompute();
-    }, reduced ? TICK_REDUCED_MS : TICK_MS);
-  }
-
-  #stopTicking(): void {
-    if (this.#timer !== undefined) clearInterval(this.#timer);
-    this.#timer = undefined;
-  }
-
   #visible = (): void => {
     clearTimeout(this.#twinkle);
     if (this.ownerDocument.visibilityState === "visible" && this.#fixed === undefined) this.#recompute();
@@ -703,7 +686,7 @@ export class HoshiMySkyElement extends Base {
   }
 
   #motionChanged = (): void => {
-    this.#startTicking();
+    clearTimeout(this.#twinkle);
     this.#schedule();
   };
 
@@ -739,6 +722,7 @@ export class HoshiMySkyElement extends Base {
         this.#frame = 0;
         return;
       }
+      if (this.#fixed === undefined && this.#report !== undefined && Math.abs(Date.now() - this.#checkedAt) >= REFRESH_MS) this.#recompute();
       if (this.#glide !== undefined) this.#glideStep(now);
       this.#frame = 0;
       this.#draw();
@@ -784,6 +768,10 @@ export class HoshiMySkyElement extends Base {
       daylight: this.getAttribute("daylight") === "stars" || this.getAttribute("daylight") === "show",
       bortle: number(this.getAttribute("data-bortle"), 0),
       twilight: this.hasAttribute("data-twilight"),
+      horizon: this.hasAttribute("data-horizon"),
+      zodiacal: this.hasAttribute("data-zodiacal"),
+      when: this.#drawnTime,
+      milky: this.hasAttribute("data-milky") ? Math.max(0, Math.min(1, number(this.getAttribute("data-milky"), 100) / 100)) : undefined,
       twinkle: this.#inSight && this.#motion?.matches === false ? performance.now() : undefined,
       filter: filterOf(this),
       fonts: this.#fonts(),

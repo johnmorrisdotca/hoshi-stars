@@ -68,6 +68,9 @@ sky.addEventListener("hoshi-sky-drawn", (event) => {
 const looks = skyControls(say, () => {
   sky.setAttribute("data-bortle", looks.site.value);
   sky.toggleAttribute("data-twilight", looks.on());
+  sky.toggleAttribute("data-zodiacal", looks.dust());
+  sky.toggleAttribute("data-horizon", looks.ridge());
+  sky.setAttribute("data-milky", looks.milky.value);
 });
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const twinkle = $<HTMLButtonElement>("#twinkle");

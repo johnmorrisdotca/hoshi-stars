@@ -72,7 +72,7 @@ test("meteor streaks leave the sky at rest between flashes, on pause and out of 
   await still();
 });
 
-test("twinkling rests out of sight, under reduced motion and at a fixed time", async ({ page }) => {
+test("the live sky rests between changes and twinkling stops out of sight, with reduced motion or at a fixed time", async ({ page }) => {
   await page.addInitScript(COUNT_SCRIPT);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.clock.setFixedTime(new Date("2026-11-17T04:00:00Z"));
@@ -81,16 +81,23 @@ test("twinkling rests out of sight, under reduced motion and at a fixed time", a
   const button = page.locator("#twinkle");
   const draws = () => sky.evaluate((el) => (Reflect.get(el, "_stats") as { draws: number }).draws);
   const picture = () => sky.evaluate((el) => el.shadowRoot!.querySelector<HTMLCanvasElement>("canvas.sky")!.toDataURL());
-  async function rests(): Promise<void> {
+  async function rests(ms = 450): Promise<void> {
     await page.waitForTimeout(350);
     const stopped = await draws();
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(ms);
     expect(await draws()).toBe(stopped);
   }
   await sky.scrollIntoViewIfNeeded();
   await expect.poll(draws).toBeGreaterThan(0);
   await expect(button).toHaveAttribute("aria-pressed", "false");
-  await rests();
+  await sky.evaluate((el) => el.setAttribute("timezone", "UTC"));
+  await expect(sky.locator(".drawn")).toContainText("04:00");
+  await page.clock.setFixedTime(new Date("2026-11-17T04:01:00Z"));
+  // Cross the old ten-second clock interval without a draw.
+  await rests(10_500);
+  await expect(sky.locator(".drawn")).toContainText("04:00");
+  await sky.evaluate((el) => el.setAttribute("heading", "190"));
+  await expect(sky.locator(".drawn")).toContainText("04:01");
   await button.click();
   await sky.scrollIntoViewIfNeeded();
   const start = await draws();
@@ -100,6 +107,13 @@ test("twinkling rests out of sight, under reduced motion and at a fixed time", a
   expect(during.rafRequests - during.rafCallbacks).toBeLessThanOrEqual(1);
   await expect.poll(draws).toBeGreaterThan(start + 3);
   expect(await picture()).not.toBe(first);
+  await button.click();
+  await sky.scrollIntoViewIfNeeded();
+  await rests();
+  await button.click();
+  await sky.scrollIntoViewIfNeeded();
+  const restarted = await draws();
+  await expect.poll(draws).toBeGreaterThan(restarted + 1);
   await sky.evaluate((el) => { el.style.transform = "translateY(6000px)"; });
   await rests();
   const away = await draws();
