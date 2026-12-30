@@ -11,8 +11,8 @@ function recorder(log: string[]): CanvasRenderingContext2D {
   const made = {
     measureText: (text: string) => ({ width: text.length * 6 }),
     createImageData: (width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) }),
-    createRadialGradient: () => ({ addColorStop() {} }),
-    createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop: () => undefined }),
+    createLinearGradient: () => ({ addColorStop: () => undefined }),
   } as Record<string | symbol, unknown>;
   return new Proxy(state, {
     get: (target, key) => (key in made ? made[key] : key in target ? target[key] : (...args: unknown[]) => log.push(`${String(key)} ${target.lineCap} ${args.filter((a) => typeof a === "number").join(" ")}`)),
