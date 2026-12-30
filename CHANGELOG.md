@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - **Meteor showers.** In My sky and Tonight, see where meteors appear to come from and how many you might see in an hour. Play a short illustration of the streaks. / **流星群。** 「空を見上げる」と「今夜見える星」で、流れ星がどこから飛んでくるように見えるか、1時間に何個くらい見えるかを確かめられます。流れ星の動きもアニメーションで見られます。
+- Try twilight colours and compare dark skies with city skies on the chart and in My sky. In live My sky, you can also turn on twinkling. / 星図と「空を見上げる」で、朝夕の空の色を試したり、暗い空と街の空を見比べたりできます。「空を見上げる」で現在の空を見るときは、星のまたたきもオンにできます。
 
 ## [1.6.0] - 2026-12-29
 

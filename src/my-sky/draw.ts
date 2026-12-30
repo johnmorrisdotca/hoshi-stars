@@ -2,11 +2,12 @@
 // horizon), the names of the brightest, the planets, the Sun and the Moon with its phase. Only what is above the horizon is drawn; the ground below it is dark. Everything comes from numbers made once for a moment (`placeStars`, the report)
 // and the camera, so a turn of the view redraws without recomputing the sky. Canvas 2D only; nothing is stored here but scratch objects.
 import { constellation } from "../constellations.ts";
+import { milkyGlow, skyLook } from "../sky-looks.ts";
 import type { FigureLines, SkyProjector, StarNames } from "../sky-labels.ts";
 import { type StarFilter, starFilterKey } from "../star-filter.ts";
 import { brightShown } from "../star-filter-bright.ts";
 import { stars as catalogue, starColour } from "../stars.ts";
-import { paintBackground } from "./background.ts";
+import { paintSky } from "./background.ts";
 import { drawMoonDisc, drawMoonGlow, drawPlanet, drawSun, halo, planetRadius, ring } from "./bodies-draw.ts";
 import type { Direction, LocalFrame } from "./frame.ts";
 import type { SkyMark } from "./marks.ts";
@@ -84,6 +85,9 @@ export interface Scene {
   names: StarNames;
   /** Show the stars (and lines) in daylight too, as if the Sun were not up. */
   daylight: boolean;
+  bortle?: number;
+  twilight?: boolean;
+  twinkle?: number | undefined;
   /** Only stars that pass this filter (a distance range and a faintest magnitude) are drawn and named; the figures' lines stay. All stars if omitted. */
   filter?: StarFilter;
   /** The fonts of the canvas text. `label` is the family of every name (stars, constellations, the Moon and planets, the target, your marks) and `labelSize` and `labelWeight` are the star names' and constellation names' if the page set them; `sky` is the family of the other text (the compass letters). The package's own font if omitted. */
@@ -101,6 +105,7 @@ export interface Scene {
 const directionOf = (altitude: number, azimuth: number): Direction => ({ east: Math.cos(altitude * RAD) * Math.sin(azimuth * RAD), north: Math.cos(altitude * RAD) * Math.cos(azimuth * RAD), up: Math.sin(altitude * RAD) });
 
 let backdrop: HTMLCanvasElement | undefined;
+let lastBackdrop: { frame: LocalFrame; key: string } | undefined;
 const settingsSeen = new WeakMap<object, string>();
 
 /** Change a setting only when it differs from the last time, so a redraw at the same settings changes nothing. */
@@ -110,11 +115,17 @@ function remember(owner: object, key: string, change: () => void): void {
   change();
 }
 
-function paintBackdrop(ctx: CanvasRenderingContext2D, scene: Scene, axesSun: Direction, sunAltitude: number): void {
+function paintBackdrop(ctx: CanvasRenderingContext2D, scene: Scene, axesSun: Direction, sunAltitude: number, look: ReturnType<typeof skyLook> | undefined): void {
   const { camera } = scene;
   const cell = 3;
   const columns = Math.ceil(camera.width / cell);
   const rows = Math.ceil(camera.height / cell);
+  // Only the star dots change between twinkles. Reuse the sky until the view or light changes.
+  const key = scene.twinkle === undefined ? "" : `${camera.width} ${camera.height} ${camera.heading} ${camera.pitch} ${camera.fov} ${sunAltitude} ${scene.bortle} ${scene.twilight}`;
+  if (scene.twinkle !== undefined && lastBackdrop?.frame === scene.frame && lastBackdrop.key === key && backdrop !== undefined) {
+    ctx.drawImage(backdrop, 0, 0, columns * cell, rows * cell);
+    return;
+  }
   backdrop ??= document.createElement("canvas");
   if (backdrop.width !== columns || backdrop.height !== rows) {
     backdrop.width = columns;
@@ -122,8 +133,11 @@ function paintBackdrop(ctx: CanvasRenderingContext2D, scene: Scene, axesSun: Dir
   }
   const small = backdrop.getContext("2d")!;
   const image = small.createImageData(columns, rows);
-  paintBackground(image.data, columns, rows, cell, camera, { altitude: sunAltitude, direction: axesSun });
+  const strength = scene.bortle ? look?.milky ?? 0 : 0;
+  const glow = strength > 0 ? milkyGlow(scene.frame) : undefined;
+  paintSky(image.data, columns, rows, cell, camera, { altitude: sunAltitude, direction: axesSun }, scene.twilight ? look?.colours : undefined, glow === undefined ? undefined : (east, north, up) => glow(east, north, up) * strength);
   small.putImageData(image, 0, 0);
+  lastBackdrop = scene.twinkle === undefined ? undefined : { frame: scene.frame, key };
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(backdrop, 0, 0, columns * cell, rows * cell);
 }
@@ -154,9 +168,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
   const words = mySkyWords(lang);
   const sunDirection = directionOf(report.sun.altitude, report.sun.azimuth);
   const sunAltitude = scene.daylight ? -90 : report.sun.altitude;
-  const limit = scene.daylight ? 6 : report.limit;
+  const look = scene.bortle || scene.twilight ? skyLook(scene.bortle ?? 0, sunAltitude) : undefined;
+  const limit = Math.min(scene.daylight ? 6 : report.limit, look?.limit ?? Infinity);
   ctx.clearRect(0, 0, width, height);
-  paintBackdrop(ctx, scene, sunDirection, sunAltitude);
+  paintBackdrop(ctx, scene, sunDirection, sunAltitude, look);
 
   const spot = { x: 0, y: 0 };
   const place = (direction: Direction): boolean => projectDirection(camera, axes, direction, spot);
@@ -252,6 +267,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
     if (!projectDirection(camera, axes, { east: stars.east[i]!, north: stars.north[i]!, up }, spot)) continue;
     if (spot.x < -6 || spot.x > width + 6 || spot.y < -6 || spot.y > height + 6) continue;
     ctx.globalAlpha = opacity * Math.max(0.15, Math.min(1, (reach - magnitude + 0.5) / 1.6));
+    if (scene.twinkle !== undefined) {
+      const phase = scene.twinkle * (0.006 + (i % 7) * 0.001) + i * 2.4;
+      ctx.globalAlpha *= 0.82 + 0.18 * Math.sin(phase);
+    }
     ctx.fillStyle = stars.colour[i]!;
     ctx.beginPath();
     ctx.arc(spot.x, spot.y, 0.55 + 3.4 * Math.exp(-0.35 * (magnitude + 1.5)), 0, Math.PI * 2);

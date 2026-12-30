@@ -233,6 +233,26 @@ test("Sydney opens facing north, toward the equator, and Japanese words follow t
   await expect(sky(page).locator(".facing")).toHaveText("南を向いて、35°見上げています");
 });
 
+test("twilight warms the sky at sunset and city lights hide faint stars after dark", async ({ page }) => {
+  await ready(page, "place=vancouver&t=2026-11-17T01:00:00Z");
+  const red = async () => (await brightPixels(page)).top[0]!;
+  const initial = await red();
+  const twilight = page.locator("#twilight");
+  await twilight.click();
+  await expect.poll(red).toBeGreaterThan(initial);
+  await twilight.click();
+  await expect.poll(red).toBe(initial);
+  await sky(page).evaluate((el) => el.setAttribute("time", "2026-11-17T04:00:00Z"));
+  await expect.poll(red).toBeLessThan(30);
+  const dark = (await brightPixels(page)).bright;
+  const site = page.locator("#bortle");
+  await site.focus();
+  await site.press("End");
+  await expect.poll(async () => (await brightPixels(page)).bright).toBeLessThan(dark);
+  await site.press("Home");
+  await expect.poll(async () => (await brightPixels(page)).bright).toBe(dark);
+});
+
 test("at noon the Sun is up and the panel explains the faint dots", async ({ page }) => {
   await ready(page, NOON);
   await expect(sky(page).locator(".note")).toContainText("The faint dots show where the stars are");

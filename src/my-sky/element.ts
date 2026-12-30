@@ -72,7 +72,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * The properties `distanceMin`, `distanceMax` and `magnitudeLimit` set the attributes.
  *
  * Properties: `latitude`, `longitude`, `time` (a `Date` or `null` for live), `heading`, `pitch`, `fov`, the read-only `sky` (the Sun, the Moon and the planets as `SkyReport`) and `setView`. It sends `hoshi-sky-view` as the view turns and `hoshi-sky-pick` when a tap lands
- * on the Sun, the Moon, a planet or a constellation. Nothing is animated: a live sky redraws every ten seconds (every minute for a reader who prefers reduced motion) while the page is visible, and a sky with a fixed `time` does not redraw on its own.
+ * on the Sun, the Moon, a planet or a constellation. By default a live sky redraws every ten seconds (every minute for a reader who prefers reduced motion) while the page is visible, and a sky with a fixed `time` does not redraw on its own.
  *
  * @example
  * ```html
@@ -81,7 +81,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * ```
  */
 export class HoshiMySkyElement extends Base {
-  static observedAttributes = ["latitude", "longitude", "time", "lang", "heading", "pitch", "fov", "timezone", "info", "constellation-lines", "star-names", "daylight", "target", "distance-min", "distance-max", "magnitude-limit", "filter-bar"];
+  static observedAttributes = ["latitude", "longitude", "time", "lang", "heading", "pitch", "fov", "timezone", "info", "constellation-lines", "star-names", "daylight", "target", "distance-min", "distance-max", "magnitude-limit", "filter-bar", "data-bortle", "data-twilight", "data-twinkle"];
 
   #canvas: HTMLCanvasElement | undefined;
   #ctx: CanvasRenderingContext2D | null = null;
@@ -108,6 +108,10 @@ export class HoshiMySkyElement extends Base {
   #langWatch: MutationObserver | undefined;
   #langNow: MySkyLanguage | undefined;
   #timer: ReturnType<typeof setInterval> | undefined;
+  #twinkle: ReturnType<typeof setTimeout> | undefined;
+  #motion: MediaQueryList | undefined;
+  #sight: IntersectionObserver | undefined;
+  #inSight = false;
   #frame = 0;
   #draws = 0;
   #latitude: number | undefined;
@@ -136,7 +140,7 @@ export class HoshiMySkyElement extends Base {
   #targetToken = 0;
   /** The view has not yet turned to a new target: it is waiting for a place and the sky's numbers. */
   #toGlide = false;
-  #glide: { from: SkyView; to: SkyView; began: number; duration: number; frame: number } | undefined;
+  #glide: { from: SkyView; to: SkyView; began: number; duration: number } | undefined;
   /** The next rise and set of the target with when and for what they were calculated: a rise stays valid until it has passed, so a tick does not recalculate it. */
   #times: Pick<RiseAndSet, "rise" | "set" | "always" | "never"> | undefined;
   #timesKey = "";
@@ -203,6 +207,7 @@ export class HoshiMySkyElement extends Base {
     });
     this.#langWatch.observe(this.ownerDocument.documentElement, { attributes: true, attributeFilter: ["lang"], subtree: true });
     this.ownerDocument.addEventListener("visibilitychange", this.#visible);
+    this.#watchTwinkle();
     this.#measure();
     if (this.#hands === undefined) this.#bindHands();
     this.#recompute();
@@ -210,6 +215,7 @@ export class HoshiMySkyElement extends Base {
   }
 
   disconnectedCallback(): void {
+    this.#watchTwinkle();
     this.#resize?.disconnect();
     this.#resize = undefined;
     cancelAnimationFrame(this.#frame);
@@ -249,6 +255,7 @@ export class HoshiMySkyElement extends Base {
       this.#startTicking();
     }
     if (this.#canvas === undefined) return;
+    if (name === "data-twinkle" || name === "time") this.#watchTwinkle();
     if (name === "filter-bar" || name === "lang" || name === STAR_FILTER_ATTRIBUTES.distanceMin || name === STAR_FILTER_ATTRIBUTES.distanceMax || name === STAR_FILTER_ATTRIBUTES.magnitudeLimit) this.#syncBar();
     if (name === "heading" || name === "pitch" || name === "fov") {
       this.#view = this.#opening();
@@ -605,12 +612,12 @@ export class HoshiMySkyElement extends Base {
       return;
     }
     const turn = Math.abs(((((to.heading - from.heading) % 360) + 540) % 360) - 180) + Math.abs(to.pitch - from.pitch);
-    this.#glide = { from, to, began: -1, duration: GLIDE_MS + Math.min(GLIDE_MS, turn * 4), frame: 0 };
-    this.#glideStep(performance.now());
+    this.#glide = { from, to, began: -1, duration: GLIDE_MS + Math.min(GLIDE_MS, turn * 4) };
+    this.#schedule();
   }
 
   /** One frame of a glide: move the view part of the way and draw it. Only one frame is requested at a time, and none after arrival. */
-  #glideStep = (now: number): void => {
+  #glideStep(now: number): void {
     const glide = this.#glide;
     if (glide === undefined) return;
     if (glide.began < 0) glide.began = now;
@@ -623,11 +630,7 @@ export class HoshiMySkyElement extends Base {
     this.#view = clampView(glideView(glide.from, glide.to, fraction));
     this.#turned = true;
     this.dispatchEvent(new CustomEvent<MySkyViewDetail>("hoshi-sky-view", { detail: { ...this.#view, final: false } }));
-    cancelAnimationFrame(this.#frame);
-    this.#frame = 0;
-    this.#draw();
-    glide.frame = requestAnimationFrame(this.#glideStep);
-  };
+  }
 
   /** The view has arrived (or jumped): set it, tell the view controller and the page, and draw once. */
   #land(to: SkyView): void {
@@ -647,7 +650,6 @@ export class HoshiMySkyElement extends Base {
   #cancelGlide(): void {
     const glide = this.#glide;
     if (glide === undefined) return;
-    cancelAnimationFrame(glide.frame);
     this.#glide = undefined;
     this.#moved(this.#view ?? glide.to, true);
     this.#hands?.sync();
@@ -677,7 +679,32 @@ export class HoshiMySkyElement extends Base {
   }
 
   #visible = (): void => {
+    clearTimeout(this.#twinkle);
     if (this.ownerDocument.visibilityState === "visible" && this.#fixed === undefined) this.#recompute();
+  };
+
+  #watchTwinkle(): void {
+    clearTimeout(this.#twinkle);
+    this.#motion?.removeEventListener("change", this.#motionChanged);
+    this.#motion = undefined;
+    this.#sight?.disconnect();
+    this.#sight = undefined;
+    this.#inSight = false;
+    if (!this.isConnected || this.#fixed !== undefined || !this.hasAttribute("data-twinkle")) return;
+    this.#motion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+    this.#motion?.addEventListener("change", this.#motionChanged);
+    this.#sight = new IntersectionObserver(([entry], observer) => {
+      if (observer !== this.#sight) return;
+      this.#inSight = entry!.isIntersecting;
+      if (this.#inSight) this.#schedule();
+      else clearTimeout(this.#twinkle);
+    });
+    this.#sight.observe(this);
+  }
+
+  #motionChanged = (): void => {
+    this.#startTicking();
+    this.#schedule();
   };
 
   #nameCount(): number {
@@ -706,13 +733,21 @@ export class HoshiMySkyElement extends Base {
 
   #schedule(): void {
     if (this.#frame !== 0 || !this.isConnected) return;
-    this.#frame = requestAnimationFrame(() => {
+    if (this.#sight !== undefined && (!this.#inSight || this.ownerDocument.visibilityState !== "visible")) return;
+    this.#frame = requestAnimationFrame((now) => {
+      if (this.#sight !== undefined && (!this.#inSight || this.ownerDocument.visibilityState !== "visible")) {
+        this.#frame = 0;
+        return;
+      }
+      if (this.#glide !== undefined) this.#glideStep(now);
       this.#frame = 0;
       this.#draw();
+      if (this.#glide !== undefined) this.#schedule();
     });
   }
 
   #draw(): void {
+    clearTimeout(this.#twinkle);
     const canvas = this.#canvas;
     const ctx = this.#ctx;
     const { width, height } = this.#size;
@@ -747,6 +782,9 @@ export class HoshiMySkyElement extends Base {
       lineStrength: strength ?? 0,
       names: this.#names,
       daylight: this.getAttribute("daylight") === "stars" || this.getAttribute("daylight") === "show",
+      bortle: number(this.getAttribute("data-bortle"), 0),
+      twilight: this.hasAttribute("data-twilight"),
+      twinkle: this.#inSight && this.#motion?.matches === false ? performance.now() : undefined,
       filter: filterOf(this),
       fonts: this.#fonts(),
       picked: this.#picked,
@@ -764,6 +802,7 @@ export class HoshiMySkyElement extends Base {
       scene.keepClear = { x0: box.left - host.left - 6, y0: box.top - host.top - 6, x1: box.right - host.left + 6, y1: box.bottom - host.top + 6 };
     }
     this.#drawn = drawScene(ctx, scene);
+    if (scene.twinkle !== undefined && this.#glide === undefined) this.#twinkle = setTimeout(() => this.#schedule(), 125);
     const view = this.#view ?? this.#opening();
     canvas.setAttribute("aria-label", say(words.label, { lat: this.#latitude!.toFixed(2), lon: this.#longitude!.toFixed(2) }));
     this.#facing!.hidden = false;

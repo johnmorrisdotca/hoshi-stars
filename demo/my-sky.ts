@@ -11,6 +11,7 @@ import { cameraAxes, directionAt, projectDirection, type SkyCamera } from "../sr
 import type { Observer } from "../src/sky.ts";
 import { attachMeteors } from "./meteors.ts";
 import { attachSkyPlay } from "./sky-play.ts";
+import { skyControls } from "./sky-looks.ts";
 
 type Lang = "en" | "ja";
 const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
@@ -64,6 +65,22 @@ sky.addEventListener("hoshi-sky-drawn", (event) => {
     },
   });
 });
+const looks = skyControls(say, () => {
+  sky.setAttribute("data-bortle", looks.site.value);
+  sky.toggleAttribute("data-twilight", looks.on());
+});
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const twinkle = $<HTMLButtonElement>("#twinkle");
+function syncTwinkle(): void {
+  twinkle.disabled = sky.time !== null || motion.matches;
+  if (twinkle.disabled) sky.removeAttribute("data-twinkle");
+  twinkle.setAttribute("aria-pressed", String(sky.hasAttribute("data-twinkle")));
+}
+twinkle.addEventListener("click", () => {
+  sky.toggleAttribute("data-twinkle");
+  syncTwinkle();
+});
+motion.addEventListener("change", syncTwinkle);
 // the star filters: the bars are the element's own, and what they set is kept in the address as short numbers (`dmin`, `dmax` in light-years, `mlim` a magnitude)
 for (const [key, attribute] of [["dmin", "distance-min"], ["dmax", "distance-max"], ["mlim", "magnitude-limit"]] as const) {
   const asked = address.get(key);
@@ -128,6 +145,7 @@ function showMoment(ms: number): void {
   state.t = ms;
   momentInput.value = localInput(ms);
   sky.setAttribute("time", new Date(ms).toISOString());
+  syncTwinkle();
 }
 
 const play = attachSkyPlay({
@@ -148,6 +166,7 @@ function render(): void {
   sky.setAttribute("longitude", String(state.lon));
   if (state.t === null) sky.removeAttribute("time");
   else sky.setAttribute("time", new Date(state.t).toISOString());
+  syncTwinkle();
   sky.setAttribute("aria-label", say("ms_frame"));
   address.set("place", state.place === "" || state.here ? null : state.place);
   address.set("lat", state.place === "" && !state.here ? String(state.lat) : null);

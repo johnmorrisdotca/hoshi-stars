@@ -66,6 +66,8 @@
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .controls { display: grid; gap: 10px; margin-top: 14px; }
 .controls .fam-label { min-width: 5.5rem; }
+#sun-row[hidden] { display: none; }
+#sun-row:not([hidden]) { margin-top: 10px; }
 .fam-fine { color: var(--muted); font-size: .8rem; margin: 0; }
 .faint-note { min-height: 2.4em; }
 .fam-button, .fam-chip, .fam-field { min-height: 48px; }

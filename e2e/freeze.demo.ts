@@ -72,6 +72,62 @@ test("meteor streaks leave the sky at rest between flashes, on pause and out of 
   await still();
 });
 
+test("twinkling rests out of sight, under reduced motion and at a fixed time", async ({ page }) => {
+  await page.addInitScript(COUNT_SCRIPT);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.setFixedTime(new Date("2026-11-17T04:00:00Z"));
+  await page.goto("/hoshi-stars/my-sky.html?lang=en&place=vancouver");
+  const sky = page.locator("hoshi-my-sky");
+  const button = page.locator("#twinkle");
+  const draws = () => sky.evaluate((el) => (Reflect.get(el, "_stats") as { draws: number }).draws);
+  const picture = () => sky.evaluate((el) => el.shadowRoot!.querySelector<HTMLCanvasElement>("canvas.sky")!.toDataURL());
+  async function rests(): Promise<void> {
+    await page.waitForTimeout(350);
+    const stopped = await draws();
+    await page.waitForTimeout(450);
+    expect(await draws()).toBe(stopped);
+  }
+  await sky.scrollIntoViewIfNeeded();
+  await expect.poll(draws).toBeGreaterThan(0);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await rests();
+  await button.click();
+  await sky.scrollIntoViewIfNeeded();
+  const start = await draws();
+  await expect.poll(draws).toBeGreaterThan(start + 1);
+  const first = await picture();
+  const during = await readCounts(page);
+  expect(during.rafRequests - during.rafCallbacks).toBeLessThanOrEqual(1);
+  await expect.poll(draws).toBeGreaterThan(start + 3);
+  expect(await picture()).not.toBe(first);
+  await sky.evaluate((el) => { el.style.transform = "translateY(6000px)"; });
+  await rests();
+  const away = await draws();
+  await sky.evaluate((el) => { el.style.transform = ""; });
+  await expect.poll(draws).toBeGreaterThan(away + 1);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await rests();
+  const hidden = await draws();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(draws).toBeGreaterThan(hidden + 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(button).toBeDisabled();
+  await rests();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await button.click();
+  await sky.scrollIntoViewIfNeeded();
+  const resumed = await draws();
+  await expect.poll(draws).toBeGreaterThan(resumed + 1);
+  await sky.evaluate((el) => el.setAttribute("time", "2026-11-17T04:00:00Z"));
+  await rests();
+});
+
 test("the Milky Way draws on demand, keeps one set of objects and rests out of sight", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 2 });
   try {

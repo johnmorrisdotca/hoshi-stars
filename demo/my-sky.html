@@ -53,6 +53,13 @@
             <button type="button" class="fam-button" id="streaks" hidden></button>
             <span class="fam-fine" id="meteor-note" role="status"></span>
           </div>
+          <div class="fam-row">
+            <label class="fam-label" for="bortle" data-say="skyBortle"></label>
+            <input id="bortle" class="fam-range" type="range" min="0" max="9" step="1" value="0" />
+            <output id="bortle-out" class="fam-chip" for="bortle"></output>
+            <button type="button" class="fam-button" id="twilight" aria-pressed="false" data-say="skyTwilight"></button>
+            <button type="button" class="fam-button" id="twinkle" aria-pressed="false" data-say="skyTwinkle"></button>
+          </div>
         </div>
         <div class="mysky-frame">
           <hoshi-my-sky id="sky" class="mysky-sky" data-testid="my-sky" data-meteors></hoshi-my-sky>
