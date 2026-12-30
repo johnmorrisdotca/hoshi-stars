@@ -92,6 +92,8 @@ test("the live sky rests between changes and twinkling stops out of sight, with 
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await sky.evaluate((el) => el.setAttribute("timezone", "UTC"));
   await expect(sky.locator(".drawn")).toContainText("04:00");
+  // Let the first draws finish, or a late one takes the new time.
+  await rests();
   await page.clock.setFixedTime(new Date("2026-11-17T04:01:00Z"));
   // Cross the old ten-second clock interval without a draw.
   await rests(10_500);
