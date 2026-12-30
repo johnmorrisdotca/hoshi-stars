@@ -144,6 +144,10 @@ kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface);
 .tn-body { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .tn-chart svg { width: 100%; height: auto; display: block; border-radius: 8px; }
 .tn-chart, .mysky-frame { position: relative; }
+.sky-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; align-items: start; }
+.sky-slider { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.sky-slider .fam-range { flex: 1 1 100%; order: 1; min-width: 0; max-width: none; }
+@media (min-width: 900px) { .sky-slider { flex-wrap: nowrap; } .sky-slider .fam-range { flex: 1 1 100px; order: 0; } }
 .tn-chart .meteor-layer, .mysky-frame .meteor-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
 .tn-h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .tn-list { width: 100%; border-collapse: collapse; font-size: .9rem; }

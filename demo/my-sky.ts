@@ -9,7 +9,7 @@ import { starByName } from "../src/stars.ts";
 import { WORDS } from "../scripts/page-words.ts";
 import { cameraAxes, directionAt, projectDirection, type SkyCamera } from "../src/my-sky/view.ts";
 import type { Observer } from "../src/sky.ts";
-import { attachMeteors } from "./meteors.ts";
+import { attachMeteors, type MeteorBox } from "./meteors.ts";
 import { attachSkyPlay } from "./sky-play.ts";
 import { skyControls } from "./sky-looks.ts";
 
@@ -44,16 +44,17 @@ const SAMPLE_MARKS = (): Array<{ id: string; azimuth: number; altitude: number; 
 ];
 
 const sky = $<HoshiMySkyElement>("#sky");
-const showers = attachMeteors($(".mysky-frame"));
+const showers = attachMeteors($(".mysky-frame"), sky);
 sky.addEventListener("hoshi-sky-drawn", (event) => {
-  const detail = (event as CustomEvent<{ observer: Observer; when: number; camera: SkyCamera } | null>).detail;
+  const detail = (event as CustomEvent<{ observer: Observer; when: number; camera: SkyCamera; taken: MeteorBox[] } | null>).detail;
   if (detail === null) return showers(null);
-  const { observer, when, camera } = detail;
+  const { observer, when, camera, taken } = detail;
   const axes = cameraAxes(camera.heading, camera.pitch);
   showers({
     observer,
     when,
     camera,
+    taken,
     view: {
       width: camera.width,
       height: camera.height,

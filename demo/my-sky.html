@@ -51,21 +51,23 @@
           <div class="fam-row">
             <button type="button" class="fam-button" id="meteors" aria-pressed="false" data-say="meteor_show"></button>
             <button type="button" class="fam-button" id="streaks" hidden></button>
-            <span class="fam-fine" id="meteor-note" role="status"></span>
-          </div>
-          <div class="fam-row">
-            <label class="fam-label" for="bortle" data-say="skyBortle"></label>
-            <input id="bortle" class="fam-range" type="range" min="0" max="9" step="1" value="0" />
-            <output id="bortle-out" class="fam-chip" for="bortle"></output>
             <button type="button" class="fam-button" id="twilight" aria-pressed="false" data-say="skyTwilight"></button>
             <button type="button" class="fam-button" id="zodiacal" aria-pressed="false" data-say="skyZodiacal"></button>
             <button type="button" class="fam-button" id="horizon" aria-pressed="false" data-say="skyHorizon"></button>
             <button type="button" class="fam-button" id="twinkle" aria-pressed="false" data-say="skyTwinkle"></button>
+            <span class="fam-fine" id="meteor-note" role="status"></span>
           </div>
-          <div class="fam-row">
-            <label class="fam-label" for="milky-strength" data-say="skyMilky"></label>
-            <input id="milky-strength" class="fam-range" type="range" min="0" max="100" step="5" value="0" />
-            <output id="milky-out" class="fam-chip" for="milky-strength">0%</output>
+          <div class="sky-sliders">
+            <span class="sky-slider">
+              <label class="fam-label" for="bortle" data-say="skyBortle"></label>
+              <input id="bortle" class="fam-range" type="range" min="0" max="9" step="1" value="0" />
+              <output id="bortle-out" class="fam-chip" for="bortle"></output>
+            </span>
+            <span class="sky-slider">
+              <label class="fam-label" for="milky-strength" data-say="skyMilky"></label>
+              <input id="milky-strength" class="fam-range" type="range" min="0" max="100" step="5" value="0" />
+              <output id="milky-out" class="fam-chip" for="milky-strength">0%</output>
+            </span>
           </div>
         </div>
         <div class="mysky-frame">

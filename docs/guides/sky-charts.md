@@ -13,7 +13,7 @@ The package provides the data and calculations for a chart, and you do the drawi
 
 In the demo, choose **Twilight colours** and move **Sun altitude** to see the sky change from night to day. The Bortle scale runs from 1 for a dark site to 9 for a city centre. It sets an estimated limit for faint stars and fades the Milky Way and zodiacal light. Turn on **Milky Way** to adjust its brightness.
 
-**Horizon** and **Zodiacal light** show a sample sky at the equator, 0° longitude, on 12 November 2026 at 00:00 UTC. The glow uses the smooth dust cloud described by Kelsall et al. (1998, ApJ 508, 44, table 2). The drawing assumes that dust scatters sunlight equally in every direction. These controls are local to the page.
+**Horizon** and **Zodiacal light** show a sample sky at the equator, 0° longitude, on 12 November 2026 at 00:00 UTC. The zodiacal light is drawn as a cone along the ecliptic, wide at the horizon and fading away from the Sun. It shows where to look, not how bright it is. These controls are local to the page.
 
 ## At the telescope
 

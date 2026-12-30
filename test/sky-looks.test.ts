@@ -63,20 +63,18 @@ test("the glow lights the sky above the horizon and leaves the ground alone", ()
   assert.deepEqual(lit.slice(4), plain.slice(4));
 });
 
-test("zodiacal light narrows towards the ecliptic and fades away from the Sun", () => {
+test("zodiacal light is a cone along the ecliptic, wide towards the Sun", () => {
   const glow = zodiacalGlow({ east: 1, north: 0, up: 0 }, { east: 0, north: 0, up: 1 });
-  const ray = (degrees: number) => {
+  const ray = (degrees: number, latitude = 0) => {
     const angle = degrees * Math.PI / 180;
-    return glow(Math.cos(angle), Math.sin(angle), 0);
+    const off = latitude * Math.PI / 180;
+    return glow(Math.cos(off) * Math.cos(angle), Math.cos(off) * Math.sin(angle), Math.sin(off));
   };
-  assert.equal(ray(10), 0);
-  assert.ok(ray(30) > 0);
-  assert.ok(ray(45) > ray(90));
-  assert.ok(ray(90) > ray(150));
-  assert.ok(ray(90) > glow(0, 0, 1));
-  assert.equal(glow(0, 0, 1), glow(0, 0, -1));
-  // Looking straight out, the integral of r^(-1.34 - 2) from 1 to infinity is 1 / 2.34.
-  assert.ok(Math.abs(ray(180) - 1 / (5 * 2.34)) < 0.001);
+  assert.ok(ray(30) > ray(45) && ray(45) > ray(90) && ray(90) > ray(150));
+  assert.ok(ray(45, 10) < ray(45));
+  assert.equal(ray(45, 10), ray(45, -10));
+  // Ten degrees off the ecliptic keeps more of the light near the Sun than far from it.
+  assert.ok(ray(30, 10) / ray(30) > ray(90, 10) / ray(90));
 });
 
 test("the Sun lies in the local ecliptic in both hemispheres", () => {

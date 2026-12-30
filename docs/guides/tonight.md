@@ -77,7 +77,7 @@ Polaris is up every night from northern middle latitudes and never from the far 
 
 ## Meteor showers
 
-Choose **Meteor showers** in Tonight or My sky. The rings mark the radiants, the points the meteors seem to come from. The counts cover the whole sky. **Play streaks** shows one example straight away and then uses the estimated interval between meteors. The paths are an illustration, not a forecast.
+Choose **Meteor showers** in Tonight or My sky. The rings mark the radiants, the points the meteors seem to come from. The counts cover the whole sky. **Play streaks** shows one example straight away and then uses the estimated interval between meteors. The paths are an illustration, not a forecast. In My sky, the view turns to the strongest shower's radiant when it is above the horizon. Showers with fewer than one meteor an hour are left out.
 
 ```ts
 import { METEOR_SHOWERS, meteorRadiant, meteorRates, type MeteorRate, type MeteorStream } from "@johnmorrisdotca/hoshi-stars/meteors";

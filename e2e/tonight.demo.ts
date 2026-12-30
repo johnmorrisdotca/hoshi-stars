@@ -102,8 +102,8 @@ test("the shower layer follows the time drawn and the darkness of the site", asy
   await expect(layer).toHaveCount(0);
   await toggle.click();
   await expect(note).toContainText("Illustration, not a forecast");
-  await expect(note).toContainText("Perseids (PER)");
-  await expect(layer.locator("text").filter({ hasText: "PER" })).toHaveCount(1);
+  await expect(note).toContainText(/Perseids, (about \d+|1 or 2) an hour/);
+  await expect(layer.locator("text").filter({ hasText: "Perseids" })).toHaveCount(1);
   await expect(page.locator("#streaks")).toBeHidden();
   const before = await note.innerText();
   await page.locator("#limits button").first().click();
@@ -116,7 +116,7 @@ test("the shower layer follows the time drawn and the darkness of the site", asy
   await toggle.click();
   await expect(note).toHaveText("No shower meteors visible here at this time.");
   await page.locator("#daylights button").nth(1).click();
-  await expect(note).toContainText("Geminids (GEM)");
+  await expect(note).toContainText("Geminids, ");
 });
 
 test("Play moves the moment, Pause holds it, and Back returns to the chosen time", async ({ page }) => {

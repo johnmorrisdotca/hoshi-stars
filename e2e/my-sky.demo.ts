@@ -55,9 +55,12 @@ test("the Geminids move with the view and disappear by day", async ({ page }) =>
   const note = page.locator("#meteor-note");
   await expect(note).toContainText("ふたご座流星群");
   await expect(note).toContainText("予報ではありません");
+  // The view turns to the radiant and the line under the sky says so, until the view is turned away.
+  await expect(sky(page).locator(".facing")).toContainText("ふたご座流星群の方向を見ています");
   await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 180, pitch: 90 }));
   const marker = page.locator(".meteor-layer g g");
-  await expect(marker).toHaveText("GEM");
+  await expect(sky(page).locator(".facing")).not.toContainText("流星群");
+  await expect(marker).toHaveText("ふたご座流星群");
   const initial = await marker.getAttribute("transform");
   await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 270 }));
   await expect(marker).not.toHaveAttribute("transform", initial!);

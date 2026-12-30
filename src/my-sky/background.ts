@@ -122,7 +122,7 @@ export function paintSky(data: Uint8ClampedArray, columns: number, rows: number,
             blue += light * 108;
           }
           if (zodiacal !== undefined && up > 0) {
-            const light = zodiacal(east, north, up) * Math.min(1, up * 4);
+            const light = zodiacal(east, north, up) * Math.min(1, up * 14);
             red += light * 84;
             green += light * 74;
             blue += light * 56;

@@ -128,12 +128,12 @@ The W|Wの字|Cas`;
 
 // METEOR SHOWERS: the shower's IAU name in English | in Japanese | the usual peak (month-day; it shifts by a day or so from year to year) | the constellation its radiant lies in (the point the meteors seem to come from).
 export const SHOWER_ROWS = `Quadrantids|しぶんぎ座流星群|01-04|Boo
-Lyrids|こと座流星群|04-22|Lyr
+Lyrids|4月こと座流星群|04-22|Lyr
 Eta Aquariids|みずがめ座η流星群|05-06|Aqr
 Southern Delta Aquariids|みずがめ座δ南流星群|07-30|Aqr
 Alpha Capricornids|やぎ座α流星群|07-30|Cap
 Perseids|ペルセウス座流星群|08-12|Per
-Draconids|りゅう座流星群|10-08|Dra
+Draconids|10月りゅう座流星群|10-08|Dra
 Orionids|オリオン座流星群|10-21|Ori
 Taurids|おうし座流星群|11-05|Tau
 Leonids|しし座流星群|11-17|Leo

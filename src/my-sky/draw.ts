@@ -104,6 +104,8 @@ export interface Scene {
   marks?: readonly SkyMark[];
   /** A rectangle (a panel over the picture) that names keep clear of, in pixels. */
   keepClear?: { x0: number; y0: number; x1: number; y1: number };
+  /** Filled with the rectangles of the names written, for a layer the page lays over the picture. */
+  taken?: { x0: number; y0: number; x1: number; y1: number }[];
 }
 
 const directionOf = (altitude: number, azimuth: number): Direction => ({ east: Math.cos(altitude * RAD) * Math.sin(azimuth * RAD), north: Math.cos(altitude * RAD) * Math.cos(azimuth * RAD), up: Math.sin(altitude * RAD) });
@@ -435,5 +437,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): DrawnBod
     ctx.fillStyle = main ? "rgba(235, 242, 255, 0.95)" : "rgba(200, 214, 245, 0.7)";
     ctx.fillText(words.compass[point], spot.x, spot.y);
   });
+  scene.taken?.push(...boxes, ...taken);
   return drawn;
 }

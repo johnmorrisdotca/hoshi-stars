@@ -46,7 +46,7 @@ test("meteor streaks leave the sky at rest between flashes, on pause and out of 
   await click();
   await expect(path).toHaveCount(1);
   await expect(path).toHaveCount(0);
-  const rates = meteorRates({ latitude: 49.28, longitude: -123.12 }, when);
+  const rates = meteorRates({ latitude: 49.28, longitude: -123.12 }, when).filter((rate) => rate.perHour >= 1);
   const interval = Math.ceil(3_600_000 / rates.reduce((sum, rate) => sum + rate.perHour, 0));
   await page.clock.fastForward(interval - 1001);
   await still(true);

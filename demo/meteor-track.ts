@@ -35,7 +35,7 @@ export function trailEnd(radiant: Direction, start: Direction, degrees: number):
 export function track(view: MeteorView, radiant: Direction): [ScreenSpot, ScreenSpot] | null {
   for (let attempt = 0; attempt < 24; attempt += 1) {
     const start = { x: view.width * (0.15 + 0.7 * Math.random()), y: view.height * (0.15 + 0.7 * Math.random()) };
-    const end = trailEnd(radiant, view.directionAt(start.x, start.y), 4 + 6 * Math.random());
+    const end = trailEnd(radiant, view.directionAt(start.x, start.y), 20 + 12 * Math.random());
     if (end === null) continue;
     const finish = view.project(end);
     if (finish !== null && finish.x >= 0 && finish.x <= view.width && finish.y >= 0 && finish.y <= view.height) {

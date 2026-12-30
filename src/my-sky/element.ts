@@ -80,7 +80,7 @@ const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
  * ```
  */
 export class HoshiMySkyElement extends Base {
-  static observedAttributes = ["latitude", "longitude", "time", "lang", "heading", "pitch", "fov", "timezone", "info", "constellation-lines", "star-names", "daylight", "target", "distance-min", "distance-max", "magnitude-limit", "filter-bar", "data-bortle", "data-twilight", "data-twinkle", "data-horizon", "data-zodiacal", "data-milky"];
+  static observedAttributes = ["latitude", "longitude", "time", "lang", "heading", "pitch", "fov", "timezone", "info", "constellation-lines", "star-names", "daylight", "target", "distance-min", "distance-max", "magnitude-limit", "filter-bar", "data-bortle", "data-twilight", "data-twinkle", "data-horizon", "data-zodiacal", "data-milky", "data-facing"];
 
   #canvas: HTMLCanvasElement | undefined;
   #ctx: CanvasRenderingContext2D | null = null;
@@ -794,6 +794,7 @@ export class HoshiMySkyElement extends Base {
       const host = this.getBoundingClientRect();
       scene.keepClear = { x0: box.left - host.left - 6, y0: box.top - host.top - 6, x1: box.right - host.left + 6, y1: box.bottom - host.top + 6 };
     }
+    if (this.hasAttribute("data-meteors")) scene.taken = [];
     this.#drawn = drawScene(ctx, scene);
     if (scene.twinkle !== undefined && this.#glide === undefined) this.#twinkle = setTimeout(() => this.#schedule(), 125);
     const view = this.#view ?? this.#opening();
@@ -811,14 +812,14 @@ export class HoshiMySkyElement extends Base {
       });
     }
     this.#drawnAt!.hidden = false;
-    this.#facing!.textContent = say(view.pitch > 1 ? words.facingUp : view.pitch < -1 ? words.facingDown : words.facingLevel, { direction: words.direction[compassPoint(view.heading)], n: Math.abs(Math.round(view.pitch)) });
+    this.#facing!.textContent = this.getAttribute("data-facing") ?? say(view.pitch > 1 ? words.facingUp : view.pitch < -1 ? words.facingDown : words.facingLevel, { direction: words.direction[compassPoint(view.heading)], n: Math.abs(Math.round(view.pitch)) });
     this.#showPanel();
     this.#markList!.setAttribute("aria-label", words.marksLabel);
     this.#showTarget(words);
     this.#draws += 1;
     if (this.hasAttribute("data-meteors")) {
       const observer = { latitude: this.#latitude!, longitude: this.#longitude! };
-      this.dispatchEvent(new CustomEvent("hoshi-sky-drawn", { detail: { observer, when, camera: scene.camera } }));
+      this.dispatchEvent(new CustomEvent("hoshi-sky-drawn", { detail: { observer, when, camera: scene.camera, taken: scene.taken } }));
     }
   }
 
