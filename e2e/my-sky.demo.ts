@@ -48,6 +48,24 @@ async function ready(page: Page, query: string): Promise<void> {
   await sky(page).evaluate((el) => el.setAttribute("timezone", "Etc/GMT+7"));
 }
 
+test("the Geminids move with the view and disappear by day", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page, "place=vancouver&t=2026-12-14T10:00:00Z&lang=ja");
+  await page.locator("#meteors").click();
+  const note = page.locator("#meteor-note");
+  await expect(note).toContainText("ふたご座流星群");
+  await expect(note).toContainText("予報ではありません");
+  await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 180, pitch: 90 }));
+  const marker = page.locator(".meteor-layer g g");
+  await expect(marker).toHaveText("GEM");
+  const initial = await marker.getAttribute("transform");
+  await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 270 }));
+  await expect(marker).not.toHaveAttribute("transform", initial!);
+  await sky(page).evaluate((el) => el.setAttribute("time", "2026-12-14T20:00:00Z"));
+  await expect(marker).toHaveCount(0);
+  await expect(note).toContainText("見える流星群はありません");
+});
+
 test("an evening in Vancouver: stars over a dark ground, the Moon's phase, % lit, rise and set, and the planet that is up", async ({ page }) => {
   await ready(page, EVENING);
   await expect(sky(page).locator(".title")).toHaveText("First quarter");

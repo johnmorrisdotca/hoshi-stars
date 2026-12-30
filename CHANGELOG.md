@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Meteor showers.** In My sky and Tonight, see where meteors appear to come from and how many you might see in an hour. Play a short illustration of the streaks. / **流星群。** 「空を見上げる」と「今夜見える星」で、流れ星がどこから飛んでくるように見えるか、1時間に何個くらい見えるかを確かめられます。流れ星の動きもアニメーションで見られます。
+
 ## [1.6.0] - 2026-12-29
 
 - In the flight view, tap a star or a deep-sky object to fly there. Tap empty sky to turn, or tap twice to jump one parsec. / 飛行画面で星や星雲などの天体をタップすると、そこへ飛べます。何もない空をタップすると向きを変え、2回タップすると1パーセク進みます。

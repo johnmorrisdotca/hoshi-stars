@@ -4,38 +4,14 @@
 // The Sun: the low-precision formula of The Astronomical Almanac (U.S. Naval Observatory and HM Nautical Almanac Office, section C), good to 0.01 degree from 1950 to 2050, a position of the date.
 // The air: the airmass of Kasten and Young (1989), X = 1 / (sin h + 0.50572 (h + 6.07995)^-1.6364) with h the altitude in degrees, and an extinction of 0.20 magnitude per airmass in V (a clear, low-altitude site).
 // The sky's limit: our own round-number presets, each close to the naked-eye limits of classes on the Bortle dark-sky scale (see NOTICE.md); the twilight's limit is our own rough approximation of what an observer sees (see `TWILIGHT_LIMITS`), not a measurement.
-import { moonHorizontal, moonPhase } from "./my-sky/moon.ts";
+import { moonGlare, type SkyLimit, siteLimit, sunAltitude, twilightLimit } from "./sky-light.ts";
 import { horizontal, type Observer } from "./sky.ts";
 import { starPosition, stars, type Star } from "./stars.ts";
-import { J2000_MS, moment, type When } from "./when.ts";
+import { moment, type When } from "./when.ts";
 
-const DAY = 86_400_000;
+export { moonGlare, SKY_LIMITS, type SkyLimit, sunAltitude, sunPosition } from "./sky-light.ts";
+
 const RAD = Math.PI / 180;
-
-/**
- * The darkness of a site, as a preset or a limiting magnitude (the faintest star visible at the zenith in the dark).
- *
- * @example
- * ```ts
- * import type { SkyLimit } from "@johnmorrisdotca/hoshi-stars/tonight";
- *
- * const limit: SkyLimit = "suburb"; // or a number, such as 5.2
- * console.log(limit);
- * ```
- */
-export type SkyLimit = "city" | "suburb" | "rural" | "dark" | number;
-
-/**
- * The naked-eye limiting magnitude of each preset, at the zenith with the Sun well down: our own round figures, each close to the naked-eye limits of the Bortle classes it represents: a city centre (classes 8 to 9), a suburb (6 to 7), a country site (4 to 5) and a dark site (2 to 3).
- *
- * @example
- * ```ts
- * import { SKY_LIMITS } from "@johnmorrisdotca/hoshi-stars/tonight";
- *
- * console.log(SKY_LIMITS.city, SKY_LIMITS.dark); // 4 6.5
- * ```
- */
-export const SKY_LIMITS: Readonly<Record<"city" | "suburb" | "rural" | "dark", number>> = { city: 4, suburb: 5, rural: 6, dark: 6.5 };
 
 /**
  * Sky darkness according to the Sun's altitude: `"day"` (the Sun's upper edge up, -0.833 degrees or higher), `"civil"` twilight (down to -6), `"nautical"` (down to -12), `"astronomical"` (down to -18) and `"night"`.
@@ -136,52 +112,6 @@ export interface TonightSky {
   limitingMagnitude: number;
   /** The stars, brightest first (by apparent magnitude). Only the visible ones unless `all` was asked for. */
   stars: VisibleStar[];
-}
-
-/**
- * The Sun's right ascension and declination of date, in degrees, from the Almanac's low-precision formula (0.01 degree from 1950 to 2050). No clock is read: the moment is passed in.
- *
- * @param when - The moment, a `Date` or milliseconds since 1970.
- * @returns `{ rightAscension, declination }` of the equinox of the date, in degrees.
- * @throws TypeError or RangeError for a moment that is not valid.
- *
- * @example
- * ```ts
- * import { sunPosition } from "@johnmorrisdotca/hoshi-stars/tonight";
- *
- * // the June solstice: the Sun is as far north as it gets, 23.4 degrees
- * console.log(sunPosition(Date.UTC(2026, 5, 21, 8, 24)).declination.toFixed(1)); // 23.4
- * ```
- */
-export function sunPosition(when: When): { rightAscension: number; declination: number } {
-  const n = (moment(when) - J2000_MS) / DAY;
-  const mean = 280.46 + 0.9856474 * n;
-  const anomaly = (357.528 + 0.9856003 * n) * RAD;
-  const longitude = (mean + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) * RAD;
-  const obliquity = (23.439 - 0.0000004 * n) * RAD;
-  const rightAscension = Math.atan2(Math.cos(obliquity) * Math.sin(longitude), Math.cos(longitude)) / RAD;
-  const declination = Math.asin(Math.sin(obliquity) * Math.sin(longitude)) / RAD;
-  return { rightAscension: ((rightAscension % 360) + 360) % 360, declination };
-}
-
-/**
- * The Sun's altitude over a place at a moment, in degrees (geometric: the centre of the disc, no refraction).
- *
- * @param observer - Latitude north and longitude east in degrees.
- * @param when - The moment, a `Date` or milliseconds since 1970.
- * @returns Degrees above the horizon, negative when the Sun is down.
- * @throws TypeError or RangeError, as `horizontal` does.
- *
- * @example
- * ```ts
- * import { sunAltitude } from "@johnmorrisdotca/hoshi-stars/tonight";
- *
- * // midnight in Vancouver in November: the Sun is far below the horizon
- * console.log(sunAltitude({ latitude: 49.28, longitude: -123.12 }, Date.UTC(2026, 10, 8, 8)) < -18);
- * ```
- */
-export function sunAltitude(observer: Observer, when: When): number {
-  return horizontal(sunPosition(when), observer, when, { equinox: "date" }).altitude;
 }
 
 /**
@@ -339,26 +269,6 @@ export function starsBelowHorizon(query: { observer: Observer; when: When; magni
 }
 
 /**
- * The Moon's glare in magnitudes, used when the caller does not pass one. Position and phase are `moonHorizontal` and `moonPhase`: the Astronomical Almanac's low-precision lunar series (section D) and Meeus, Astronomical Algorithms, 2nd ed., chapter 48, equation 48.3. The curve is our own estimate: 0 when the Moon is down, otherwise twice the lit fraction of the disc.
- *
- * @param observer - The place: latitude and longitude in degrees.
- * @param when - The moment: a Date, or milliseconds since 1970 (UTC).
- * @returns How many magnitudes the Moon takes off the limiting magnitude, from 0 (below the horizon) to 2 (full and up).
- *
- * @example
- * ```ts
- * import { moonGlare } from "@johnmorrisdotca/hoshi-stars/tonight";
- *
- * const glare = moonGlare({ latitude: 49.28, longitude: -123.12 }, Date.UTC(2026, 10, 8, 10));
- * console.log(glare >= 0 && glare <= 2); // true
- * ```
- */
-export function moonGlare(observer: Observer, when: When): number {
-  if (moonHorizontal(observer, when).altitude <= 0) return 0;
-  return 2 * moonPhase(when).illuminated;
-}
-
-/**
  * The kind of twilight for a Sun altitude: `"day"` above -0.833 degrees (the upper edge on the horizon, with refraction), `"civil"` to -6, `"nautical"` to -12, `"astronomical"` to -18, then `"night"`.
  *
  * @param altitude - The Sun's altitude in degrees.
@@ -400,20 +310,6 @@ export function airmass(altitude: number): number {
   return 1 / (Math.sin(altitude * RAD) + 0.50572 * Math.pow(altitude + 6.07995, -1.6364));
 }
 
-/** The faintest magnitude seen, by the Sun's altitude: our own rough approximation of what an observer sees (Venus by day, the brightest stars in civil twilight, the stars of the Big Dipper in nautical, everything in astronomical). Beyond the last point the sky is dark and the site's own limit applies. */
-const TWILIGHT_LIMITS: readonly (readonly [number, number])[] = [[-0.833, -5], [-6, 1.5], [-12, 4.5], [-18, 7]];
-
-/** The limit imposed by twilight: -5 or lower in the day, rising to 7 (beyond any site's limit) at -18 degrees. */
-function twilightLimit(sun: number): number {
-  if (sun > -0.833) return -5.5;
-  for (let i = 1; i < TWILIGHT_LIMITS.length; i += 1) {
-    const [a, ma] = TWILIGHT_LIMITS[i - 1]!;
-    const [b, mb] = TWILIGHT_LIMITS[i]!;
-    if (sun >= b) return ma + ((mb - ma) * (sun - a)) / (b - a);
-  }
-  return 7;
-}
-
 function finite(name: string, value: number): number {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new RangeError(`${name} must be a finite number, got ${String(value)}`);
   return value;
@@ -440,8 +336,7 @@ function finite(name: string, value: number): number {
 export function visibleStars(query: { observer: Observer; when: When; sky?: TonightOptions }): TonightSky {
   const sky = query.sky ?? {};
   const ms = moment(query.when);
-  const limit = typeof sky.limit === "number" ? finite("sky.limit", sky.limit) : sky.limit === undefined ? SKY_LIMITS.rural : SKY_LIMITS[sky.limit];
-  if (limit === undefined) throw new RangeError(`sky.limit must be "city", "suburb", "rural", "dark" or a number, got ${String(sky.limit)}`);
+  const limit = siteLimit(sky.limit);
   const minAltitude = sky.minAltitude === undefined ? 0 : finite("sky.minAltitude", sky.minAltitude);
   const k = sky.extinction === undefined ? 0.2 : finite("sky.extinction", sky.extinction);
   if (k < 0) throw new RangeError(`sky.extinction must be 0 or more, got ${k}`);

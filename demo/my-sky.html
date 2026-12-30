@@ -48,8 +48,15 @@
             <button type="button" class="fam-button" id="marks" aria-pressed="false" data-say="ms_marksShow"></button>
             <span class="fam-fine" id="mark-note" role="status"></span>
           </div>
+          <div class="fam-row">
+            <button type="button" class="fam-button" id="meteors" aria-pressed="false" data-say="meteor_show"></button>
+            <button type="button" class="fam-button" id="streaks" hidden></button>
+            <span class="fam-fine" id="meteor-note" role="status"></span>
+          </div>
         </div>
-        <hoshi-my-sky id="sky" class="mysky-sky" data-testid="my-sky"></hoshi-my-sky>
+        <div class="mysky-frame">
+          <hoshi-my-sky id="sky" class="mysky-sky" data-testid="my-sky" data-meteors></hoshi-my-sky>
+        </div>
       </section>
       <!--frame:credits-->
       <!--family:footer-->

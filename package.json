@@ -187,6 +187,11 @@
       "import": "./dist/all-sky.js",
       "default": "./dist/all-sky.js"
     },
+    "./meteors": {
+      "types": "./dist/meteors.d.ts",
+      "import": "./dist/meteors.js",
+      "default": "./dist/meteors.js"
+    },
     "./milky-way": {
       "types": "./dist/milky-way.d.ts",
       "import": "./dist/milky-way.js",

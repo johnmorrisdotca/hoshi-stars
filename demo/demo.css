@@ -141,6 +141,8 @@ kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface);
 .tn-summary { margin: 6px 0 10px; font-size: 1rem; }
 .tn-body { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .tn-chart svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.tn-chart, .mysky-frame { position: relative; }
+.tn-chart .meteor-layer, .mysky-frame .meteor-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
 .tn-h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .tn-list { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .tn-list th, .tn-list td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--rule); }
@@ -221,7 +223,8 @@ kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface);
 @keyframes tap-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 @keyframes tap-grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 /* the my sky page: one tall box of sky under the choices, as wide as the page and no taller than a screen */
-.mysky-sky { width: 100%; height: min(78vh, 760px); min-height: 380px; aspect-ratio: auto; border-radius: 10px; margin-top: 10px; }
+.mysky-frame { margin-top: 10px; }
+.mysky-sky { width: 100%; height: min(78vh, 760px); min-height: 380px; aspect-ratio: auto; border-radius: 10px; }
 /* the Explore tab: a card for every page of the site */
 .site-pages + .site-pages { margin-top: 22px; }
 .site-pages h2 { margin: 0; font-size: 1.15rem; }

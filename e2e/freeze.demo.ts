@@ -11,6 +11,48 @@ test.describe.configure({ mode: "serial" });
 
 const PAGE = "/hoshi-stars/constellation-3d.html";
 
+test("meteor streaks leave the sky at rest between flashes, on pause and out of sight", async ({ page }) => {
+  await page.addInitScript(COUNT_SCRIPT);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/hoshi-stars/my-sky.html?place=vancouver&t=2026-12-14T10:00:00Z");
+  const sky = page.locator("hoshi-my-sky");
+  const play = page.locator("#streaks");
+  const path = page.locator(".meteor-layer path");
+  const draws = () => sky.evaluate((el) => (Reflect.get(el, "_stats") as { draws: number }).draws);
+  await expect(sky.locator(".title")).not.toHaveText("");
+  await page.locator("#meteors").click();
+  await expect(play).toHaveText("Play streaks");
+  await sky.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    Math.random = () => 0.5;
+  });
+  await page.waitForTimeout(300);
+  const still = async () => {
+    const before = await draws();
+    const counts = await readCounts(page);
+    await page.waitForTimeout(1000);
+    expect(await draws()).toBe(before);
+    expect((await readCounts(page)).rafRequests).toBe(counts.rafRequests);
+    await expect(path).toHaveCount(0);
+  };
+  await still();
+  await play.click();
+  await expect(path).toHaveCount(1);
+  await expect(path).toHaveCount(0);
+  await still();
+  await play.click();
+  await play.click();
+  await expect(path).toHaveCount(1);
+  await play.click();
+  await still();
+  await play.click();
+  await sky.evaluate((el) => {
+    el.parentElement!.style.transform = "translateY(200vh)";
+  });
+  await expect(play).toHaveText("Play streaks");
+  await still();
+});
+
 test("the Milky Way draws on demand, keeps one set of objects and rests out of sight", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 2 });
   try {

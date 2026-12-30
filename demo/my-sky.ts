@@ -7,6 +7,9 @@ import type { HoshiMySkyElement, MySkyMarkDetail, StarFilterDetail } from "../sr
 import { mySkyWords } from "../src/my-sky/words.ts";
 import { starByName } from "../src/stars.ts";
 import { WORDS } from "../scripts/page-words.ts";
+import { cameraAxes, directionAt, projectDirection, type SkyCamera } from "../src/my-sky/view.ts";
+import type { Observer } from "../src/sky.ts";
+import { attachMeteors } from "./meteors.ts";
 import { attachSkyPlay } from "./sky-play.ts";
 
 type Lang = "en" | "ja";
@@ -40,6 +43,26 @@ const SAMPLE_MARKS = (): Array<{ id: string; azimuth: number; altitude: number; 
 ];
 
 const sky = $<HoshiMySkyElement>("#sky");
+const showers = attachMeteors($(".mysky-frame"));
+sky.addEventListener("hoshi-sky-drawn", (event) => {
+  const detail = (event as CustomEvent<{ observer: Observer; when: number; camera: SkyCamera } | null>).detail;
+  if (detail === null) return showers(null);
+  const { observer, when, camera } = detail;
+  const axes = cameraAxes(camera.heading, camera.pitch);
+  showers({
+    observer,
+    when,
+    view: {
+      width: camera.width,
+      height: camera.height,
+      directionAt: (x, y) => directionAt(camera, axes, x, y, { east: 0, north: 0, up: 0 }),
+      project: (dir) => {
+        const spot = { x: 0, y: 0 };
+        return projectDirection(camera, axes, dir, spot) ? spot : null;
+      },
+    },
+  });
+});
 // the star filters: the bars are the element's own, and what they set is kept in the address as short numbers (`dmin`, `dmax` in light-years, `mlim` a magnitude)
 for (const [key, attribute] of [["dmin", "distance-min"], ["dmax", "distance-max"], ["mlim", "magnitude-limit"]] as const) {
   const asked = address.get(key);

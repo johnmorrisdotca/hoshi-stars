@@ -730,6 +730,7 @@ export class HoshiMySkyElement extends Base {
       this.#facing!.hidden = true;
       this.#drawnAt!.hidden = true;
       this.#draws += 1;
+      if (this.hasAttribute("data-meteors")) this.dispatchEvent(new CustomEvent("hoshi-sky-drawn", { detail: null }));
       return;
     }
     this.#showPanel();
@@ -783,6 +784,10 @@ export class HoshiMySkyElement extends Base {
     this.#markList!.setAttribute("aria-label", words.marksLabel);
     this.#showTarget(words);
     this.#draws += 1;
+    if (this.hasAttribute("data-meteors")) {
+      const observer = { latitude: this.#latitude!, longitude: this.#longitude! };
+      this.dispatchEvent(new CustomEvent("hoshi-sky-drawn", { detail: { observer, when, camera: scene.camera } }));
+    }
   }
 
   /** The text about the target: where it is, or that it is below the horizon, with the direction and time of its rise. Rewritten only when those numbers change. */
