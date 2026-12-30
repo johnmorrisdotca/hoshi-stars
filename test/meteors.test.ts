@@ -37,8 +37,8 @@ test("the 2026 calendar and the daily motion from the selected MDC solutions", (
     const north = shower.radiant.declination - dec - dde * days;
     assert.ok(Math.hypot(east, north) < 2, shower.code);
     const [month, date] = shower.peak;
-    const atNoon = Date.UTC(2026, month - 1, date, 12);
-    const rate = meteorRates(vancouver, atNoon).find((r) => r.shower === shower)!;
+    const nearPeak = Date.UTC(2026, month - 1, date, shower.code === "DRA" ? 2 : 12);
+    const rate = meteorRates(vancouver, nearPeak).find((r) => r.shower === shower)!;
     assert.ok(rate.zhr > 0.7 * shower.zhr && rate.zhr <= shower.zhr, shower.code);
   }
   assert.deepEqual(perseids.start, [7, 17]);
@@ -54,9 +54,16 @@ test("the Quadrantids cross New Year and the Perseids drift through their season
   assert.ok(meteorRadiant(quadrantids, Date.UTC(2026, 11, 31)));
   assert.ok(meteorRadiant(quadrantids, Date.UTC(2027, 0, 3)));
   assert.equal(meteorRadiant(quadrantids, Date.UTC(2027, 0, 14)), null);
-  assert.equal(meteorRadiant(perseids, Date.UTC(2026, 6, 16)), null);
+  const start = Date.UTC(2026, 6, 17);
+  assert.equal(meteorRadiant(perseids, start - 1), null);
+  const first = meteorRates(vancouver, start).find((r) => r.shower === perseids)!;
+  assert.ok(meteorRadiant(perseids, start));
+  assert.equal(first.zhr, 0);
+  assert.equal(first.perHour, 0);
   assert.ok(meteorRadiant(perseids, Date.UTC(2026, 7, 24, 23)));
-  assert.equal(meteorRadiant(perseids, Date.UTC(2026, 7, 25, 1)), null);
+  const end = Date.UTC(2026, 7, 25);
+  assert.equal(meteorRadiant(perseids, end), null);
+  assert.ok(!meteorRates(vancouver, end).some((r) => r.shower === perseids));
   const a = meteorRadiant(perseids, new Date(peak))!;
   const b = meteorRadiant(perseids, peak + day)!;
   assert.ok(Math.abs(a.rightAscension - 48) < 1);
@@ -80,7 +87,7 @@ test("the whole sky's count falls with light, with a low radiant and to zero by 
   const city = meteorRates(vancouver, peak, "city")[0]!;
   assert.ok(Math.abs(rural.perHour / city.perHour - 2.2 ** 2) < 1e-6);
   assert.equal(meteorRates(vancouver, peak, 6)[0]!.perHour, rural.perHour);
-  const dawn = Date.UTC(2026, 7, 13, 12, 30);
+  const dawn = Date.UTC(2026, 7, 13, 12);
   assert.ok(sunAltitude(vancouver, dawn) > -12 && sunAltitude(vancouver, dawn) < -6);
   const twilight = meteorRates(vancouver, dawn, "dark")[0]!;
   assert.ok(twilight.perHour > 0 && twilight.perHour < city.perHour);

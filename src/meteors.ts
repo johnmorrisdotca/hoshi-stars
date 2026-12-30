@@ -43,8 +43,8 @@ function activity(shower: MeteorStream, ms: number): { radiant: SkyPoint; zhr: n
   // Use the same stretch of Earth's orbit each year, including the last full UTC day.
   const [month, day] = delta < 0 ? shower.start : shower.end;
   const edge = offset(solarLongitude(Date.UTC(2026, month - 1, day + (delta < 0 ? 0 : 1))), shower);
+  if (delta < 0 ? delta < edge : delta >= edge) return null;
   const fraction = delta / edge;
-  if (fraction >= 1) return null;
   // The drift is per day. Earth's speed along its orbit varies through the year.
   const days = delta / wrap360(solarLongitude(ms + HALF_DAY) - solarLongitude(ms - HALF_DAY));
   const radiant = {
@@ -57,6 +57,10 @@ function activity(shower: MeteorStream, ms: number): { radiant: SkyPoint; zhr: n
 /**
  * The apparent source of a shower at a moment, in J2000 degrees, or null outside its season.
  * The daily drift is a local approximation. The season follows the Sun's longitude.
+ *
+ * @param shower - The shower whose radiant to follow.
+ * @param when - A date or milliseconds since 1970 UTC.
+ * @returns The radiant in J2000 degrees, or null outside the season.
  *
  * @example
  * ```ts
@@ -75,6 +79,11 @@ export function meteorRadiant(shower: MeteorStream, when: When): SkyPoint | null
  * moonlight reduce it as in /tonight. Each count scales with the sine of the radiant's
  * altitude and the shower's population index. It is zero by day or below the horizon.
  * The falloff from maximum is illustrative. No sporadic meteors or outbursts are included.
+ *
+ * @param observer - Latitude north and longitude east in degrees.
+ * @param when - A date or milliseconds since 1970 UTC.
+ * @param limit - The site's limiting magnitude or a preset. Defaults to rural.
+ * @returns Active showers in order of estimated hourly count, including zero counts.
  *
  * @example
  * ```ts

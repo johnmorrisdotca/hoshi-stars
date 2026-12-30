@@ -52,6 +52,7 @@ sky.addEventListener("hoshi-sky-drawn", (event) => {
   showers({
     observer,
     when,
+    camera,
     view: {
       width: camera.width,
       height: camera.height,

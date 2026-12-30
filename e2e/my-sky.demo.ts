@@ -66,6 +66,28 @@ test("the Geminids move with the view and disappear by day", async ({ page }) =>
   await expect(note).toContainText("見える流星群はありません");
 });
 
+test("a clock redraw keeps the streak and a turn clears it", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await ready(page, "place=vancouver&t=2026-12-14T10:00:00Z");
+  await page.locator("#meteors").click();
+  const play = page.locator("#streaks");
+  await expect(play).toHaveText("Play streaks");
+  await play.evaluate((button: HTMLButtonElement) => {
+    Math.random = () => 0.5;
+    button.click();
+    // Hold the animation so its own finish cannot hide a missed cleanup.
+    document.querySelector(".meteor-layer path")!.getAnimations()[0]!.pause();
+  });
+  const path = page.locator(".meteor-layer path");
+  const before = await drawn(page);
+  await sky(page).evaluate((el) => el.setAttribute("time", "2026-12-14T10:00:00.250Z"));
+  await expect.poll(() => drawn(page)).toBeGreaterThan(before);
+  await expect(path).toHaveCount(1);
+  await sky(page).evaluate((el) => (el as SkyElement).setView({ heading: 270 }));
+  await expect(path).toHaveCount(0);
+  await play.click();
+});
+
 test("an evening in Vancouver: stars over a dark ground, the Moon's phase, % lit, rise and set, and the planet that is up", async ({ page }) => {
   await ready(page, EVENING);
   await expect(sky(page).locator(".title")).toHaveText("First quarter");

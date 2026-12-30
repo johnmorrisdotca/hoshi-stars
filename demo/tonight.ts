@@ -228,7 +228,11 @@ async function render(): Promise<void> {
   const summary = state.daylight === "stars" ? "tn_shown" : "tn_summary";
   $("#tn-summary").textContent = visible.length === 0 ? say(empty, { twilight, place: where }) : say(summary, { twilight, place: where, n: visible.length, name: nameOf(visible[0]!) });
   $("#tn-summary").dataset["twilight"] = real;
-  $("#tn-chart").replaceChildren(drawChart(sky, visible, where, dimmed));
+  // Keep the meteor layer attached while the clock redraws the stars.
+  const chart = $("#tn-chart");
+  const image = drawChart(sky, visible, where, dimmed);
+  if (chart.firstElementChild === null) chart.append(image);
+  else chart.firstElementChild.replaceWith(image);
   showers({
     observer,
     when: drawn,

@@ -1,5 +1,6 @@
 import { WORDS } from "../scripts/page-words.ts";
 import { type MeteorRate, meteorRates } from "../src/meteors.ts";
+import type { SkyCamera } from "../src/my-sky/view.ts";
 import type { Observer } from "../src/sky.ts";
 import type { SkyLimit } from "../src/sky-light.ts";
 import { direction, type MeteorView, track } from "./meteor-track.ts";
@@ -53,6 +54,7 @@ interface Sky {
   observer: Observer;
   when: number;
   limit?: SkyLimit;
+  camera?: SkyCamera;
   view: MeteorView;
 }
 
@@ -125,9 +127,19 @@ export function attachMeteors(host: HTMLElement): (sky: Sky | null) => void {
       note.textContent = "";
       return;
     }
-    const { observer, when, limit, view } = next;
-    clearStreak();
-    if (old === null || old.when !== when || old.limit !== limit || old.observer.latitude !== observer.latitude || old.observer.longitude !== observer.longitude) {
+    const { observer, when, limit, view, camera } = next;
+    const changedPlace = old === null || old.observer.latitude !== observer.latitude || old.observer.longitude !== observer.longitude;
+    if (
+      changedPlace ||
+      old.view.width !== view.width ||
+      old.view.height !== view.height ||
+      old.camera?.heading !== camera?.heading ||
+      old.camera?.pitch !== camera?.pitch ||
+      old.camera?.fov !== camera?.fov
+    ) {
+      clearStreak();
+    }
+    if (changedPlace || old.when !== when || old.limit !== limit) {
       const previous = total;
       rates = meteorRates(observer, when, limit).filter((r) => r.perHour > 0);
       total = rates.reduce((sum, r) => sum + r.perHour, 0);
